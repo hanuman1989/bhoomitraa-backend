@@ -4,9 +4,14 @@ use App\Http\Controllers\Account\AuthController as AccountAuthController;
 use App\Http\Controllers\Account\FarmController as AccountFarmController;
 use App\Http\Controllers\Account\FarmCropActivityController;
 use App\Http\Controllers\Account\FarmCropController;
+use App\Http\Controllers\Account\FarmCropSmartActionController;
 use App\Http\Controllers\Account\FarmCropTimelineController;
 use App\Http\Controllers\Account\FertilizerPriceController;
+use App\Http\Controllers\Account\FieldLayoutSmartActionController;
 use App\Http\Controllers\Account\IrrigationAssetController;
+use App\Http\Controllers\Account\SoilAssessmentSmartActionController;
+use App\Http\Controllers\Account\SoilTestSmartActionController;
+use App\Http\Controllers\Account\SowingMethodSmartActionController;
 use App\Http\Controllers\Account\UserController as AccountUserController;
 use App\Http\Controllers\Admin\ActivityCategoryController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -214,7 +219,6 @@ Route::prefix('account')->name('account.')->group(function (): void {
             Route::delete('{id}', 'destroy')->whereNumber('id')->name('destroy');
             Route::delete('{id}/edit-draft', 'discardEdit')->whereNumber('id')->name('discard-edit');
             Route::get('{id}/soil-report', 'currentSoilReport')->whereNumber('id')->name('current-soil-report');
-            Route::get('{id}/soil-tests/{soilTest}/report', 'soilReport')->whereNumber(['id', 'soilTest'])->name('soil-report');
         });
         Route::prefix('farm-crops/{id}/timeline')->name('farm-crops.timeline.')->controller(FarmCropTimelineController::class)->group(function (): void {
             Route::get('/', 'show')->whereNumber('id')->name('show');
@@ -227,6 +231,52 @@ Route::prefix('account')->name('account.')->group(function (): void {
             Route::post('crop-activities/{activity}/notes', 'storeNote')->whereNumber('activity')->name('crop-activities.notes.store');
             Route::delete('crop-activity-notes/{note}', 'destroyNote')->whereNumber('note')->name('crop-activity-notes.destroy');
         });
+        Route::get('crop-activities/{activity}/smart-actions/crop-details', [FarmCropSmartActionController::class, 'cropDetails'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.crop-details');
+        Route::get('crop-activities/{activity}/smart-actions/sowing-planting-method', [SowingMethodSmartActionController::class, 'show'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.sowing-planting-method');
+        Route::put('crop-activities/{activity}/smart-actions/sowing-planting-method', [SowingMethodSmartActionController::class, 'update'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.sowing-planting-method.update');
+        Route::get('crop-activities/{activity}/smart-actions/field-layout-spacing', [FieldLayoutSmartActionController::class, 'show'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.field-layout-spacing');
+        // The dialog previews while the farmer types (debounced); 120 a minute is plenty for one person.
+        Route::post('crop-activities/{activity}/smart-actions/field-layout-spacing/preview', [FieldLayoutSmartActionController::class, 'preview'])
+            ->whereNumber('activity')->middleware('throttle:120,1')->name('crop-activities.smart-actions.field-layout-spacing.preview');
+        Route::put('crop-activities/{activity}/smart-actions/field-layout-spacing', [FieldLayoutSmartActionController::class, 'update'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.field-layout-spacing.update');
+        // Soil Assessment: the same endpoints for a Crop Timeline activity and, in the Farm Manager, a whole farm.
+        $soilAssessment = function (): void {
+            Route::post('drafts', 'startDraft')->name('drafts.store');
+            Route::put('drafts/{draft}/steps/{step}', 'saveStep')->whereNumber('draft')->where('step', '[1-6]')->name('drafts.steps.update');
+            Route::patch('drafts/{draft}/progress', 'saveProgress')->whereNumber('draft')->name('drafts.progress.update');
+            Route::post('drafts/{draft}/photos', 'storePhoto')->whereNumber('draft')->name('drafts.photos.store');
+            Route::get('drafts/{draft}/photos/{photo}', 'draftPhoto')->whereNumber('draft')->whereUuid('photo')->name('drafts.photos.show');
+            Route::delete('drafts/{draft}/photos/{photo}', 'destroyPhoto')->whereNumber('draft')->whereUuid('photo')->name('drafts.photos.destroy');
+            Route::post('drafts/{draft}/finalize', 'finalize')->whereNumber('draft')->name('drafts.finalize');
+            Route::delete('drafts/{draft}', 'discard')->whereNumber('draft')->name('drafts.destroy');
+            Route::get('history', 'history')->name('history.index');
+            Route::get('history/{assessment}', 'showAssessment')->whereNumber('assessment')->name('history.show');
+            Route::get('history/{assessment}/photos/{photo}', 'assessmentPhoto')->whereNumber('assessment')->whereUuid('photo')->name('history.photos.show');
+        };
+        Route::get('crop-activities/{activity}/smart-actions/soil-assessment', [SoilAssessmentSmartActionController::class, 'show'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.soil-assessment');
+        Route::prefix('crop-activities/{activity}/smart-actions/soil-assessment')->name('crop-activities.smart-actions.soil-assessment.')
+            ->controller(SoilAssessmentSmartActionController::class)->whereNumber('activity')->group($soilAssessment);
+        Route::get('farms/{farm}/soil-assessment', [SoilAssessmentSmartActionController::class, 'show'])
+            ->whereNumber('farm')->name('farms.soil-assessment');
+        Route::prefix('farms/{farm}/soil-assessment')->name('farms.soil-assessment.')
+            ->controller(SoilAssessmentSmartActionController::class)->whereNumber('farm')->group($soilAssessment);
+        Route::get('crop-activities/{activity}/smart-actions/soil-test', [SoilTestSmartActionController::class, 'show'])
+            ->whereNumber('activity')->name('crop-activities.smart-actions.soil-test');
+        Route::prefix('crop-activities/{activity}/smart-actions/soil-test')->name('crop-activities.smart-actions.soil-test.')
+            ->controller(SoilTestSmartActionController::class)->whereNumber('activity')->group(function (): void {
+                Route::post('reports', 'store')->name('reports.store');
+                Route::get('history', 'history')->name('history.index');
+                Route::get('reports/{soilTest}', 'showReport')->whereNumber('soilTest')->name('reports.show');
+                Route::patch('reports/{soilTest}/results', 'updateResults')->whereNumber('soilTest')->name('reports.results.update');
+                Route::post('reports/{soilTest}/files', 'storeFiles')->whereNumber('soilTest')->name('reports.files.store');
+                Route::get('reports/{soilTest}/files/{file}', 'showFile')->whereNumber('soilTest')->whereUuid('file')->name('reports.files.show');
+            });
         Route::get('area-units', [AccountUserController::class, 'areaUnits'])->name('area-units');
         Route::get('farms/summary', [AccountFarmController::class, 'summary'])->name('farms.summary');
         Route::get('farms', [AccountFarmController::class, 'index'])->name('farms.index');

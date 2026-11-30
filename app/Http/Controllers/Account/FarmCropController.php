@@ -294,19 +294,18 @@ class FarmCropController extends Controller
             abort_if($cycle->status === 'completed', 409, 'Historical crops cannot be deleted.');
             if ($cycle->status === 'active') {
                 $pendingReport = $cycle->editDraft?->draft_data['soil_test']['report_file'] ?? null;
-                $pendingOnly = $pendingReport !== null && ! $cycle->soilTests()->where('report_file', $pendingReport)->exists();
+                $pendingOnly = $pendingReport !== null && ! SoilTest::referencesFile($pendingReport);
                 $cycle->forceFill(['status' => 'cancelled', 'completion_reason' => 'farmer_cancelled', 'completed_at' => now(), 'revision' => $cycle->revision + 1])->save();
                 $cycle->editDraft()->delete();
 
                 return $pendingOnly ? [$pendingReport] : [];
             }
-            $files = $cycle->soilTests()->whereNotNull('report_file')->pluck('report_file')->all();
-            $cycle->soilTests()->delete();
             // Timeline activities and their notes, soil assessments, fertilizer plans, yield estimates
-            // and edit drafts are removed by their cascading foreign keys.
+            // and edit drafts are removed by their cascading foreign keys. Soil test reports belong to
+            // the farm and stay; their crop reference becomes NULL.
             $cycle->delete();
 
-            return $files;
+            return [];
         }, attempts: 3);
         DB::afterCommit(function () use ($files): void {
             foreach ($files as $path) {
@@ -325,7 +324,7 @@ class FarmCropController extends Controller
             $edit = $live->editDraft()->first();
             abort_unless($edit !== null && $edit->revision === (int) $input['revision'], 409, 'Reload the current edit revision.');
             $path = $edit->draft_data['soil_test']['report_file'] ?? null;
-            $historical = $path !== null && $live->soilTests()->where('report_file', $path)->exists();
+            $historical = $path !== null && SoilTest::referencesFile($path);
             $edit->delete();
             $live->forceFill(['revision' => $edit->revision + 1])->save();
 
@@ -336,15 +335,6 @@ class FarmCropController extends Controller
         }
 
         return response()->json(['status' => true, 'data' => new FarmCropResource($this->detail($this->ownedCycle($request, $id))), 'pagination' => null, 'message' => 'Pending crop edit discarded successfully.']);
-    }
-
-    public function soilReport(Request $request, string $id, string $soilTest): StreamedResponse
-    {
-        $cycle = $this->ownedCycle($request, $id);
-        $test = $cycle->soilTests()->findOrFail($soilTest);
-        abort_if($test->report_file === null || ! Storage::disk(config('farm_crops.soil_reports_disk'))->exists($test->report_file), 404, 'Soil report not found.');
-
-        return Storage::disk(config('farm_crops.soil_reports_disk'))->download($test->report_file, basename($test->report_file), ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
     }
 
     /** @return array<string, mixed> */
@@ -468,7 +458,9 @@ class FarmCropController extends Controller
 
     private function persistState(FarmCropCycle $live, FarmCropCycle $cycle, array $state): void
     {
-        $live->fill($cycle->only($cycle->getFillable()));
+        // The Sowing / Planting Method smart action owns `sowing_method`. A pending edit copied the
+        // value from when the edit began, so it must not overwrite a method saved since then.
+        $live->fill(Arr::except($cycle->only($cycle->getFillable()), 'sowing_method'));
         $live->forceFill(['status' => $cycle->status, 'revision' => $cycle->revision, 'completed_step' => $cycle->completed_step,
             'wizard_progress' => $state['wizard_progress'], 'planning_snapshot' => $state['planning_snapshot'],
             'finalized_at' => $cycle->finalized_at])->save();
@@ -799,7 +791,7 @@ class FarmCropController extends Controller
     private function deleteReport(string $path, bool $checkReferences = true): void
     {
         try {
-            if ($checkReferences && (SoilTest::query()->where('report_file', $path)->exists()
+            if ($checkReferences && (SoilTest::referencesFile($path)
                 || FarmCropEditDraft::query()->where('draft_data->soil_test->report_file', $path)->exists())) {
                 return;
             }

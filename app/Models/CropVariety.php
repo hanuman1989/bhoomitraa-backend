@@ -133,6 +133,17 @@ class CropVariety extends Model
             ?? $this->translations->firstWhere('locale', config('languages.default'))?->name;
     }
 
+    /** The requested translation's description, or the default language's when that translation is missing. */
+    public function translatedDescription(?string $locale = null): ?string
+    {
+        if (! $this->relationLoaded('translations')) {
+            return null;
+        }
+
+        return ($this->translations->firstWhere('locale', $locale ?? app()->getLocale())
+            ?? $this->translations->firstWhere('locale', config('languages.default')))?->description;
+    }
+
     public function scopeWithLocalizedName(Builder $query): void
     {
         $query->leftJoin('crop_variety_translations as requested_translation', function (JoinClause $join): void {

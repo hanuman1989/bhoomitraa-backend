@@ -33,7 +33,8 @@ class FarmCropActivityController extends Controller
                 // Completing is allowed before the start date.
                 $record->forceFill(['status' => 'completed', 'completed_at' => now()])->save();
             } elseif ($action === 'reopen' && $record->status === 'completed') {
-                $hasRecords = $record->notes()->exists();
+                // A saved smart action record (e.g. a Soil Assessment) counts like a note.
+                $hasRecords = $record->notes()->exists() || $record->smartActionUses()->exists();
                 $record->forceFill([
                     'status' => $hasRecords ? 'in_progress' : 'pending', 'completed_at' => null,
                     'started_at' => $hasRecords ? ($record->started_at ?? now()) : null,

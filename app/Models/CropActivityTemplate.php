@@ -84,6 +84,22 @@ class CropActivityTemplate extends Model
         ];
     }
 
+    /**
+     * Smart action keys in their configured display order (`sort_order` in config/crop_timeline.php).
+     * Every list the API returns uses this order; keys without a sort order keep their place after the rest.
+     *
+     * @param  array<int|string, mixed>  $keys
+     * @return list<mixed>
+     */
+    public static function sortSmartActions(array $keys): array
+    {
+        $actions = config('crop_timeline.smart_actions', []);
+
+        return collect($keys)->values()
+            ->sortBy(fn (mixed $key): int => is_string($key) && isset($actions[$key]['sort_order']) ? (int) $actions[$key]['sort_order'] : PHP_INT_MAX)
+            ->values()->all();
+    }
+
     public function crop(): BelongsTo
     {
         return $this->belongsTo(Crop::class);

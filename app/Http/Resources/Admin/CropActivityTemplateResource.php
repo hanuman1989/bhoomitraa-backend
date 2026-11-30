@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Models\CropActivityTemplate;
 use App\Models\CropActivityTemplateTranslation;
 use App\Models\KnowledgeSource;
 use App\Models\Region;
@@ -66,7 +67,7 @@ class CropActivityTemplateResource extends JsonResource
             'allow_notes' => (bool) $this->allow_notes,
             'allow_attachments' => (bool) $this->allow_attachments,
             'allow_rescheduling' => (bool) $this->allow_rescheduling,
-            'smart_actions' => is_array($this->smart_actions) ? array_values($this->smart_actions) : [],
+            'smart_actions' => is_array($this->smart_actions) ? CropActivityTemplate::sortSmartActions($this->smart_actions) : [],
             'knowledge_source_ids' => $this->whenLoaded('knowledgeSources', fn (): array => array_map('intval', $this->knowledgeSources->modelKeys())),
             'knowledge_sources' => $this->whenLoaded('knowledgeSources', fn (): array => $this->knowledgeSources->map(
                 fn (KnowledgeSource $source): array => [

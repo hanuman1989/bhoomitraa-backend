@@ -131,9 +131,11 @@ test('returns display-ready sections, current stage, labels and placeholder reco
         ->firstWhere('title', 'Field Preparation');
     expect($before['time_state'])->toBe('late');
     expect($before['when_label'])->toBe('10–2 days before sowing · 22 Oct – 30 Oct 2026 · ended 25 days ago');
-    expect(array_column($before['smart_actions'], 'key'))->toBe(['weather_forecast', 'soil_test']);
-    expect($before['smart_actions'][0])->toMatchArray(['label' => 'Weather Forecast', 'icon' => 'CloudSunIcon', 'used_at_label' => null]);
-    expect($before['tools_remaining'])->toBe(2);
+    // Saved as [weather_forecast, soil_test]; listed in the configured sort order.
+    expect(array_column($before['smart_actions'], 'key'))->toBe(['soil_test', 'weather_forecast']);
+    expect($before['smart_actions'][1])->toMatchArray(['label' => 'Weather Forecast', 'icon' => 'CloudSunIcon', 'used_at_label' => null]);
+    // Only Soil Test is required; Weather Forecast is information-only and never counts as remaining.
+    expect($before['tools_remaining'])->toBe(1);
     $info = collect($data['sections'])->pluck('activities')->flatten(1)->firstWhere('title', 'Good sowing conditions');
     expect($info)->toMatchArray(['status' => null, 'status_label' => null, 'time_state' => 'passed', 'when_tone' => null]);
     expect($data['stats'])->toBe(['growth_stages' => 1, 'activities' => 4, 'due_now' => 1, 'late' => 1, 'completed' => 0, 'total_tasks' => 3]);
@@ -184,9 +186,126 @@ test('returns 404 for another farmers timeline activities and notes', function (
     $this->patchJson("/api/account/crop-activities/{$activity->id}/schedule", ['reset' => true])->assertNotFound();
     $this->postJson("/api/account/crop-activities/{$activity->id}/notes", ['note' => 'x', 'note_date' => '2026-11-20'])->assertNotFound();
     $this->deleteJson("/api/account/crop-activity-notes/$note")->assertNotFound();
+    // Ownership is checked before whether the activity offers Crop Details.
+    $this->getJson("/api/account/crop-activities/{$activity->id}/smart-actions/crop-details")->assertNotFound();
 
     $this->assertDatabaseHas('farm_crop_activities', ['id' => $activity->id, 'status' => 'in_progress']);
     $this->assertDatabaseCount('farm_crop_activity_notes', 1);
+});
+
+/** The standard templates plus a current-stage activity offering Crop Details and Soil Test; the timeline is generated. */
+function cropDetailsTimeline(TestCase $test, array $context): array
+{
+    $templates = cropTimelineStandardTemplates($context);
+    $templates['details'] = cropTimelineTemplate($context, ['schedule_type' => 'after_sowing', 'schedule_basis' => 'growth_stage',
+        'crop_stage_id' => $context['stage']->id, 'start_offset_days' => null, 'end_offset_days' => null,
+        'smart_actions' => ['crop_details', 'soil_test']], 'Germination check', 'अंकुरण जाँच');
+    $id = cropTimelineActiveCrop($test, $context);
+    $test->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activity = cropTimelineActivity($id, $templates['details']);
+
+    return ['id' => $id, 'templates' => $templates, 'activity' => $activity,
+        'url' => "/api/account/crop-activities/{$activity->id}/smart-actions/crop-details"];
+}
+
+test('Crop Details returns the crop, dates, current stage and progress as display-ready labels', function () {
+    $context = cropTimelineContext();
+    $context['season']->update(['start_month' => 10, 'end_month' => 3]);
+    $context['variety']->translations()->where('locale', 'en')->update(['description' => 'Climate-resilient wheat for early sowing.']);
+    $setup = cropDetailsTimeline($this, $context);
+    $timeline = $this->getJson("/api/account/farm-crops/{$setup['id']}/timeline")->assertOk()->json('data');
+
+    $data = $this->getJson($setup['url'])->assertOk()->assertJsonPath('pagination', null)
+        ->assertJsonPath('message', 'Crop details retrieved successfully.')->json('data');
+    // Sown 1 Nov 2026 with verified 100–120 maturity days; today is 24 Nov 2026 (day 23, inside Tillering).
+    expect($data['activity'])->toBe(['id' => $setup['activity']->id, 'title' => 'Germination check']);
+    expect($data['crop'])->toBe(['name' => $timeline['crop']['name'], 'other_name' => $timeline['crop']['other_name'], 'image' => null]);
+    expect($data['cycle'])->toBe(['id' => $setup['id'], 'status' => 'active', 'status_label' => 'Active', 'can_edit' => true]);
+    expect($data['variety'])->toBe(['name' => 'HD 2967', 'description' => 'Climate-resilient wheat for early sowing.',
+        'description_source_label' => 'Source: variety master data']);
+    expect($data['season'])->toBe(['name' => 'Rabi', 'month_range_label' => 'Oct – Mar']);
+    expect($data['farm'])->toBe(['name' => $timeline['crop']['farm'], 'area_label' => $timeline['crop']['area_label'],
+        'location_label' => $timeline['crop']['location']]);
+    expect($data['dates'])->toBe([
+        'sowing' => ['date' => '2026-11-01', 'label' => '1 Nov 2026', 'day_label' => 'Day 23 after sowing'],
+        'expected_harvest' => ['start' => '2027-02-09', 'end' => '2027-03-01', 'label' => '9 Feb – 1 Mar 2027', 'in_label' => 'in about 77 days'],
+        'duration_label' => '100–120 days',
+    ]);
+    expect($data['stage'])->toBe(['id' => $context['stage']->id, 'name' => 'Tillering', 'other_name' => 'कल्ले निकलना',
+        'sequence_label' => 'Growth stage 03', 'day_range_label' => '20–45 days after sowing']);
+    expect($data['phase_label'])->toBeNull();
+    // The timeline's counting rules: 4 tasks (the information activity is not one), 2 due now, 1 late.
+    expect($data['progress'])->toBe(['done' => 0, 'total' => 4, 'percent' => 0, 'label' => '0 / 4 activities completed',
+        'due_now' => 2, 'late' => 1, 'due_late_label' => '2 due now · 1 late']);
+    expect($timeline['stats'])->toMatchArray(['completed' => 0, 'total_tasks' => 4, 'due_now' => 2, 'late' => 1]);
+    // Crop Details is information-only: only Soil Test counts as remaining on this activity.
+    $card = collect($timeline['sections'])->pluck('activities')->flatten(1)->firstWhere('id', $setup['activity']->id);
+    expect($card['tools_remaining'])->toBe(1);
+
+    $hindi = $this->getJson($setup['url'], ['X-Locale' => 'hi'])->assertOk()->json('data');
+    expect($hindi['activity']['title'])->toBe('अंकुरण जाँच');
+    expect($hindi['cycle']['status_label'])->toBe('सक्रिय');
+    expect($hindi['dates']['sowing']['day_label'])->toBe('बुवाई के 23 दिन बाद');
+    expect($hindi['dates']['expected_harvest']['in_label'])->toBe('लगभग 77 दिन में');
+    expect($hindi['dates']['duration_label'])->toBe('100–120 दिन');
+    expect($hindi['stage']['day_range_label'])->toBe('बुवाई के 20–45 दिन बाद');
+    expect($hindi['progress']['label'])->toBe('4 में से 0 गतिविधियाँ पूरी');
+    expect($hindi['progress']['due_late_label'])->toBe('2 अभी करनी हैं · 1 देर से');
+    // The Hindi translation has no description of its own, so none is shown.
+    expect($hindi['variety'])->toBe(['name' => 'एचडी 2967', 'description' => null, 'description_source_label' => null]);
+});
+
+test('Crop Details returns null instead of guessing when maturity, a description or season months are missing', function () {
+    $context = cropTimelineContext();
+    $setup = cropDetailsTimeline($this, $context);
+    // As if the variety had no verified maturity when the crop was saved.
+    $cycle = FarmCropCycle::query()->findOrFail($setup['id']);
+    $cycle->forceFill(['expected_harvest_date' => null, 'expected_harvest_date_min' => null, 'expected_harvest_date_max' => null,
+        'planning_snapshot' => [...$cycle->planning_snapshot,
+            'maturity' => ['maturity_status' => 'unavailable', 'maturity_days_min' => null, 'maturity_days_max' => null]]])->save();
+
+    $data = $this->getJson($setup['url'])->assertOk()->json('data');
+    expect($data['dates']['expected_harvest'])->toBeNull();
+    expect($data['dates']['duration_label'])->toBeNull();
+    expect($data['dates']['sowing']['day_label'])->toBe('Day 23 after sowing');
+    expect($data['variety'])->toBe(['name' => 'HD 2967', 'description' => null, 'description_source_label' => null]);
+    expect($data['season'])->toBe(['name' => 'Rabi', 'month_range_label' => null]);
+});
+
+test('Crop Details shows the crop phase when no growth stage holds today', function (string $today, ?string $phase, string $dayLabel, string $harvest) {
+    $setup = cropDetailsTimeline($this, cropTimelineContext());
+    $this->travelTo("$today 06:00:00");
+
+    $data = $this->getJson($setup['url'])->assertOk()->json('data');
+    expect($data['phase_label'])->toBe($phase);
+    expect($data['stage'] === null)->toBe($phase !== null);
+    expect($data['dates']['sowing']['day_label'])->toBe($dayLabel);
+    expect($data['dates']['expected_harvest']['in_label'])->toBe($harvest);
+})->with([
+    'before sowing' => ['2026-10-25', 'Before sowing', '7 days to sowing', 'in about 107 days'],
+    'sowing day' => ['2026-11-01', 'No growth stage today', 'Sowing day', 'in about 100 days'],
+    'between stage windows' => ['2026-11-10', 'No growth stage today', 'Day 9 after sowing', 'in about 91 days'],
+    'inside a stage' => ['2026-11-24', null, 'Day 23 after sowing', 'in about 77 days'],
+    'harvest window open' => ['2027-02-20', 'No growth stage today', 'Day 111 after sowing', 'Harvest window is open'],
+    'after harvest' => ['2027-03-02', 'After harvest', 'Day 121 after sowing', 'Harvest window has passed'],
+]);
+
+test('Crop Details is owner-scoped, needs the action on the template and stays readable for completed crops', function () {
+    $context = cropTimelineContext();
+    $setup = cropDetailsTimeline($this, $context);
+    $without = cropTimelineActivity($setup['id'], $setup['templates']['before']);
+
+    $this->getJson("/api/account/crop-activities/{$without->id}/smart-actions/crop-details")
+        ->assertUnprocessable()->assertJsonValidationErrors('action');
+    $this->getJson('/api/account/crop-activities/999999/smart-actions/crop-details')->assertNotFound();
+
+    FarmCropCycle::query()->whereKey($setup['id'])->update(['status' => 'completed']);
+    $this->getJson($setup['url'])->assertOk()->assertJsonPath('data.cycle.status', 'completed')
+        ->assertJsonPath('data.cycle.status_label', 'Completed')->assertJsonPath('data.cycle.can_edit', false);
+
+    app('auth')->forgetGuards();
+    $this->withToken(User::factory()->create()->createToken('other', ['frontend'])->plainTextToken);
+    $this->getJson($setup['url'])->assertNotFound();
 });
 
 test('the first note starts an activity, complete and reopen follow the status rules, and deleting notes never reverts', function () {

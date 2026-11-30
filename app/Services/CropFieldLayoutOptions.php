@@ -104,14 +104,14 @@ class CropFieldLayoutOptions
         $validator = Validator::make(['configuration' => $configuration], $rules);
         $validator->after(function (LaravelValidator $validator) use ($configuration, $fields, $type): void {
             foreach (array_diff(array_keys($configuration), array_column($fields, 'key')) as $key) {
-                $validator->errors()->add('configuration.'.$key, 'This configuration field is not allowed for the selected layout type.');
+                $validator->errors()->add('configuration.'.$key, __('field_layout.validation.not_allowed'));
             }
             if ($validator->errors()->isNotEmpty()) {
                 return;
             }
             if ($type === 'raised_bed_multi_row') {
                 if (($configuration['rows_per_bed'] - 1) * $configuration['row_spacing_m'] > $configuration['bed_width_m'] + 1e-9) {
-                    $validator->errors()->add('configuration.row_spacing_m', 'The configured rows do not fit within the bed width.');
+                    $validator->errors()->add('configuration.row_spacing_m', __('field_layout.validation.rows_do_not_fit'));
                 }
                 if (($configuration['planting_pattern'] ?? 'individual_plants') === 'continuous_row' && array_key_exists('plant_spacing_m', $configuration)) {
                     $validator->errors()->add('configuration.plant_spacing_m', 'Plant spacing is not applicable to continuous rows.');

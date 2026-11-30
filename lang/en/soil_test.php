@@ -1,0 +1,99 @@
+<?php
+
+return [
+    'title' => 'Soil Test',
+    'subtitle_for' => 'For :activity',
+
+    'parameters' => [
+        'soil_ph' => ['label' => 'Soil pH', 'short' => 'pH'],
+        'electrical_conductivity' => ['label' => 'Electrical Conductivity (EC)', 'short' => 'EC'],
+        'organic_carbon' => ['label' => 'Organic Carbon (OC)', 'short' => 'Organic Carbon'],
+        'nitrogen' => ['label' => 'Nitrogen (N)', 'short' => 'Nitrogen (N)'],
+        'phosphorus' => ['label' => 'Phosphorus (P)', 'short' => 'Phosphorus (P)'],
+        'potassium' => ['label' => 'Potassium (K)', 'short' => 'Potassium (K)'],
+        'sulphur' => ['label' => 'Sulphur (S)', 'short' => 'Sulphur (S)'],
+        'zinc' => ['label' => 'Zinc (Zn)', 'short' => 'Zinc (Zn)'],
+        'iron' => ['label' => 'Iron (Fe)', 'short' => 'Iron (Fe)'],
+        'copper' => ['label' => 'Copper (Cu)', 'short' => 'Copper (Cu)'],
+        'manganese' => ['label' => 'Manganese (Mn)', 'short' => 'Manganese (Mn)'],
+        'boron' => ['label' => 'Boron (B)', 'short' => 'Boron (B)'],
+    ],
+
+    'units' => [
+        'unitless' => 'No unit', 'percent' => '%', 'ds_m' => 'dS/m', 'ms_cm' => 'mS/cm', 'us_cm' => 'µS/cm',
+        'kg_ha' => 'kg/ha', 'mg_kg' => 'mg/kg', 'g_kg' => 'g/kg', 'ppm' => 'ppm', 'g_cm3' => 'g/cm³',
+        'cmol_c_kg' => 'cmol(c)/kg', 'meq_100g' => 'meq/100 g',
+    ],
+
+    'basis' => [
+        'p' => 'P (elemental)', 'p2o5' => 'P₂O₅', 'k' => 'K (elemental)', 'k2o' => 'K₂O',
+    ],
+
+    'sources' => [
+        'current_crop' => 'Current Crop Soil Test Report',
+        'farm' => 'Farm Soil Test Report',
+        'previous_crop' => 'Previous Crop Soil Test Report',
+    ],
+
+    'areas' => [
+        'farm' => 'Entire farm',
+        'crop_area' => 'Crop area',
+        'unknown' => 'Sample area not known',
+    ],
+
+    'applicability' => [
+        'applicable' => 'This report covers this crop’s field.',
+        'area_unknown' => 'The sample area of this report is not known.',
+        'different_area' => 'This report is for a different part of the farm.',
+    ],
+
+    'banners' => [
+        'current_crop' => 'A soil test report is saved for this crop.',
+        'shared' => 'A soil test report is available for your farm.',
+    ],
+
+    'not_available' => 'Not available',
+    'saved_on' => 'Saved on :date',
+    'read_only' => 'This crop is no longer active. You can view its soil test reports but cannot change them.',
+
+    'messages' => [
+        'retrieved' => 'Soil test retrieved successfully.',
+        'created' => 'Soil test report saved.',
+        'results_saved' => 'Test results saved.',
+        'files_added' => 'Report files added.',
+        'history_retrieved' => 'Soil test history retrieved successfully.',
+        'report_retrieved' => 'Soil test report retrieved successfully.',
+    ],
+
+    'conflicts' => [
+        'read_only' => 'This crop is no longer active, so its soil test reports cannot be changed.',
+        'stale_revision' => 'This report was changed. Reload to see the latest.',
+        'idempotency' => 'This request was already sent with different details. Reload and try again.',
+    ],
+
+    'validation' => [
+        'required' => 'Add a report file or at least one test result.',
+        'parameter_invalid' => 'Choose one of the listed soil test parameters.',
+        'value_required' => 'Enter the value written in the report.',
+        'value_invalid' => 'Enter a number such as 7.4 or < 0.1, or Trace or Not detected.',
+        'value_decimals' => 'Use at most :max digits after the decimal point.',
+        'value_range' => 'Enter a value from :min to :max.',
+        'value_max' => 'The value may not be longer than :max characters.',
+        'unit_invalid' => 'Choose one of the listed units.',
+        'basis_invalid' => 'Choose one of the listed reporting bases.',
+        'method_max' => 'The test method may not be longer than :max characters.',
+        'test_date' => 'Enter a test date that is not in the future.',
+        'sample_date' => 'The sample date must not be in the future or after the test date.',
+        'laboratory_max' => 'The laboratory name may not be longer than :max characters.',
+        'notes_max' => 'Notes may not be longer than :max characters.',
+        'files_required' => 'Choose at least one report file.',
+        'file_invalid' => 'Upload a JPG, PNG or WebP photo, or a PDF.',
+        'file_size' => 'Each file may not be larger than :max MB.',
+        'file_limit' => 'A report can have up to :max files.',
+        'shared_confirmation' => 'This report is also shown for other crops on your farm. Confirm the change to save it.',
+        'results_required' => 'Change at least one test result.',
+        'expected_updated_at' => 'Reload the report and try again.',
+        'filter' => 'Choose All, Farm or Crop reports.',
+        'idempotency_key' => 'Send an Idempotency-Key header containing a UUID.',
+    ],
+];

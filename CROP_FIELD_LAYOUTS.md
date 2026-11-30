@@ -312,3 +312,7 @@ passed
 Feature tests use the configured isolated SQLite in-memory database. They cover real bearer authentication, module authorization on every route, the response envelope, missing records, applicability, configuration types, persistence/resume, empty configurations, language changes, publication isolation, repeated saves, stale pending revisions, filters, pagination, search/fallback, query count, deletion cascades, and reference protection. The MariaDB checks verified migration application and actual schema constraints; they do not constitute a MySQL 8.4 runtime or concurrent-load test.
 
 No implementation approvals remain pending. The 12 undefined configuration types require their field contracts before they can become selectable. The complete application suite remains to be run with `php artisan test --compact`.
+
+## Farmer use
+
+Farmers choose and adjust these layouts in the Field Layout & Spacing smart action. Their plans are stored in `farm_crop_layouts` (migration `2026_11_29_102247_create_farm_crop_layouts_table.php`), which references `crop_field_layouts` with a restrictive foreign key, so a layout used by a plan cannot be deleted (409). See `SMART_ACTIONS.md`.

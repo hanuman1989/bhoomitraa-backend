@@ -110,6 +110,23 @@ test('metadata exposes supported and required template locales', function () {
     expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
 });
 
+test('every smart action has one unique sort order, and metadata and templates list actions in that order', function () {
+    $actions = config('crop_timeline.smart_actions');
+    expect(array_keys($actions))->toEqualCanonicalizing(config('crop_activity_templates.smart_actions'));
+    $orders = array_column($actions, 'sort_order');
+    expect($orders)->toHaveCount(count($actions))->each->toBeInt();
+    expect(array_unique($orders))->toHaveCount(count($orders));
+
+    $listed = $this->withToken(builderToken())->getJson('/api/admin/crop-activity-templates/timeline-builder/metadata')
+        ->assertOk()->json('data.smart_actions');
+    expect(array_slice($listed, 0, 4))->toBe(['crop_details', 'crop_planning', 'sowing_planting_method', 'field_layout_spacing']);
+    expect($listed)->toBe(collect($actions)->sortBy('sort_order')->keys()->all());
+
+    $this->withToken(builderToken())->postJson('/api/admin/crop-activity-templates', builderPayload(builderContext(), [
+        'smart_actions' => ['knowledge_reference', 'soil_test', 'crop_details'],
+    ]))->assertCreated()->assertJsonPath('data.smart_actions', ['crop_details', 'soil_test', 'knowledge_reference']);
+});
+
 test('creating a template keeps the existing contract and adds builder fields', function () {
     $context = builderContext();
 
@@ -444,8 +461,9 @@ test('final smart action keys are advertised and saved while legacy proposals ar
         ->assertOk()->json('data.smart_actions');
     expect($actions)->toHaveCount(39)->toContain(...$final)->not->toContain('choose_crop_variety_seed', 'planting_method');
 
+    // Responses list the saved keys in the configured sort order.
     $this->withToken($token)->patchJson($path, ['smart_actions' => ['crop_details', ...$final]])
-        ->assertOk()->assertJsonPath('data.smart_actions', ['crop_details', ...$final]);
+        ->assertOk()->assertJsonPath('data.smart_actions', ['crop_details', 'sowing_planting_method', 'field_layout_spacing', 'choose_seed']);
 
     $this->withToken($token)->postJson('/api/admin/crop-activity-templates/bulk', [
         'ids' => [$template->id], 'operation' => 'smart_actions', 'data' => ['smart_actions' => ['seed_record'], 'mode' => 'add'],

@@ -113,7 +113,7 @@ class CropActivityTemplateTimelineBuilderController extends Controller
                 'variety_scopes' => CropActivityTemplate::VARIETY_SCOPES,
                 'season_scopes' => CropActivityTemplate::SEASON_SCOPES,
                 'region_scopes' => CropActivityTemplate::REGION_SCOPES,
-                'smart_actions' => array_values(config('crop_activity_templates.smart_actions', [])),
+                'smart_actions' => CropActivityTemplate::sortSmartActions(config('crop_activity_templates.smart_actions', [])),
                 'bulk_operations' => array_keys(BulkCropActivityTemplateRequest::OPERATION_FIELDS),
                 'limits' => [
                     'max_offset_days' => CropActivityTemplate::MAX_OFFSET_DAYS,
