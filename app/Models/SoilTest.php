@@ -4,21 +4,33 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * One farmer-reported soil test sample: lab and sample details, report files and its results
+ * (`soil_test_results`). It belongs to the farm; `farm_crop_cycle_id` records the crop it was
+ * saved on and `area_snapshot` that crop's area. `area_scope` is where the sample came from
+ * (`farm`, `crop_area` or `unknown`). The review columns are reserved for a future admin review.
+ */
 class SoilTest extends Model
 {
-    public const MEASUREMENTS = ['soil_ph', 'electrical_conductivity', 'organic_carbon', 'nitrogen', 'phosphorus', 'potassium', 'sulphur', 'zinc', 'iron', 'copper', 'manganese', 'boron'];
+    protected $fillable = ['test_date', 'sample_collected_at', 'laboratory_name', 'report_number', 'notes'];
 
-    protected $fillable = ['test_date', 'sample_collected_at', 'laboratory_name', 'report_number', 'sample_depth_cm', ...self::MEASUREMENTS, 'measurement_units', 'notes'];
-
-    protected $hidden = ['report_file', 'verified_by'];
+    protected $hidden = ['report_files', 'verification_status', 'reviewed_by', 'reviewed_at', 'review_note'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
     protected function casts(): array
     {
-        return ['test_date' => 'immutable_date:Y-m-d', 'sample_collected_at' => 'immutable_date:Y-m-d',
-            'measurement_units' => 'array', ...array_fill_keys(self::MEASUREMENTS, 'decimal:4')];
+        return [
+            'test_date' => 'immutable_date:Y-m-d',
+            'sample_collected_at' => 'immutable_date:Y-m-d',
+            'area_snapshot' => 'array',
+            'report_files' => 'array',
+            'sample_depth_from_cm' => 'decimal:2',
+            'sample_depth_to_cm' => 'decimal:2',
+            'reviewed_at' => 'immutable_datetime',
+        ];
     }
 
     public function farm(): BelongsTo
@@ -29,5 +41,23 @@ class SoilTest extends Model
     public function farmCropCycle(): BelongsTo
     {
         return $this->belongsTo(FarmCropCycle::class);
+    }
+
+    public function results(): HasMany
+    {
+        return $this->hasMany(SoilTestResult::class);
+    }
+
+    /** @return list<array{id: string, storage_key: string, mime_type: ?string, size: ?int, name: string}> */
+    public function fileRefs(): array
+    {
+        return $this->report_files ?? [];
+    }
+
+    /** Whether any report still lists this stored file, so it must not be deleted. */
+    public static function referencesFile(string $storageKey): bool
+    {
+        return self::query()->whereNotNull('report_files')->lazyById()
+            ->contains(fn (self $test): bool => in_array($storageKey, array_column($test->fileRefs(), 'storage_key'), true));
     }
 }

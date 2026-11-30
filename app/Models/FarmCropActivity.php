@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A farmer's dated copy of one crop activity template. Status is stored; the time state
@@ -44,6 +46,42 @@ class FarmCropActivity extends Model
     public function notes(): HasMany
     {
         return $this->hasMany(FarmCropActivityNote::class);
+    }
+
+    public function smartActionUses(): HasMany
+    {
+        return $this->hasMany(FarmCropActivitySmartAction::class);
+    }
+
+    public function scopeOwnedBy(Builder $query, int $userId): void
+    {
+        $query->whereHas('cycle', fn (Builder $cycle): Builder => $cycle->ownedBy($userId));
+    }
+
+    /**
+     * The signed-in farmer's activity whose template offers the smart action, with its template and
+     * cycle. Another farmer's activity is 404; a template without the action is 422 on `action`.
+     */
+    public static function offering(int $userId, string $id, string $action, bool $lock = false): self
+    {
+        $record = self::query()->ownedBy($userId)->with(['template', 'cycle'])
+            ->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->findOrFail($id);
+        if (! in_array($action, $record->template->smart_actions ?? [], true)) {
+            throw ValidationException::withMessages(['action' => [__('crop_timeline.errors.smart_action_unavailable')]]);
+        }
+
+        return $record;
+    }
+
+    /**
+     * A smart action saved a record: a required action is marked used. Call inside the saving
+     * transaction; information-only actions are never recorded.
+     */
+    public function recordSmartActionUse(string $action): void
+    {
+        if (config("crop_timeline.smart_actions.$action.required") === true) {
+            $this->smartActionUses()->updateOrCreate(['action' => $action], ['used_at' => now()]);
+        }
     }
 
     /** Information activities have no status: they are never late and never counted as tasks. */

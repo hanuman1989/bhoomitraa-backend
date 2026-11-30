@@ -6,6 +6,7 @@ use App\Models\CropActivityTemplate;
 use App\Models\CropStage;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
+use App\Models\Season;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,7 +42,7 @@ class FarmCropTimelinePresenter
     {
         $cycle->load([
             'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations',
-            'activities.template.translations', 'activities.template.category.translations',
+            'activities.template.translations', 'activities.template.category.translations', 'activities.smartActionUses',
             'activities.notes' => fn (HasMany $notes): HasMany => $notes->orderByDesc('note_date')->orderByDesc('id'),
         ]);
 
@@ -98,6 +99,57 @@ class FarmCropTimelinePresenter
         }
 
         abort(404);
+    }
+
+    /**
+     * The Crop Details smart action for one activity: the crop, its dates, current stage and the
+     * timeline's progress. Built from the timeline itself, so stage and counts follow the same rules.
+     *
+     * @return array<string, mixed>
+     */
+    public function cropDetails(FarmCropCycle $cycle, FarmCropActivity $activity): array
+    {
+        $timeline = $this->timeline($cycle);
+        $crop = $timeline['crop'];
+        $stats = $timeline['stats'];
+        $sowingDay = $cycle->sowing_date === null ? null : $this->days($cycle->sowing_date, $this->today);
+        $harvestMin = $cycle->expected_harvest_date_min;
+        $harvestMax = $cycle->expected_harvest_date_max ?? $harvestMin;
+        $currentId = $timeline['current_stage_id'];
+        $section = $currentId === null ? null
+            : collect($timeline['sections'])->first(fn (array $section): bool => ($section['stage']['id'] ?? null) === $currentId);
+        $window = collect($cycle->planning_snapshot['timeline']['stages'] ?? [])->firstWhere('crop_stage_id', $currentId);
+        $title = collect($timeline['sections'])->pluck('activities')->flatten(1)->firstWhere('id', $activity->id)['title'] ?? null;
+        $description = $cycle->cropVariety?->translatedDescription();
+        $done = $stats['completed'];
+        $total = $stats['total_tasks'];
+
+        return [
+            'activity' => ['id' => $activity->id, 'title' => $title],
+            'crop' => ['name' => $crop['name'], 'other_name' => $crop['other_name'], 'image' => $crop['image']],
+            'cycle' => ['id' => $cycle->id, 'status' => $cycle->status, 'status_label' => __("crop_timeline.cycle_statuses.{$cycle->status}"),
+                'can_edit' => in_array($cycle->status, ['draft', 'active'], true)],
+            'variety' => $cycle->cropVariety === null ? null : ['name' => $crop['variety'], 'description' => $description,
+                'description_source_label' => $description === null ? null : __('crop_timeline.crop_details.variety_source')],
+            'season' => $cycle->season === null ? null : ['name' => $crop['season'], 'month_range_label' => $this->seasonMonthsLabel($cycle->season)],
+            'farm' => ['name' => $crop['farm'], 'area_label' => $crop['area_label'], 'location_label' => $crop['location']],
+            'dates' => [
+                'sowing' => $sowingDay === null ? null : ['date' => $cycle->sowing_date->toDateString(),
+                    'label' => $crop['sowing_date_label'], 'day_label' => $this->sowingDayLabel($sowingDay)],
+                'expected_harvest' => $harvestMin === null ? null : ['start' => $harvestMin->toDateString(), 'end' => $harvestMax->toDateString(),
+                    'label' => $crop['expected_harvest_label'], 'in_label' => $this->harvestInLabel($harvestMin, $harvestMax)],
+                'duration_label' => $this->durationLabel($cycle),
+            ],
+            'stage' => $section === null ? null : ['id' => $currentId, 'name' => $section['title'], 'other_name' => $section['other_title'],
+                'sequence_label' => $section['stage']['sequence_label'], 'day_range_label' => $this->stageDaysLabel($window)],
+            'phase_label' => $section === null ? $this->phaseLabel($sowingDay, $harvestMax) : null,
+            'progress' => [
+                'done' => $done, 'total' => $total, 'percent' => $total === 0 ? 0 : (int) round($done * 100 / $total),
+                'label' => trans_choice('crop_timeline.crop_details.progress', $total, ['done' => $done, 'total' => $total]),
+                'due_now' => $stats['due_now'], 'late' => $stats['late'],
+                'due_late_label' => $this->dueLateLabel($stats['due_now'], $stats['late']),
+            ],
+        ];
     }
 
     /** @return Collection<int, array{crop_stage_id: int, sequence: int, start_day: ?int, end_day: ?int, stage: ?CropStage}> */
@@ -206,15 +258,19 @@ class FarmCropTimelinePresenter
         $tracks = $activity->tracksStatus();
         $flags = collect(self::FLAGS)->mapWithKeys(fn (string $flag): array => [$flag => (bool) $template->{$flag}])->all();
         $records = ['notes' => $activity->notes->count(), 'expenses' => 0, 'labour' => 0, 'photos' => 0];
-        $smartActions = collect($template->smart_actions ?? [])
+        // Usage is recorded only when a required action saves its record (e.g. Soil Assessment finalize).
+        $uses = $activity->smartActionUses->keyBy('action');
+        $smartActions = collect(CropActivityTemplate::sortSmartActions($template->smart_actions ?? []))
             ->filter(fn (mixed $key): bool => is_string($key) && array_key_exists($key, config('crop_timeline.smart_actions')))
             ->values()->map(fn (string $key): array => [
                 'key' => $key, 'label' => __("crop_timeline.smart_actions.$key.label"),
                 'description' => __("crop_timeline.smart_actions.$key.description"),
                 'icon' => config("crop_timeline.smart_actions.$key.icon"), 'tone' => config("crop_timeline.smart_actions.$key.tone"),
-                // Smart action usage is not tracked yet; the shape is final.
-                'used_at_label' => null,
+                'used_at_label' => $uses->has($key) ? $this->date($this->local($uses[$key]->used_at), false) : null,
             ]);
+        // Only required (record-saving) actions count as remaining; information-only actions never do.
+        $remaining = $smartActions->filter(fn (array $action): bool => (bool) config("crop_timeline.smart_actions.{$action['key']}.required")
+            && $action['used_at_label'] === null)->count();
         $category = $template->category;
         $categoryIcon = $this->categoryIcon($template);
 
@@ -250,7 +306,7 @@ class FarmCropTimelinePresenter
             'notes' => $activity->notes->map(fn ($note): array => ['id' => $note->id, 'date' => $note->note_date->toDateString(),
                 'date_label' => $this->date($note->note_date, false), 'text' => $note->note])->values()->all(),
             'smart_actions' => $smartActions->all(),
-            'tools_remaining' => $smartActions->whereNull('used_at_label')->count(),
+            'tools_remaining' => $remaining,
         ];
     }
 
@@ -284,6 +340,104 @@ class FarmCropTimelinePresenter
                 },
             ],
         ];
+    }
+
+    /** "in about 143 days" before the expected harvest, then whether its window is open or over. */
+    private function harvestInLabel(?CarbonInterface $from, ?CarbonInterface $to): ?string
+    {
+        if ($from === null || $to === null) {
+            return null;
+        }
+        $until = $this->days($this->today, $from);
+        if ($until > 0) {
+            return trans_choice('crop_timeline.crop.harvest_in', $until);
+        }
+
+        return __($this->days($this->today, $to) >= 0 ? 'crop_timeline.crop.harvest_open' : 'crop_timeline.crop.harvest_passed');
+    }
+
+    /**
+     * The verified variety maturity days saved with the crop (the ones its stored harvest dates came
+     * from), e.g. "148–153 days". Null when the variety had no verified maturity.
+     */
+    private function durationLabel(FarmCropCycle $cycle): ?string
+    {
+        $maturity = $cycle->planning_snapshot['maturity'] ?? null;
+        $min = $maturity['maturity_days_min'] ?? $maturity['maturity_days_max'] ?? null;
+        $max = $maturity['maturity_days_max'] ?? $min;
+        if (($maturity['maturity_status'] ?? null) !== 'available' || $min === null) {
+            return null;
+        }
+
+        return (int) $min === (int) $max ? trans_choice('crop_timeline.crop.duration_single', (int) $min)
+            : __('crop_timeline.crop.duration_range', ['min' => (int) $min, 'max' => (int) $max]);
+    }
+
+    /** "Day 5 after sowing", "Sowing day" or "12 days to sowing". */
+    private function sowingDayLabel(int $sowingDay): string
+    {
+        return match (true) {
+            $sowingDay < 0 => trans_choice('crop_timeline.crop.days_until_sowing', -$sowingDay),
+            $sowingDay === 0 => __('crop_timeline.crop.sowing_day'),
+            default => __('crop_timeline.crop.day_after_sowing', ['day' => $sowingDay]),
+        };
+    }
+
+    /**
+     * A stage window in days after sowing, e.g. "0–7 days after sowing".
+     *
+     * @param  array<string, mixed>|null  $window
+     */
+    private function stageDaysLabel(?array $window): ?string
+    {
+        if (($window['start_day'] ?? null) === null || ($window['end_day'] ?? null) === null) {
+            return null;
+        }
+        [$from, $to] = [(int) $window['start_day'], (int) $window['end_day']];
+        if ($from === 0 && $to === 0) {
+            return __('crop_timeline.when.sowing_day');
+        }
+
+        return $from === $to ? trans_choice('crop_timeline.when.after_single', $from)
+            : __('crop_timeline.when.after_range', ['from' => $from, 'to' => $to]);
+    }
+
+    /** Shown in place of the current stage when no growth stage window holds today. */
+    private function phaseLabel(?int $sowingDay, ?CarbonInterface $harvestEnd): ?string
+    {
+        if ($sowingDay === null) {
+            return null;
+        }
+        if ($sowingDay < 0) {
+            return __('crop_timeline.crop_details.phases.before_sowing');
+        }
+        if ($harvestEnd !== null && $this->days($this->today, $harvestEnd) < 0) {
+            return __('crop_timeline.crop_details.phases.after_harvest');
+        }
+
+        return __('crop_timeline.crop_details.phases.between_stages');
+    }
+
+    private function dueLateLabel(int $due, int $late): ?string
+    {
+        return match (true) {
+            $due > 0 && $late > 0 => __('crop_timeline.crop_details.due_late', ['due' => $due, 'late' => $late]),
+            $due > 0 => __('crop_timeline.crop_details.due_only', ['due' => $due]),
+            $late > 0 => __('crop_timeline.crop_details.late_only', ['late' => $late]),
+            default => null,
+        };
+    }
+
+    /** e.g. "Oct – Mar" in the request locale, when the season has its months set. */
+    private function seasonMonthsLabel(?Season $season): ?string
+    {
+        if ($season?->start_month === null || $season->end_month === null) {
+            return null;
+        }
+        $month = fn (int $number): string => CarbonImmutable::create(2000, $number, 1, 0, 0, 0, 'UTC')->locale($this->locale)->translatedFormat('M');
+
+        return $season->start_month === $season->end_month ? $month($season->start_month)
+            : $month($season->start_month).' – '.$month($season->end_month);
     }
 
     /** @param  list<array<string, mixed>>  $sections @return array<string, int> */

@@ -2,6 +2,8 @@
 
 Always read and follow [AI_GUIDELINES.md](AI_GUIDELINES.md) before working on this project. It defines the API-only scope, admin controller and route structure, and application-wide JSON response contract. Its project-specific requirements take precedence over generic frontend guidance below.
 
+For crop timeline smart actions (configuration, `required` and `sort_order`, per-action endpoints, payloads, writes and tests), follow [SMART_ACTIONS.md](SMART_ACTIONS.md).
+
 ## Multilingual Data & Translation Guidelines
 
 These requirements govern future multilingual database and API work for Krishi AI / Bhoomitraa. Follow `AI_GUIDELINES.md` for API-only architecture, authentication, authorization, and response envelopes. This section does not authorize schema changes or converting existing resources automatically.

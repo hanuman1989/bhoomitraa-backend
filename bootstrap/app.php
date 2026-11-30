@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\SmartActionConflictException;
 use App\Http\Middleware\EnsureActiveAdmin;
 use App\Http\Middleware\EnsureActiveUser;
 use App\Http\Middleware\SetLocale;
@@ -74,6 +75,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 'pagination' => null,
                 'message' => $message,
             ];
+
+            if ($exception instanceof SmartActionConflictException) {
+                // A localized message and a reload hint, e.g. {"reload": ["stale_revision"]}.
+                $payload['message'] = $exception->getMessage();
+                $payload['errors'] = ['reload' => [$exception->reason]];
+            }
 
             if ($exception instanceof ValidationException) {
                 $payload['errors'] = $exception->errors();
