@@ -135,7 +135,7 @@ class SowingMethodManager
     private function cropErrors(SowingMethod $method, array $cropIds, bool $complete, bool $lock): array
     {
         if ($method->crop_scope === 'all') {
-            return $cropIds === [] ? [] : ['crop_ids' => ['All-crops methods must not contain selected crops.']];
+            return [];
         }
         if ($cropIds === []) {
             return $complete ? ['crop_ids' => ['Select at least one eligible crop for a specific-crops method.']] : [];

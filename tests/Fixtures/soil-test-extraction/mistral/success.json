@@ -1,0 +1,6 @@
+{
+  "pages": [{"index": 0, "markdown": "", "images": [], "dimensions": {"dpi": 200, "height": 2200, "width": 1700}}],
+  "model": "mistral-ocr-2512",
+  "document_annotation": "__DOCUMENT__",
+  "usage_info": {"pages_processed": 1, "doc_size_bytes": 182311}
+}

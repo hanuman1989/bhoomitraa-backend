@@ -6,6 +6,7 @@ use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
+use App\Services\SoilTest\Extraction\SoilTestExtractionService;
 use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Illuminate\Http\Request;
@@ -15,6 +16,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * The Soil Test dialog payload: the header context, permissions, the report shown now (or null)
  * with its banner, whether history exists, the parameter registry and the upload limits.
  * The frontend keeps no parameter or unit list of its own.
+ *
+ * `ocr` says whether uploaded reports are read automatically, and `resumable_report_id` is the
+ * report whose reading the dialog resumes when it opens (opening never starts one).
  *
  * @property FarmCropActivity $resource
  */
@@ -60,6 +64,28 @@ class SoilTestSmartActionResource extends JsonResource
                 'max_files' => (int) config('soil_test.files.max_files'),
                 'max_file_kb' => (int) config('soil_test.files.max_kb'),
             ],
+            'ocr' => $this->ocr(),
+            'resumable_report_id' => SoilTestExtractionService::resumableReportId($this->context),
+        ];
+    }
+
+    /**
+     * Automatic reading of uploaded reports: whether it is on, which uploads it reads, and the notice
+     * for the upload screen. The provider is never named.
+     *
+     * @return array{enabled: bool, max_pages: int, max_images: int, max_file_size_mb: int, supported_mime_types: list<string>, notice: ?string}
+     */
+    private function ocr(): array
+    {
+        $enabled = (bool) config('soil_test_extraction.enabled');
+
+        return [
+            'enabled' => $enabled,
+            'max_pages' => (int) config('soil_test_extraction.limits.max_pages'),
+            'max_images' => (int) config('soil_test_extraction.limits.max_images'),
+            'max_file_size_mb' => (int) config('soil_test_extraction.limits.max_file_size_mb'),
+            'supported_mime_types' => config('soil_test_extraction.supported_mime_types'),
+            'notice' => $enabled ? __('soil_test_extraction.notice') : null,
         ];
     }
 

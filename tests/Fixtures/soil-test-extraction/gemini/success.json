@@ -1,0 +1,5 @@
+{
+  "candidates": [{"content": {"role": "model", "parts": [{"text": "__DOCUMENT__"}]}, "finishReason": "STOP", "index": 0}],
+  "usageMetadata": {"promptTokenCount": 1830, "candidatesTokenCount": 412, "totalTokenCount": 2242},
+  "modelVersion": "gemini-3.1-flash-lite"
+}

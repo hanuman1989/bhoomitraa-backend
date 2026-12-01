@@ -23,6 +23,10 @@ class SowingMethodController extends Controller
 {
     public function __construct(private SowingMethodManager $manager) {}
 
+    /**
+     * A `crop_scope` of `all` applies no crop condition and lists every method; `specific` lists
+     * only methods restricted to selected crops, which `crop_id` narrows to that crop.
+     */
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate([
@@ -40,10 +44,13 @@ class SowingMethodController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
         $query = SowingMethod::query()->withLocalizedTitle()->with($this->relations(detail: false));
-        foreach (['is_active', 'establishment_type', 'crop_scope', 'machinery_requirement', 'labour_requirement', 'cost_level'] as $field) {
+        foreach (['is_active', 'establishment_type', 'machinery_requirement', 'labour_requirement', 'cost_level'] as $field) {
             if (array_key_exists($field, $filters)) {
                 $query->where('sowing_methods.'.$field, $filters[$field]);
             }
+        }
+        if (($filters['crop_scope'] ?? 'all') === 'specific') {
+            $query->where('sowing_methods.crop_scope', 'specific');
         }
         if (isset($filters['crop_id'])) {
             $query->applicableToCrop((int) $filters['crop_id']);

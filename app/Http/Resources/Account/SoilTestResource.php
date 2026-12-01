@@ -7,6 +7,7 @@ use App\Models\SoilTest;
 use App\Models\SoilTestResult;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
+use App\Services\SoilTest\Extraction\SoilTestExtractionService;
 use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Carbon\CarbonImmutable;
@@ -18,7 +19,8 @@ use Illuminate\Support\Collection;
  * One soil test report as a summary, for the report shown in the dialog and for history items:
  * where it came from, its dates, area, lab, files and primary results, seen from the current crop.
  * Labels are in the request language, with the other language beside the source and area.
- * The review columns are never shown to the farmer.
+ * `extraction` is the reading of its files; `confirmation_label` ("Checked by you") shows only while
+ * the farmer's confirmation of read values stands. The review columns are never shown to the farmer.
  *
  * @property SoilTest $resource
  */
@@ -73,6 +75,9 @@ class SoilTestResource extends JsonResource
             'results_count' => $results->count(),
             'primary_results' => $primary->map(fn (SoilTestResult $result): array => SoilTestParameters::present($result))->values()->all(),
             'has_more_results' => $results->count() > $primary->count(),
+            'extraction' => SoilTestExtractionService::summary($test, $this->context->canWrite()),
+            'confirmation_status' => SoilTestExtractionService::confirmationLabel($test) === null ? null : 'farmer_confirmed',
+            'confirmation_label' => SoilTestExtractionService::confirmationLabel($test),
         ];
     }
 

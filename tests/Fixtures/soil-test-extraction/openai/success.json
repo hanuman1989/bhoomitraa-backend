@@ -1,0 +1,8 @@
+{
+  "id": "resp_123",
+  "object": "response",
+  "status": "completed",
+  "model": "gpt-5.4-mini",
+  "output": [{"type": "message", "id": "msg_1", "status": "completed", "role": "assistant", "content": [{"type": "output_text", "text": "__DOCUMENT__", "annotations": []}]}],
+  "usage": {"input_tokens": 2104, "output_tokens": 398, "total_tokens": 2502}
+}
