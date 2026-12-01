@@ -160,17 +160,29 @@ test('clears crops and variety when switching to all crops and preserves unrelat
     $this->assertDatabaseCount('crop_field_layout_crops', 0);
 });
 
-test('requires restricted sowing methods to apply to every selected crop and rejects them for all-crop scope', function (string $scope, bool $includeOther) {
+test('requires restricted sowing methods to apply to every selected crop of a specific-crop layout', function () {
     $crop = Crop::factory()->published()->create();
     $other = Crop::factory()->published()->create();
     $method = SowingMethod::factory()->active()->create(['crop_scope' => 'specific']);
     $method->crops()->attach($crop);
 
     $this->withToken(fieldLayoutToken())->postJson('/api/admin/crop-field-layouts/step-1', fieldLayoutBasic([
-        'crop_scope' => $scope, 'crop_ids' => $includeOther ? [$crop->id, $other->id] : [$crop->id], 'sowing_method_id' => $method->id,
+        'crop_scope' => 'specific', 'crop_ids' => [$crop->id, $other->id], 'sowing_method_id' => $method->id,
     ]))->assertUnprocessable()->assertJsonValidationErrors('sowing_method_id');
     $this->assertDatabaseCount('crop_field_layouts', 0);
-})->with([['all', false], ['specific', true]]);
+});
+
+test('skips sowing method crop checks for an all-crop layout', function (string $methodScope) {
+    $method = SowingMethod::factory()->active()->create(['crop_scope' => $methodScope]);
+    if ($methodScope === 'specific') {
+        $method->crops()->attach(Crop::factory()->published()->create());
+    }
+
+    $response = $this->withToken(fieldLayoutToken())->postJson('/api/admin/crop-field-layouts/step-1', fieldLayoutBasic([
+        'crop_scope' => 'all', 'sowing_method_id' => $method->id,
+    ]))->assertCreated()->assertJsonPath('data.sowing_method.id', $method->id);
+    $this->assertDatabaseMissing('crop_field_layout_crops', ['crop_field_layout_id' => $response->json('data.id')]);
+})->with(['all', 'specific']);
 
 test('accepts a single eligible variety and compatible method with related display names', function () {
     $crop = Crop::factory()->published('Fixture crop')->create();

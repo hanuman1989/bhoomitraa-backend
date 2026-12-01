@@ -276,6 +276,12 @@ Route::prefix('account')->name('account.')->group(function (): void {
                 Route::patch('reports/{soilTest}/results', 'updateResults')->whereNumber('soilTest')->name('reports.results.update');
                 Route::post('reports/{soilTest}/files', 'storeFiles')->whereNumber('soilTest')->name('reports.files.store');
                 Route::get('reports/{soilTest}/files/{file}', 'showFile')->whereNumber('soilTest')->whereUuid('file')->name('reports.files.show');
+                Route::get('reports/{soilTest}/extraction', 'showExtraction')->whereNumber('soilTest')
+                    ->middleware('throttle:60,1')->name('reports.extraction.show');
+                Route::post('reports/{soilTest}/extraction', 'startExtraction')->whereNumber('soilTest')
+                    ->middleware('throttle:10,1')->name('reports.extraction.start');
+                Route::post('reports/{soilTest}/extraction/confirm', 'confirmExtraction')->whereNumber('soilTest')
+                    ->name('reports.extraction.confirm');
             });
         Route::get('area-units', [AccountUserController::class, 'areaUnits'])->name('area-units');
         Route::get('farms/summary', [AccountFarmController::class, 'summary'])->name('farms.summary');

@@ -240,8 +240,8 @@ class CropFieldLayoutManager
             $method = SowingMethod::query()->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->find($values['sowing_method_id']);
             if ($method === null || ! SowingMethod::query()->published()->whereKey($method->id)->exists()) {
                 $errors['sowing_method_id'] = ['Select an eligible active sowing method.'];
-            } elseif ($method->crop_scope !== 'all' && ($values['crop_scope'] === 'all' ||
-                $method->crops()->whereIn('crops.id', $ids)->count() !== count($ids))) {
+            } elseif ($values['crop_scope'] === 'specific' && $method->crop_scope === 'specific'
+                && $method->crops()->whereIn('crops.id', $ids)->count() !== count($ids)) {
                 $errors['sowing_method_id'] = ['The sowing method must apply to every selected crop.'];
             }
         }

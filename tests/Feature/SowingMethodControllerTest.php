@@ -265,6 +265,33 @@ test('filters crop applicability including all-crops methods and controlled char
     expect(SowingMethod::query()->applicableToCrop($crop->id)->pluck('id')->all())->toContain($all->id, $specific->id);
 });
 
+test('all crop scope filter applies no crop condition while specific lists only crop-restricted methods', function () {
+    $crop = Crop::factory()->published()->create();
+    $all = SowingMethod::factory()->create();
+    $specific = SowingMethod::factory()->create(['crop_scope' => 'specific']);
+    $specific->crops()->attach($crop);
+    $unassigned = SowingMethod::factory()->create(['crop_scope' => 'specific']);
+
+    $ids = $this->withToken(sowingAdminToken())->getJson('/api/admin/sowing-methods?crop_scope=all')
+        ->assertOk()->assertJsonPath('pagination.total', 3)->json('data.*.id');
+    expect($ids)->toEqualCanonicalizing([$all->id, $specific->id, $unassigned->id]);
+    $ids = $this->getJson('/api/admin/sowing-methods?crop_scope=specific')
+        ->assertOk()->assertJsonPath('pagination.total', 2)->json('data.*.id');
+    expect($ids)->toEqualCanonicalizing([$specific->id, $unassigned->id]);
+    $this->getJson('/api/admin/sowing-methods?crop_scope=specific&crop_id='.$crop->id)
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $specific->id);
+});
+
+test('all-crop methods ignore leftover crop rows when published and checked for readiness', function () {
+    $method = SowingMethod::factory()->active()->create();
+    $method->crops()->attach(Crop::factory()->create());
+    $crop = Crop::factory()->published()->create();
+
+    expect(SowingMethod::query()->published()->applicableToCrop($crop->id)->sole()->id)->toBe($method->id);
+    $this->withToken(sowingAdminToken())->getJson('/api/admin/sowing-methods/'.$method->id)
+        ->assertOk()->assertJsonPath('data.is_complete', true)->assertJsonMissingPath('data.readiness_errors.crop_ids');
+});
+
 test('returns 422 for unsafe sorting and invalid pagination filters', function (string $query) {
     $this->withToken(sowingAdminToken())->getJson('/api/admin/sowing-methods?'.$query)->assertUnprocessable();
 })->with(['sort_by=code%3Bdrop', 'sort_direction=sideways', 'page=0', 'per_page=101', 'per_page=-1', 'establishment_type=invalid', 'crop_id=999999']);

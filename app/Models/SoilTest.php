@@ -11,12 +11,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * (`soil_test_results`). It belongs to the farm; `farm_crop_cycle_id` records the crop it was
  * saved on and `area_snapshot` that crop's area. `area_scope` is where the sample came from
  * (`farm`, `crop_area` or `unknown`). The review columns are reserved for a future admin review.
+ * The `extraction_*` columns hold the automatic reading of its files (SoilTestExtractionService);
+ * a farmer's confirmation of the read values is `extraction_result.confirmation`, never a review.
  */
 class SoilTest extends Model
 {
     protected $fillable = ['test_date', 'sample_collected_at', 'laboratory_name', 'report_number', 'notes'];
 
-    protected $hidden = ['report_files', 'verification_status', 'reviewed_by', 'reviewed_at', 'review_note'];
+    protected $hidden = ['report_files', 'verification_status', 'reviewed_by', 'reviewed_at', 'review_note',
+        'extraction_result', 'extraction_model', 'extraction_error'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
@@ -30,6 +33,9 @@ class SoilTest extends Model
             'sample_depth_from_cm' => 'decimal:2',
             'sample_depth_to_cm' => 'decimal:2',
             'reviewed_at' => 'immutable_datetime',
+            'extraction_result' => 'array',
+            'extracted_at' => 'immutable_datetime',
+            'extraction_attempts' => 'integer',
         ];
     }
 

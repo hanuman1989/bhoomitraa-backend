@@ -113,7 +113,7 @@ class SowingMethod extends Model
             ->whereIn('sowing_methods.labour_requirement', self::LABOUR_REQUIREMENTS)
             ->whereIn('sowing_methods.cost_level', self::COST_LEVELS)
             ->where(fn (Builder $scope): Builder => $scope
-                ->where(fn (Builder $all): Builder => $all->where('crop_scope', 'all')->whereDoesntHave('crops'))
+                ->where('crop_scope', 'all')
                 ->orWhere(fn (Builder $specific): Builder => $specific->where('crop_scope', 'specific')->whereHas('crops')
                     ->whereDoesntHave('crops', fn (Builder $crop): Builder => $crop->whereNotIn('crops.id', Crop::query()->published()->select('crops.id')))));
         foreach (self::requiredLocales() as $locale) {
