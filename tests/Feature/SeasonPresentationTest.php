@@ -4,7 +4,6 @@ use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Requests\Admin\UpdateSeasonRequest;
 use App\Models\AdminUser;
 use App\Models\CropActivityTemplate;
-use App\Models\CropSeedRate;
 use App\Models\CropStageTimeline;
 use App\Models\CropYieldBenchmark;
 use App\Models\FertilizerRecommendation;
@@ -156,7 +155,6 @@ test('returns presentation metadata in every existing nested administrative seas
     seasonPresentationAdmin($this);
     $season = Season::factory()->withNames()->withPresentation()->create();
     $record = match ($module) {
-        'crop-seed-rates' => CropSeedRate::factory()->create(['season_id' => $season->id]),
         'crop-yield-benchmarks' => CropYieldBenchmark::factory()->create(['season_id' => $season->id]),
         'fertilizer-recommendations' => FertilizerRecommendation::factory()->withNutrients()->create(['season_id' => $season->id]),
         'crop-stage-timelines' => (function () use ($season): CropStageTimeline {
@@ -165,13 +163,19 @@ test('returns presentation metadata in every existing nested administrative seas
 
             return $timeline;
         })(),
-        'crop-activity-templates' => CropActivityTemplate::factory()->create(['season_id' => $season->id]),
+        'crop-activity-templates' => (function () use ($season): CropActivityTemplate {
+            $template = CropActivityTemplate::factory()->create(['season_scope' => 'specific']);
+            $template->seasons()->attach($season);
+
+            return $template;
+        })(),
     };
 
-    foreach (['/api/admin/'.$module => 'data.0.season', '/api/admin/'.$module.'/'.$record->id => 'data.season'] as $url => $path) {
+    $seasonPath = in_array($module, ['crop-stage-timelines', 'crop-activity-templates'], true) ? 'seasons.0' : 'season';
+    foreach (['/api/admin/'.$module => 'data.0.'.$seasonPath, '/api/admin/'.$module.'/'.$record->id => 'data.'.$seasonPath] as $url => $path) {
         $this->getJson($url)->assertOk()->assertJsonPath($path.'.start_month', 10)->assertJsonPath($path.'.end_month', 3)->assertJsonPath($path.'.icon', 'sprout');
     }
-})->with(['crop-seed-rates', 'crop-yield-benchmarks', 'fertilizer-recommendations', 'crop-stage-timelines', 'crop-activity-templates']);
+})->with(['crop-yield-benchmarks', 'fertilizer-recommendations', 'crop-stage-timelines', 'crop-activity-templates']);
 
 test('shows metadata on resumable crop resources and accepts farming dates outside the display period', function () {
     $context = cropManagerContext();

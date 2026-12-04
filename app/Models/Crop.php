@@ -70,11 +70,6 @@ class Crop extends Model
         return $this->belongsToMany(SowingMethod::class, 'sowing_method_crops');
     }
 
-    public function seedRates(): HasMany
-    {
-        return $this->hasMany(CropSeedRate::class);
-    }
-
     public function yieldBenchmarks(): HasMany
     {
         return $this->hasMany(CropYieldBenchmark::class);

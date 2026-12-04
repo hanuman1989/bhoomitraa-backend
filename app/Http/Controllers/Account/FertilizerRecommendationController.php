@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Account\RegionalRecordResource;
-use App\Models\CropSeedRate;
 use App\Models\FarmCropCycle;
 use App\Models\FertilizerRecommendation;
 use App\Models\Region;
@@ -28,7 +27,7 @@ class FertilizerRecommendationController extends Controller
             'crop_id' => ['required_without:crop_cycle_id', 'integer', 'min:1'],
             'crop_variety_id' => ['sometimes', 'nullable', 'integer', 'min:1'], 'season_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'recommendation_type' => ['sometimes', Rule::in(FertilizerRecommendation::RECOMMENDATION_TYPES)],
-            'irrigation_condition' => ['sometimes', Rule::in(CropSeedRate::IRRIGATION_CONDITIONS)],
+            'irrigation_condition' => ['sometimes', Rule::in(FertilizerRecommendation::IRRIGATION_CONDITIONS)],
             'soil_condition' => ['sometimes', Rule::in(FertilizerRecommendation::SOIL_CONDITIONS)],
             'application_method' => ['sometimes', Rule::in(FertilizerRecommendation::APPLICATION_METHODS)],
         ]);

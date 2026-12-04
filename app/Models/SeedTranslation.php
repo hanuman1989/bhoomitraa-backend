@@ -12,7 +12,7 @@ class SeedTranslation extends Model
     /** @use HasFactory<SeedTranslationFactory> */
     use HasFactory;
 
-    protected $fillable = ['locale', 'name', 'description', 'planting_instructions'];
+    protected $fillable = ['locale', 'name', 'description'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
 

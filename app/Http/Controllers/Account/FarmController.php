@@ -9,12 +9,14 @@ use App\Http\Requests\Account\UpdateFarmBoundaryRequest;
 use App\Http\Requests\Account\UpdateFarmDetailsRequest;
 use App\Http\Requests\Account\UpdateFarmRequest;
 use App\Http\Requests\Account\UpdateFarmStatusRequest;
+use App\Http\Resources\Account\FarmDetailResource;
 use App\Http\Resources\FarmResource;
 use App\Models\Farm;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -208,8 +210,12 @@ class FarmController extends Controller
     public function show(Request $request, string $farm): JsonResponse
     {
         $farm = $request->user('user')->farms()->forApi(true)->findOrFail($farm);
+        // The farm's active crops, for the Farm Details crop cards.
+        $farm->load(['cropCycles' => fn (HasMany $cycles): HasMany => $cycles->where('status', 'active')
+            ->with(['crop.translations', 'cropVariety.translations', 'season.translations'])]);
+        $preferredUnit = $request->user('user')->farmerProfile()->value('preferred_units');
 
-        return response()->json(['status' => true, 'data' => new FarmResource($farm), 'pagination' => null,
+        return response()->json(['status' => true, 'data' => new FarmDetailResource($farm, $preferredUnit), 'pagination' => null,
             'message' => 'Farm retrieved successfully.']);
     }
 

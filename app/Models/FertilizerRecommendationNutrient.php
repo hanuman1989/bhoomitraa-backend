@@ -27,7 +27,7 @@ class FertilizerRecommendationNutrient extends Model
     /** @return list<string> */
     public static function areaUnitCodes(): array
     {
-        return array_values(array_intersect(CropSeedRate::AREA_UNIT_CODES, ['ha']));
+        return ['ha'];
     }
 
     protected $fillable = ['nutrient_code', 'recommended_quantity', 'unit_code', 'area_unit_code'];

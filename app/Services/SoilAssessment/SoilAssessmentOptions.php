@@ -2,13 +2,15 @@
 
 namespace App\Services\SoilAssessment;
 
+use App\Http\Resources\SoilAssessmentTypeResource;
+use App\Models\SoilAssessmentType;
 use Closure;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\Rule;
 
 /**
- * The Soil Assessment option registry (config/soil_assessment.php + lang/{en,hi}/soil_assessment.php):
- * step order, fields, selection modes, codes, labels and image keys. Also converts Soil Problems
- * between the codes the UI sends and what is stored.
+ * Fixed question semantics with a request-local database catalog for codes, labels and images.
+ * Legacy response codes are derived from normalized results for existing clients.
  */
 final class SoilAssessmentOptions
 {
@@ -28,7 +30,7 @@ final class SoilAssessmentOptions
     /** @return list<string> the six answer fields in step order */
     public static function fields(): array
     {
-        return array_keys(config('soil_assessment.questions'));
+        return SoilAssessmentType::CATEGORIES;
     }
 
     public static function fieldForStep(int $step): ?string
@@ -43,7 +45,7 @@ final class SoilAssessmentOptions
 
     public static function isMultiple(string $field): bool
     {
-        return config("soil_assessment.questions.$field.mode") === 'multiple';
+        return $field === 'soil_problems';
     }
 
     public static function needsConfirmation(string $field): bool
@@ -54,7 +56,20 @@ final class SoilAssessmentOptions
     /** @return list<string> */
     public static function codes(string $field): array
     {
-        return config("soil_assessment.questions.$field.options", []);
+        return self::catalog()->where('assessment_type', $field)->where('status', true)->pluck('slug')->all();
+    }
+
+    /** One bilingual catalog query per HTTP request, including inactive options needed by history. */
+    public static function catalog(): Collection
+    {
+        $request = request();
+        $catalog = $request->attributes->get('soil_assessment.catalog');
+        if (! $catalog instanceof Collection) {
+            $catalog = SoilAssessmentType::query()->with('translations')->ordered()->get();
+            $request->attributes->set('soil_assessment.catalog', $catalog);
+        }
+
+        return $catalog;
     }
 
     /**
@@ -71,7 +86,7 @@ final class SoilAssessmentOptions
         return array_map(fn (string $field): array => [
             'step' => self::stepFor($field),
             'field' => $field,
-            'mode' => config("soil_assessment.questions.$field.mode"),
+            'mode' => self::isMultiple($field) ? 'multiple' : 'single',
             'title' => __("soil_assessment.steps.$field"),
             'other_title' => __("soil_assessment.steps.$field", [], $other),
             'question' => __("soil_assessment.questions.$field"),
@@ -79,10 +94,13 @@ final class SoilAssessmentOptions
             'confirmation' => self::needsConfirmation($field) ? __("soil_assessment.confirmations.$field") : null,
             'other_confirmation' => self::needsConfirmation($field) ? __("soil_assessment.confirmations.$field", [], $other) : null,
             'exclusive_codes' => self::isMultiple($field) ? self::EXCLUSIVE : [],
-            'options' => array_map(fn (string $code): array => [
-                'code' => $code, 'label' => __("soil_assessment.options.$field.$code"),
-                'other_label' => __("soil_assessment.options.$field.$code", [], $other), 'image' => "{$field}_{$code}",
-            ], self::codes($field)),
+            'options' => self::catalog()->where('assessment_type', $field)->where('status', true)->values()
+                ->map(fn (SoilAssessmentType $option): array => [
+                    ...(new SoilAssessmentTypeResource($option))->resolve(request()),
+                    'code' => $option->slug, 'label' => $option->translation()?->title,
+                    'other_label' => $option->translation($other)?->title,
+                    'image' => $field.'_'.$option->slug,
+                ])->all(),
         ], self::fields());
     }
 
@@ -92,24 +110,6 @@ final class SoilAssessmentOptions
         $locale = app()->getLocale();
 
         return collect(array_keys(config('languages.supported')))->first(fn (string $code): bool => $code !== $locale) ?? $locale;
-    }
-
-    /**
-     * UI codes to the stored value. Soil Problems keeps option order, so equal answers compare equal.
-     *
-     * @param  string|list<string>|null  $answer
-     * @return string|list<string>|null
-     */
-    public static function toStored(string $field, string|array|null $answer): string|array|null
-    {
-        if ($answer === null || ! self::isMultiple($field)) {
-            return $answer;
-        }
-        if ($answer === [self::NO_PROBLEM]) {
-            return [];
-        }
-
-        return array_values(array_intersect(self::codes($field), $answer));
     }
 
     /**
@@ -130,7 +130,7 @@ final class SoilAssessmentOptions
      * One answer for display: the UI value and its label in the request and the other language
      * ("Not answered" when there is none).
      *
-     * @return array{value: string|list<string>|null, label: string, other_label: string}
+     * @return array{value: string|list<string>|null, label: string, other_label: string, selected_option_ids: list<int>, other_type: ?string, options: array}
      */
     public static function answer(string $field, mixed $stored): array
     {
@@ -141,14 +141,20 @@ final class SoilAssessmentOptions
             default => self::label($field, $value, $locale),
         };
 
-        return ['value' => $value, 'label' => $label(null), 'other_label' => $label(self::otherLocale())];
+        $codes = $value === null ? [] : (is_array($value) ? $value : [$value]);
+        $options = self::catalog()->where('assessment_type', $field)->whereIn('slug', $codes)->values();
+
+        return ['value' => $value, 'label' => $label(null), 'other_label' => $label(self::otherLocale()),
+            'selected_option_ids' => $options->whereNotIn('slug', SoilAssessmentType::SPECIAL)->pluck('id')->all(),
+            'other_type' => $options->whereIn('slug', SoilAssessmentType::SPECIAL)->first()?->slug,
+            'options' => SoilAssessmentTypeResource::collection($options)->resolve(request())];
     }
 
     /**
      * All six answers for display, keyed by field in step order.
      *
      * @param  array<string, mixed>  $stored
-     * @return array<string, array{value: string|list<string>|null, label: string, other_label: string}>
+     * @return array<string, array<string, mixed>>
      */
     public static function answers(array $stored): array
     {
@@ -175,7 +181,7 @@ final class SoilAssessmentOptions
         return ['array', 'list', 'min:1', function (string $attribute, mixed $value, Closure $fail) use ($field): void {
             $exclusive = is_array($value) && count($value) > 1 ? array_values(array_intersect(self::EXCLUSIVE, $value)) : [];
             if ($exclusive !== []) {
-                $fail(__('soil_assessment.validation.problems_exclusive', ['option' => __("soil_assessment.options.$field.{$exclusive[0]}")]));
+                $fail(__('soil_assessment.validation.problems_exclusive', ['option' => self::label($field, $exclusive[0])]));
             }
         }];
     }
@@ -204,6 +210,7 @@ final class SoilAssessmentOptions
 
     private static function label(string $field, string $code, ?string $locale = null): string
     {
-        return __("soil_assessment.options.$field.$code", [], $locale);
+        return self::catalog()->first(fn (SoilAssessmentType $option): bool => $option->assessment_type === $field && $option->slug === $code)
+            ?->translation($locale)?->title ?? $code;
     }
 }

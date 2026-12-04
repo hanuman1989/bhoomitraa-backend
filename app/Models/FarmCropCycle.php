@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -34,7 +35,7 @@ class FarmCropCycle extends Model
      * Seed and sowing-method values captured by the former six-step wizard. They are no longer
      * written by the crop wizard but stay fillable so pending edits and history round-trip intact.
      */
-    public const LEGACY_FIELDS = ['sowing_method', 'seed_id', 'seed_lot_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes'];
+    public const LEGACY_FIELDS = ['sowing_method', 'seed_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes'];
 
     public const BOUNDARY_FIELDS = ['boundary_source', 'cultivated_area', 'area_unit', 'latitude', 'longitude', 'gps_accuracy_m'];
 
@@ -47,7 +48,7 @@ class FarmCropCycle extends Model
     protected function casts(): array
     {
         return ['farm_id' => 'integer', 'crop_id' => 'integer', 'crop_variety_id' => 'integer', 'season_id' => 'integer',
-            'seed_id' => 'integer', 'seed_lot_id' => 'integer', 'revision' => 'integer', 'completed_step' => 'integer',
+            'seed_id' => 'integer', 'revision' => 'integer', 'completed_step' => 'integer',
             'seed_quantity' => 'decimal:4', 'cultivated_area' => 'decimal:8', 'latitude' => 'decimal:7', 'longitude' => 'decimal:7',
             'gps_accuracy_m' => 'decimal:2', 'wizard_progress' => 'array', 'planning_snapshot' => 'array', 'boundary_geojson' => 'array',
             'sowing_date' => 'immutable_date:Y-m-d', 'expected_harvest_date' => 'immutable_date:Y-m-d',
@@ -89,11 +90,6 @@ class FarmCropCycle extends Model
     public function sowingMethod(): BelongsTo
     {
         return $this->belongsTo(SowingMethod::class, 'sowing_method', 'code');
-    }
-
-    public function seedLot(): BelongsTo
-    {
-        return $this->belongsTo(SeedLot::class);
     }
 
     public function soilAssessments(): HasMany
@@ -250,7 +246,7 @@ class FarmCropCycle extends Model
     {
         return ['crop_id' => $this->crop_id, 'crop_variety_id' => $this->crop_variety_id, 'season_id' => $this->season_id,
             'sowing_method' => $this->sowing_method,
-            'irrigation_condition' => in_array($this->farm->land_type, CropSeedRate::IRRIGATION_CONDITIONS, true) ? $this->farm->land_type : null,
+            'irrigation_condition' => in_array($this->farm->land_type, FertilizerRecommendation::IRRIGATION_CONDITIONS, true) ? $this->farm->land_type : null,
             'soil_condition' => match ($this->farm->soil_type) {
                 'sandy', 'loamy' => $this->farm->soil_type, 'clay' => 'clayey', default => null
             }];
@@ -268,7 +264,7 @@ class FarmCropCycle extends Model
         }
         $copy = clone $this;
         $data = $this->editDraft->draft_data;
-        $copy->fill($data['attributes']);
+        $copy->fill(Arr::only($data['attributes'], $copy->getFillable()));
         $copy->forceFill(['planning_snapshot' => $data['planning_snapshot'], 'wizard_progress' => $this->editDraft->wizard_progress,
             'revision' => $this->editDraft->revision, 'boundary_geojson' => $data['boundary'], 'completed_step' => $data['completed_step']]);
         $copy->unsetRelation('farm');
@@ -291,7 +287,7 @@ class FarmCropCycle extends Model
         }
 
         return ['farm' => $farm, 'cycle' => $cycle, 'region_context' => $context, 'conditions' => $cycle?->recommendationConditions() ?? [
-            'irrigation_condition' => in_array($farm->land_type, CropSeedRate::IRRIGATION_CONDITIONS, true) ? $farm->land_type : null,
+            'irrigation_condition' => in_array($farm->land_type, FertilizerRecommendation::IRRIGATION_CONDITIONS, true) ? $farm->land_type : null,
             'soil_condition' => match ($farm->soil_type) {
                 'sandy', 'loamy' => $farm->soil_type, 'clay' => 'clayey', default => null
             },

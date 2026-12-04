@@ -2,7 +2,6 @@
 
 use App\Models\AdminUser;
 use App\Models\Crop;
-use App\Models\CropSeedRate;
 use App\Models\CropVariety;
 use App\Models\Fertilizer;
 use App\Models\FertilizerNutrient;
@@ -170,7 +169,7 @@ test('options expose the shared vocabulary and every advertised option is accept
     $response = $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()->assertJsonPath('pagination', null);
     $options = $response->json('data');
     expect(array_column($options['recommendation_types'], 'value'))->toBe(['general']);
-    expect(array_column($options['irrigation_conditions'], 'value'))->toBe(CropSeedRate::IRRIGATION_CONDITIONS);
+    expect(array_column($options['irrigation_conditions'], 'value'))->toBe(FertilizerRecommendation::IRRIGATION_CONDITIONS);
     expect(array_column($options['application_methods'], 'value'))->toBe(Fertilizer::APPLICATION_METHODS);
     expect(array_column($options['nutrient_codes'], 'value'))->toBe(FertilizerNutrient::CODES);
     expect(array_column($options['unit_codes'], 'value'))->toBe(['kg']);

@@ -9,8 +9,7 @@ class UpdateSeedStatusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return ($this->user()?->can('manage-seeds') ?? false)
-            && (! $this->boolean('is_active') || $this->user()->can('review-knowledge-sources'));
+        return $this->user()?->can('manage-seeds') ?? false;
     }
 
     public function rules(): array

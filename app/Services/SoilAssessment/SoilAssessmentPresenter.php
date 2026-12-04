@@ -2,9 +2,7 @@
 
 namespace App\Services\SoilAssessment;
 
-use App\Models\Crop;
-use App\Models\FarmSoilAssessment;
-use App\Models\FarmSoilAssessmentDraft;
+use App\Models\FarmerSoilAssessment;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
@@ -12,9 +10,6 @@ use Illuminate\Support\Arr;
 /** Display-ready Soil Assessment payloads in the request locale. The frontend renders them without reformatting. */
 class SoilAssessmentPresenter
 {
-    /** @var array<int, ?string> */
-    private array $cropNames = [];
-
     public function __construct(private SoilAssessmentService $assessments, private SoilAssessmentDraftService $drafts,
         private SoilAssessmentContextResolver $contexts) {}
 
@@ -51,7 +46,7 @@ class SoilAssessmentPresenter
             'draft' => $draft === null ? null : $this->draft($context, $draft),
             'saved' => $saved === null ? null : $this->assessment($context, $saved),
             // A draft keeps the reference it started with; otherwise the latest applicable assessment.
-            'previous' => $draft !== null ? $this->fixedReference($context, $draft) : $this->reference($context, $this->assessments->previous($context)),
+            'previous' => $this->previousReference($context, $draft),
             'history' => ['available' => $historyCount > 0, 'count' => $historyCount],
             'photo_rules' => [
                 'max_files' => (int) config('soil_assessment.photos.max_files'),
@@ -63,45 +58,65 @@ class SoilAssessmentPresenter
     }
 
     /** @return array<string, mixed> */
-    public function draft(SoilAssessmentContext $context, FarmSoilAssessmentDraft $draft): array
+    public function draft(SoilAssessmentContext $context, FarmerSoilAssessment $draft): array
     {
-        $payload = $draft->payload;
+        $answers = $draft->answers();
         $changed = $draft->isOpen() && ! $this->contexts->matches($context, $draft);
-        $settled = SoilAssessmentDraftService::allSettled($payload);
+        $settled = $draft->completed_step === 6;
+        $resume = min(7, $draft->completed_step + 1);
 
         return [
             'id' => $draft->id,
-            'state' => $draft->state,
-            'revision' => $draft->revision,
-            'current_step' => $draft->current_step,
-            'step_label' => __('soil_assessment.step_progress', ['step' => $draft->current_step, 'total' => SoilAssessmentOptions::REVIEW_STEP]),
+            ...$this->header($draft),
+            'state' => $draft->isOpen() ? 'in_progress' : 'finalized',
+            'revision' => $draft->version(),
+            'expected_updated_at' => $draft->updated_at->toISOString(),
+            'current_step' => $resume,
+            'step_label' => __('soil_assessment.step_progress', ['step' => $resume, 'total' => SoilAssessmentOptions::REVIEW_STEP]),
             'started_on_label' => __('soil_assessment.dates.started_on', ['date' => $this->date($draft->created_at)]),
             'context_changed' => $changed,
             'context_changed_message' => $changed ? __('soil_assessment.context_changed') : null,
-            'steps' => array_map(function (string $field) use ($payload): array {
-                $step = $payload['steps'][$field];
+            'steps' => array_map(function (string $field) use ($answers, $draft): array {
+                $state = $answers[$field] !== null ? 'answered'
+                    : (SoilAssessmentOptions::stepFor($field) <= $draft->completed_step ? 'skipped' : 'not_visited');
 
                 return [
                     'step' => SoilAssessmentOptions::stepFor($field), 'field' => $field, 'title' => __("soil_assessment.steps.$field"),
-                    'state' => $step['state'], 'state_label' => __("soil_assessment.step_states.{$step['state']}"),
-                    'answer' => $step['state'] === 'answered' ? SoilAssessmentOptions::answer($field, $payload['answers'][$field]) : null,
-                    'reused_previous' => $step['reused_previous'], 'condition_confirmed' => $step['condition_confirmed'],
+                    'state' => $state, 'state_label' => __("soil_assessment.step_states.$state"),
+                    'answer' => $state === 'answered' ? SoilAssessmentOptions::answer($field, $answers[$field]) : null,
+                    'reused_previous' => false, 'condition_confirmed' => null,
                 ];
             }, SoilAssessmentOptions::fields()),
-            'selection' => $payload['selection'],
-            'notes' => $payload['notes'],
+            'selection' => null,
+            'notes' => $draft->notes,
             'photos' => $this->photos($draft->photoRefs()),
             'can_review' => $settled,
-            'can_finalize' => $context->canWrite() && $draft->isOpen() && ! $changed && $settled && ! SoilAssessmentDraftService::isEmpty($payload),
+            'can_finalize' => $context->canWrite() && $draft->isOpen() && ! $changed && $settled
+                && ($draft->results->isNotEmpty() || filled($draft->notes) || $draft->photoRefs() !== []),
+        ];
+    }
+
+    private function header(FarmerSoilAssessment $assessment): array
+    {
+        return [
+            'user_id' => $assessment->user_id, 'farm_id' => $assessment->farm_id,
+            'crop_id' => $assessment->crop_id, 'farm_crop_cycle_id' => $assessment->farm_crop_cycle_id,
+            'setup_status' => $assessment->setup_status, 'completed_step' => $assessment->completed_step,
+            'source' => $assessment->source, 'area_scope' => $assessment->area_scope, 'area_snapshot' => $assessment->area_snapshot,
+            'updated_at' => $assessment->updated_at->toISOString(),
+            'results' => $assessment->results->map(fn ($row): array => [
+                'id' => $row->id, 'assessment_type' => $row->assessment_type,
+                'soil_assessment_type_id' => $row->soil_assessment_type_id, 'other_type' => $row->other_type,
+            ])->all(),
         ];
     }
 
     /**
-     * One finalized assessment: all six answers through its originally linked profile.
+     * One finalized assessment: all six answers from its normalized results.
      *
      * @return array<string, mixed>
      */
-    public function assessment(SoilAssessmentContext $context, FarmSoilAssessment $assessment): array
+    public function assessment(SoilAssessmentContext $context, FarmerSoilAssessment $assessment): array
     {
         return [
             ...$this->summary($context, $assessment),
@@ -116,7 +131,7 @@ class SoilAssessmentPresenter
      *
      * @return array<string, mixed>
      */
-    public function historyItem(SoilAssessmentContext $context, FarmSoilAssessment $assessment, ?string $question): array
+    public function historyItem(SoilAssessmentContext $context, FarmerSoilAssessment $assessment, ?string $question): array
     {
         if ($question === null) {
             return $this->assessment($context, $assessment);
@@ -128,13 +143,14 @@ class SoilAssessmentPresenter
     }
 
     /** @return array<string, mixed> */
-    private function summary(SoilAssessmentContext $context, FarmSoilAssessment $assessment): array
+    private function summary(SoilAssessmentContext $context, FarmerSoilAssessment $assessment): array
     {
         $applicability = $context->applicability($assessment->area_scope, $assessment->area_snapshot);
 
         return [
             'id' => $assessment->id,
-            'profile_id' => $assessment->farm_soil_profile_id,
+            ...$this->header($assessment),
+            'profile_id' => null,
             'assessed_at' => $assessment->assessed_at->toIso8601String(),
             'assessed_on_label' => __('soil_assessment.dates.assessed_on', ['date' => $this->date($assessment->assessed_at)]),
             'origin' => $context->origin($assessment),
@@ -154,7 +170,7 @@ class SoilAssessmentPresenter
      * @param  array<string, mixed>|null  $answers  the draft's fixed snapshot; the assessment's own answers when null
      * @return array<string, mixed>|null
      */
-    private function reference(SoilAssessmentContext $context, ?FarmSoilAssessment $assessment, ?array $answers = null): ?array
+    private function reference(SoilAssessmentContext $context, ?FarmerSoilAssessment $assessment, ?array $answers = null): ?array
     {
         if ($assessment === null) {
             return null;
@@ -163,20 +179,34 @@ class SoilAssessmentPresenter
         return [
             ...Arr::only($this->summary($context, $assessment), ['assessed_at', 'assessed_on_label', 'origin', 'source_label', 'area_scope', 'area_label']),
             'assessment_id' => $assessment->id,
-            'profile_id' => $assessment->farm_soil_profile_id,
+            'profile_id' => null,
             'answers' => SoilAssessmentOptions::answers($answers ?? $assessment->answers()),
         ];
     }
 
     /** @return array<string, mixed>|null */
-    private function fixedReference(SoilAssessmentContext $context, FarmSoilAssessmentDraft $draft): ?array
+    private function previousReference(SoilAssessmentContext $context, ?FarmerSoilAssessment $draft): ?array
     {
-        $fixed = $draft->payload['previous'] ?? null;
-        if ($fixed === null) {
+        $previous = $this->assessments->previousAnswers($context, $draft);
+        if ($previous === []) {
             return null;
         }
 
-        return $this->reference($context, $this->assessments->find($context, $fixed['assessment_id']), $fixed['answers']);
+        $answers = array_fill_keys(SoilAssessmentOptions::fields(), null);
+        foreach ($previous as $field => $entry) {
+            $answers[$field] = $entry['answer'];
+        }
+        $reference = $this->reference($context, reset($previous)['assessment'], $answers);
+        foreach ($previous as $field => $entry) {
+            $source = $entry['assessment'];
+            $reference['answers'][$field]['source'] = [
+                'assessment_id' => $source->id, 'assessed_at' => $source->assessed_at->toISOString(),
+                'source' => $source->source, 'area_scope' => $source->area_scope,
+                'farm_id' => $source->farm_id, 'crop_id' => $source->crop_id, 'farm_crop_cycle_id' => $source->farm_crop_cycle_id,
+            ];
+        }
+
+        return $reference;
     }
 
     /**
@@ -205,30 +235,17 @@ class SoilAssessmentPresenter
         ];
     }
 
-    private function sourceLabel(FarmSoilAssessment $assessment): string
+    private function sourceLabel(FarmerSoilAssessment $assessment): string
     {
         if ($assessment->area_scope === 'farm') {
             return __('soil_assessment.sources.farm');
         }
-        $crop = $assessment->cycle?->crop?->translatedName() ?? $this->cropName($assessment->area_snapshot['crop_id'] ?? null);
+        $crop = $assessment->historicalCrop?->translatedName();
 
         return $crop === null ? __('soil_assessment.sources.crop_removed') : __('soil_assessment.sources.crop', ['crop' => $crop]);
     }
 
-    /** The historical crop's name from the snapshot once its crop cycle was deleted (SRS §6.1). */
-    private function cropName(?int $cropId): ?string
-    {
-        if ($cropId === null) {
-            return null;
-        }
-        if (! array_key_exists($cropId, $this->cropNames)) {
-            $this->cropNames[$cropId] = Crop::query()->with('translations')->find($cropId)?->translatedName();
-        }
-
-        return $this->cropNames[$cropId];
-    }
-
-    private function areaLabel(SoilAssessmentContext $context, FarmSoilAssessment $assessment): string
+    private function areaLabel(SoilAssessmentContext $context, FarmerSoilAssessment $assessment): string
     {
         return __(match (true) {
             $assessment->area_scope === 'farm' => 'soil_assessment.areas.farm',

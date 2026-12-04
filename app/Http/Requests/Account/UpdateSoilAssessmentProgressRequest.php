@@ -8,8 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 /**
- * A Soil Assessment checkpoint: the current step, an unsaved in-progress choice for that step and
- * the review notes. Nothing is marked answered.
+ * Persists review notes. Navigation and an unsaved choice are echoed for the current client only;
+ * resume is derived from completed_step. Nothing is marked answered.
  */
 class UpdateSoilAssessmentProgressRequest extends FormRequest
 {
@@ -33,7 +33,8 @@ class UpdateSoilAssessmentProgressRequest extends FormRequest
         $field = SoilAssessmentOptions::fieldForStep((int) $this->input('current_step'));
 
         return [
-            'revision' => ['required', 'integer', 'min:1'],
+            'revision' => ['required_without:expected_updated_at', 'integer', 'min:1'],
+            'expected_updated_at' => ['required_without:revision', 'string', 'date_format:Y-m-d\\TH:i:s.u\\Z'],
             'current_step' => ['required', 'integer', 'between:1,'.SoilAssessmentOptions::REVIEW_STEP],
             // An in-progress choice belongs to a question step; Review & Save has none.
             'selection' => $field === null ? ['prohibited'] : ['sometimes', 'nullable', ...SoilAssessmentOptions::answerRules($field)],

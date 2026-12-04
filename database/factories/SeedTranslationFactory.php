@@ -19,7 +19,7 @@ class SeedTranslationFactory extends Factory
     public function definition(): array
     {
         return [
-            'seed_id' => Seed::factory(), 'locale' => 'en', 'name' => fake()->words(3, true), 'description' => null, 'planting_instructions' => null,
+            'seed_id' => Seed::factory(), 'locale' => 'en', 'name' => fake()->words(3, true), 'description' => null,
         ];
     }
 }

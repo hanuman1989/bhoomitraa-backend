@@ -19,7 +19,8 @@ class StoreSoilAssessmentPhotoRequest extends FormRequest
         $extensions = implode(',', config('soil_assessment.photos.extensions'));
 
         return [
-            'revision' => ['required', 'integer', 'min:1'],
+            'revision' => ['required_without:expected_updated_at', 'integer', 'min:1'],
+            'expected_updated_at' => ['required_without:revision', 'string', 'date_format:Y-m-d\\TH:i:s.u\\Z'],
             'photo' => ['required', 'file', 'image', 'mimes:'.$extensions, 'extensions:'.$extensions, 'max:'.config('soil_assessment.photos.max_kb')],
         ];
     }

@@ -412,8 +412,11 @@ test('deleting a draft crop keeps its farm\'s soil test reports', function () {
 
 test('legacy soil_tests rows move to the new schema with their values, units, files and review data', function () {
     $context = cropManagerContext();
-    // Back to the legacy table: before this upgrade and the later extraction columns.
-    $this->artisan('migrate:rollback', ['--step' => 2])->assertSuccessful();
+    /** Target the soil migrations explicitly; later unrelated migrations must not change this fixture. */
+    $soilUpgrade = require database_path('migrations/2026_11_29_160000_upgrade_soil_tests_for_soil_test_smart_action.php');
+    $extractionUpgrade = require database_path('migrations/2026_11_30_120000_add_extraction_to_soil_tests.php');
+    $extractionUpgrade->down();
+    $soilUpgrade->down();
     Storage::disk('private')->put('soil-reports/legacy.pdf', '%PDF-1.4 legacy');
     $id = DB::table('soil_tests')->insertGetId(['farm_id' => $context['farm']->id, 'test_date' => '2026-10-01', 'laboratory_name' => 'Old Lab',
         'sample_depth_cm' => '15.00', 'soil_ph' => '7.4000', 'nitrogen' => '210.0000', 'phosphorus' => '18.5000', 'zinc' => '0.6000',
@@ -421,7 +424,8 @@ test('legacy soil_tests rows move to the new schema with their values, units, fi
         'report_file' => 'soil-reports/legacy.pdf', 'verification_status' => 'pending',
         'created_at' => '2026-10-02 10:00:00.000000', 'updated_at' => '2026-10-02 10:00:00.000000']);
 
-    $this->artisan('migrate')->assertSuccessful();
+    $soilUpgrade->up();
+    $extractionUpgrade->up();
 
     $test = SoilTest::query()->findOrFail($id);
     expect($test->only(['area_scope', 'laboratory_name', 'sample_depth_to_cm']))->toBe(['area_scope' => 'unknown', 'laboratory_name' => 'Old Lab', 'sample_depth_to_cm' => '15.00']);

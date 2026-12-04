@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class FieldLayoutOptionResource extends JsonResource
 {
-    public function __construct(CropFieldLayout $layout, private bool $available = true)
+    public function __construct(CropFieldLayout $layout, private bool $available = true, private ?string $establishmentType = null)
     {
         parent::__construct($layout);
     }
@@ -42,9 +42,9 @@ class FieldLayoutOptionResource extends JsonResource
             'is_available' => $this->available,
             'unavailable_label' => $this->available ? null : __('field_layout.no_longer_available'),
             'configuration' => (object) $configuration,
-            'fields' => $labels->fields($layout->layout_type),
+            'fields' => $labels->fields($layout->layout_type, $this->establishmentType),
             'preview_group' => FieldLayoutLabels::previewGroup($layout->layout_type),
-            'summary_label' => $labels->summary($layout->layout_type, $configuration),
+            'summary_label' => $labels->summary($layout->layout_type, $configuration, $this->establishmentType),
         ];
     }
 }

@@ -22,7 +22,6 @@ use App\Http\Controllers\Admin\CropActivityTemplateTimelineBuilderController;
 use App\Http\Controllers\Admin\CropCategoryController;
 use App\Http\Controllers\Admin\CropController;
 use App\Http\Controllers\Admin\CropFieldLayoutController;
-use App\Http\Controllers\Admin\CropSeedRateController;
 use App\Http\Controllers\Admin\CropStageController;
 use App\Http\Controllers\Admin\CropStageTimelineController;
 use App\Http\Controllers\Admin\CropVarietyController;
@@ -36,8 +35,7 @@ use App\Http\Controllers\Admin\KnowledgeSourceReviewController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Controllers\Admin\SeedController;
-use App\Http\Controllers\Admin\SeedLotController;
-use App\Http\Controllers\Admin\SeedPriceController;
+use App\Http\Controllers\Admin\SoilAssessmentTypeController;
 use App\Http\Controllers\Admin\SowingMethodController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,10 +49,17 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             ->middleware('can:manage-admin-users')->name('admin-users.update-password');
         Route::apiResource('admin-users', AdminUserController::class)->parameters(['admin-users' => 'admin_user'])->middleware('can:manage-admin-users');
         Route::apiResource('categories', CategoryController::class)->middleware('can:manage-categories');
+        Route::middleware('can:manage-soil-assessment-types')->group(function (): void {
+            Route::apiResource('soil-assessment-types', SoilAssessmentTypeController::class)
+                ->parameters(['soil-assessment-types' => 'soilAssessmentType']);
+            Route::post('soil-assessment-types/{soilAssessmentType}/image', [SoilAssessmentTypeController::class, 'saveImage'])
+                ->name('soil-assessment-types.image');
+        });
         Route::apiResource('regions', RegionController::class)->middleware('can:manage-regions');
 
         Route::middleware('can:manage-crop-field-layouts')->group(function (): void {
             Route::get('crop-field-layouts/options', [CropFieldLayoutController::class, 'options'])->name('crop-field-layouts.options');
+            Route::post('crop-field-layouts/preview', [CropFieldLayoutController::class, 'preview'])->middleware('throttle:120,1')->name('crop-field-layouts.preview');
             Route::post('crop-field-layouts/step-1', [CropFieldLayoutController::class, 'storeBasicDetails'])->name('crop-field-layouts.step-one.store');
             Route::apiResource('crop-field-layouts', CropFieldLayoutController::class)->only(['index', 'show', 'destroy'])->parameters(['crop-field-layouts' => 'cropFieldLayout']);
             Route::match(['PUT', 'PATCH'], 'crop-field-layouts/{cropFieldLayout}/step-1', [CropFieldLayoutController::class, 'updateBasicDetails'])->name('crop-field-layouts.step-one.update');
@@ -73,17 +78,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::patch('sowing-methods/{sowingMethod}/status', [SowingMethodController::class, 'updateStatus'])->name('sowing-methods.status');
         });
 
-        Route::middleware('can:manage-seeds')->group(function (): void {
-            Route::apiResource('crop-seed-rates', CropSeedRateController::class)->parameters(['crop-seed-rates' => 'cropSeedRate']);
-            Route::patch('crop-seed-rates/{cropSeedRate}/status', [CropSeedRateController::class, 'updateStatus'])->name('crop-seed-rates.status');
-            Route::apiResource('seed-prices', SeedPriceController::class)->parameters(['seed-prices' => 'seedPrice']);
-            Route::patch('seed-prices/{seedPrice}/status', [SeedPriceController::class, 'updateStatus'])->name('seed-prices.status');
-            Route::apiResource('seed-lots', SeedLotController::class)->parameters(['seed-lots' => 'seedLot']);
-            Route::patch('seed-lots/{seedLot}/status', [SeedLotController::class, 'updateStatus'])->name('seed-lots.status');
-            Route::patch('seed-lots/{seedLot}/verification', [SeedLotController::class, 'updateVerification'])->name('seed-lots.verification');
-            Route::get('seed-lots/{seedLot}/report', [SeedLotController::class, 'report'])->name('seed-lots.report');
-        });
-
         Route::middleware('can:manage-fertilizers')->name('fertilizers.')->prefix('fertilizers')->group(function (): void {
             Route::get('/', [FertilizerController::class, 'index'])->name('index');
             Route::post('step-1', [FertilizerController::class, 'storeStepOne'])->name('step-one.store');
@@ -98,17 +92,11 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::delete('{fertilizer}', [FertilizerController::class, 'destroy'])->name('destroy');
         });
 
-        Route::middleware('can:manage-seeds')->name('seeds.')->prefix('seeds')->group(function (): void {
-            Route::get('/', [SeedController::class, 'index'])->name('index');
-            Route::post('step-1', [SeedController::class, 'storeStepOne'])->name('step-one.store');
-            Route::get('{seed}', [SeedController::class, 'show'])->name('show');
-            Route::match(['PUT', 'PATCH'], '{seed}/step-1', [SeedController::class, 'updateStepOne'])->name('step-one.update');
-            Route::match(['PUT', 'PATCH'], '{seed}/step-2', [SeedController::class, 'saveStepTwo'])->name('step-two');
-            Route::match(['POST', 'PUT', 'PATCH'], '{seed}/step-3', [SeedController::class, 'saveStepThree'])->name('step-three');
-            Route::get('{seed}/review', [SeedController::class, 'review'])->name('review');
-            Route::post('{seed}/finalize', [SeedController::class, 'finalize'])->name('finalize');
-            Route::patch('{seed}/status', [SeedController::class, 'updateStatus'])->name('status');
-            Route::delete('{seed}', [SeedController::class, 'destroy'])->name('destroy');
+        Route::middleware('can:manage-seeds')->group(function (): void {
+            Route::get('seeds/options', [SeedController::class, 'options'])->name('seeds.options');
+            Route::apiResource('seeds', SeedController::class);
+            Route::match(['POST', 'PUT', 'PATCH'], 'seeds/{seed}/images', [SeedController::class, 'saveImages'])->name('seeds.images.update');
+            Route::patch('seeds/{seed}/status', [SeedController::class, 'updateStatus'])->name('seeds.status');
         });
 
         Route::middleware('can:manage-activity-categories')->group(function (): void {
@@ -196,10 +184,8 @@ Route::prefix('account')->name('account.')->group(function (): void {
         Route::get('crop-categories', [App\Http\Controllers\Account\CropCategoryController::class, 'getList'])->name('crop-categories.list');
         Route::get('crops/list', [App\Http\Controllers\Account\CropController::class, 'getList'])->name('crops.list');
         Route::get('crop-varieties', [App\Http\Controllers\Account\CropVarietyController::class, 'getList'])->name('crop-varieties.list');
+        Route::get('seeds/options', [App\Http\Controllers\Account\SeedController::class, 'options'])->name('seeds.options');
         Route::get('seeds', [App\Http\Controllers\Account\SeedController::class, 'getList'])->name('seeds.list');
-        Route::get('seed-lots', [App\Http\Controllers\Account\SeedLotController::class, 'getList'])->name('seed-lots.list');
-        Route::get('seed-prices', [App\Http\Controllers\Account\SeedPriceController::class, 'getList'])->name('seed-prices.list');
-        Route::get('crop-seed-rates', [App\Http\Controllers\Account\CropSeedRateController::class, 'getList'])->name('crop-seed-rates.list');
         Route::get('fertilizers', [App\Http\Controllers\Account\FertilizerController::class, 'getList'])->name('fertilizers.list');
         Route::get('fertilizer-recommendations', [App\Http\Controllers\Account\FertilizerRecommendationController::class, 'getList'])->name('fertilizer-recommendations.list');
         Route::get('fertilizer-prices', [FertilizerPriceController::class, 'getList'])->name('fertilizer-prices.list');
@@ -245,6 +231,7 @@ Route::prefix('account')->name('account.')->group(function (): void {
         Route::put('crop-activities/{activity}/smart-actions/field-layout-spacing', [FieldLayoutSmartActionController::class, 'update'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.field-layout-spacing.update');
         // Soil Assessment: the same endpoints for a Crop Timeline activity and, in the Farm Manager, a whole farm.
+        Route::get('soil-assessment-types', [SoilAssessmentSmartActionController::class, 'masterData'])->name('soil-assessment-types.index');
         $soilAssessment = function (): void {
             Route::post('drafts', 'startDraft')->name('drafts.store');
             Route::put('drafts/{draft}/steps/{step}', 'saveStep')->whereNumber('draft')->where('step', '[1-6]')->name('drafts.steps.update');

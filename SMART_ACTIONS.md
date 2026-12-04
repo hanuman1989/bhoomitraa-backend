@@ -43,7 +43,7 @@ Settings in `config/crop_timeline.php`:
 - **Writes (required actions).**
   - Use a Form Request and `DB::transaction()` with an owner-scoped `lockForUpdate()` lookup.
   - Allow writes only while the crop is active; otherwise return 409.
-  - Throw `App\Exceptions\SmartActionConflictException($reason, $message)` for a 409. The error body keeps the four-key envelope with a localized message and adds `errors.reload` with the reason (`read_only`, `stale_revision`, `context_changed`, `draft_closed`), so the client knows to reload.
+  - Throw `App\Exceptions\SmartActionConflictException($reason, $message)` for a 409. Soil Assessment keeps the four-key envelope with its reload reason under `data.reload`. Other existing smart actions retain the legacy `errors.reload` hint; see each action's contract before changing a client.
   - Multi-step actions save server-side drafts with a `revision` the client sends back; a mismatch is a 409 `stale_revision`.
   - When the record is saved, return `FarmCropActivityResource` (the changed activity, totals and section progress) so the timeline updates without a reload. Add the action's own saved record beside it, as Soil Assessment's `soil_assessment` key does.
 - **Payloads.**
@@ -83,7 +83,8 @@ app/
 │   ├── FarmCropActivity.php                        # offering(), recordSmartActionUse(), markRecordAdded()
 │   ├── FarmCropActivitySmartAction.php             # usage rows
 │   ├── FarmCropLayout.php                          # one saved Field Layout & Spacing plan per crop cycle
-│   ├── FarmSoil{Profile,Assessment,AssessmentDraft}.php
+│   ├── FarmerSoil{Assessment,AssessmentResult}.php
+│   ├── SoilAssessment{Type,TypeTranslation}.php
 │   └── SoilTest.php, SoilTestResult.php            # one lab report (sample) and its measured parameters
 └── Services/
     ├── CropTimeline/
@@ -137,7 +138,7 @@ Soil Assessment routes (prefix `/crop-activities/{activity}/smart-actions/soil-a
 | GET | `/` | (none) | Dialog payload: the open draft, else this crop's saved assessment, else a new one |
 | POST | `/drafts` | `.drafts.store` | Start (201) or return (200) the open draft |
 | PUT | `/drafts/{draft}/steps/{step}` | `.drafts.steps.update` | Save question 1–6 |
-| PATCH | `/drafts/{draft}/progress` | `.drafts.progress.update` | Checkpoint: step, unsaved choice, notes |
+| PATCH | `/drafts/{draft}/progress` | `.drafts.progress.update` | Persist notes; echo client-local step/unsaved choice |
 | POST | `/drafts/{draft}/photos` | `.drafts.photos.store` | Stage a photo (multipart) |
 | GET | `/drafts/{draft}/photos/{photo}` | `.drafts.photos.show` | Stream a staged photo |
 | DELETE | `/drafts/{draft}/photos/{photo}` | `.drafts.photos.destroy` | Remove a staged photo |
@@ -149,22 +150,19 @@ Soil Assessment routes (prefix `/crop-activities/{activity}/smart-actions/soil-a
 
 The Farm Manager opens the same Soil Assessment for a whole farm, without a crop: the same paths under `/farms/{farm}/soil-assessment`, named `account.farms.soil-assessment.*`. One controller serves both groups through a `SoilAssessmentTarget` (activity or farm).
 
-Soil Assessment rules:
+Soil Assessment rules (the refactor and rollout contract are in [docs/soil-assessment-change-request/IMPLEMENTATION.md](docs/soil-assessment-change-request/IMPLEMENTATION.md)):
 
-- **Drafts** are never assessments; they never appear in history or soil context.
-- **Records** (`farm_soil_profiles`, `farm_soil_assessments`) are written only by Finalize, in one transaction that also records usage.
-- **Area** is resolved server-side. It is `farm` only when the crop uses the farm's own boundary, otherwise `crop_area`.
-  - Records match by boundary hash, never by size or by farm alone.
-  - Without a boundary, only the same crop's unchanged area matches.
-  - `area_snapshot` copies the historical boundary and crop (`source_crop_cycle_id`, `crop_id`), so history survives a boundary change or a deleted crop.
-- **Photos** are stored as `{id, storage_key, mime_type, size}` refs; the API returns only `id`, `mime_type` and `size`.
-- **Closed drafts** (finalized or discarded) keep only their context, never answers or reuse flags. The SRS (`bhoomitraa-frontend/docs/…SRS_v2.0.docx`) is the functional baseline; the prompt's decisions on drafts and usage supersede it.
-- **Both languages:** cards, banners and history show English and Hindi together, so options and answers carry `other_label`, and questions carry `other_title`, `other_question` and `other_confirmation` (the timeline's `other_*` pattern).
-- **Changing options:** codes are stored, so never rename one. An option whose meaning stays keeps its code and only its labels change (`very_good` is shown as "Excellent"). To stop offering an option, remove it from `config/soil_assessment.php` but keep its labels in both lang files, so saved answers still read; the API then rejects it for new answers and the frontend offers no reuse of it. New codes need no migration (`string(30)`, Soil Problems is JSON). The frontend maps each `<field>_<code>` image key to a picture.
-- **Read-only crops** return only the saved summary and history; an unfinished draft is not shown.
-- **Farm Manager (whole farm):** the area is the farm; drafts belong to the farm (`farm_soil_assessment_drafts.farm_id`, one open draft per farm); Finalize returns only `soil_assessment` and records no smart action usage; an inactive farm is read-only (409).
-  - A whole-farm assessment applies to every crop area of the farm while the farm boundary is unchanged, or while the farm is still unmapped. A crop-area assessment is never reused for the whole farm.
-- **`SoilContextService::forCycle()`** is the read-only soil context for other actions.
+- Options are administered in `soil_assessment_types` and `soil_assessment_type_translations`, including `sort_order` and translated `short_description`. New selections require active options; inactive historical options remain readable. The idempotent seeder preserves the existing 64 options and verified image references.
+- `farmer_soil_assessments` stores both drafts and completions. All six answers live only in `farmer_soil_assessment_results`; Other/Unknown keep their category and use `other_type`, while No Problem has its normal master ID.
+- **Shared drafts:** one active draft per farm/crop cycle, shared by every launch activity; direct-farm drafts have both crop references null and remain separate. No activity foreign key is stored. Opening another activity never merges or resets answers.
+- Each successful Next replaces that step's rows transactionally. `completed_step` is consecutive processed progress from 0 to 6, including explicit skips. Resume uses the next question, or Review at 6. Navigation and unsaved selections are client-local; notes/photos and successful Next answers persist.
+- Finalize completes the same header; repeated finalization returns it unchanged. Only completed headers appear in history and soil context. Crop Timeline usage/start behavior remains limited to the authorized launch activity; Farm Manager saves have no activity side effect.
+- All writes lock the farm first, then the crop/activity and header. `updated_at` at microsecond precision supplies `expected_updated_at` and the compatible numeric `revision`; no revision, payload or active_slot column is added.
+- Areas use the existing boundary resolver and applicability rules. Draft snapshots are never silently refreshed; changed context returns a reload conflict until explicitly discarded. Whole-farm observations can apply to crop areas while the farm boundary is unchanged; crop-area observations never supply whole-farm evidence.
+- Previous answers are completed, applicable known observations, bounded at draft creation, with per-category source metadata. Reusing Soil Moisture or Soil Problems requires confirmation of current conditions.
+- Photos keep private `{id, storage_key, mime_type, size}` references; responses expose only id, mime_type and size. Authorized draft/history endpoints stream the files.
+- `SoilContextService::forCycle()` reads completed normalized results only. The legacy tables are retained for the audited backfill and separately approved schema cleanup; runtime code does not use them.
+- Both languages remain available in question/answer metadata. Master data also returns IDs, descriptions, translations and image URLs. Existing route URLs are retained; see the implementation document for token, checkpoint and conflict-envelope compatibility details.
 
 Crop Details sources:
 

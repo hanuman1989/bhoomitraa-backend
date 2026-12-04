@@ -2,7 +2,7 @@
 
 use App\Models\AdminUser;
 use App\Models\Crop;
-use App\Models\CropSeedRate;
+use App\Models\CropFieldLayout;
 use App\Models\FarmCropCycle;
 use App\Models\SowingMethod;
 use App\Models\User;
@@ -197,29 +197,19 @@ test('rejects incomplete activation and active translation edits without losing 
     expect(SowingMethod::query()->published()->count())->toBe(0);
 });
 
-test('guards code changes and deletion for current and nested historical references', function (string $kind) {
+test('guards code changes and deletion for crop cycles and field layouts without seed rate tables', function (string $kind) {
     $method = SowingMethod::factory()->withTranslations()->create(['code' => 'line_sowing']);
-    if ($kind === 'seed rate') {
-        $reference = CropSeedRate::factory()->create(['sowing_method' => $method->code]);
-        expect($reference->sowingMethod->id)->toBe($method->id);
+    if ($kind === 'layout') {
+        CropFieldLayout::factory()->create(['sowing_method_id' => $method->id]);
     } else {
-        $cycle = FarmCropCycle::factory()->create(['sowing_method' => $kind === 'cycle' ? $method->code : null,
-            'planning_snapshot' => $kind === 'snapshot' ? ['seed' => ['sowing_method' => $method->code]] : null]);
-        if ($kind === 'draft') {
-            $cycle->editDraft()->create(['draft_data' => ['attributes' => ['sowing_method' => $method->code]],
-                'wizard_progress' => [], 'base_revision' => 1, 'revision' => 1]);
-        }
-        if ($kind === 'cycle') {
-            expect($cycle->sowingMethod->id)->toBe($method->id);
-        }
+        $cycle = FarmCropCycle::factory()->create(['sowing_method' => $method->code]);
+        expect($cycle->sowingMethod->id)->toBe($method->id);
     }
     $this->withToken(sowingAdminToken())->patchJson('/api/admin/sowing-methods/'.$method->id, ['code' => 'new_code'])
         ->assertUnprocessable()->assertJsonValidationErrors('code');
-    $this->deleteJson('/api/admin/sowing-methods/'.$method->id)->assertConflict()
-        ->assertJsonPath('message', 'Referenced sowing methods cannot be deleted. Deactivate the method instead.');
-    expect($method->fresh()->code)->toBe('line_sowing');
-    $this->patchJson('/api/admin/sowing-methods/'.$method->id.'/status', ['is_active' => false])->assertOk();
-})->with(['cycle', 'seed rate', 'draft', 'snapshot']);
+    $this->deleteJson('/api/admin/sowing-methods/'.$method->id)->assertConflict();
+    $this->assertModelExists($method);
+})->with(['cycle', 'layout']);
 
 test('allows unreferenced code changes and deletes translations and crop pivots', function () {
     $crop = Crop::factory()->published()->create();

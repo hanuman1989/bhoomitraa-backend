@@ -12,6 +12,8 @@ use App\Http\Resources\Account\FarmCropActivityResource;
 use App\Http\Resources\Account\SoilAssessmentDraftResource;
 use App\Http\Resources\Account\SoilAssessmentResource;
 use App\Http\Resources\Account\SoilAssessmentSmartActionResource;
+use App\Http\Resources\SoilAssessmentTypeResource;
+use App\Models\SoilAssessmentType;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
 use App\Services\SoilAssessment\SoilAssessmentDraftService;
 use App\Services\SoilAssessment\SoilAssessmentService;
@@ -34,6 +36,12 @@ class SoilAssessmentSmartActionController extends Controller
     public function __construct(private SoilAssessmentContextResolver $contexts, private SoilAssessmentService $assessments,
         private SoilAssessmentDraftService $drafts) {}
 
+    public function masterData(Request $request): JsonResponse
+    {
+        return response()->json(['status' => true, 'data' => SoilAssessmentTypeResource::collection(SoilAssessmentType::query()->published()->get()),
+            'pagination' => null, 'message' => __('soil_assessment.messages.retrieved')]);
+    }
+
     public function show(Request $request): JsonResponse
     {
         $context = $this->contexts->resolve($this->userId($request), $this->target($request));
@@ -53,7 +61,13 @@ class SoilAssessmentSmartActionController extends Controller
         [$context, $record] = $this->drafts->saveStep($this->userId($request), $this->target($request), $this->draftId($request),
             (int) $request->route('step'), $request->validated());
 
-        return $this->respond(new SoilAssessmentDraftResource($record, $context), 'step_saved');
+        $data = (new SoilAssessmentDraftResource($record, $context))->resolve($request);
+        $index = (int) $request->route('step') - 1;
+        $data['steps'][$index]['reused_previous'] = $request->boolean('reused_previous');
+        $data['steps'][$index]['condition_confirmed'] = $request->has('condition_confirmed') ? $request->boolean('condition_confirmed') : null;
+
+        return response()->json(['status' => true, 'data' => $data, 'pagination' => null,
+            'message' => __('soil_assessment.messages.step_saved')]);
     }
 
     public function saveProgress(UpdateSoilAssessmentProgressRequest $request): JsonResponse
@@ -61,13 +75,19 @@ class SoilAssessmentSmartActionController extends Controller
         [$context, $record] = $this->drafts->checkpoint($this->userId($request), $this->target($request), $this->draftId($request),
             $request->validated());
 
-        return $this->respond(new SoilAssessmentDraftResource($record, $context), 'progress_saved');
+        $data = (new SoilAssessmentDraftResource($record, $context))->resolve($request);
+        $data['current_step'] = $request->integer('current_step');
+        $data['selection'] = $request->filled('selection') ? ['step' => $data['current_step'], 'answer' => $request->validated('selection')] : null;
+        $data['step_label'] = __('soil_assessment.step_progress', ['step' => $data['current_step'], 'total' => 7]);
+
+        return response()->json(['status' => true, 'data' => $data, 'pagination' => null,
+            'message' => __('soil_assessment.messages.progress_saved')]);
     }
 
     public function storePhoto(StoreSoilAssessmentPhotoRequest $request): JsonResponse
     {
         [$context, $record] = $this->drafts->addPhoto($this->userId($request), $this->target($request), $this->draftId($request),
-            (int) $request->validated('revision'), $request->file('photo'));
+            $request->validated('expected_updated_at') ?? $request->validated('revision'), $request->file('photo'));
 
         return $this->respond(new SoilAssessmentDraftResource($record, $context), 'photo_added', 201);
     }
@@ -76,7 +96,10 @@ class SoilAssessmentSmartActionController extends Controller
     {
         $context = $this->contexts->resolve($this->userId($request), $this->target($request));
 
-        return $this->stream($this->contexts->draft($context, $this->draftId($request))->photoRefs(), (string) $request->route('photo'));
+        $draft = $this->contexts->draft($context, $this->draftId($request));
+        abort_unless($draft->isOpen(), 404);
+
+        return $this->stream($draft->photoRefs(), (string) $request->route('photo'));
     }
 
     public function destroyPhoto(Request $request): JsonResponse
@@ -94,7 +117,7 @@ class SoilAssessmentSmartActionController extends Controller
     public function finalize(FinalizeSoilAssessmentRequest $request): JsonResponse
     {
         [$context, $assessment] = $this->assessments->finalize($this->userId($request), $this->target($request),
-            $this->draftId($request), (int) $request->validated('revision'));
+            $this->draftId($request), $request->validated('expected_updated_at') ?? $request->validated('revision'));
         $saved = (new SoilAssessmentResource($assessment, $context))->resolve($request);
         $data = $context->activity === null ? ['soil_assessment' => $saved]
             : [...(new FarmCropActivityResource($context->activity))->resolve($request), 'soil_assessment' => $saved];

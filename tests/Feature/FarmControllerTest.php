@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\AdminUser;
+use App\Models\CropStage;
 use App\Models\Farm;
+use App\Models\FarmCropCycle;
 use App\Models\FarmerProfile;
 use App\Models\Region;
 use App\Models\User;
@@ -556,3 +558,91 @@ test('farm endpoints require an active farmer bearer token with frontend ability
     }
     $this->assertDatabaseCount('farms', 1);
 })->with([['guest', 401], ['admin', 401], ['wrong ability', 403], ['inactive', 403], ['deleted', 401]]);
+
+test('farm details give the owner display-ready areas, boundary facts and labels', function () {
+    [$state, $district] = farmWizardRegions();
+    $farmer = User::factory()->create();
+    FarmerProfile::factory()->for($farmer)->create(['preferred_units' => 'hectare']);
+    $other = Farm::factory()->create();
+    $this->withToken($farmer->createToken('farm', ['frontend'])->plainTextToken);
+    // The 0.001 degree square encloses about 12,364 m2, so a record of 1.236 hectares matches the map.
+    $id = $this->postJson('/api/account/farms', farmWizardPayload($state, $district, [
+        'area' => '1.236', 'boundary' => farmWizardBoundary(), 'boundary_source' => 'manual',
+    ]), ['Idempotency-Key' => (string) Str::uuid()])->assertCreated()->json('data.id');
+
+    $response = $this->getJson('/api/account/farms/'.$id)->assertOk()
+        ->assertJsonPath('data.name', 'Main Farm')->assertJsonPath('data.area', '1.236')
+        ->assertJsonPath('data.boundary.type', 'MultiPolygon')
+        ->assertJsonPath('data.details.status_label', 'Active')->assertJsonPath('data.details.ownership_label', 'Owned')
+        ->assertJsonPath('data.details.area.recorded', ['value' => '1.236', 'unit' => 'hectare', 'unit_label' => 'Hectare', 'label' => '1.236 Hectare'])
+        ->assertJsonPath('data.details.area.actual.label', '1.236 Hectare')
+        ->assertJsonPath('data.details.area.difference.label', '0.000 Hectare')
+        ->assertJsonPath('data.details.area.difference.percent_label', '0%')
+        ->assertJsonPath('data.details.area.difference.matches', true)
+        ->assertJsonPath('data.details.boundary', ['method_label' => 'Manual drawing', 'corner_count' => 4, 'perimeter_label' => '445 m'])
+        ->assertJsonPath('data.details.crops', []);
+    expect($response->json('data.details.area.equivalents'))->toHaveCount(2)
+        ->and($response->json('data.details.area.equivalents.0'))->toEndWith(' Acre')
+        ->and($response->json('data.details.area.equivalents.1'))->toEndWith(' Square Metre')
+        ->and($response->json('data.details.created_at_label'))->not->toBeNull();
+    $this->withHeader('X-Locale', 'hi')->getJson('/api/account/farms/'.$id)->assertOk()
+        ->assertJsonPath('data.details.status_label', 'सक्रिय')
+        ->assertJsonPath('data.details.area.recorded.label', '1.236 हेक्टेयर');
+    $this->getJson('/api/account/farms/'.$other->id)->assertNotFound();
+});
+
+test('farm details without a boundary have no actual area or difference', function () {
+    $farmer = User::factory()->create();
+    FarmerProfile::factory()->for($farmer)->create(['preferred_units' => 'hectare']);
+    $farm = Farm::factory()->for($farmer)->create(['area' => '2.000', 'area_unit' => 'acre']);
+    $this->withToken($farmer->createToken('farm', ['frontend'])->plainTextToken)
+        ->getJson('/api/account/farms/'.$farm->id)->assertOk()
+        ->assertJsonPath('data.area', '2.000')->assertJsonPath('data.area_unit', 'acre')
+        ->assertJsonPath('data.details.area.recorded.label', '0.809 Hectare')
+        ->assertJsonPath('data.details.area.actual', null)->assertJsonPath('data.details.area.difference', null)
+        ->assertJsonPath('data.details.area.equivalents', ['2.000 Acre', '8,093.713 Square Metre'])
+        ->assertJsonPath('data.details.boundary', ['method_label' => null, 'corner_count' => null, 'perimeter_label' => null]);
+});
+
+test('farm details show areas in the preferred unit and never list equivalents for a bigha farm', function () {
+    $farmer = User::factory()->create();
+    $farm = Farm::factory()->for($farmer)->create(['area' => '5.000', 'area_unit' => 'bigha_kaccha']);
+    $this->withToken($farmer->createToken('farm', ['frontend'])->plainTextToken);
+    // Without a preferred unit the record keeps its own unit.
+    $this->getJson('/api/account/farms/'.$farm->id)->assertOk()
+        ->assertJsonPath('data.details.area.recorded.label', '5.000 Kaccha Bigha')
+        ->assertJsonPath('data.details.area.equivalents', []);
+    FarmerProfile::factory()->for($farmer)->create(['preferred_units' => 'hectare']);
+    $this->getJson('/api/account/farms/'.$farm->id)->assertOk()
+        ->assertJsonPath('data.details.area.recorded.label', '0.809 Hectare')
+        ->assertJsonPath('data.details.area.equivalents', []);
+});
+
+test('farm details list only the active crops, latest sowing first', function () {
+    $farmer = User::factory()->create();
+    $farm = Farm::factory()->for($farmer)->create();
+    $cycle = fn (array $attributes): int => FarmCropCycle::factory()->for($farm)->create($attributes)->id;
+    $older = $cycle(['status' => 'active', 'sowing_date' => '2026-11-01']);
+    $newer = $cycle(['status' => 'active', 'sowing_date' => '2026-11-12', 'timeline_generated_at' => now()]);
+    // Sown ten days ago: today falls in the saved Tillering window.
+    $sown = now(config('crop_timeline.timezone'))->subDays(10)->toDateString();
+    $stage = CropStage::factory()->withNames('Tillering', 'कल्ले निकलना')->create(['is_active' => true, 'sequence' => 3]);
+    $growing = $cycle(['status' => 'active', 'sowing_date' => $sown, 'timeline_generated_at' => now(),
+        'planning_snapshot' => ['timeline' => ['stages' => [['crop_stage_id' => $stage->id, 'sequence' => 3, 'start_day' => 5, 'end_day' => 20]]]]]);
+    // Completed, cancelled and draft crops are not shown.
+    $cycle(['status' => 'completed', 'sowing_date' => '2026-06-20', 'completed_at' => '2026-10-05 06:00:00']);
+    $cycle(['status' => 'cancelled', 'sowing_date' => '2026-11-25', 'completed_at' => '2026-11-28 06:00:00']);
+    $cycle(['status' => 'draft', 'sowing_date' => '2026-11-30']);
+
+    $response = $this->withToken($farmer->createToken('farm', ['frontend'])->plainTextToken)
+        ->getJson('/api/account/farms/'.$farm->id)->assertOk()
+        ->assertJsonPath('data.details.crops.1.crop', 'Wheat')
+        ->assertJsonPath('data.details.crops.1.season', 'Rabi')
+        ->assertJsonPath('data.details.crops.1.sowing_date_label', '12 Nov 2026')
+        ->assertJsonPath('data.details.crops.1.has_timeline', true)
+        ->assertJsonPath('data.details.crops.1.stage_label', null)
+        ->assertJsonPath('data.details.crops.2.has_timeline', false)
+        ->assertJsonPath('data.details.crops.0.day_label', 'Day 10')
+        ->assertJsonPath('data.details.crops.0.stage_label', 'Tillering');
+    expect(array_column($response->json('data.details.crops'), 'id'))->toBe([$growing, $newer, $older]);
+});

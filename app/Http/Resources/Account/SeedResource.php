@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Account;
 
 use App\Http\Resources\Admin\SeedImageResource;
+use App\Services\SeedOptions;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -13,8 +14,8 @@ class SeedResource extends JsonResource
         $translation = $this->resource->translation();
 
         return ['id' => $this->id, ...$this->resource->only($this->resource->getFillable()),
+            ...SeedOptions::labels($this->material_type, $this->treatment_status, $this->default_unit_code),
             'name' => $translation?->name, 'description' => $translation?->description,
-            'planting_instructions' => $translation?->planting_instructions, 'verification_status' => $this->verification_status,
             'image' => $this->images->isEmpty() ? null : (new SeedImageResource($this->images->first()))->resolve($request)['image_url'],
             'images' => SeedImageResource::collection($this->whenLoaded('images')),
             'crop' => $this->whenLoaded('crop', fn () => new CropResource($this->crop)),

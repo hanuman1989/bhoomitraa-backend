@@ -5,7 +5,6 @@ use App\Models\AdminUser;
 use App\Models\Crop;
 use App\Models\CropActivityTemplate;
 use App\Models\CropCategory;
-use App\Models\CropSeedRate;
 use App\Models\CropStage;
 use App\Models\CropStageTimeline;
 use App\Models\CropVariety;
@@ -14,8 +13,6 @@ use App\Models\FertilizerRecommendation;
 use App\Models\Region;
 use App\Models\Season;
 use App\Models\Seed;
-use App\Models\SeedLot;
-use App\Models\SeedPrice;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
@@ -179,12 +176,9 @@ test('related crop displays load the shared color on lists and details without e
     'stages' => [fn (Crop $crop): Model => CropStage::factory()->for($crop)->withNames()->create(['sequence' => $crop->stages()->count() + 1]), 'crop-stages', ['crop_color']],
     'stage timelines' => [fn (Crop $crop): Model => CropStageTimeline::factory()->for(CropStage::factory()->for($crop)->withNames()->create(['sequence' => $crop->stages()->count() + 1]), 'cropStage')->create(), 'crop-stage-timelines', ['crop_color']],
     'activity templates' => [fn (Crop $crop): Model => CropActivityTemplate::factory()->for($crop)->withTitles()->create(), 'crop-activity-templates', ['crop_color']],
-    'seed rates' => [fn (Crop $crop): Model => CropSeedRate::factory()->for($crop)->create(), 'crop-seed-rates', ['crop_color', 'crop.crop_color']],
     'yield benchmarks' => [fn (Crop $crop): Model => CropYieldBenchmark::factory()->for($crop)->create(), 'crop-yield-benchmarks', ['crop_color', 'crop.crop_color']],
     'fertilizer recommendations' => [fn (Crop $crop): Model => FertilizerRecommendation::factory()->for($crop)->create(), 'fertilizer-recommendations', ['crop_color', 'crop.crop_color']],
     'seeds' => [fn (Crop $crop): Model => Seed::factory()->for($crop)->create(), 'seeds', ['crop_color']],
-    'seed lots' => [fn (Crop $crop): Model => SeedLot::factory()->for(Seed::factory()->for($crop)->create())->create(), 'seed-lots', ['seed.crop_color']],
-    'seed prices' => [fn (Crop $crop): Model => SeedPrice::factory()->for(Seed::factory()->for($crop)->create())->create(), 'seed-prices', ['seed.crop_color']],
 ]);
 
 test('smart timeline preview exposes the selected crop color independently of language', function (string $locale) {

@@ -1,19 +1,15 @@
 <?php
 
-use App\Models\ActivityCategory;
 use App\Models\Crop;
-use App\Models\CropActivityTemplate;
 use App\Models\CropFieldLayout;
 use App\Models\CropVariety;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Models\FarmCropLayout;
-use App\Models\KnowledgeSource;
-use App\Models\SowingMethod;
 use App\Models\User;
 use App\Services\FieldLayout\FieldLayoutCalculator;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Tests\TestCase;
+use Illuminate\Support\Arr;
 
 require_once __DIR__.'/../FarmCropFixtures.php';
 
@@ -24,66 +20,7 @@ beforeEach(function () {
     $this->travelTo('2026-11-24 06:00:00');
 });
 
-/** A published sowing method for all crops, with English and Hindi text. */
-function layoutSowingMethod(string $code, string $title, string $hindi, array $attributes = []): SowingMethod
-{
-    $method = SowingMethod::factory()->create(['code' => $code, 'slug' => str_replace('_', '-', $code), 'is_active' => true, ...$attributes]);
-    $method->translations()->createMany([
-        ['locale' => 'en', 'title' => $title, 'short_description' => "$title in short.", 'description' => "All about $title."],
-        ['locale' => 'hi', 'title' => $hindi, 'short_description' => "$hindi संक्षेप में।", 'description' => "$hindi का विवरण।"],
-    ]);
-
-    return $method;
-}
-
-/** An active, finalized layout master for all crops with English and Hindi titles. */
-function layoutMaster(string $type, array $configuration, string $title, string $hindi, array $attributes = []): CropFieldLayout
-{
-    $layout = CropFieldLayout::factory()->active()->create(['layout_type' => $type, 'configuration' => $configuration,
-        'crop_scope' => 'all', ...$attributes]);
-    $layout->translations()->where('locale', 'en')->update(['title' => $title]);
-    $layout->translations()->where('locale', 'hi')->update(['title' => $hindi]);
-
-    return $layout;
-}
-
-/**
- * An active crop with a generated timeline. Its "Crop and Sowing Plan" activity offers `$actions`;
- * with `$sowingElsewhere` a second, later activity offers Sowing / Planting Method.
- */
-function fieldLayoutSetup(TestCase $test, array $actions = ['sowing_planting_method', 'field_layout_spacing'], bool $sowingElsewhere = false): array
-{
-    app('auth')->forgetGuards();
-    $context = cropManagerContext();
-    $category = ActivityCategory::factory()->withNames('Sowing', 'बुवाई')->create(['is_active' => true, 'icon' => 'SeedIcon']);
-    $template = function (string $title, string $hindi, array $smartActions, int $start) use ($context, $category): CropActivityTemplate {
-        $template = CropActivityTemplate::factory()->for($context['crop'], 'crop')->for($category, 'category')->withTitles($title, $hindi)
-            ->create(['season_scope' => 'all', 'is_active' => true, 'schedule_type' => 'before_sowing',
-                'start_offset_days' => $start, 'end_offset_days' => $start + 2, 'smart_actions' => $smartActions]);
-        $template->knowledgeSources()->sync([KnowledgeSource::factory()->active()->create()->id]);
-
-        return $template;
-    };
-    $plan = $template('Crop and Sowing Plan', 'फसल और बुवाई योजना', $actions, 8);
-    $sowing = $sowingElsewhere ? $template('Sowing Choice', 'बुवाई का चुनाव', ['sowing_planting_method'], 4) : null;
-    $ready = cropManagerReady($test, $context);
-    $test->postJson('/api/account/farm-crops/'.$ready['id'].'/finalize', ['revision' => 2])->assertOk();
-    $test->postJson("/api/account/farm-crops/{$ready['id']}/timeline/generate")->assertOk();
-    $find = fn (CropActivityTemplate $template): FarmCropActivity => FarmCropActivity::query()
-        ->where('farm_crop_cycle_id', $ready['id'])->where('crop_activity_template_id', $template->id)->firstOrFail();
-    $activity = $find($plan);
-
-    return [...$context, 'cycle_id' => $ready['id'], 'activity' => $activity, 'sowing_activity' => $sowing === null ? null : $find($sowing),
-        'url' => "/api/account/crop-activities/{$activity->id}/smart-actions/field-layout-spacing"];
-}
-
-/** Saves a sowing method through its own smart action, as the farmer would. */
-function chooseSowingMethod(TestCase $test, array $setup, string $code): array
-{
-    $url = "/api/account/crop-activities/{$setup['activity']->id}/smart-actions/sowing-planting-method";
-
-    return $test->putJson($url, ['sowing_method' => $code, 'revision' => $test->getJson($url)->json('data.revision')])->assertOk()->json('data');
-}
+require_once __DIR__.'/../FieldLayoutFixtures.php';
 
 test('without a saved sowing method it asks for one first and names the activity that opens it', function () {
     $setup = fieldLayoutSetup($this);
@@ -126,7 +63,7 @@ test('lists the active layouts that fit the crop, variety and method, method-spe
     $data = $this->getJson($setup['url'])->assertOk()->json('data');
 
     expect($data['requires_sowing_method'])->toBeFalse()
-        ->and($data['sowing_method'])->toBe(['code' => 'line_sowing', 'title' => 'Line Sowing', 'title_alt' => 'कतार बुवाई', 'is_available' => true])
+        ->and($data['sowing_method'])->toBe(['code' => 'line_sowing', 'establishment_type' => 'direct_sowing', 'title' => 'Line Sowing', 'title_alt' => 'कतार बुवाई', 'is_available' => true])
         ->and($data['permissions'])->toBe(['can_edit' => true, 'read_only_message' => null])
         ->and(collect($data['layouts'])->pluck('id')->all())->toBe([$forMethod->id, $generic->id, $forCrop->id, $polyhouse->id])
         ->and($data['layouts'][0])->toMatchArray(['is_method_specific' => true, 'preview_group' => 'rows', 'is_available' => true,
@@ -170,13 +107,16 @@ test('estimates follow the rough rules and never guess', function (string $type,
     $calculator = app(FieldLayoutCalculator::class);
     $result = $calculator->calculate($type, $configuration, $area);
 
-    expect([$result['status'], $result['values'], $calculator->estimateLabel($result)])->toBe([$status, $values, $label]);
+    expect($result['status'])->toBe($status);
+    expect(Arr::only($result['values'], array_keys($values)))->toBe($values);
+    expect($calculator->estimateLabel($result))->toBe($label);
+    expect($result['calculation_version'])->toBe(2);
 })->with([
     'square' => ['square', ['planting_distance_m' => 6.0], '10000', 'estimated', ['planting_positions' => 277], '≈ 277 planting positions'],
     'rectangular' => ['rectangular', ['row_spacing_m' => 2.0, 'plant_spacing_m' => 1.0], '100', 'estimated', ['planting_positions' => 50], '≈ 50 planting positions'],
     'continuous row' => ['continuous_row', ['row_spacing_m' => 0.225], '10000', 'estimated', ['row_length_m' => 44444], 'Row length ≈ 44,444 m'],
     'pole' => ['pole_based', ['support_row_spacing_m' => 3.0, 'support_spacing_m' => 3.0, 'plants_per_support' => 4], '900', 'estimated',
-        ['supports' => 100, 'plants' => 400], '≈ 100 supports · ≈ 400 plants'],
+        ['supports' => 100, 'plants' => 400], '≈ 400 plants (100 supports × 4)'],
     'raised bed' => ['raised_bed_multi_row', ['bed_width_m' => 1.0, 'path_width_m' => 0.5, 'rows_per_bed' => 2, 'row_spacing_m' => 0.4,
         'planting_pattern' => 'individual_plants', 'plant_spacing_m' => 0.1], '100', 'estimated',
         ['row_length_m' => 133, 'planting_positions' => 1333], 'Row length ≈ 133 m · ≈ 1,333 planting positions'],
@@ -238,7 +178,7 @@ test('saving keeps one plan per crop with its context, records usage and returns
     expect($plan->context_snapshot)->toMatchArray(['farm_crop_cycle_id' => $setup['cycle_id'], 'crop_id' => $setup['crop']->id,
         'sowing_method' => 'line_sowing', 'area_sqm' => '10000', 'boundary_hash' => null, 'layout_id' => $rows->id,
         'layout_title' => 'Individual Plant Rows', 'is_customized' => true])
-        ->and($plan->calculation_result['values'])->toBe(['planting_positions' => 400000]);
+        ->and($plan->calculation_result['values'])->toMatchArray(['planting_positions' => 400000, 'planting_units' => null]);
 
     // A second save updates the same plan; an old revision is a conflict.
     $this->putJson($setup['url'], ['crop_field_layout_id' => $rows->id, 'configuration' => ['row_spacing_m' => 0.225, 'plant_spacing_m' => 0.1],

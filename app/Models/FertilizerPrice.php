@@ -13,6 +13,8 @@ class FertilizerPrice extends Model
     /** @use HasFactory<FertilizerPriceFactory> */
     use HasFactory;
 
+    public const PRICE_TYPES = ['mrp', 'retail', 'wholesale', 'indicative'];
+
     protected $fillable = ['fertilizer_id', 'seller_name', 'price_type', 'package_quantity', 'package_unit_code', 'currency_code', 'package_price',
         'region_scope', 'effective_from', 'effective_to', 'source_id', 'last_verified_at', 'is_active'];
 

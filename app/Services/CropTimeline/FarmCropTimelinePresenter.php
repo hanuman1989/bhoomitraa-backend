@@ -2,6 +2,7 @@
 
 namespace App\Services\CropTimeline;
 
+use App\Http\Resources\Account\FarmCropSeedResource;
 use App\Models\CropActivityTemplate;
 use App\Models\CropStage;
 use App\Models\FarmCropActivity;
@@ -41,7 +42,7 @@ class FarmCropTimelinePresenter
     public function load(FarmCropCycle $cycle): FarmCropCycle
     {
         $cycle->load([
-            'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations',
+            'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations', 'seed.translations',
             'activities.template.translations', 'activities.template.category.translations', 'activities.smartActionUses',
             'activities.notes' => fn (HasMany $notes): HasMany => $notes->orderByDesc('note_date')->orderByDesc('id'),
         ]);
@@ -126,6 +127,7 @@ class FarmCropTimelinePresenter
 
         return [
             'activity' => ['id' => $activity->id, 'title' => $title],
+            'seed' => (new FarmCropSeedResource($cycle))->resolve(),
             'crop' => ['name' => $crop['name'], 'other_name' => $crop['other_name'], 'image' => $crop['image']],
             'cycle' => ['id' => $cycle->id, 'status' => $cycle->status, 'status_label' => __("crop_timeline.cycle_statuses.{$cycle->status}"),
                 'can_edit' => in_array($cycle->status, ['draft', 'active'], true)],
@@ -150,6 +152,41 @@ class FarmCropTimelinePresenter
                 'due_late_label' => $this->dueLateLabel($stats['due_now'], $stats['late']),
             ],
         ];
+    }
+
+    /**
+     * The sowing day and current growth stage of each crop, for a crop card such as Farm Details.
+     * Uses the saved stage windows the way timeline() does, without loading activities, and reads
+     * every stage name in one query.
+     *
+     * @param  Collection<int, FarmCropCycle>  $cycles
+     * @return array<int, array{day_label: ?string, stage_label: ?string}>
+     */
+    public function cropProgress(Collection $cycles): array
+    {
+        $windows = $cycles->mapWithKeys(fn (FarmCropCycle $cycle): array => [$cycle->id => collect($cycle->planning_snapshot['timeline']['stages'] ?? [])]);
+        $ids = $windows->flatten(1)->pluck('crop_stage_id')->filter()->unique()->values();
+        $models = $ids->isEmpty() ? collect() : CropStage::query()->whereIn('id', $ids)->with('translations')->get()->keyBy('id');
+
+        return $cycles->mapWithKeys(function (FarmCropCycle $cycle) use ($windows, $models): array {
+            $day = $cycle->sowing_date === null ? null : $this->days($cycle->sowing_date, $this->today);
+            $current = $day === null || $day < 0 ? null : $windows[$cycle->id]
+                ->map(fn (array $window): array => [...$window,
+                    'sequence' => (int) ($window['sequence'] ?? $models->get($window['crop_stage_id'])?->sequence ?? PHP_INT_MAX)])
+                ->sortBy([['sequence', 'asc'], ['crop_stage_id', 'asc']])
+                ->first(fn (array $window): bool => ($window['start_day'] ?? null) !== null
+                    && $window['start_day'] <= $day && ($window['end_day'] ?? -1) >= $day);
+
+            return [$cycle->id => [
+                'day_label' => match (true) {
+                    $day === null => null,
+                    $day < 0 => trans_choice('crop_timeline.crop.days_until_sowing', -$day),
+                    $day === 0 => __('crop_timeline.crop.sowing_day'),
+                    default => __('crop_timeline.crop.day_number', ['day' => $day]),
+                },
+                'stage_label' => $current === null ? null : $models->get($current['crop_stage_id'])?->translatedName(),
+            ]];
+        })->all();
     }
 
     /** @return Collection<int, array{crop_stage_id: int, sequence: int, start_day: ?int, end_day: ?int, stage: ?CropStage}> */

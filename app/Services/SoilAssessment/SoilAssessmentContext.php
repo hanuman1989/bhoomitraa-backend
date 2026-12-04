@@ -5,7 +5,7 @@ namespace App\Services\SoilAssessment;
 use App\Models\Farm;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
-use App\Models\FarmSoilAssessment;
+use App\Models\FarmerSoilAssessment;
 
 /**
  * The server-derived Soil Assessment context: farm, crop, assessed area and its fingerprint.
@@ -79,13 +79,13 @@ final class SoilAssessmentContext
         return $sameCrop ? 'applicable' : 'uncertain_area';
     }
 
-    public function isApplicable(FarmSoilAssessment $assessment): bool
+    public function isApplicable(FarmerSoilAssessment $assessment): bool
     {
         return $this->applicability($assessment->area_scope, $assessment->area_snapshot) === 'applicable';
     }
 
     /** 'current_crop', 'farm' (a whole-farm record) or 'previous_crop'. */
-    public function origin(FarmSoilAssessment $assessment): string
+    public function origin(FarmerSoilAssessment $assessment): string
     {
         return match (true) {
             $this->cycle !== null && $assessment->farm_crop_cycle_id === $this->cycle->id => 'current_crop',
