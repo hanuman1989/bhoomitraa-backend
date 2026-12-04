@@ -93,6 +93,10 @@ test('soil assessment schema import constraints and timestamp versions work on a
         $headerCount = FarmerSoilAssessment::count();
         $resultCount = DB::table('farmer_soil_assessment_results')->count();
         (require database_path('migrations/2026_12_03_183635_drop_legacy_soil_assessment_tables.php'))->up();
+        $oldCropSoil = require database_path('migrations/2026_12_04_043211_drop_obsolete_farm_crop_soil_assessments_table.php');
+        $oldCropSoil->down();
+        $oldCropSoil->up();
+        expect(Schema::hasTable('farm_crop_soil_assessments'))->toBeFalse();
         foreach (['farm_soil_assessment_drafts', 'farm_soil_assessments', 'farm_soil_profiles'] as $table) {
             expect(Schema::hasTable($table))->toBeFalse();
         }

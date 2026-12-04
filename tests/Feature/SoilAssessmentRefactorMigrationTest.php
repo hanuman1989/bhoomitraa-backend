@@ -171,3 +171,36 @@ test('import refuses a second active draft when the new context already contains
     $this->assertDatabaseCount('farmer_soil_assessments', 1);
     $this->assertDatabaseCount('farm_soil_assessment_drafts', 1);
 });
+
+test('retirement verification preserves a finalized imported draft and its newer shared draft', function () {
+    $setup = soilAssessmentSetup($this);
+    soilLegacyDraft($setup);
+    $this->artisan('soil-assessments:migrate', ['--apply' => true])->assertSuccessful();
+    $draft = soilAssessmentAnswer($this, $setup['url'], soilAssessmentFull());
+    $completedId = soilAssessmentFinalize($this, $setup['url'], $draft);
+    $next = $this->postJson("{$setup['url']}/drafts")->assertCreated()->json('data');
+    $before = DB::table('farmer_soil_assessments')->get()->all();
+
+    $this->artisan('soil-assessments:migrate', ['--verify' => true, '--allow-updated-drafts' => true])
+        ->expectsOutputToContain('newer_draft_revision_preserved')->assertSuccessful();
+
+    expect(DB::table('farmer_soil_assessments')->get()->all())->toEqual($before);
+    $this->assertDatabaseHas('farmer_soil_assessments', ['id' => $completedId, 'setup_status' => 'completed']);
+    $this->assertDatabaseHas('farmer_soil_assessments', ['id' => $next['id'], 'setup_status' => 'draft']);
+});
+
+test('retirement verification still rejects changed draft ownership or area identity', function () {
+    $setup = soilAssessmentSetup($this);
+    soilLegacyDraft($setup);
+    $this->artisan('soil-assessments:migrate', ['--apply' => true])->assertSuccessful();
+    $draft = FarmerSoilAssessment::where('setup_status', 'draft')->sole();
+    $draft->forceFill(['area_scope' => 'farm'])->saveVersion();
+
+    $this->artisan('soil-assessments:migrate', ['--verify' => true, '--allow-updated-drafts' => true])
+        ->expectsOutputToContain('target_changed_or_id_collision')->assertFailed();
+});
+
+test('updated draft acceptance cannot be used to overwrite records through import', function () {
+    $this->artisan('soil-assessments:migrate', ['--apply' => true, '--allow-updated-drafts' => true])
+        ->expectsOutputToContain('updated_drafts_allowed_only_for_read_only_verification')->assertFailed();
+});

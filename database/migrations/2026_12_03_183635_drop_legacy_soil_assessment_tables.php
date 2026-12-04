@@ -26,7 +26,7 @@ return new class extends Migration
         $hasData = collect($tables)->contains(fn (string $table): bool => DB::table($table)->exists());
         if ($hasData) {
             if (! app()->runningUnitTests() && ! app()->isDownForMaintenance()) {
-                throw new RuntimeException('Enter maintenance mode before retiring populated Soil Assessment tables.');
+                throw new RuntimeException('Run php artisan down, then php artisan migrate, then php artisan up to retire populated Soil Assessment tables safely.');
             }
             if (count($tables) !== count(self::TABLES)
                 || Artisan::call('soil-assessments:migrate', ['--verify' => true, '--allow-updated-drafts' => true]) !== 0) {
@@ -77,7 +77,9 @@ return new class extends Migration
             $archive['tables'][$table] = ['create_sql' => $definition, 'rows' => DB::table($table)->orderBy('id')->get()->all()];
         }
         $path = 'soil-assessment-retirement/'.now()->format('Ymd_His').'-'.Str::uuid().'.json';
-        if (! Storage::disk('private')->put($path, json_encode($archive, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR))) {
+        $json = json_encode($archive, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $disk = Storage::disk('private');
+        if (! $disk->put($path, $json) || ! hash_equals(hash('sha256', $json), hash('sha256', $disk->get($path)))) {
             throw new RuntimeException('Unable to save the private legacy Soil Assessment backup; no tables were removed.');
         }
     }

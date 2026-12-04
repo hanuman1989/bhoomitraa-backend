@@ -53,6 +53,8 @@ Implemented for the installed Laravel 12.69.3 / Sanctum 4.3.3 application. No de
 - `database/migrations/2026_11_16_112940_create_fertilizer_pricing_tables.php`: `fertilizer_prices`, `fertilizer_price_regions`.
 - `database/migrations/2026_11_16_112941_create_farmer_crop_manager_tables.php`: `farm_crop_cycles`, `farm_crop_soil_assessments`, `soil_tests`, `farm_crop_fertilizer_plans`, `farm_crop_yield_estimates`, `farm_crop_edit_drafts`.
 
+The original migration remains as history. The later `2026_12_04_043211_drop_obsolete_farm_crop_soil_assessments_table.php` migration removes the unused `farm_crop_soil_assessments` table only when it is empty. If legacy observations exist, migration stops without deleting them so they can be reconciled or archived first.
+
 The crop-cycle tables did not already exist. No one-active-crop generated-column restriction existed to remove. The new cycles have an index on `(farm_id, status)` and no single-active-crop uniqueness constraint.
 
 Area values remain unit-based; no physical square-metre columns were added. MySQL geometry is `MULTIPOLYGON SRID 4326`. Migrations use existing precision, microsecond timestamp, and foreign-key conventions. SQLite is supported for non-spatial feature tests; it cannot authorize spatial allocations.
@@ -186,7 +188,7 @@ The fallback cannot exceed recorded land area or authorize a second active alloc
 
 ### Former Steps 3–5 (removed)
 
-Seed & sowing, soil assessment and fertilizer planning are no longer part of the wizard; their endpoints return 404. Records already saved through them remain in `farm_crop_cycles` (seed and sowing-method columns), `farm_crop_soil_assessments`, `soil_tests`, `farm_crop_fertilizer_plans` and `farm_crop_yield_estimates`. Editing a crop never clears or rewrites them, and the authorized soil-report downloads remain available.
+Seed & sowing, soil assessment and fertilizer planning are no longer part of the wizard; their endpoints return 404. Existing seed and sowing-method columns in `farm_crop_cycles`, laboratory `soil_tests`, fertilizer plans and yield estimates remain preserved. Current Soil Assessment observations use `farmer_soil_assessments` and `farmer_soil_assessment_results`; crop editing preserves these records too. The empty, unused wizard table `farm_crop_soil_assessments` has a separate guarded removal migration. Authorized soil-report downloads remain available.
 
 ### Saved step response
 
@@ -265,7 +267,7 @@ Created resources under `app/Http/Resources/Account/`:
 
 Created models under `app/Models/`:
 
-`FarmCropCycle.php`, `FarmCropSoilAssessment.php`, `SoilTest.php`, `FarmCropFertilizerPlan.php`, `FarmCropYieldEstimate.php`, `FarmCropEditDraft.php`, `FertilizerPrice.php`.
+`FarmCropCycle.php`, `SoilTest.php`, `FarmCropFertilizerPlan.php`, `FarmCropYieldEstimate.php`, `FarmCropEditDraft.php`, `FertilizerPrice.php`. The obsolete `FarmCropSoilAssessment` model and its unused cycle relationship were subsequently removed. Current assessments use `FarmerSoilAssessment` and `FarmerSoilAssessmentResult`.
 
 Other new files:
 

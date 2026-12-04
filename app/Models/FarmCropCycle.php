@@ -92,11 +92,6 @@ class FarmCropCycle extends Model
         return $this->belongsTo(SowingMethod::class, 'sowing_method', 'code');
     }
 
-    public function soilAssessments(): HasMany
-    {
-        return $this->hasMany(FarmCropSoilAssessment::class);
-    }
-
     public function soilTests(): HasMany
     {
         return $this->hasMany(SoilTest::class);

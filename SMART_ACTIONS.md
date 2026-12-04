@@ -161,7 +161,7 @@ Soil Assessment rules (the refactor and rollout contract are in [docs/soil-asses
 - Areas use the existing boundary resolver and applicability rules. Draft snapshots are never silently refreshed; changed context returns a reload conflict until explicitly discarded. Whole-farm observations can apply to crop areas while the farm boundary is unchanged; crop-area observations never supply whole-farm evidence.
 - Previous answers are completed, applicable known observations, bounded at draft creation, with per-category source metadata. Reusing Soil Moisture or Soil Problems requires confirmation of current conditions.
 - Photos keep private `{id, storage_key, mime_type, size}` references; responses expose only id, mime_type and size. Authorized draft/history endpoints stream the files.
-- `SoilContextService::forCycle()` reads completed normalized results only. The legacy tables are retained for the audited backfill and separately approved schema cleanup; runtime code does not use them.
+- `SoilContextService::forCycle()` reads completed normalized results only. The approved cleanup migration verifies and archives legacy storage before dropping it. The historical import command is retained for older installations; runtime code does not use legacy tables.
 - Both languages remain available in question/answer metadata. Master data also returns IDs, descriptions, translations and image URLs. Existing route URLs are retained; see the implementation document for token, checkpoint and conflict-envelope compatibility details.
 
 Crop Details sources:

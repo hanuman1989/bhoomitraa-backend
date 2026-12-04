@@ -4,6 +4,7 @@ use App\Models\AdminUser;
 use App\Models\CropVariety;
 use App\Models\Farm;
 use App\Models\FarmCropCycle;
+use App\Models\FarmerSoilAssessment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -99,7 +100,7 @@ test('activates after crop selection and boundary only and creates no seed soil 
 
     $this->assertDatabaseHas('farm_crop_cycles', ['id' => $ready['id'], 'status' => 'active', 'revision' => 3, 'completed_step' => 3,
         'sowing_method' => null, 'seed_id' => null, 'seed_quantity' => null]);
-    foreach (['farm_crop_soil_assessments', 'soil_tests', 'farm_crop_fertilizer_plans', 'farm_crop_yield_estimates'] as $table) {
+    foreach (['farmer_soil_assessments', 'farmer_soil_assessment_results', 'soil_tests', 'farm_crop_fertilizer_plans', 'farm_crop_yield_estimates'] as $table) {
         $this->assertDatabaseCount($table, 0);
     }
     Queue::assertNothingPushed();
@@ -225,7 +226,7 @@ test('keeps the review current when the farmer changes only the display locale',
         ->assertJsonPath('data.wizard_progress.boundary', 'completed');
 });
 
-test('normalizes former six-step crops and preserves their seed soil and fertilizer records when edited', function () {
+test('normalizes former six-step crops and preserves seed fertilizer and current soil assessment records when edited', function () {
     $context = cropManagerContext();
     $cycle = FarmCropCycle::factory()->for($context['farm'])->create([
         'crop_id' => $context['crop']->id, 'crop_variety_id' => $context['variety']->id, 'season_id' => $context['season']->id,
@@ -237,7 +238,9 @@ test('normalizes former six-step crops and preserves their seed soil and fertili
         'planning_snapshot' => ['seed' => ['maturity' => ['maturity_status' => 'unavailable']], 'expenses' => ['known_subtotal' => '100.00']],
     ]);
     $cycle->forceFill(['finalized_at' => now()])->save();
-    $cycle->soilAssessments()->create(['fertile_capacity' => 'unknown', 'assessment_source' => 'farmer']);
+    $assessment = FarmerSoilAssessment::factory()->completed()->for($cycle, 'cycle')->for($context['farm'])->for($context['user'])
+        ->create(['crop_id' => $context['crop']->id, 'area_scope' => 'crop_area']);
+    $result = $assessment->results()->create(['assessment_type' => 'soil_moisture', 'other_type' => 'unknown']);
     $cycle->fertilizerPlans()->create(['custom_name' => 'Farmyard manure', 'quantity_mode' => 'custom', 'planned_quantity' => '5', 'quantity_unit_code' => 'kg']);
     $token = $context['user']->createToken('crop', ['frontend'])->plainTextToken;
 
@@ -251,7 +254,11 @@ test('normalizes former six-step crops and preserves their seed soil and fertili
     $this->assertDatabaseHas('farm_crop_cycles', ['id' => $cycle->id, 'sowing_method' => 'broadcasting',
         'seed_source' => 'farm_saved', 'seed_quantity' => 25, 'seed_quantity_unit' => 'kg']);
     expect(FarmCropCycle::findOrFail($cycle->id)->sowing_date->toDateString())->toBe('2026-11-10');
-    $this->assertDatabaseCount('farm_crop_soil_assessments', 1);
+    $this->assertModelExists($assessment);
+    $this->assertModelExists($result);
+    $this->assertDatabaseHas('farmer_soil_assessments', ['id' => $assessment->id, 'farm_crop_cycle_id' => $cycle->id, 'setup_status' => 'completed']);
+    $this->assertDatabaseHas('farmer_soil_assessment_results', ['id' => $result->id, 'farmer_soil_assessment_id' => $assessment->id,
+        'assessment_type' => 'soil_moisture', 'other_type' => 'unknown']);
     $this->assertDatabaseCount('farm_crop_fertilizer_plans', 1);
     expect(FarmCropCycle::findOrFail($cycle->id)->planning_snapshot['history'][0]['expenses'])->toBe(['known_subtotal' => '100.00']);
 });
