@@ -34,7 +34,7 @@ class FarmCropLayoutResource extends JsonResource
             'layout_type' => $plan->layout_type,
             'layout_title' => $plan->layout?->translation()?->title ?? $snapshot['layout_title'] ?? null,
             'configuration' => (object) $plan->configuration,
-            ...$service->estimate($plan->layout_type, $plan->configuration, $plan->calculation_result),
+            ...$service->estimate($plan->layout_type, $plan->configuration, $plan->calculation_result, $snapshot['establishment_type'] ?? null),
             'notes' => $plan->notes,
             'revision' => $plan->revision,
             'is_customized' => (bool) ($snapshot['is_customized'] ?? false),

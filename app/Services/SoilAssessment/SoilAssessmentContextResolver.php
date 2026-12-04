@@ -6,7 +6,7 @@ use App\Exceptions\SmartActionConflictException;
 use App\Models\Farm;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
-use App\Models\FarmSoilAssessmentDraft;
+use App\Models\FarmerSoilAssessment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +28,14 @@ class SoilAssessmentContextResolver
     /** The farmer's activity offering Soil Assessment: 404 for another farmer, 422 when not offered. */
     public function forActivity(int $userId, string $activityId, bool $lock = false): SoilAssessmentContext
     {
-        $activity = FarmCropActivity::offering($userId, $activityId, self::ACTION, $lock);
+        $activity = FarmCropActivity::offering($userId, $activityId, self::ACTION);
+        if ($lock) {
+            // All assessment writes take the stable farm lock before the cycle, activity and header.
+            Farm::query()->where('user_id', $userId)->lockForUpdate()->findOrFail($activity->cycle->farm_id);
+            FarmCropCycle::query()->ownedBy($userId)->where('farm_id', $activity->cycle->farm_id)
+                ->lockForUpdate()->findOrFail($activity->farm_crop_cycle_id);
+            $activity = FarmCropActivity::offering($userId, $activityId, self::ACTION, true);
+        }
 
         return $this->build($activity->cycle, $activity);
     }
@@ -58,18 +65,19 @@ class SoilAssessmentContextResolver
         return new SoilAssessmentContext(null, null, $farm, 'farm', $snapshot, $farmHash, $this->fingerprint($farm, 'farm', $snapshot));
     }
 
-    /** One of this activity's (or, in the Farm Manager, this farm's) drafts; any other draft is 404. */
-    public function draft(SoilAssessmentContext $context, string $id, bool $lock = false): FarmSoilAssessmentDraft
+    /** One header of this authorized crop cycle, or a direct-farm header; other contexts are 404. */
+    public function draft(SoilAssessmentContext $context, string $id, bool $lock = false): FarmerSoilAssessment
     {
         return $this->drafts($context)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->findOrFail($id);
     }
 
-    /** The drafts that belong to this context: the activity's, or the farm's own farm-level drafts. */
+    /** Activities share the crop cycle's headers; direct-farm headers have both crop references null. */
     public function drafts(SoilAssessmentContext $context): Builder
     {
-        return $context->activity !== null
-            ? FarmSoilAssessmentDraft::query()->where('farm_crop_activity_id', $context->activity->id)
-            : FarmSoilAssessmentDraft::query()->whereNull('farm_crop_activity_id')->where('farm_id', $context->farm->id);
+        return FarmerSoilAssessment::query()->where('user_id', $context->farm->user_id)->where('farm_id', $context->farm->id)
+            ->where('farm_crop_cycle_id', $context->cycle?->id)
+            ->when($context->cycle === null, fn (Builder $query): Builder => $query->whereNull('crop_id'))
+            ->with(['results.option.translations']);
     }
 
     public function ensureActive(SoilAssessmentContext $context): void
@@ -81,12 +89,13 @@ class SoilAssessmentContextResolver
     }
 
     /** A draft can change while writes are allowed, the draft is open, the revision is current and the area is unchanged. */
-    public function ensureWritable(SoilAssessmentContext $context, FarmSoilAssessmentDraft $draft, ?int $revision = null): void
+    public function ensureWritable(SoilAssessmentContext $context, FarmerSoilAssessment $draft, int|string|null $revision = null): void
     {
         $this->ensureActive($context);
         $reason = match (true) {
             ! $draft->isOpen() => 'draft_closed',
-            $revision !== null && $draft->revision !== $revision => 'stale_revision',
+            $revision !== null && (string) $draft->version() !== (string) $revision
+                && $draft->updated_at->toISOString() !== $revision => 'stale_revision',
             ! $this->matches($context, $draft) => 'context_changed',
             default => null,
         };
@@ -95,9 +104,10 @@ class SoilAssessmentContextResolver
         }
     }
 
-    public function matches(SoilAssessmentContext $context, FarmSoilAssessmentDraft $draft): bool
+    public function matches(SoilAssessmentContext $context, FarmerSoilAssessment $draft): bool
     {
-        return ($draft->payload['context_fingerprint'] ?? null) === $context->fingerprint;
+        return $draft->crop_id === $context->cycle?->crop_id
+            && $this->fingerprint($context->farm, $draft->area_scope, $draft->area_snapshot ?? []) === $context->fingerprint;
     }
 
     private function build(FarmCropCycle $cycle, ?FarmCropActivity $activity): SoilAssessmentContext

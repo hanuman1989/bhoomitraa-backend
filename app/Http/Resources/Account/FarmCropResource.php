@@ -18,6 +18,7 @@ class FarmCropResource extends JsonResource
             'crop' => $this->whenLoaded('crop', fn () => new CropResource($this->crop)),
             'crop_variety' => $this->whenLoaded('cropVariety', fn () => $this->cropVariety === null ? null : new CropVarietyResource($this->cropVariety)),
             'season' => $this->whenLoaded('season', fn () => new SeasonResource($this->season)),
+            'seed' => new FarmCropSeedResource($this->resource),
             'sowing_date' => $this->sowing_date?->toDateString(),
             'expected_harvest_date' => $this->expected_harvest_date?->toDateString(),
             'expected_harvest_date_min' => $this->expected_harvest_date_min?->toDateString(),

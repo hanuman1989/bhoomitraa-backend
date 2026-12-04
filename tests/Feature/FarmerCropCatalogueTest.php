@@ -52,10 +52,10 @@ test('lists seasons regions categories and only varieties belonging to the reque
 test('includes generic compatible seeds without requiring regional prices and excludes other varieties', function () {
     $context = cropManagerContext();
     $source = KnowledgeSource::factory()->active()->create();
-    $generic = Seed::factory()->completed()->for($context['crop'])->create(['is_active' => true, 'verification_status' => 'verified', 'source_id' => $source->id]);
-    $specific = Seed::factory()->completed()->for($context['crop'])->create(['crop_variety_id' => $context['variety']->id, 'is_active' => true, 'verification_status' => 'verified', 'source_id' => $source->id]);
+    $generic = Seed::factory()->active()->for($context['crop'])->create(['is_active' => true]);
+    $specific = Seed::factory()->active()->for($context['crop'])->create(['crop_variety_id' => $context['variety']->id, 'is_active' => true]);
     $otherVariety = CropVariety::factory()->for($context['crop'])->withNames()->create(['is_active' => true]);
-    Seed::factory()->completed()->for($context['crop'])->create(['crop_variety_id' => $otherVariety->id, 'is_active' => true, 'verification_status' => 'verified', 'source_id' => $source->id]);
+    Seed::factory()->active()->for($context['crop'])->create(['crop_variety_id' => $otherVariety->id, 'is_active' => true]);
     $this->withToken($context['user']->createToken('catalogue', ['frontend'])->plainTextToken);
 
     $response = $this->getJson('/api/account/seeds?crop_id='.$context['crop']->id.'&crop_variety_id='.$context['variety']->id)->assertOk()->assertJsonCount(2, 'data');

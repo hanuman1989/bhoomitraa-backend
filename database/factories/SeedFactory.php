@@ -21,9 +21,9 @@ class SeedFactory extends Factory
     {
         return [
             'crop_id' => Crop::factory()->published(),
-            'crop_variety_id' => null, 'slug' => fake()->unique()->slug(), 'sku' => null,
+            'crop_variety_id' => null, 'slug' => fake()->unique()->slug(),
             'material_type' => 'seed', 'treatment_status' => 'untreated', 'default_unit_code' => 'g',
-            'setup_status' => 'draft', 'completed_step' => 1, 'is_active' => false,
+            'is_active' => false,
         ];
     }
 
@@ -33,8 +33,8 @@ class SeedFactory extends Factory
             ->has(SeedTranslation::factory()->state(['locale' => 'hi', 'name' => $hindi]), 'translations');
     }
 
-    public function completed(): static
+    public function active(): static
     {
-        return $this->withTranslations()->state(['setup_status' => 'completed', 'completed_step' => 4]);
+        return $this->withTranslations()->state(['is_active' => true]);
     }
 }

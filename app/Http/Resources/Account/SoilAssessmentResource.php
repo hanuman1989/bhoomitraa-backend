@@ -2,20 +2,20 @@
 
 namespace App\Http\Resources\Account;
 
-use App\Models\FarmSoilAssessment;
+use App\Models\FarmerSoilAssessment;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentPresenter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One finalized soil assessment with all six answers (through its originally linked profile), notes
+ * One finalized soil assessment with all six normalized answers, notes
  * and photo references, labelled relative to the current crop. With a question, a history row
  * carrying only that answer.
  */
 class SoilAssessmentResource extends JsonResource
 {
-    public function __construct(FarmSoilAssessment $assessment, private SoilAssessmentContext $context, private ?string $question = null)
+    public function __construct(FarmerSoilAssessment $assessment, private SoilAssessmentContext $context, private ?string $question = null)
     {
         parent::__construct($assessment);
     }

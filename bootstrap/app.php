@@ -79,7 +79,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($exception instanceof SmartActionConflictException) {
                 // A localized message and a reload hint, e.g. {"reload": ["stale_revision"]}.
                 $payload['message'] = $exception->getMessage();
-                $payload['errors'] = ['reload' => [$exception->reason]];
+                if ($request->routeIs('account.farms.soil-assessment*', 'account.crop-activities.smart-actions.soil-assessment*')) {
+                    $payload['data'] = ['reload' => [$exception->reason]];
+                } else {
+                    $payload['errors'] = ['reload' => [$exception->reason]];
+                }
             }
 
             if ($exception instanceof ValidationException) {

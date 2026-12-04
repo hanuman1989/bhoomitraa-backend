@@ -114,7 +114,7 @@ test('returns 422 for unsupported basic values and protected payload fields', fu
         ->assertUnprocessable()->assertJsonValidationErrors($key);
     $this->assertDatabaseCount('crop_field_layouts', 0);
 })->with([
-    ['layout_type', 'custom'], ['layout_type', 'paired_row'], ['crop_scope', 'unknown'], ['sort_order', -1],
+    ['layout_type', 'custom'], ['layout_type', 'quincunx'], ['crop_scope', 'unknown'], ['sort_order', -1],
     ['sort_order', 65536], ['sort_order', 1.5], ['is_active', 'yes'], ['farming_type', 'orchard'],
     ['growing_system', 'rack_system'], ['crop_ids', '1'], ['sowing_method_id', 999999],
     ['title', 'Injected'], ['translations', ['en' => ['title' => 'Injected']]], ['configuration_version', 200],
@@ -452,11 +452,11 @@ test('returns supported options and links to existing master APIs and marks unde
     config(['languages.supported.fr' => 'French']);
 
     $response = $this->withToken(fieldLayoutToken())->getJson('/api/admin/crop-field-layouts/options')
-        ->assertOk()->assertJsonCount(16, 'data.layout_types')->assertJsonCount(3, 'data.supported_locales')
+        ->assertOk()->assertJsonCount(25, 'data.layout_types')->assertJsonCount(3, 'data.supported_locales')
         ->assertJsonPath('data.default_locale', 'en')->assertJsonPath('data.layout_types.0.value', 'random_distribution')
-        ->assertJsonPath('data.layout_types.0.fields', [])->assertJsonPath('data.layout_types.2.fields.0.storage_unit', 'm');
+        ->assertJsonCount(2, 'data.layout_types.0.fields')->assertJsonPath('data.layout_types.2.fields.0.storage_unit', 'm');
     expect($response->json('data.master_data_endpoints.crop_varieties'))->toEndWith('/api/admin/crop-varieties');
-    expect($response->json('data.deferred_layout_types'))->toContain('custom', 'floating_raft');
+    expect($response->json('data.deferred_layout_types'))->toContain('custom', 'contour');
 });
 
 test('deletes an unreferenced layout and owned translations and crop associations', function () {

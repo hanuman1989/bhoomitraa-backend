@@ -79,11 +79,6 @@ class Season extends Model
         );
     }
 
-    public function seedRates(): HasMany
-    {
-        return $this->hasMany(CropSeedRate::class);
-    }
-
     public function yieldBenchmarks(): HasMany
     {
         return $this->hasMany(CropYieldBenchmark::class);

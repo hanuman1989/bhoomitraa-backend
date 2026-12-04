@@ -16,7 +16,8 @@ class FinalizeSoilAssessmentRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['revision' => ['required', 'integer', 'min:1']];
+        return ['revision' => ['required_without:expected_updated_at', 'integer', 'min:1'],
+            'expected_updated_at' => ['required_without:revision', 'string', 'date_format:Y-m-d\\TH:i:s.u\\Z']];
     }
 
     public function messages(): array

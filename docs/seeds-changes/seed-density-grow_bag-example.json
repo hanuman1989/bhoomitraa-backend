@@ -1,0 +1,393 @@
+{
+  "get": {
+    "status": true,
+    "data": {
+      "permissions": {
+        "can_edit": true,
+        "read_only_message": null
+      },
+      "requires_sowing_method": false,
+      "sowing_method": {
+        "code": "example_method",
+        "establishment_type": "transplanting",
+        "title": "Example Method",
+        "title_alt": "उदाहरण विधि",
+        "is_available": true
+      },
+      "sowing_method_activity_id": 1,
+      "layouts": [
+        {
+          "id": 1,
+          "layout_type": "grow_bag",
+          "title": "Example Layout",
+          "title_alt": "उदाहरण व्यवस्था",
+          "description": "Numquam deserunt sit dolorum non.",
+          "important_considerations": null,
+          "reference_note": null,
+          "environment_label": null,
+          "is_method_specific": false,
+          "is_available": true,
+          "unavailable_label": null,
+          "configuration": {
+            "plants_per_container": 2
+          },
+          "fields": [
+            {
+              "key": "plants_per_container",
+              "label": "Plants per Container",
+              "label_alt": "प्रति कंटेनर पौधे",
+              "label_variants": [],
+              "type": "integer",
+              "canonical_unit": "count",
+              "storage_unit": "count",
+              "display_unit": "count",
+              "unit_label": "units",
+              "required": true,
+              "required_when": null,
+              "default": null,
+              "min": 1,
+              "max": 65535,
+              "step": 1,
+              "scope": "master",
+              "farmer_editable": true,
+              "editable": true,
+              "help_text": null,
+              "choices": []
+            },
+            {
+              "key": "gap_filling_pct",
+              "label": "Extra for replacement (%)",
+              "label_alt": "खाली स्थान भरने के लिए अतिरिक्त (%)",
+              "label_variants": [],
+              "type": "number",
+              "canonical_unit": "%",
+              "storage_unit": "%",
+              "display_unit": "%",
+              "unit_label": "%",
+              "required": false,
+              "required_when": null,
+              "default": null,
+              "min": 0,
+              "max": 100,
+              "step": 0.01,
+              "scope": "master",
+              "farmer_editable": false,
+              "editable": false,
+              "help_text": "Use a verified value; leave empty when unavailable.",
+              "choices": []
+            },
+            {
+              "key": "container_count",
+              "label": "Actual container / grow bag count",
+              "label_alt": "कंटेनर / ग्रो बैग की वास्तविक संख्या",
+              "label_variants": [],
+              "type": "integer",
+              "canonical_unit": "count",
+              "storage_unit": "count",
+              "display_unit": "count",
+              "unit_label": "units",
+              "required": false,
+              "required_when": null,
+              "default": null,
+              "min": 1,
+              "max": 65535,
+              "step": 1,
+              "scope": "farmer",
+              "farmer_editable": true,
+              "editable": true,
+              "help_text": "Enter the actual number on this crop area.",
+              "choices": []
+            }
+          ],
+          "preview_group": "units",
+          "summary_label": "Plants per Container: 2 units"
+        }
+      ],
+      "plan": null,
+      "empty_reason": null,
+      "notes_max_length": 1000
+    },
+    "pagination": null,
+    "message": "Field layout retrieved successfully."
+  },
+  "preview_request": {
+    "crop_field_layout_id": 1,
+    "configuration": {
+      "plants_per_container": 2,
+      "container_count": 1000
+    }
+  },
+  "preview_response": {
+    "status": true,
+    "data": {
+      "calculation_result": {
+        "status": "estimated",
+        "result_type": "planting_units",
+        "values": {
+          "structure_count": 1000,
+          "planting_units": 2000,
+          "planting_units_with_extra": null
+        },
+        "area_sqm": "100",
+        "effective_area_sqm": null,
+        "assumptions": [],
+        "warnings": [],
+        "calculation_version": 2
+      },
+      "summary_label": "Plants per Container: 2 units · Actual container / grow bag count: 1000 units",
+      "estimate_label": "≈ 2,000 seedlings",
+      "estimate_note": "An approximate capacity; actual field geometry can change the count.",
+      "warning_labels": []
+    },
+    "pagination": null,
+    "message": "Estimate updated."
+  },
+  "save_request": {
+    "crop_field_layout_id": 1,
+    "configuration": {
+      "plants_per_container": 2,
+      "container_count": 1000
+    },
+    "revision": 0
+  },
+  "save_response": {
+    "status": true,
+    "data": {
+      "activity": {
+        "id": 1,
+        "section_key": "before_sowing:1",
+        "title": "Crop and Sowing Plan",
+        "other_title": "फसल और बुवाई योजना",
+        "description": null,
+        "instructions": "Illustrative test instructions.",
+        "category": {
+          "id": 1,
+          "name": "Sowing",
+          "icon": "SeedIcon",
+          "tone": "green"
+        },
+        "type": "task",
+        "type_label": "Task",
+        "priority": "medium",
+        "priority_label": "Medium priority",
+        "schedule_type": "before_sowing",
+        "schedule_label": "Before Sowing",
+        "when_label": "10–8 days before sowing · 22 Oct – 24 Oct 2026 · ended 31 days ago",
+        "when_tone": "late",
+        "time_state": "late",
+        "start_date": "2026-10-22",
+        "start_date_label": "22 Oct 2026",
+        "end_date": "2026-10-24",
+        "end_date_label": "24 Oct 2026",
+        "month_key": "2026-10",
+        "month_label": "October 2026",
+        "planned_start_date": "2026-10-22",
+        "planned_end_date": "2026-10-24",
+        "planned_range_label": "22 Oct – 24 Oct 2026",
+        "is_rescheduled": false,
+        "last_tile": {
+          "key": "window_ended",
+          "label": "Window ended",
+          "value": "31 days ago"
+        },
+        "status": "in_progress",
+        "status_label": "In progress",
+        "status_line": "Status: In progress · since 24 Nov",
+        "started_at_label": "24 Nov",
+        "completed_at_label": null,
+        "flags": {
+          "allow_status_update": true,
+          "allow_notes": true,
+          "allow_expenses": false,
+          "allow_labour": false,
+          "allow_attachments": false,
+          "allow_rescheduling": false
+        },
+        "records": {
+          "notes": 0,
+          "expenses": 0,
+          "labour": 0,
+          "photos": 0
+        },
+        "records_total": 0,
+        "record_types_remaining": 1,
+        "notes": [],
+        "smart_actions": [
+          {
+            "key": "sowing_planting_method",
+            "label": "Sowing / Planting Method",
+            "description": "How you sow",
+            "icon": "SeedIcon",
+            "tone": "green",
+            "used_at_label": "24 Nov"
+          },
+          {
+            "key": "field_layout_spacing",
+            "label": "Field Layout & Spacing",
+            "description": "Row and plant spacing",
+            "icon": "ListIcon",
+            "tone": "green",
+            "used_at_label": "24 Nov"
+          }
+        ],
+        "tools_remaining": 0
+      },
+      "stats": {
+        "growth_stages": 0,
+        "activities": 1,
+        "due_now": 0,
+        "late": 1,
+        "completed": 0,
+        "total_tasks": 1
+      },
+      "current_stage_id": null,
+      "section": {
+        "key": "before_sowing:1",
+        "done_count": 0,
+        "total_count": 1
+      },
+      "field_layout": {
+        "permissions": {
+          "can_edit": true,
+          "read_only_message": null
+        },
+        "requires_sowing_method": false,
+        "sowing_method": {
+          "code": "example_method",
+          "establishment_type": "transplanting",
+          "title": "Example Method",
+          "title_alt": "उदाहरण विधि",
+          "is_available": true
+        },
+        "sowing_method_activity_id": 1,
+        "layouts": [
+          {
+            "id": 1,
+            "layout_type": "grow_bag",
+            "title": "Example Layout",
+            "title_alt": "उदाहरण व्यवस्था",
+            "description": "Numquam deserunt sit dolorum non.",
+            "important_considerations": null,
+            "reference_note": null,
+            "environment_label": null,
+            "is_method_specific": false,
+            "is_available": true,
+            "unavailable_label": null,
+            "configuration": {
+              "plants_per_container": 2
+            },
+            "fields": [
+              {
+                "key": "plants_per_container",
+                "label": "Plants per Container",
+                "label_alt": "प्रति कंटेनर पौधे",
+                "label_variants": [],
+                "type": "integer",
+                "canonical_unit": "count",
+                "storage_unit": "count",
+                "display_unit": "count",
+                "unit_label": "units",
+                "required": true,
+                "required_when": null,
+                "default": null,
+                "min": 1,
+                "max": 65535,
+                "step": 1,
+                "scope": "master",
+                "farmer_editable": true,
+                "editable": true,
+                "help_text": null,
+                "choices": []
+              },
+              {
+                "key": "gap_filling_pct",
+                "label": "Extra for replacement (%)",
+                "label_alt": "खाली स्थान भरने के लिए अतिरिक्त (%)",
+                "label_variants": [],
+                "type": "number",
+                "canonical_unit": "%",
+                "storage_unit": "%",
+                "display_unit": "%",
+                "unit_label": "%",
+                "required": false,
+                "required_when": null,
+                "default": null,
+                "min": 0,
+                "max": 100,
+                "step": 0.01,
+                "scope": "master",
+                "farmer_editable": false,
+                "editable": false,
+                "help_text": "Use a verified value; leave empty when unavailable.",
+                "choices": []
+              },
+              {
+                "key": "container_count",
+                "label": "Actual container / grow bag count",
+                "label_alt": "कंटेनर / ग्रो बैग की वास्तविक संख्या",
+                "label_variants": [],
+                "type": "integer",
+                "canonical_unit": "count",
+                "storage_unit": "count",
+                "display_unit": "count",
+                "unit_label": "units",
+                "required": false,
+                "required_when": null,
+                "default": null,
+                "min": 1,
+                "max": 65535,
+                "step": 1,
+                "scope": "farmer",
+                "farmer_editable": true,
+                "editable": true,
+                "help_text": "Enter the actual number on this crop area.",
+                "choices": []
+              }
+            ],
+            "preview_group": "units",
+            "summary_label": "Plants per Container: 2 units"
+          }
+        ],
+        "plan": {
+          "id": 1,
+          "crop_field_layout_id": 1,
+          "layout_type": "grow_bag",
+          "layout_title": "Example Layout",
+          "configuration": {
+            "plants_per_container": 2,
+            "container_count": 1000
+          },
+          "calculation_result": {
+            "status": "estimated",
+            "result_type": "planting_units",
+            "values": {
+              "structure_count": 1000,
+              "planting_units": 2000,
+              "planting_units_with_extra": null
+            },
+            "area_sqm": "100",
+            "effective_area_sqm": null,
+            "assumptions": [],
+            "warnings": [],
+            "calculation_version": 2
+          },
+          "summary_label": "Plants per Container: 2 units · Actual container / grow bag count: 1000 units",
+          "estimate_label": "≈ 2,000 seedlings",
+          "estimate_note": "An approximate capacity; actual field geometry can change the count.",
+          "warning_labels": [],
+          "notes": null,
+          "revision": 1,
+          "is_customized": true,
+          "is_stale": false,
+          "stale_reasons": [],
+          "template_changed": false,
+          "saved_at_label": "24 Nov 2026"
+        },
+        "empty_reason": null,
+        "notes_max_length": 1000
+      }
+    },
+    "pagination": null,
+    "message": "Field layout saved."
+  }
+}

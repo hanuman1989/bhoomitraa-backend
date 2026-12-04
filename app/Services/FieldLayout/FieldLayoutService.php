@@ -15,6 +15,7 @@ use App\Models\SowingMethod;
 use App\Services\CropFieldLayoutOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -47,10 +48,10 @@ class FieldLayoutService
         $method = $this->sowingMethod($cycle);
         $layouts = $method === null ? new Collection : $this->eligibleLayouts($cycle, $method);
         $plan = FarmCropLayout::query()->with('layout.translations')->firstWhere('farm_crop_cycle_id', $cycle->id);
-        $options = $layouts->map(fn (CropFieldLayout $layout): array => (new FieldLayoutOptionResource($layout))->resolve());
+        $options = $layouts->map(fn (CropFieldLayout $layout): array => (new FieldLayoutOptionResource($layout, establishmentType: $method->establishment_type))->resolve());
         // The saved plan's layout stays visible, read-only, when it no longer fits.
         if ($plan?->layout !== null && ! $layouts->contains('id', $plan->layout->id)) {
-            $options->push((new FieldLayoutOptionResource($plan->layout, available: false))->resolve());
+            $options->push((new FieldLayoutOptionResource($plan->layout, available: false, establishmentType: $method?->establishment_type))->resolve());
         }
 
         return [
@@ -74,17 +75,19 @@ class FieldLayoutService
     public function preview(FarmCropActivity $activity, int $layoutId, array $configuration): array
     {
         $layout = $this->eligibleLayout($activity->cycle, $layoutId);
-        $configuration = $this->validConfiguration($layout->layout_type, $configuration);
+        $plan = FarmCropLayout::query()->firstWhere('farm_crop_cycle_id', $activity->cycle->id);
+        $configuration = $this->validConfiguration($layout, $configuration, $plan);
         $result = $this->calculator->calculate($layout->layout_type, $configuration, $activity->cycle->squareMetres());
 
-        return $this->estimate($layout->layout_type, $configuration, $result);
+        return $this->estimate($layout->layout_type, $configuration, $result, $this->sowingMethod($activity->cycle)?->establishment_type);
     }
 
     /** @return array{calculation_result: array, summary_label: string, estimate_label: string, estimate_note: ?string} */
-    public function estimate(string $layoutType, array $configuration, array $result): array
+    public function estimate(string $layoutType, array $configuration, array $result, ?string $establishmentType = null): array
     {
-        return ['calculation_result' => $result, 'summary_label' => $this->labels->summary($layoutType, $configuration),
-            'estimate_label' => $this->calculator->estimateLabel($result), 'estimate_note' => $this->calculator->estimateNote($result)];
+        return ['calculation_result' => $result, 'summary_label' => $this->labels->summary($layoutType, $configuration, $establishmentType),
+            'estimate_label' => $this->calculator->estimateLabel($result, $establishmentType), 'estimate_note' => $this->calculator->estimateNote($result),
+            'warning_labels' => array_map(fn (string $warning): string => __('field_layout.warnings.'.$warning), $result['warnings'] ?? [])];
     }
 
     /**
@@ -107,7 +110,7 @@ class FieldLayoutService
                 throw new SmartActionConflictException('stale_revision', __('field_layout.conflicts.stale_revision'));
             }
             $layout = $this->eligibleLayout($cycle, (int) $input['crop_field_layout_id']);
-            $configuration = $this->validConfiguration($layout->layout_type, $input['configuration']);
+            $configuration = $this->validConfiguration($layout, $input['configuration'], $plan);
             $recommended = CropFieldLayoutOptions::normalize($layout->layout_type, $layout->configuration ?? []);
 
             $plan ??= new FarmCropLayout(['farm_crop_cycle_id' => $cycle->id, 'revision' => 0]);
@@ -121,8 +124,9 @@ class FieldLayoutService
                     ...$this->context($cycle),
                     'cultivated_area' => $cycle->cultivated_area === null ? null : (string) $cycle->cultivated_area,
                     'area_unit' => $cycle->area_unit, 'crop_cycle_revision' => $cycle->revision,
+                    'establishment_type' => $this->sowingMethod($cycle)?->establishment_type,
                     'layout_id' => $layout->id, 'layout_title' => $layout->translation()?->title,
-                    'layout_configuration' => $recommended, 'is_customized' => $configuration != $recommended,
+                    'layout_configuration' => $this->acceptedMasterConfiguration($layout, $configuration), 'is_customized' => $configuration != $recommended,
                     'calculated_at' => now()->toISOString(),
                 ],
                 'notes' => $input['notes'] ?? null, 'revision' => $plan->revision + 1,
@@ -227,7 +231,7 @@ class FieldLayoutService
         $title = $method->translation()?->title;
         $other = $method->translations->firstWhere('locale', FieldLayoutLabels::otherLocale())?->title;
 
-        return ['code' => $method->code, 'title' => $title, 'title_alt' => $other !== $title ? $other : null,
+        return ['code' => $method->code, 'establishment_type' => $method->establishment_type, 'title' => $title, 'title_alt' => $other !== $title ? $other : null,
             'is_available' => SowingMethod::query()->published()->applicableToCrop($cycle->crop_id)->whereKey($method->id)->exists()];
     }
 
@@ -257,14 +261,59 @@ class FieldLayoutService
     }
 
     /** The registry's validation (keys, required fields, limits, bed rows), then its normalized values. */
-    private function validConfiguration(string $layoutType, array $configuration): array
+    private function validConfiguration(CropFieldLayout $layout, array $configuration, ?FarmCropLayout $plan = null): array
     {
-        $errors = CropFieldLayoutOptions::configurationErrors($layoutType, $configuration);
+        $type = $layout->layout_type;
+        $master = CropFieldLayoutOptions::normalize($type, $layout->configuration ?? []);
+        $samePlan = $plan?->crop_field_layout_id === $layout->id && $plan?->layout_type === $type;
+        $base = $samePlan ? $plan->configuration : $master;
+        $accepted = $samePlan ? ($plan->context_snapshot['layout_configuration'] ?? []) : $master;
+        $errors = [];
+        foreach (CropFieldLayoutOptions::definition($type)['fields'] as $field) {
+            $key = $field['key'];
+            if ($field['farmer_editable'] || ! array_key_exists($key, $configuration)) {
+                continue;
+            }
+            $value = $configuration[$key];
+            $saved = $accepted[$key] ?? null;
+            $current = $master[$key] ?? null;
+            if (! $this->sameValue($value, $saved) && ! $this->sameValue($value, $current)) {
+                $errors['configuration.'.$key] = [__('field_layout.validation.read_only_density')];
+            }
+        }
+        $requiredKeys = collect(CropFieldLayoutOptions::definition($type)['fields'])
+            ->filter(fn (array $field): bool => $field['farmer_editable'] && ($field['required'] || isset($field['required_when'])))
+            ->pluck('key')->all();
+        $configuration = array_replace(Arr::except($base, $requiredKeys), $configuration);
+        $errors = [...$errors, ...CropFieldLayoutOptions::configurationErrors($type, $configuration, 'farmer')];
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
 
-        return CropFieldLayoutOptions::normalize($layoutType, $configuration);
+        return CropFieldLayoutOptions::normalize($type, $configuration, 'farmer');
+    }
+
+    private function sameValue(mixed $left, mixed $right): bool
+    {
+        return $left === null || $right === null ? $left === $right
+            : is_numeric($left) && is_numeric($right) && (float) $left === (float) $right;
+    }
+
+    /** Keep provenance for accepted read-only values, including historical master values. */
+    private function acceptedMasterConfiguration(CropFieldLayout $layout, array $configuration): array
+    {
+        $master = CropFieldLayoutOptions::normalize($layout->layout_type, $layout->configuration ?? []);
+        foreach (CropFieldLayoutOptions::definition($layout->layout_type)['fields'] as $field) {
+            if (! $field['farmer_editable']) {
+                if (array_key_exists($field['key'], $configuration)) {
+                    $master[$field['key']] = $configuration[$field['key']];
+                } else {
+                    unset($master[$field['key']]);
+                }
+            }
+        }
+
+        return $master;
     }
 
     /** What a plan depends on; a change to any of these flags the plan for review. */

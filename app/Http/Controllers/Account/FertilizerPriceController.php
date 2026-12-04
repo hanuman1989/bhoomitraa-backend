@@ -8,7 +8,6 @@ use App\Models\FarmCropCycle;
 use App\Models\Fertilizer;
 use App\Models\FertilizerPrice;
 use App\Models\Region;
-use App\Models\SeedPrice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,9 +25,9 @@ class FertilizerPriceController extends Controller
             'sort_direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'farm_id' => ['required_without:crop_cycle_id', 'integer', 'min:1'], 'crop_cycle_id' => ['sometimes', 'integer', 'min:1'],
             'region_id' => ['sometimes', 'integer', 'min:1'],
-            'price_type' => ['sometimes', Rule::in(SeedPrice::PRICE_TYPES)],
+            'price_type' => ['sometimes', Rule::in(FertilizerPrice::PRICE_TYPES)],
             'package_unit_code' => ['sometimes', Rule::in(Fertilizer::UNIT_CODES)],
-            'currency_code' => ['sometimes', Rule::in(config('seed_prices.currencies'))],
+            'currency_code' => ['sometimes', Rule::in(config('fertilizer_prices.currencies'))],
             'fertilizer_id' => ['required', 'integer', 'min:1'],
         ]);
         $context = FarmCropCycle::catalogueContext((int) $request->user('user')->id, isset($filters['farm_id']) ? (int) $filters['farm_id'] : null,
@@ -39,7 +38,7 @@ class FertilizerPriceController extends Controller
             throw ValidationException::withMessages(['fertilizer_id' => ['Select an eligible product.']]);
         }
 
-        $query = Region::applyPlanningPrices(FertilizerPrice::query(), $context['region_context']['region_ids'], today()->toDateString(), $filters['currency_code'] ?? config('seed_prices.default_currency'))
+        $query = Region::applyPlanningPrices(FertilizerPrice::query(), $context['region_context']['region_ids'], today()->toDateString(), $filters['currency_code'] ?? config('fertilizer_prices.default_currency'))
             ->where('fertilizer_id', $product->id)->whereIn('package_unit_code', array_values(array_filter(Fertilizer::UNIT_CODES,
                 fn (string $unit): bool => FarmCropCycle::convertQuantity('1', $unit, $product->default_unit_code) !== null)));
         foreach (['price_type', 'package_unit_code'] as $field) {

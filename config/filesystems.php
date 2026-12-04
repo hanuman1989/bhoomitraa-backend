@@ -23,8 +23,6 @@ return [
     'fertilizer_images_disk' => env('FERTILIZER_IMAGES_DISK', 'public'),
 
     'knowledge_sources_disk' => env('KNOWLEDGE_SOURCES_DISK', 'private'),
-    'seed_lot_reports_disk' => env('SEED_LOT_REPORTS_DISK', 'private'),
-
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

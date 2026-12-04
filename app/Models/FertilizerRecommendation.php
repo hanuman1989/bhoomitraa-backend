@@ -22,7 +22,7 @@ class FertilizerRecommendation extends Model
 
     public const RECOMMENDATION_TYPES = ['general'];
 
-    public const IRRIGATION_CONDITIONS = CropSeedRate::IRRIGATION_CONDITIONS;
+    public const IRRIGATION_CONDITIONS = ['irrigated', 'rainfed'];
 
     /** Soil texture only; these codes do not describe pH, fertility or salinity. */
     public const SOIL_CONDITIONS = ['sandy', 'loamy', 'clayey'];

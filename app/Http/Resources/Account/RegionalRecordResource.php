@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Account;
 
-use App\Models\CropSeedRate;
 use App\Models\CropYieldBenchmark;
 use App\Models\FertilizerRecommendation;
 use App\Models\Region;
@@ -14,15 +13,12 @@ class RegionalRecordResource extends JsonResource
     public function toArray(Request $request): array
     {
         $fields = match (true) {
-            $this->resource instanceof CropSeedRate => ['crop_id', 'crop_variety_id', 'seed_id', 'season_id', 'material_type',
-                'sowing_method', 'irrigation_condition', 'rate_basis', 'rate_min', 'rate_recommended', 'rate_max', 'rate_unit_code',
-                'area_unit_code', 'spacing_row_cm', 'spacing_plant_cm', 'notes'],
             $this->resource instanceof FertilizerRecommendation => ['crop_id', 'crop_variety_id', 'season_id', 'recommendation_type',
                 'irrigation_condition', 'soil_condition', 'application_method', 'reference_code', 'reference_year', 'basal_dose_notes',
                 'top_dressing_notes', 'general_advisory', 'notes'],
             $this->resource instanceof CropYieldBenchmark => ['crop_id', 'crop_variety_id', 'season_id', 'yield_min_kg_ha',
                 'yield_avg_kg_ha', 'yield_max_kg_ha', 'benchmark_type', 'reference_year', 'notes'],
-            default => ['seed_id', 'fertilizer_id', 'seller_name', 'price_type', 'package_quantity', 'package_unit_code', 'package_price', 'currency_code'],
+            default => ['fertilizer_id', 'seller_name', 'price_type', 'package_quantity', 'package_unit_code', 'package_price', 'currency_code'],
         };
         $data = ['id' => $this->id, ...$this->resource->only($fields), 'region_scope' => $this->region_scope,
             'regions' => RegionResource::collection($this->regions),

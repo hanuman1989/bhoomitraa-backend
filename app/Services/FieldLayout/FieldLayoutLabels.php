@@ -25,11 +25,11 @@ class FieldLayoutLabels
     {
         return match ($layoutType) {
             'random_distribution' => 'random',
-            'continuous_row', 'individual_row', 'trellis_based' => 'rows',
-            'square', 'rectangular' => 'grid',
-            'raised_bed_multi_row', 'floor_bed' => 'beds',
+            'continuous_row', 'individual_row', 'trellis_based', 'paired_row', 'grouped_row', 'ridge_furrow', 'trench', 'bower' => 'rows',
+            'square', 'rectangular', 'triangular' => 'grid',
+            'raised_bed_multi_row', 'floor_bed', 'flat_bed', 'raised_bed_single_row' => 'beds',
             'pole_based' => 'supports',
-            'rack_shelf', 'hanging_bag', 'channel_based', 'grow_bag', 'container', 'vertical_tower', 'tray' => 'units',
+            'rack_shelf', 'hanging_bag', 'channel_based', 'floating_raft', 'grow_bag', 'container', 'vertical_tower', 'tray' => 'units',
             default => 'manual',
         };
     }
@@ -40,38 +40,46 @@ class FieldLayoutLabels
      *
      * @return list<array<string, mixed>>
      */
-    public function fields(string $layoutType): array
+    public function fields(string $layoutType, ?string $establishmentType = null, string $scope = 'farmer'): array
     {
-        return array_map(fn (array $field): array => [
-            'key' => $field['key'],
-            'label' => $this->label('fields', $field['key'], $field['label']),
-            'label_alt' => $this->label('fields', $field['key'], $field['label'], self::otherLocale()),
-            'type' => $field['type'],
-            'canonical_unit' => $field['storage_unit'],
-            'display_unit' => $field['display_unit'],
-            'unit_label' => $this->unit($field['display_unit']),
-            'required' => $field['required'],
-            'required_when' => $field['required_when'] ?? null,
-            'default' => $field['default'] ?? null,
-            'min' => $field['min'] ?? null,
-            'max' => $field['max'] ?? null,
-            'choices' => array_map(fn (string $value): array => ['value' => $value, 'label' => $this->label('choices', $value, $value)],
-                $field['options'] ?? []),
-        ], CropFieldLayoutOptions::layouts()[$layoutType]['fields'] ?? []);
+        return array_map(function (array $field) use ($establishmentType, $scope): array {
+            $key = $field['key'];
+            $variant = "field_layout.field_variants.$key.$establishmentType";
+            $label = $establishmentType !== null && Lang::has($variant) ? __($variant) : $this->label('fields', $key, $field['label']);
+            $labelAlt = $establishmentType !== null && Lang::has($variant, self::otherLocale()) ? __($variant, [], self::otherLocale())
+                : $this->label('fields', $key, $field['label'], self::otherLocale());
+            $variants = [];
+            foreach (['direct_sowing', 'transplanting', 'vegetative_planting'] as $type) {
+                $path = "field_layout.field_variants.$key.$type";
+                if (Lang::has($path, 'en')) {
+                    $variants[$type] = ['en' => __($path, [], 'en'), 'hi' => __($path, [], 'hi')];
+                }
+            }
+
+            return ['key' => $key, 'label' => $label, 'label_alt' => $labelAlt, 'label_variants' => (object) $variants,
+                'type' => $field['type'], 'canonical_unit' => $field['storage_unit'], 'storage_unit' => $field['storage_unit'], 'display_unit' => $field['display_unit'],
+                'unit_label' => $this->unit($field['display_unit']), 'required' => $field['required'],
+                'required_when' => $field['required_when'] ?? null, 'default' => $field['default'] ?? null,
+                'min' => $field['min'] ?? null, 'max' => $field['max'] ?? null, 'step' => $field['step'] ?? null,
+                'scope' => $field['scope'], 'farmer_editable' => $field['farmer_editable'],
+                'editable' => $scope === 'master' || $field['farmer_editable'],
+                'help_text' => Lang::has("field_layout.help.$key") ? __("field_layout.help.$key") : null,
+                'choices' => array_map(fn (string $value): array => ['value' => $value, 'label' => $this->label('choices', $value, $value)], $field['options'] ?? [])];
+        }, CropFieldLayoutOptions::definition($layoutType, $scope)['fields'] ?? []);
     }
 
     /** The values in display units, e.g. "Row Spacing: 22.5 cm · Plant Spacing: 10 cm". */
-    public function summary(string $layoutType, array $configuration): string
+    public function summary(string $layoutType, array $configuration, ?string $establishmentType = null): string
     {
         $parts = [];
-        foreach (CropFieldLayoutOptions::layouts()[$layoutType]['fields'] ?? [] as $field) {
+        foreach ($this->fields($layoutType, $establishmentType) as $field) {
             $value = $configuration[$field['key']] ?? null;
             if ($value === null) {
                 continue;
             }
             $shown = $field['type'] === 'select' ? $this->label('choices', $value, $value)
                 : trim($this->number($value, $field['display_unit']).' '.$this->unit($field['display_unit']));
-            $parts[] = $this->label('fields', $field['key'], $field['label']).': '.$shown;
+            $parts[] = $field['label'].': '.$shown;
         }
 
         return $parts === [] ? __('field_layout.no_fixed_spacing') : implode(' · ', $parts);
@@ -103,7 +111,7 @@ class FieldLayoutLabels
 
     private function unit(?string $displayUnit): ?string
     {
-        return $displayUnit === 'cm' || $displayUnit === 'm' ? __("field_layout.units.$displayUnit") : null;
+        return in_array($displayUnit, ['cm', 'm', 'count', 'count/m2', 'count/m', '%'], true) ? __("field_layout.units.$displayUnit") : null;
     }
 
     /** A translated word, or the registry's English text when no translation exists yet. */

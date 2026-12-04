@@ -9,6 +9,7 @@ use App\Models\CropCategory;
 use App\Models\CropFieldLayout;
 use App\Models\SowingMethod;
 use App\Models\SowingMethodTranslation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Http\UploadedFile;
@@ -149,36 +150,11 @@ class SowingMethodManager
         return count($eligible) === count($cropIds) ? [] : ['crop_ids' => ['Select eligible active crops with active categories and required translations.']];
     }
 
-    /** Lock current reference rows and JSON history while the caller holds the master lock. */
+    /** Protect method codes referenced by cycles and layouts while the caller holds the master lock. */
     private function hasReferences(string $code): bool
     {
-        foreach (['farm_crop_cycles', 'crop_seed_rates'] as $table) {
-            if (DB::table($table)->where('sowing_method', $code)->lockForUpdate()->first(['id']) !== null) {
-                return true;
-            }
-        }
-        foreach (['farm_crop_cycles' => 'planning_snapshot', 'farm_crop_edit_drafts' => 'draft_data'] as $table => $column) {
-            foreach (DB::table($table)->select(['id', $column])->orderBy('id')->lockForUpdate()->lazyById(100) as $row) {
-                $data = json_decode($row->{$column} ?? 'null', true);
-                if (is_array($data) && $this->containsReference($data, $code)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /** @param array<string|int, mixed> $data */
-    private function containsReference(array $data, string $code): bool
-    {
-        foreach ($data as $key => $value) {
-            if (($key === 'sowing_method' && $value === $code) || (is_array($value) && $this->containsReference($value, $code))) {
-                return true;
-            }
-        }
-
-        return false;
+        return DB::table('farm_crop_cycles')->where('sowing_method', $code)->lockForUpdate()->first(['id']) !== null
+            || CropFieldLayout::query()->whereHas('sowingMethod', fn (Builder $query): Builder => $query->where('code', $code))->lockForUpdate()->exists();
     }
 
     public function delete(SowingMethod $method): bool

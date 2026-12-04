@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FinalizeCropFieldLayoutRequest;
+use App\Http\Requests\Admin\PreviewCropFieldLayoutRequest;
 use App\Http\Requests\Admin\SaveCropFieldLayoutConfigurationRequest;
 use App\Http\Requests\Admin\SaveCropFieldLayoutTranslationsRequest;
 use App\Http\Requests\Admin\StoreCropFieldLayoutRequest;
@@ -15,6 +16,8 @@ use App\Models\CropVariety;
 use App\Models\SowingMethod;
 use App\Services\CropFieldLayoutManager;
 use App\Services\CropFieldLayoutOptions;
+use App\Services\FieldLayout\FieldLayoutCalculator;
+use App\Services\FieldLayout\FieldLayoutLabels;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
@@ -75,6 +78,15 @@ class CropFieldLayoutController extends Controller
         ]);
     }
 
+    public function preview(PreviewCropFieldLayoutRequest $request, FieldLayoutCalculator $calculator): JsonResponse
+    {
+        $type = $request->validated('layout_type');
+        $configuration = CropFieldLayoutOptions::normalize($type, $request->validated('configuration'));
+
+        return response()->json(['status' => true, 'data' => $calculator->calculate($type, $configuration, '4046.8564224'),
+            'pagination' => null, 'message' => __('field_layout.messages.previewed')]);
+    }
+
     public function options(): JsonResponse
     {
         $options = [];
@@ -82,7 +94,8 @@ class CropFieldLayoutController extends Controller
             'farming_types' => CropFieldLayoutOptions::FARMING_TYPES, 'growing_systems' => CropFieldLayoutOptions::GROWING_SYSTEMS] as $key => $values) {
             $options[$key] = collect($values)->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label])->values()->all();
         }
-        $options['layout_types'] = array_map(CropFieldLayoutOptions::definition(...), array_keys(CropFieldLayoutOptions::layouts()));
+        $options['layout_types'] = array_map(fn (string $type): array => [...CropFieldLayoutOptions::definition($type),
+            'fields' => app(FieldLayoutLabels::class)->fields($type, scope: 'master')], array_keys(CropFieldLayoutOptions::layouts()));
         $options['deferred_layout_types'] = CropFieldLayoutOptions::DEFERRED_TYPES;
         $options['supported_locales'] = collect(config('languages.supported'))->map(fn (string $label, string $value): array => ['value' => $value, 'label' => $label, 'required' => true])->values()->all();
         $options['default_locale'] = config('languages.default');
@@ -167,7 +180,7 @@ class CropFieldLayoutController extends Controller
 
         return ['crops:id', 'crops.translations' => $localized('crop_id', 'name'),
             'cropVariety:id,crop_id', 'cropVariety.translations' => $localized('crop_variety_id', 'name'),
-            'sowingMethod:id,crop_scope', 'sowingMethod.translations' => $localized('sowing_method_id', 'title'),
+            'sowingMethod:id,crop_scope,establishment_type', 'sowingMethod.translations' => $localized('sowing_method_id', 'title'),
             'translations' => $detail ? fn (HasMany $translations): HasMany => $translations : $localized('crop_field_layout_id', 'title')];
     }
 
@@ -209,6 +222,9 @@ class CropFieldLayoutController extends Controller
         return ['basic_details' => $basic,
             'layout_configuration' => ['layout_type' => $values['layout_type'], 'configuration' => (object) $values['configuration'],
                 'configuration_version' => $values['configuration_version'], 'reference_note' => $values['reference_note'],
+                'fields' => app(FieldLayoutLabels::class)->fields($values['layout_type'], $method?->establishment_type, 'master'),
+                'density_preview' => CropFieldLayoutOptions::configurationErrors($values['layout_type'], $values['configuration']) === []
+                    ? app(FieldLayoutCalculator::class)->calculate($values['layout_type'], $values['configuration'], '4046.8564224') : null,
                 'definition' => CropFieldLayoutOptions::definition($values['layout_type'])],
             'translations' => (object) $translations];
     }

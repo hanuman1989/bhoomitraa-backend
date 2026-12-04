@@ -49,29 +49,14 @@ class KnowledgeSource extends Model
         return $this->hasMany(KnowledgeSourceAttachment::class);
     }
 
-    public function seeds(): HasMany
-    {
-        return $this->hasMany(Seed::class, 'source_id');
-    }
-
     public function fertilizers(): HasMany
     {
         return $this->hasMany(Fertilizer::class, 'source_id');
     }
 
-    public function seedPrices(): HasMany
-    {
-        return $this->hasMany(SeedPrice::class, 'source_id');
-    }
-
     public function fertilizerPrices(): HasMany
     {
         return $this->hasMany(FertilizerPrice::class, 'source_id');
-    }
-
-    public function seedRates(): HasMany
-    {
-        return $this->hasMany(CropSeedRate::class, 'source_id');
     }
 
     public function yieldBenchmarks(): HasMany

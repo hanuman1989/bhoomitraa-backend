@@ -130,19 +130,9 @@ class Region extends Model
         return $this->belongsToMany(CropActivityTemplate::class, 'crop_activity_template_regions', 'region_id', 'crop_activity_template_id');
     }
 
-    public function seedPrices(): BelongsToMany
-    {
-        return $this->belongsToMany(SeedPrice::class, 'seed_price_regions');
-    }
-
     public function fertilizerPrices(): BelongsToMany
     {
         return $this->belongsToMany(FertilizerPrice::class, 'fertilizer_price_regions');
-    }
-
-    public function cropSeedRates(): BelongsToMany
-    {
-        return $this->belongsToMany(CropSeedRate::class, 'crop_seed_rate_regions');
     }
 
     public function yieldBenchmarks(): BelongsToMany

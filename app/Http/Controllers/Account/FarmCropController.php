@@ -375,7 +375,7 @@ class FarmCropController extends Controller
     /** @return array<string|int, mixed> */
     private function cardRelationships(): array
     {
-        return ['farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'crop.category.translations', 'cropVariety.translations', 'season.translations'];
+        return ['farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'crop.category.translations', 'cropVariety.translations', 'season.translations', 'seed.translations'];
     }
 
     private function ownedCycle(Request $request, string $id): FarmCropCycle
@@ -497,8 +497,8 @@ class FarmCropController extends Controller
      */
     private function selectionRules(): array
     {
-        $legacy = ['sowing_method', 'seed_id', 'seed_lot_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes',
-            'quantity_mode', 'seed_price_id', 'manual_estimated_cost', 'currency_code', 'assessment_mode', 'basic_assessment',
+        $legacy = ['sowing_method', 'seed_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes',
+            'quantity_mode', 'manual_estimated_cost', 'currency_code', 'assessment_mode', 'basic_assessment',
             'soil_test', 'report', 'estimated_cost', 'fertilizers', 'skipped'];
 
         return ['farm_id' => ['required', 'integer', 'min:1'], 'crop_id' => ['required', 'integer', 'min:1'],
