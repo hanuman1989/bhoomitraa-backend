@@ -1,0 +1,1552 @@
+[
+  {
+    "slug": "soil-compaction",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Compaction",
+        "short_description": "Soil particles are pressed together, reducing pore space.",
+        "description": "Dense soil restricts movement of water and air and makes root penetration difficult.",
+        "possible_causes": "Heavy machinery and repeated traffic; intensive tillage and repeated puddling.",
+        "crop_impact": "Restricted root growth, impaired water movement and reduced microbial activity.",
+        "identification_signs": "Dense soil with restricted roots and slow water movement.",
+        "confirmation_guidance": "Assess bulk density, pore space and root penetration; interpret in relation to soil texture."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मिट्टी का संघनन",
+        "short_description": "मिट्टी के कण दबकर सघन हो जाते हैं और रंध्र कम हो जाते हैं।",
+        "description": "सघन मिट्टी में जल और वायु का आवागमन तथा जड़ों का प्रवेश बाधित होता है।",
+        "possible_causes": "भारी कृषि यंत्रों का आवागमन, बार-बार जुताई और पडलिंग।",
+        "crop_impact": "जड़ों का सीमित विकास, जल का धीमा संचरण और सूक्ष्मजीवों की घटती सक्रियता।",
+        "identification_signs": "सघन मिट्टी, जड़ों का सीमित फैलाव और धीमा जल संचरण।",
+        "confirmation_guidance": "मृदा के कणाकार को ध्यान में रखते हुए आभासी घनत्व, रंध्र और जड़ों के प्रवेश की जाँच करें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-hardpan",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Subsurface Hardpan",
+        "short_description": "A dense or cemented layer below the soil surface.",
+        "description": "A restrictive subsurface layer can develop through repeated puddling, sodium-related soil changes or carbonate cementation.",
+        "possible_causes": "Repeated puddling; sodium-related clay dispersion and cementation; calcium carbonate accumulation.",
+        "crop_impact": "Limits root penetration and permeability, particularly for subsequent crops.",
+        "identification_signs": "Roots stop or are restricted at a hard subsurface layer.",
+        "confirmation_guidance": "Examine the soil profile for a restrictive layer and its effect on roots and permeability."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अधोमृदा की कठोर परत",
+        "short_description": "मिट्टी की सतह के नीचे सघन या जुड़ी हुई कठोर परत।",
+        "description": "बार-बार पडलिंग, सोडियम से संबंधित परिवर्तन या कैल्शियम कार्बोनेट के जमाव से नीचे कठोर परत बन सकती है।",
+        "possible_causes": "बार-बार पडलिंग, सोडियम के कारण चिकनी मिट्टी का बिखराव और जमाव, कैल्शियम कार्बोनेट का संचय।",
+        "crop_impact": "जड़ों का प्रवेश और जल पारगम्यता घटती है, विशेषकर अगली फसल में।",
+        "identification_signs": "जड़ें नीचे की कठोर परत पर रुकती या सीमित होती हैं।",
+        "confirmation_guidance": "मृदा परिच्छेदिका में कठोर परत, जड़ों और जल पारगम्यता का निरीक्षण करें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-surface-crusting",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Surface Crusting",
+        "short_description": "A thin, dense and hardened layer on the soil surface.",
+        "description": "Rain can break aggregates; dispersed particles clog pores and form a compact crust when the surface dries.",
+        "possible_causes": "Raindrop impact, fine silt or clay, low organic matter, excessive tillage or puddling.",
+        "crop_impact": "Poor seed emergence, restricted root growth and aeration, more runoff and impaired legume nodulation.",
+        "identification_signs": "Hard surface layer, low porosity and weak infiltration.",
+        "confirmation_guidance": "Examine surface crust and compare its density, strength and infiltration with the soil beneath."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा सतह पर कठोर पपड़ी",
+        "short_description": "मिट्टी की सतह पर पतली, सघन और कठोर परत बनना।",
+        "description": "वर्षा से मृदा समूह टूटते हैं; बिखरे कण रंध्र बंद करते हैं और सूखने पर पपड़ी बनती है।",
+        "possible_causes": "वर्षा की बूंदों का प्रहार, अधिक गाद या चिकनी मिट्टी, कम जैविक पदार्थ, अधिक जुताई या पडलिंग।",
+        "crop_impact": "अंकुर निकलने में कठिनाई, जड़ों और वायु का सीमित संचरण, अधिक बहाव तथा दलहनी जड़ ग्रंथियों पर असर।",
+        "identification_signs": "सतह पर कठोर परत, कम रंध्र और धीमा जल प्रवेश।",
+        "confirmation_guidance": "सतही पपड़ी की घनता, कठोरता और जल प्रवेश की तुलना नीचे की मिट्टी से करें।"
+      }
+    }
+  },
+  {
+    "slug": "poor-soil-structure",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Poor Soil Structure",
+        "short_description": "Unfavourable arrangement or breakdown of soil aggregates.",
+        "description": "Loss of stable aggregates impairs the network of spaces through which roots, air and water move.",
+        "possible_causes": "Repeated puddling, intensive tillage and sodium-induced dispersion.",
+        "crop_impact": "Reduced permeability, root development and microbial activity.",
+        "identification_signs": "Broken or dispersed aggregates and poor water movement.",
+        "confirmation_guidance": "Examine aggregate arrangement and stability together with infiltration and root growth."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "खराब मृदा संरचना",
+        "short_description": "मृदा कण समूहों की प्रतिकूल व्यवस्था या टूटना।",
+        "description": "स्थिर मृदा समूहों के टूटने से जड़ों, हवा और पानी के आवागमन वाले स्थान प्रभावित होते हैं।",
+        "possible_causes": "बार-बार पडलिंग, अधिक जुताई और सोडियम से कणों का बिखराव।",
+        "crop_impact": "जल पारगम्यता, जड़ों का विकास और सूक्ष्मजीव सक्रियता घटती है।",
+        "identification_signs": "टूटे या बिखरे मृदा समूह और धीमा जल संचरण।",
+        "confirmation_guidance": "मृदा समूहों की व्यवस्था और स्थिरता के साथ जल प्रवेश व जड़ों की वृद्धि जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "poor-drainage",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Poor Soil Drainage",
+        "short_description": "Excess water leaves the soil too slowly.",
+        "description": "Restricted infiltration or permeability prevents the root zone from draining effectively.",
+        "possible_causes": "Low porosity, low permeability, high water table or dispersed sodic soil.",
+        "crop_impact": "Waterlogging and restricted root aeration; salts may accumulate.",
+        "identification_signs": "Water remains in the soil for prolonged periods after wetting.",
+        "confirmation_guidance": "Assess infiltration, permeability and water-table conditions; check for waterlogging."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "खराब जल निकास",
+        "short_description": "अतिरिक्त जल मिट्टी से बहुत धीमी गति से निकलता है।",
+        "description": "कम जल प्रवेश या पारगम्यता के कारण जड़ क्षेत्र से पानी ठीक से नहीं निकलता।",
+        "possible_causes": "कम रंध्र, कम पारगम्यता, ऊँचा भूजल स्तर या सोडियम से बिखरी मिट्टी।",
+        "crop_impact": "जलभराव, जड़ों में कम हवा और लवणों का जमाव हो सकता है।",
+        "identification_signs": "गीला होने के बाद मिट्टी में लंबे समय तक पानी बना रहता है।",
+        "confirmation_guidance": "जल प्रवेश, पारगम्यता, भूजल स्तर और जलभराव की स्थिति जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-waterlogging",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Waterlogging",
+        "short_description": "The root zone becomes saturated with excess water.",
+        "description": "Temporary or prolonged saturation restricts gas exchange and creates oxygen-poor conditions.",
+        "possible_causes": "Low infiltration or drainage; excessive flood irrigation.",
+        "crop_impact": "Retarded root and plant growth, poor aeration and reduced activity of oxygen-dependent organisms.",
+        "identification_signs": "Persistent saturation; mottled or bluish-green reduced horizons in chronically affected soil.",
+        "confirmation_guidance": "Inspect duration of saturation and soil profile for gley features; assess drainage."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा में जलभराव",
+        "short_description": "जड़ क्षेत्र में अतिरिक्त पानी भर जाना।",
+        "description": "अस्थायी या लंबे समय का जल संतृप्त होना गैसों के आदान-प्रदान को रोकता है और ऑक्सीजन घटाता है।",
+        "possible_causes": "कम जल प्रवेश या जल निकास; अत्यधिक बाढ़ सिंचाई।",
+        "crop_impact": "जड़ों और पौधों की वृद्धि धीमी, हवा की कमी और ऑक्सीजन पर निर्भर जीवों की कम सक्रियता।",
+        "identification_signs": "लंबे समय तक जल संतृप्ति; पुरानी समस्या में चितकबरी या नीली-हरी अधोपरत।",
+        "confirmation_guidance": "जल संतृप्ति की अवधि, मृदा परिच्छेदिका की ग्ली परतों और जल निकास की जाँच करें।"
+      }
+    }
+  },
+  {
+    "slug": "poor-soil-aeration",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Poor Soil Aeration",
+        "short_description": "Insufficient air movement in the root zone.",
+        "description": "Reduced pore space or water-filled pores limit exchange of gases needed by roots and soil organisms.",
+        "possible_causes": "Compaction, surface crusting, sodic dispersion or waterlogging.",
+        "crop_impact": "Reduced root respiration, nutrient uptake and microbial activity.",
+        "identification_signs": "Dense or saturated soil with restricted root development.",
+        "confirmation_guidance": "Assess pore space and root-zone saturation; examine compaction and drainage."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा में वायु की कमी",
+        "short_description": "जड़ क्षेत्र में हवा का पर्याप्त आवागमन न होना।",
+        "description": "रंध्र कम होने या उनमें पानी भरने से जड़ों और मृदा जीवों के लिए गैसों का आदान-प्रदान बाधित होता है।",
+        "possible_causes": "संघनन, सतही पपड़ी, सोडियम से कणों का बिखराव या जलभराव।",
+        "crop_impact": "जड़ों का श्वसन, पोषक तत्वों का अवशोषण और सूक्ष्मजीव सक्रियता घटती है।",
+        "identification_signs": "सघन या जल संतृप्त मिट्टी और सीमित जड़ विकास।",
+        "confirmation_guidance": "रंध्र स्थान, जड़ क्षेत्र की जल संतृप्ति, संघनन और जल निकास जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "low-water-holding-capacity",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Low Water-Holding Capacity",
+        "short_description": "Soil cannot retain sufficient moisture for crops.",
+        "description": "Coarse-textured or organic-carbon-depleted soil can retain less water, while excessively permeable soil loses water rapidly.",
+        "possible_causes": "High sand content, large pores and low organic carbon.",
+        "crop_impact": "Less available moisture for sustained plant growth.",
+        "identification_signs": "Sandy soil with rapid water movement and poor moisture retention.",
+        "confirmation_guidance": "Assess texture and water-holding capacity; compare moisture retention after wetting."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा की कम जलधारण क्षमता",
+        "short_description": "मिट्टी फसल के लिए पर्याप्त नमी रोक नहीं पाती।",
+        "description": "मोटे कणों वाली या कम जैविक कार्बन वाली मिट्टी में जलधारण कम हो सकता है; अधिक पारगम्यता से पानी जल्दी निकलता है।",
+        "possible_causes": "अधिक बालू, बड़े रंध्र और कम जैविक कार्बन।",
+        "crop_impact": "पौधों की निरंतर वृद्धि के लिए कम उपलब्ध नमी।",
+        "identification_signs": "बलुई मिट्टी, पानी का तेजी से निकलना और कम नमी टिकना।",
+        "confirmation_guidance": "कणाकार और जलधारण क्षमता जाँचें; गीला करने के बाद नमी टिकने की तुलना करें।"
+      }
+    }
+  },
+  {
+    "slug": "excessive-soil-permeability",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 8,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Excessive Soil Permeability",
+        "short_description": "Water moves through soil too rapidly.",
+        "description": "Large pore spaces can allow water to move beyond the root zone rather than remain available to the crop.",
+        "possible_causes": "Light texture with relatively large pore spaces.",
+        "crop_impact": "Poor water retention and potential nutrient losses through leaching.",
+        "identification_signs": "Rapid infiltration and low moisture retention.",
+        "confirmation_guidance": "Assess infiltration and hydraulic conductivity together with texture and retained moisture."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा की अत्यधिक पारगम्यता",
+        "short_description": "मिट्टी से पानी बहुत तेजी से गुजरता है।",
+        "description": "बड़े रंध्रों के कारण जल जड़ क्षेत्र में रुकने के बजाय नीचे जा सकता है।",
+        "possible_causes": "हल्का कणाकार और अपेक्षाकृत बड़े रंध्र।",
+        "crop_impact": "कम जलधारण और निक्षालन से पोषक तत्वों की संभावित हानि।",
+        "identification_signs": "तेज जल प्रवेश और कम नमी टिकना।",
+        "confirmation_guidance": "कणाकार, जल प्रवेश दर, जल चालकता और बची हुई नमी की जाँच करें।"
+      }
+    }
+  },
+  {
+    "slug": "shallow-stony-soil",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 9,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Shallow or Stony Root Zone",
+        "short_description": "Limited usable soil depth or abundant stones.",
+        "description": "A shallow, stony profile can limit the rooting volume available for cultivation.",
+        "possible_causes": "Naturally shallow hill soils or restrictive hardened layers.",
+        "crop_impact": "Restricted rooting space and low suitability for many crops.",
+        "identification_signs": "Stones or a restrictive layer close to the surface.",
+        "confirmation_guidance": "Examine usable soil depth and the extent of stones or restrictive layers in the profile."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "उथली या पथरीली मृदा",
+        "short_description": "उपयोगी मिट्टी की कम गहराई या अधिक पत्थर।",
+        "description": "उथली और पथरीली परिच्छेदिका खेती के लिए जड़ों को उपलब्ध स्थान सीमित करती है।",
+        "possible_causes": "प्राकृतिक उथली पहाड़ी मिट्टी या बाधक कठोर परतें।",
+        "crop_impact": "जड़ों के लिए कम स्थान और अनेक फसलों के लिए कम उपयुक्तता।",
+        "identification_signs": "सतह के पास पत्थर या बाधक परत।",
+        "confirmation_guidance": "मृदा परिच्छेदिका में उपयोगी गहराई, पत्थर और बाधक परत का निरीक्षण करें।"
+      }
+    }
+  },
+  {
+    "slug": "water-erosion",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 10,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Water Erosion",
+        "short_description": "Removal of soil by rainfall and flowing water.",
+        "description": "Raindrop impact detaches particles and surface runoff transports them away, reducing fertile soil depth.",
+        "possible_causes": "Exposed soil, rainfall, runoff, deforestation and erosive cultivation.",
+        "crop_impact": "Loss of nutrients and fertile topsoil; lower productivity and crop yield.",
+        "identification_signs": "Soil removed by runoff, channels or gullies and sediment deposits.",
+        "confirmation_guidance": "Inspect the field for runoff pathways, soil loss, gullies and deposited sediment."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जल द्वारा मृदा अपरदन",
+        "short_description": "वर्षा और बहते पानी से मिट्टी का कटाव।",
+        "description": "वर्षा की बूंदें कण अलग करती हैं और सतही बहाव उन्हें बहा ले जाता है, जिससे उपजाऊ परत की गहराई घटती है।",
+        "possible_causes": "खुली मिट्टी, वर्षा, बहाव, वनों की कटाई और कटाव बढ़ाने वाली खेती।",
+        "crop_impact": "पोषक तत्व तथा उपजाऊ ऊपरी मिट्टी की हानि; उत्पादकता और उपज कम होना।",
+        "identification_signs": "बहाव से मिट्टी हटना, नालियाँ या गहरी खाइयाँ और तलछट जमना।",
+        "confirmation_guidance": "खेत में जल बहाव के मार्ग, मिट्टी की हानि, खाइयाँ और जमा तलछट देखें।"
+      }
+    }
+  },
+  {
+    "slug": "wind-erosion",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 11,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Wind Erosion",
+        "short_description": "Wind removes and transports surface soil.",
+        "description": "Wind-driven soil loss removes fertile material and can deposit moving sand over agricultural land.",
+        "possible_causes": "Exposed soil in dry regions, vegetation loss and overgrazing.",
+        "crop_impact": "Loss of fertility and crop damage; moving sand may cover productive land.",
+        "identification_signs": "Windblown dust, drifting sand and loss of surface soil.",
+        "confirmation_guidance": "Inspect exposed surfaces, windblown sediment and evidence of soil removal."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "वायु द्वारा मृदा अपरदन",
+        "short_description": "हवा से सतही मिट्टी का उड़ना और स्थान बदलना।",
+        "description": "हवा उपजाऊ कणों को हटा देती है और उड़ती रेत कृषि भूमि को ढक सकती है।",
+        "possible_causes": "शुष्क क्षेत्रों में खुली मिट्टी, वनस्पति की कमी और अधिक चराई।",
+        "crop_impact": "उर्वरता की हानि, फसल क्षति और रेत से उपजाऊ भूमि ढकना।",
+        "identification_signs": "उड़ती धूल, रेत का जमाव और सतही मिट्टी की कमी।",
+        "confirmation_guidance": "खुली सतह, हवा से जमा तलछट और मिट्टी हटने के प्रमाण देखें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-moisture-deficit",
+    "problem_type": "physical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 12,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Moisture Deficit",
+        "short_description": "Insufficient water in the root zone for crop growth.",
+        "description": "Dryland crops can face inadequate soil moisture when rainfall is limited or water is not retained in the soil.",
+        "possible_causes": "Limited rainfall, low water-holding capacity and deep percolation losses.",
+        "crop_impact": "Water limitation restricts crop growth and productivity.",
+        "identification_signs": "Low moisture in the root zone.",
+        "confirmation_guidance": "Assess root-zone soil moisture in relation to crop water needs and recent rainfall."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा नमी की कमी",
+        "short_description": "फसल की वृद्धि के लिए जड़ क्षेत्र में अपर्याप्त जल।",
+        "description": "कम वर्षा या मिट्टी में जल न टिकने से शुष्क क्षेत्र की फसलों को पर्याप्त नमी नहीं मिलती।",
+        "possible_causes": "कम वर्षा, कम जलधारण क्षमता और गहरा जल रिसाव।",
+        "crop_impact": "जल की कमी से फसल वृद्धि और उत्पादकता सीमित होती है।",
+        "identification_signs": "जड़ क्षेत्र की मिट्टी में कम नमी।",
+        "confirmation_guidance": "फसल की जल आवश्यकता और हाल की वर्षा को ध्यान में रखकर जड़ क्षेत्र की नमी जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-acidity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 13,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Acidity",
+        "short_description": "Soil reaction is excessively acidic for the crop.",
+        "description": "High hydrogen-ion activity and associated aluminium availability can restrict crop growth. Strong acidity may reduce available calcium, phosphorus, magnesium and molybdenum.",
+        "possible_causes": "Acidic parent material, high rainfall and base leaching, acid-forming fertilizers.",
+        "crop_impact": "Root injury from aluminium and nutrient shortages; reduced microbial activity and growth.",
+        "identification_signs": "Low measured pH; short roots or nutrient-deficiency symptoms may occur.",
+        "confirmation_guidance": "Measure soil pH; assess exchangeable acidity and aluminium where relevant. Interpret against crop tolerance."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा अम्लीयता",
+        "short_description": "मिट्टी की अम्लीय प्रतिक्रिया फसल के लिए अधिक होना।",
+        "description": "हाइड्रोजन आयनों की अधिक सक्रियता और घुलनशील एल्युमिनियम वृद्धि को सीमित करते हैं। अधिक अम्लीयता में कैल्शियम, फॉस्फोरस, मैग्नीशियम और मोलिब्डेनम की उपलब्धता घट सकती है।",
+        "possible_causes": "अम्लीय जनक पदार्थ, अधिक वर्षा से क्षारीय तत्वों का निक्षालन और अम्ल बनाने वाले उर्वरक।",
+        "crop_impact": "एल्युमिनियम से जड़ों की क्षति, पोषक तत्वों की कमी और सूक्ष्मजीव सक्रियता व वृद्धि में कमी।",
+        "identification_signs": "मापा गया कम pH; छोटी जड़ें या पोषक कमी के लक्षण हो सकते हैं।",
+        "confirmation_guidance": "मृदा pH जाँचें; जरूरत पर विनिमेय अम्लीयता और एल्युमिनियम जाँचें। फसल की सहनशीलता से तुलना करें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-alkalinity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 14,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Excessive Soil Alkalinity",
+        "short_description": "Soil pH is too high for the intended crop.",
+        "description": "Alkaline reaction can reduce the availability of several nutrients; it is not by itself proof of sodicity.",
+        "possible_causes": "Carbonates, bicarbonates and lime accumulation; sodium carbonate where present.",
+        "crop_impact": "Reduced availability of iron, manganese, copper, zinc and other nutrients; poor growth.",
+        "identification_signs": "High measured pH, possibly nutrient-deficiency symptoms.",
+        "confirmation_guidance": "Measure pH and, where salt or sodium is suspected, EC and exchangeable sodium indicators."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अत्यधिक मृदा क्षारीयता",
+        "short_description": "मिट्टी का pH इच्छित फसल के लिए अधिक होना।",
+        "description": "क्षारीय प्रतिक्रिया कई पोषक तत्वों की उपलब्धता घटाती है; केवल इससे सोडिकता सिद्ध नहीं होती।",
+        "possible_causes": "कार्बोनेट, बाइकार्बोनेट और चूने का जमाव; उपस्थित होने पर सोडियम कार्बोनेट।",
+        "crop_impact": "लोहा, मैंगनीज, तांबा, जस्ता आदि की कम उपलब्धता और कमजोर वृद्धि।",
+        "identification_signs": "मापा गया अधिक pH और संभावित पोषक कमी के लक्षण।",
+        "confirmation_guidance": "pH मापें; लवण या सोडियम की आशंका में EC और विनिमेय सोडियम के सूचक भी जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-salinity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 15,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Salinity",
+        "short_description": "Excess soluble salts in the root zone.",
+        "description": "Dissolved salts increase osmotic stress and interfere with water and nutrient uptake.",
+        "possible_causes": "High evaporation, saline irrigation water, high water table, poor drainage or seawater inundation.",
+        "crop_impact": "Poor germination, root injury, wilting and reduced crop growth.",
+        "identification_signs": "White salt deposits may occur; germination may be poor.",
+        "confirmation_guidance": "Test electrical conductivity using a documented extraction method and interpret with crop tolerance; assess sodium separately."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा लवणता",
+        "short_description": "जड़ क्षेत्र में घुलनशील लवणों की अधिकता।",
+        "description": "घुले लवण परासरणीय तनाव बढ़ाते हैं और जल तथा पोषक तत्वों के अवशोषण में बाधा डालते हैं।",
+        "possible_causes": "अधिक वाष्पीकरण, खारा सिंचाई जल, ऊँचा भूजल, खराब जल निकास या समुद्री जल का भराव।",
+        "crop_impact": "कम अंकुरण, जड़ों को क्षति, मुरझाना और कम फसल वृद्धि।",
+        "identification_signs": "सफेद लवण परत हो सकती है; अंकुरण कम हो सकता है।",
+        "confirmation_guidance": "ज्ञात निष्कर्षण विधि से विद्युत चालकता (EC) जाँचें और फसल की सहनशीलता से तुलना करें; सोडियम अलग जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "soil-sodicity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 16,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Sodicity",
+        "short_description": "Excess exchangeable sodium degrades soil structure.",
+        "description": "Sodium on the exchange complex disperses clay and restricts pore space, water flow and aeration.",
+        "possible_causes": "Sodium accumulation during evaporation and replacement of calcium and magnesium on exchange sites.",
+        "crop_impact": "Restricted root respiration and nutrient uptake, poor drainage and reduced productivity.",
+        "identification_signs": "Dispersed soil, poor permeability and sometimes dark surface deposits.",
+        "confirmation_guidance": "Measure exchangeable sodium percentage (ESP), sodium adsorption ratio (SAR), pH and EC."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा सोडिकता (सोडियम की अधिकता)",
+        "short_description": "विनिमेय सोडियम की अधिकता से मृदा संरचना बिगड़ना।",
+        "description": "विनिमय स्थलों पर सोडियम चिकनी मिट्टी के कणों को बिखेरता है, जिससे रंध्र, जल संचरण और वायु घटते हैं।",
+        "possible_causes": "वाष्पीकरण के दौरान सोडियम का संचय और विनिमय स्थलों पर कैल्शियम व मैग्नीशियम का विस्थापन।",
+        "crop_impact": "जड़ों के श्वसन और पोषक अवशोषण में बाधा, खराब निकास और कम उत्पादकता।",
+        "identification_signs": "कणों का बिखराव, कम पारगम्यता और कभी-कभी काली सतही परत।",
+        "confirmation_guidance": "विनिमेय सोडियम प्रतिशत (ESP), सोडियम अधिशोषण अनुपात (SAR), pH और EC जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "saline-sodic-soil",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 17,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Saline-Sodic Soil",
+        "short_description": "Both soluble salts and exchangeable sodium are excessive.",
+        "description": "Combined salinity and sodicity can impair water uptake; removal of soluble salts can expose sodium-related structural deterioration.",
+        "possible_causes": "Combined salinization and sodium accumulation.",
+        "crop_impact": "Osmotic stress and potential clay dispersion, reduced permeability and poor growth.",
+        "identification_signs": "High salinity together with elevated exchangeable sodium indicators.",
+        "confirmation_guidance": "Measure EC, ESP, SAR and pH together; do not classify by surface appearance alone."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "लवणीय-सोडिक मृदा",
+        "short_description": "घुलनशील लवण और विनिमेय सोडियम दोनों की अधिकता।",
+        "description": "लवणता और सोडिकता साथ होने से जल अवशोषण घटता है; घुलनशील लवण हटने पर सोडियम से संरचना बिगड़ सकती है।",
+        "possible_causes": "लवणीकरण और सोडियम का संयुक्त संचय।",
+        "crop_impact": "परासरणीय तनाव, संभावित कण बिखराव, कम पारगम्यता और कमजोर वृद्धि।",
+        "identification_signs": "अधिक लवणता के साथ ऊँचे विनिमेय सोडियम सूचक।",
+        "confirmation_guidance": "EC, ESP, SAR और pH साथ जाँचें; केवल सतही रूप से वर्गीकरण न करें।"
+      }
+    }
+  },
+  {
+    "slug": "degraded-alkali-soil",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 18,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Degraded Alkali Soil",
+        "short_description": "A sodium-affected soil with contrasting surface and subsurface chemistry.",
+        "description": "Leaching of saline-sodic soil without adequate calcium or magnesium may produce a compact profile with a relatively acidic surface and residual sodium below.",
+        "possible_causes": "Extensive leaching of saline-sodic soil without a calcium or magnesium source.",
+        "crop_impact": "Poor infiltration, low permeability and restricted plant growth.",
+        "identification_signs": "Columnar structure, dark lower horizon and contrasting pH with depth.",
+        "confirmation_guidance": "Test pH, EC, ESP and SAR separately in surface and lower horizons."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अवनत क्षारीय मृदा",
+        "short_description": "सोडियम प्रभावित मिट्टी जिसकी ऊपरी और निचली परत की रासायनिक दशा अलग होती है।",
+        "description": "पर्याप्त कैल्शियम या मैग्नीशियम के बिना लवणीय-सोडिक मिट्टी के निक्षालन से सघन मृदा बन सकती है, जिसकी ऊपरी परत अपेक्षाकृत अम्लीय और निचली परत में सोडियम बचा रहता है।",
+        "possible_causes": "कैल्शियम या मैग्नीशियम के स्रोत के बिना अत्यधिक निक्षालन।",
+        "crop_impact": "कम जल प्रवेश, कम पारगम्यता और सीमित पौध वृद्धि।",
+        "identification_signs": "स्तंभाकार संरचना, काली निचली परत और गहराई के साथ अलग pH।",
+        "confirmation_guidance": "ऊपरी और निचली परतों में अलग-अलग pH, EC, ESP और SAR जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "acid-sulphate-soil",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 19,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Acid Sulphate Soil",
+        "short_description": "Sulfide-rich soil that may become extremely acidic on exposure to air.",
+        "description": "Oxidation of iron sulfides, especially pyrite, can generate sulfuric acid in previously waterlogged soil.",
+        "possible_causes": "Sulfide accumulation in coastal or wetland soil followed by drainage or disturbance.",
+        "crop_impact": "Aluminium and iron toxicity, reduced phosphorus availability and restricted crop growth.",
+        "identification_signs": "Pale yellow jarosite mottles; very low pH after oxidation.",
+        "confirmation_guidance": "Seek specialist assessment of sulfides, sulfuric horizons and acidity. Undisturbed soil can have near-neutral pH."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अम्ल सल्फेट मृदा",
+        "short_description": "सल्फाइड युक्त मिट्टी जो हवा के संपर्क में अत्यधिक अम्लीय हो सकती है।",
+        "description": "पहले जल संतृप्त मिट्टी में लौह सल्फाइड, विशेषकर पाइराइट, के ऑक्सीकरण से सल्फ्यूरिक अम्ल बन सकता है।",
+        "possible_causes": "तटीय या आर्द्रभूमि में सल्फाइड संचय के बाद जल निकास या मिट्टी में व्यवधान।",
+        "crop_impact": "एल्युमिनियम और लोहे की विषाक्तता, कम फॉस्फोरस उपलब्धता और सीमित वृद्धि।",
+        "identification_signs": "हल्के पीले जारोसाइट धब्बे; ऑक्सीकरण के बाद बहुत कम pH।",
+        "confirmation_guidance": "सल्फाइड, अम्लीय परत और अम्लीयता का विशेषज्ञ से परीक्षण कराएँ। बिना छेड़ी मिट्टी का pH लगभग उदासीन हो सकता है।"
+      }
+    }
+  },
+  {
+    "slug": "calcareous-soil-constraint",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 20,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Calcareous Soil Constraint",
+        "short_description": "Excess free calcium carbonate creates a crop limitation.",
+        "description": "Calcareous soil is not necessarily unproductive, but carbonate accumulation can alter nutrient availability and form restrictive caliche layers.",
+        "possible_causes": "Carbonate-rich parent material and accumulation of lime.",
+        "crop_impact": "Possible nutrient unavailability and restricted root or water movement where caliche forms.",
+        "identification_signs": "Free lime or hardened carbonate layers; elevated pH may occur.",
+        "confirmation_guidance": "Assess calcium carbonate content, pH, nutrient availability and profile restrictions."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "चूनायुक्त मृदा की बाधा",
+        "short_description": "मुक्त कैल्शियम कार्बोनेट की अधिकता से फसल में बाधा।",
+        "description": "चूनायुक्त मिट्टी हमेशा अनुपजाऊ नहीं होती, लेकिन कार्बोनेट का जमाव पोषक उपलब्धता बदल सकता है और कठोर परत बना सकता है।",
+        "possible_causes": "कार्बोनेट युक्त जनक पदार्थ और चूने का संचय।",
+        "crop_impact": "पोषक तत्वों की कम उपलब्धता और कठोर परत होने पर जड़ व जल संचरण में बाधा।",
+        "identification_signs": "मुक्त चूना या कठोर कार्बोनेट परत; pH अधिक हो सकता है।",
+        "confirmation_guidance": "कैल्शियम कार्बोनेट, pH, पोषक उपलब्धता और मृदा परिच्छेदिका की बाधाएँ जाँचें।"
+      }
+    }
+  },
+  {
+    "slug": "aluminium-toxicity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 21,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Aluminium Toxicity",
+        "short_description": "Excess soluble aluminium damages roots in acid soil.",
+        "description": "Strong acidity increases aluminium solubility and can impair root function and nutrient uptake.",
+        "possible_causes": "Low soil pH, including strongly acidic or acid sulphate soil.",
+        "crop_impact": "Restricted root growth and reduced nutrient absorption.",
+        "identification_signs": "Short or poorly developed roots in strongly acidic soil.",
+        "confirmation_guidance": "Assess pH and exchangeable or soluble aluminium with a soil laboratory."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "एल्युमिनियम विषाक्तता",
+        "short_description": "अम्लीय मिट्टी में घुलनशील एल्युमिनियम की अधिकता से जड़ों को नुकसान।",
+        "description": "अधिक अम्लीयता एल्युमिनियम की घुलनशीलता बढ़ाती है और जड़ों के कार्य व पोषक अवशोषण में बाधा डालती है।",
+        "possible_causes": "कम pH, अधिक अम्लीय या अम्ल सल्फेट मृदा।",
+        "crop_impact": "जड़ों का सीमित विकास और कम पोषक अवशोषण।",
+        "identification_signs": "अधिक अम्लीय मिट्टी में छोटी या कमजोर विकसित जड़ें।",
+        "confirmation_guidance": "मृदा प्रयोगशाला से pH और विनिमेय या घुलनशील एल्युमिनियम की जाँच कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "iron-toxicity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 22,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Iron Toxicity",
+        "short_description": "Excess plant-available iron can harm crops.",
+        "description": "Acid soil conditions can increase the availability of iron to potentially toxic levels.",
+        "possible_causes": "Strong acidity and increased solubility of the element.",
+        "crop_impact": "Excess uptake can disrupt normal plant growth.",
+        "identification_signs": "",
+        "confirmation_guidance": "Assess soil pH and available iron; obtain specialist interpretation of soil and crop conditions."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "लोहा विषाक्तता",
+        "short_description": "पौधों को उपलब्ध लोहे की अधिकता फसल को नुकसान पहुँचा सकती है।",
+        "description": "अम्लीय दशा में लोहे की उपलब्धता विषाक्त स्तर तक बढ़ सकती है।",
+        "possible_causes": "अधिक अम्लीयता और तत्व की बढ़ी हुई घुलनशीलता।",
+        "crop_impact": "अत्यधिक अवशोषण से सामान्य पौध वृद्धि प्रभावित हो सकती है।",
+        "identification_signs": "",
+        "confirmation_guidance": "मृदा pH और उपलब्ध लोहे की जाँच कराएँ; मिट्टी व फसल की दशा का विशेषज्ञ से आकलन कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "manganese-toxicity",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 23,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Manganese Toxicity",
+        "short_description": "Excess plant-available manganese can harm crops.",
+        "description": "Acid soil conditions can increase the availability of manganese to potentially toxic levels.",
+        "possible_causes": "Strong acidity and increased solubility of the element.",
+        "crop_impact": "Excess uptake can disrupt normal plant growth.",
+        "identification_signs": "",
+        "confirmation_guidance": "Assess soil pH and available manganese; obtain specialist interpretation of soil and crop conditions."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मैंगनीज विषाक्तता",
+        "short_description": "पौधों को उपलब्ध मैंगनीज की अधिकता फसल को नुकसान पहुँचा सकती है।",
+        "description": "अम्लीय दशा में मैंगनीज की उपलब्धता विषाक्त स्तर तक बढ़ सकती है।",
+        "possible_causes": "अधिक अम्लीयता और तत्व की बढ़ी हुई घुलनशीलता।",
+        "crop_impact": "अत्यधिक अवशोषण से सामान्य पौध वृद्धि प्रभावित हो सकती है।",
+        "identification_signs": "",
+        "confirmation_guidance": "मृदा pH और उपलब्ध मैंगनीज की जाँच कराएँ; मिट्टी व फसल की दशा का विशेषज्ञ से आकलन कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "phosphorus-fixation",
+    "problem_type": "chemical",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 24,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Phosphorus Fixation",
+        "short_description": "Soil binds phosphorus into less plant-available forms.",
+        "description": "In acid soils iron and aluminium can form insoluble phosphorus compounds; high-pH conditions may also restrict its availability.",
+        "possible_causes": "Reaction with iron and aluminium under acidic conditions; precipitation or fixation in alkaline soil.",
+        "crop_impact": "Reduced phosphorus uptake despite phosphorus being present in the soil.",
+        "identification_signs": "Phosphorus deficiency may occur despite previous phosphorus inputs.",
+        "confirmation_guidance": "Test available phosphorus and soil pH and review fertilizer history; assess fixation with specialist interpretation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "फॉस्फोरस स्थिरीकरण",
+        "short_description": "मिट्टी फॉस्फोरस को कम उपलब्ध रूप में बाँध लेती है।",
+        "description": "अम्लीय मिट्टी में लोहा व एल्युमिनियम अघुलनशील फॉस्फोरस यौगिक बना सकते हैं; अधिक pH भी उपलब्धता घटा सकता है।",
+        "possible_causes": "अम्लीय दशा में लोहा और एल्युमिनियम से प्रतिक्रिया; क्षारीय मिट्टी में अवक्षेपण या स्थिरीकरण।",
+        "crop_impact": "मिट्टी में फॉस्फोरस होने पर भी पौधों द्वारा कम अवशोषण।",
+        "identification_signs": "पहले फॉस्फोरस देने पर भी कमी के लक्षण हो सकते हैं।",
+        "confirmation_guidance": "उपलब्ध फॉस्फोरस, pH और उर्वरक इतिहास जाँचें; स्थिरीकरण का विशेषज्ञ से आकलन कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "nitrogen-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 25,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Nitrogen Deficiency",
+        "short_description": "Insufficient plant-available nitrogen in soil.",
+        "description": "Low nitrogen supply limits chlorophyll formation and vegetative growth.",
+        "possible_causes": "Leaching, volatilization, denitrification and low organic carbon.",
+        "crop_impact": "Stunting, fewer tillers and reduced grain or protein production.",
+        "identification_signs": "Older leaves become pale or yellow first; severe deficiency may cause drying and poor flowering.",
+        "confirmation_guidance": "Test plant-available nitrogen using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "नाइट्रोजन (नत्रजन) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध नाइट्रोजन की कमी।",
+        "description": "कम नाइट्रोजन आपूर्ति से पर्णहरित निर्माण और वानस्पतिक वृद्धि सीमित होती है।",
+        "possible_causes": "निक्षालन, वाष्पीकरण, विनाइट्रीकरण और कम जैविक कार्बन।",
+        "crop_impact": "बौनी वृद्धि, कम कल्ले और कम दाना या प्रोटीन उत्पादन।",
+        "identification_signs": "पुरानी पत्तियाँ पहले हल्की या पीली पड़ती हैं; अधिक कमी में सूखना और कम फूल लगना।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध नाइट्रोजन जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "phosphorus-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 26,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Phosphorus Deficiency",
+        "short_description": "Insufficient plant-available phosphorus in soil.",
+        "description": "Insufficient available phosphorus limits energy metabolism and root development.",
+        "possible_causes": "Low replenishment and fixation by iron or aluminium in acid soil or other soil reactions.",
+        "crop_impact": "Poor roots, delayed flowering and maturity, lower yield.",
+        "identification_signs": "Dark green or purplish leaves, short plants and weak roots; symptoms vary by crop.",
+        "confirmation_guidance": "Test plant-available phosphorus using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "फॉस्फोरस की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध फॉस्फोरस की कमी।",
+        "description": "उपलब्ध फॉस्फोरस की कमी ऊर्जा उपापचय और जड़ विकास सीमित करती है।",
+        "possible_causes": "कम पूर्ति और अम्लीय मिट्टी में लोहा या एल्युमिनियम से स्थिरीकरण अथवा अन्य मृदा प्रतिक्रियाएँ।",
+        "crop_impact": "कमजोर जड़ें, फूल और पकने में देरी तथा कम उपज।",
+        "identification_signs": "गहरे हरे या बैंगनी रंग की पत्तियाँ, छोटे पौधे और कमजोर जड़ें; फसल के अनुसार लक्षण बदलते हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध फॉस्फोरस जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "potassium-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 27,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Potassium Deficiency",
+        "short_description": "Insufficient plant-available potassium in soil.",
+        "description": "Low available potassium impairs water regulation, stress tolerance and crop quality.",
+        "possible_causes": "Removal by repeated harvests, inadequate replenishment and fixation by some clay minerals.",
+        "crop_impact": "Reduced growth, poor grain or fruit development and weaker stress tolerance.",
+        "identification_signs": "Older leaves develop brown spots or scorched tips and margins; premature leaf fall may occur.",
+        "confirmation_guidance": "Test plant-available potassium using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "पोटैशियम (पोटाश) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध पोटैशियम की कमी।",
+        "description": "उपलब्ध पोटैशियम की कमी जल नियमन, तनाव सहनशीलता और फसल गुणवत्ता को प्रभावित करती है।",
+        "possible_causes": "बार-बार कटाई से निकासी, कम पूर्ति और कुछ चिकनी मिट्टी के खनिजों में स्थिरीकरण।",
+        "crop_impact": "कम वृद्धि, कमजोर दाना या फल विकास और कम तनाव सहनशीलता।",
+        "identification_signs": "पुरानी पत्तियों पर भूरे धब्बे या झुलसे सिरे और किनारे; समय से पहले पत्तियाँ गिर सकती हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध पोटैशियम जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "calcium-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 28,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Calcium Deficiency",
+        "short_description": "Insufficient plant-available calcium in soil.",
+        "description": "Inadequate calcium availability affects developing tissues and roots.",
+        "possible_causes": "Base leaching in acidic soil or excess sodium disrupting calcium uptake.",
+        "crop_impact": "Poor root growth and loss of developing buds or immature fruit.",
+        "identification_signs": "Terminal buds dry; young leaf margins become curled or shrunken.",
+        "confirmation_guidance": "Test plant-available calcium using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "कैल्शियम की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध कैल्शियम की कमी।",
+        "description": "अपर्याप्त कैल्शियम से विकसित होते ऊतक और जड़ें प्रभावित होती हैं।",
+        "possible_causes": "अम्लीय मिट्टी में क्षारीय तत्वों का निक्षालन या अधिक सोडियम से कैल्शियम अवशोषण में बाधा।",
+        "crop_impact": "जड़ों का अधूरा विकास और बढ़ती कलिकाओं या अपरिपक्व फलों को क्षति।",
+        "identification_signs": "शीर्ष कलिका सूखती है; नई पत्तियों के किनारे मुड़ते या सिकुड़ते हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध कैल्शियम जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "magnesium-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 29,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Magnesium Deficiency",
+        "short_description": "Insufficient plant-available magnesium in soil.",
+        "description": "Low magnesium supply produces characteristic symptoms in older leaves.",
+        "possible_causes": "Base leaching in acid soil or sodium-related disruption of magnesium availability.",
+        "crop_impact": "Loss of green leaf area and premature leaf fall in severe cases.",
+        "identification_signs": "Interveinal colour loss in older leaves while veins remain green; severe cases dry or curl.",
+        "confirmation_guidance": "Test plant-available magnesium using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मैग्नीशियम की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध मैग्नीशियम की कमी।",
+        "description": "कम मैग्नीशियम आपूर्ति से पुरानी पत्तियों में विशेष लक्षण आते हैं।",
+        "possible_causes": "अम्लीय मिट्टी में क्षारीय तत्वों का निक्षालन या सोडियम से मैग्नीशियम उपलब्धता में बाधा।",
+        "crop_impact": "हरे पर्ण क्षेत्र की हानि और गंभीर दशा में समय से पहले पत्तियाँ गिरना।",
+        "identification_signs": "पुरानी पत्तियों की नसों के बीच रंग उड़ता है, नसें हरी रहती हैं; अधिक कमी में पत्तियाँ सूखती या मुड़ती हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध मैग्नीशियम जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "sulphur-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 30,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Sulphur Deficiency",
+        "short_description": "Insufficient plant-available sulphur in soil.",
+        "description": "Insufficient available sulphur limits healthy crop development.",
+        "possible_causes": "Low plant-available sulphur; secondary nutrient availability depends on soil-forming factors and management.",
+        "crop_impact": "Slow growth and impaired nutrient status.",
+        "identification_signs": "Young leaves and veins become pale green.",
+        "confirmation_guidance": "Test plant-available sulphur using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "गंधक (सल्फर) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध गंधक की कमी।",
+        "description": "उपलब्ध गंधक की कमी स्वस्थ फसल विकास को सीमित करती है।",
+        "possible_causes": "उपलब्ध गंधक का कम स्तर; द्वितीयक पोषक उपलब्धता मृदा निर्माण और प्रबंधन पर निर्भर है।",
+        "crop_impact": "धीमी वृद्धि और कमजोर पोषण।",
+        "identification_signs": "नई पत्तियाँ और उनकी शिराएँ हल्की हरी पड़ती हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध गंधक जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "zinc-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 31,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Zinc Deficiency",
+        "short_description": "Insufficient plant-available zinc in soil.",
+        "description": "Low available zinc affects leaf and reproductive development.",
+        "possible_causes": "High soil pH can reduce zinc availability; soil parent material and management also influence it.",
+        "crop_impact": "Small leaves and fruits, reduced seed formation and dieback in some plants.",
+        "identification_signs": "Dull yellow leaves, curled margins, small leaves; khaira symptoms in rice.",
+        "confirmation_guidance": "Test plant-available zinc using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जस्ता (जिंक) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध जस्ता की कमी।",
+        "description": "उपलब्ध जस्ता कम होने से पत्तियों और प्रजनन विकास पर असर पड़ता है।",
+        "possible_causes": "अधिक pH जस्ते की उपलब्धता घटा सकता है; जनक पदार्थ और प्रबंधन भी इसे प्रभावित करते हैं।",
+        "crop_impact": "छोटी पत्तियाँ और फल, कम बीज बनना तथा कुछ पौधों में शीर्ष सूखना।",
+        "identification_signs": "धुंधली पीली पत्तियाँ, मुड़े किनारे और छोटी पत्तियाँ; धान में खैरा के लक्षण।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध जस्ता जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "iron-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 32,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Iron Deficiency",
+        "short_description": "Insufficient plant-available iron in soil.",
+        "description": "Insufficient available iron causes chlorosis in young tissues.",
+        "possible_causes": "High pH can reduce iron availability.",
+        "crop_impact": "Shortened stems and impaired growth of new tissues.",
+        "identification_signs": "Upper young leaves turn yellow while veins may remain green; new buds may wilt.",
+        "confirmation_guidance": "Test plant-available iron using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "लोहा (आयरन) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध लोहा की कमी।",
+        "description": "उपलब्ध लोहे की कमी से नई पत्तियों में हरिमाहीनता होती है।",
+        "possible_causes": "अधिक pH से लोहे की उपलब्धता कम हो सकती है।",
+        "crop_impact": "छोटे तने और नई बढ़वार में बाधा।",
+        "identification_signs": "ऊपरी नई पत्तियाँ पीली पड़ती हैं जबकि नसें हरी रह सकती हैं; नई कलिकाएँ मुरझा सकती हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध लोहा जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "manganese-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 33,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Manganese Deficiency",
+        "short_description": "Insufficient plant-available manganese in soil.",
+        "description": "Insufficient available manganese affects leaf functioning.",
+        "possible_causes": "High soil pH can reduce manganese availability.",
+        "crop_impact": "Chlorosis and loss of leaf tissue function.",
+        "identification_signs": "Young leaves show interveinal chlorosis and may develop dead tissue spots; severe cases become pale or white.",
+        "confirmation_guidance": "Test plant-available manganese using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मैंगनीज की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध मैंगनीज की कमी।",
+        "description": "उपलब्ध मैंगनीज की कमी से पत्तियों के कार्य प्रभावित होते हैं।",
+        "possible_causes": "अधिक मृदा pH से मैंगनीज की उपलब्धता घट सकती है।",
+        "crop_impact": "हरिमाहीनता और पर्ण ऊतकों के कार्य में कमी।",
+        "identification_signs": "नई पत्तियों में नसों के बीच पीलापन और मृत ऊतक के धब्बे; गंभीर कमी में पत्तियाँ हल्की या सफेद हो सकती हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध मैंगनीज जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "copper-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 34,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Copper Deficiency",
+        "short_description": "Insufficient plant-available copper in soil.",
+        "description": "Insufficient available copper affects young growth.",
+        "possible_causes": "High pH can reduce copper availability.",
+        "crop_impact": "Dieback in some fruit crops and reduced quality of fruit.",
+        "identification_signs": "Chlorosis at tips and edges of new leaves; irregular reddish-brown spots may occur on citrus fruit.",
+        "confirmation_guidance": "Test plant-available copper using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "तांबा (कॉपर) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध तांबा की कमी।",
+        "description": "उपलब्ध तांबे की कमी नई वृद्धि को प्रभावित करती है।",
+        "possible_causes": "अधिक pH से तांबे की उपलब्धता घट सकती है।",
+        "crop_impact": "कुछ फल फसलों में नई शाखाओं का सूखना और फल गुणवत्ता कम होना।",
+        "identification_signs": "नई पत्तियों के सिरों और किनारों में हरिमाहीनता; नींबू वर्ग के फलों पर अनियमित लाल-भूरे धब्बे हो सकते हैं।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध तांबा जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "boron-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 35,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Boron Deficiency",
+        "short_description": "Insufficient plant-available boron in soil.",
+        "description": "Inadequate available boron affects growing points and reproductive tissues.",
+        "possible_causes": "Reduced availability or adsorption in some acidic soils; parent material and management influence availability.",
+        "crop_impact": "Death of growing points, impaired legume nodulation and malformed produce.",
+        "identification_signs": "Pale terminal buds, malformed cauliflower heads, split stems or dark marks in root crops.",
+        "confirmation_guidance": "Test plant-available boron using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "बोरॉन की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध बोरॉन की कमी।",
+        "description": "उपलब्ध बोरॉन की कमी से वृद्धि बिंदु और प्रजनन ऊतक प्रभावित होते हैं।",
+        "possible_causes": "कुछ अम्लीय मिट्टियों में कम उपलब्धता या अधिशोषण; जनक पदार्थ और प्रबंधन का प्रभाव।",
+        "crop_impact": "वृद्धि बिंदुओं का मरना, दलहनी जड़ ग्रंथियों में बाधा और विकृत उपज।",
+        "identification_signs": "हल्की शीर्ष कलिका, विकृत फूलगोभी, तने फटना या जड़ वाली फसलों में काले धब्बे।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध बोरॉन जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "molybdenum-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 36,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Molybdenum Deficiency",
+        "short_description": "Insufficient plant-available molybdenum in soil.",
+        "description": "Insufficient available molybdenum affects nitrogen metabolism and legume nodules.",
+        "possible_causes": "Acidity can reduce molybdenum availability.",
+        "crop_impact": "Weak nodules in legumes and poor plant development.",
+        "identification_signs": "Small pale plants resembling nitrogen deficiency; leaf curling in some crops.",
+        "confirmation_guidance": "Test plant-available molybdenum using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मोलिब्डेनम की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध मोलिब्डेनम की कमी।",
+        "description": "उपलब्ध मोलिब्डेनम की कमी नाइट्रोजन उपापचय और दलहनी जड़ ग्रंथियों को प्रभावित करती है।",
+        "possible_causes": "अम्लीयता मोलिब्डेनम की उपलब्धता घटा सकती है।",
+        "crop_impact": "दलहनी फसलों में कमजोर जड़ ग्रंथियाँ और कम पौध विकास।",
+        "identification_signs": "नाइट्रोजन कमी जैसे छोटे पीले पौधे; कुछ फसलों में पत्तियाँ मुड़ना।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध मोलिब्डेनम जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "chlorine-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "low",
+    "sort_order": 37,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Chloride Deficiency",
+        "short_description": "Insufficient plant-available chloride in soil.",
+        "description": "Inadequate chloride supply may affect plant water relations and leaf development. The textbook notes that field deficiency symptoms had not been observed in its account.",
+        "possible_causes": "",
+        "crop_impact": "Wilting or abnormal leaf development is described for experimental or container conditions.",
+        "identification_signs": "Wilting in pots, curling in cabbage or small thick berseem leaves.",
+        "confirmation_guidance": "Test plant-available chloride using a suitable laboratory method; compare crop symptoms and crop-specific interpretation. Visual symptoms alone are not confirmation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "क्लोरीन (क्लोराइड) की कमी",
+        "short_description": "मिट्टी में पौधों को उपलब्ध क्लोराइड की कमी।",
+        "description": "क्लोराइड की कमी पौधों के जल संबंध और पत्ती विकास को प्रभावित कर सकती है। पाठ्यपुस्तक के अनुसार खेत में कमी के लक्षण नहीं देखे गए थे।",
+        "possible_causes": "",
+        "crop_impact": "प्रायोगिक या गमले की दशाओं में मुरझाना या असामान्य पत्ती विकास बताया गया है।",
+        "identification_signs": "गमलों में मुरझाना, पत्तागोभी में पत्तियाँ मुड़ना या बरसीम में छोटी मोटी पत्तियाँ।",
+        "confirmation_guidance": "उपयुक्त प्रयोगशाला विधि से उपलब्ध क्लोराइड जाँचें; फसल के लक्षण और फसल-विशिष्ट परिणामों से तुलना करें। केवल दृश्य लक्षण पुष्टि नहीं हैं।"
+      }
+    }
+  },
+  {
+    "slug": "multi-nutrient-deficiency",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 38,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Multiple Nutrient Deficiencies",
+        "short_description": "Two or more nutrients are deficient in the same soil.",
+        "description": "Several nutrient shortages can occur together; combined sulphur and zinc deficiency is documented in Indian soils.",
+        "possible_causes": "Imbalanced nutrient replenishment and soil-specific differences in nutrient availability.",
+        "crop_impact": "Combined restrictions on growth, crop quality and yield.",
+        "identification_signs": "Multiple overlapping deficiency signs or low results for several nutrients.",
+        "confirmation_guidance": "Test a nutrient panel rather than identifying a single nutrient from appearance."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "एकाधिक पोषक तत्वों की कमी",
+        "short_description": "एक ही मिट्टी में दो या अधिक पोषक तत्वों की कमी।",
+        "description": "कई पोषक कमियाँ साथ हो सकती हैं; भारतीय मिट्टियों में गंधक और जस्ता की संयुक्त कमी दर्ज है।",
+        "possible_causes": "असंतुलित पोषक पूर्ति और मृदा के अनुसार पोषक उपलब्धता में अंतर।",
+        "crop_impact": "वृद्धि, गुणवत्ता और उपज पर संयुक्त प्रतिकूल प्रभाव।",
+        "identification_signs": "अलग-अलग कमी के मिलते-जुलते लक्षण या कई पोषक तत्वों के कम परीक्षण परिणाम।",
+        "confirmation_guidance": "केवल रूप देखकर एक तत्व तय करने के बजाय पोषक तत्वों के समूह की जाँच कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "soil-nutrient-imbalance",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 39,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Nutrient Imbalance",
+        "short_description": "Nutrient supply is disproportionate to crop needs.",
+        "description": "Excess application of one nutrient and insufficient replacement of others can reduce fertilizer response and soil fertility.",
+        "possible_causes": "Disproportionate nitrogen use, neglect of potassium or other nutrients, and nutrient-intensive cropping.",
+        "crop_impact": "Lush vegetation may coexist with poor grain production and reduced crop quality.",
+        "identification_signs": "Disproportionately vigorous vegetative growth with poor yield; inconsistent nutrient test results.",
+        "confirmation_guidance": "Compare available nutrient results and input history with crop-specific recommendations."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा पोषक असंतुलन",
+        "short_description": "फसल की जरूरत की तुलना में पोषक आपूर्ति का असंतुलित होना।",
+        "description": "एक तत्व अधिक देना और दूसरे की पर्याप्त पूर्ति न करना उर्वरक प्रतिक्रिया तथा मृदा उर्वरता घटा सकता है।",
+        "possible_causes": "अधिक नाइट्रोजन देना, पोटैशियम या अन्य पोषक तत्वों की उपेक्षा और अधिक पोषक लेने वाली खेती।",
+        "crop_impact": "अधिक हरियाली के साथ कम दाना उत्पादन और कमजोर गुणवत्ता हो सकती है।",
+        "identification_signs": "असमान रूप से अधिक वानस्पतिक वृद्धि और कम उपज; असंतुलित पोषक परीक्षण परिणाम।",
+        "confirmation_guidance": "उपलब्ध पोषक परिणाम और उर्वरक इतिहास की फसल-विशिष्ट अनुशंसा से तुलना करें।"
+      }
+    }
+  },
+  {
+    "slug": "excess-nitrogen",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 40,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Excess Nitrogen Supply",
+        "short_description": "Nitrogen supply exceeds crop requirements.",
+        "description": "Excess nitrogen encourages vegetative growth and can increase nitrate accumulation in plant tissues.",
+        "possible_causes": "Excessive nitrogen fertilizer application.",
+        "crop_impact": "Lodging, delayed maturity, greater pest or disease susceptibility and reduced produce quality.",
+        "identification_signs": "Excessive lush growth, soft plants, lodging and delayed maturity.",
+        "confirmation_guidance": "Review nitrogen inputs and crop requirements; assess soil nitrogen and crop nutrient status."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "नाइट्रोजन की अधिकता",
+        "short_description": "फसल की आवश्यकता से अधिक नाइट्रोजन आपूर्ति।",
+        "description": "अधिक नाइट्रोजन वानस्पतिक वृद्धि बढ़ाती है और पौध ऊतकों में नाइट्रेट संचय बढ़ सकता है।",
+        "possible_causes": "नाइट्रोजन उर्वरकों का अत्यधिक प्रयोग।",
+        "crop_impact": "फसल गिरना, देर से पकना, कीट या रोग के प्रति अधिक संवेदनशीलता और उपज गुणवत्ता में कमी।",
+        "identification_signs": "अत्यधिक हरी बढ़वार, कोमल पौधे, फसल गिरना और पकने में देरी।",
+        "confirmation_guidance": "नाइट्रोजन प्रयोग और फसल की जरूरत की तुलना करें; मृदा नाइट्रोजन और फसल पोषण का आकलन करें।"
+      }
+    }
+  },
+  {
+    "slug": "nutrient-mining",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 41,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Soil Nutrient Mining",
+        "short_description": "Nutrient removal exceeds replenishment over successive crops.",
+        "description": "Repeated harvests can draw down native nutrient reserves even when some fertilizer is applied.",
+        "possible_causes": "Intensive cropping, inadequate replenishment, monocropping and insufficient organic inputs.",
+        "crop_impact": "Declining soil fertility and long-term productivity.",
+        "identification_signs": "Declining nutrient reserves or fertility in successive tests.",
+        "confirmation_guidance": "Review crop removal and nutrient inputs over time; compare repeated soil test results."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा पोषक तत्वों का क्षय",
+        "short_description": "लगातार फसलों में पोषक तत्वों की निकासी उनकी पूर्ति से अधिक होना।",
+        "description": "बार-बार कटाई से मिट्टी का प्राकृतिक पोषक भंडार घट सकता है, भले कुछ उर्वरक दिया जाए।",
+        "possible_causes": "सघन खेती, अपर्याप्त पोषक पूर्ति, एकल फसल और कम जैविक पदार्थ।",
+        "crop_impact": "मृदा उर्वरता और दीर्घकालिक उत्पादकता में गिरावट।",
+        "identification_signs": "क्रमिक जाँचों में पोषक भंडार या उर्वरता का घटना।",
+        "confirmation_guidance": "समय के साथ फसल द्वारा निकासी और पोषक पूर्ति का आकलन तथा मृदा परीक्षणों की तुलना करें।"
+      }
+    }
+  },
+  {
+    "slug": "nutrient-leaching",
+    "problem_type": "nutrient",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 42,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Nutrient Leaching",
+        "short_description": "Water carries soluble nutrients beyond the root zone.",
+        "description": "Downward-moving water can remove mobile nutrients and contribute to soil nutrient depletion.",
+        "possible_causes": "Heavy rainfall, excessive irrigation and high percolation.",
+        "crop_impact": "Reduced nutrient availability and possible crop deficiency; nitrate may contaminate groundwater.",
+        "identification_signs": "Low available nutrients in soil after substantial water movement.",
+        "confirmation_guidance": "Compare soil nutrient results, water movement and irrigation history; specialist interpretation is needed to establish loss by leaching."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "पोषक तत्वों का निक्षालन",
+        "short_description": "पानी घुलनशील पोषक तत्वों को जड़ क्षेत्र से नीचे ले जाता है।",
+        "description": "नीचे जाने वाला जल गतिशील पोषक तत्वों को हटा सकता है और मृदा पोषक भंडार कम कर सकता है।",
+        "possible_causes": "अधिक वर्षा, अत्यधिक सिंचाई और अधिक गहरा रिसाव।",
+        "crop_impact": "पोषक उपलब्धता कम और फसल में संभावित कमी; नाइट्रेट भूजल में पहुँच सकता है।",
+        "identification_signs": "अधिक जल संचरण के बाद मिट्टी में उपलब्ध पोषक तत्व कम मिलना।",
+        "confirmation_guidance": "मृदा पोषक परिणाम, जल संचरण और सिंचाई इतिहास की तुलना करें; निक्षालन की पुष्टि के लिए विशेषज्ञ आकलन आवश्यक है।"
+      }
+    }
+  },
+  {
+    "slug": "low-soil-organic-carbon",
+    "problem_type": "biological",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 43,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Low Soil Organic Carbon",
+        "short_description": "Soil organic carbon is below a desirable level.",
+        "description": "Organic carbon supports nutrient storage, stable aggregates, water retention and microbial activity. Its depletion weakens these functions.",
+        "possible_causes": "Intensive tillage, crop residue removal or burning and inadequate organic inputs.",
+        "crop_impact": "Poor nutrient and moisture retention, weaker structure and reduced soil resilience.",
+        "identification_signs": "Low laboratory organic carbon; colour alone is not diagnostic.",
+        "confirmation_guidance": "Test soil organic carbon and interpret using the laboratory rating and local soil conditions."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा में कम जैविक कार्बन",
+        "short_description": "मिट्टी में जैविक कार्बन वांछित स्तर से कम होना।",
+        "description": "जैविक कार्बन पोषक संचय, स्थिर मृदा समूह, जलधारण और सूक्ष्मजीवों की सक्रियता में सहायक है। इसकी कमी से ये कार्य कमजोर पड़ते हैं।",
+        "possible_causes": "अधिक जुताई, फसल अवशेष हटाना या जलाना और कम जैविक पदार्थ देना।",
+        "crop_impact": "कम पोषक व नमी धारण, कमजोर संरचना और मिट्टी की कम सहनशीलता।",
+        "identification_signs": "प्रयोगशाला में कम जैविक कार्बन; केवल रंग से पुष्टि नहीं होती।",
+        "confirmation_guidance": "मृदा जैविक कार्बन जाँचें और प्रयोगशाला के वर्गीकरण व स्थानीय मृदा दशा से तुलना करें।"
+      }
+    }
+  },
+  {
+    "slug": "low-soil-microbial-activity",
+    "problem_type": "biological",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 44,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Reduced Soil Microbial Activity",
+        "short_description": "Beneficial microbial processes are impaired.",
+        "description": "Low microbial activity reduces biological turnover of organic matter and nutrient cycling.",
+        "possible_causes": "Loss of organic carbon, excessive tillage or indiscriminate chemical use, extreme acidity or waterlogging.",
+        "crop_impact": "Reduced nutrient mineralization and weaker soil health.",
+        "identification_signs": "",
+        "confirmation_guidance": "Assess microbial biomass carbon, respiration or mineralization and soil conditions through specialist testing."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा सूक्ष्मजीवों की कम सक्रियता",
+        "short_description": "लाभकारी सूक्ष्मजीवी प्रक्रियाएँ कमजोर होना।",
+        "description": "कम सूक्ष्मजीव सक्रियता से जैविक पदार्थ का अपघटन और पोषक चक्र प्रभावित होते हैं।",
+        "possible_causes": "जैविक कार्बन की कमी, अत्यधिक जुताई या अंधाधुंध रसायन प्रयोग, अधिक अम्लीयता या जलभराव।",
+        "crop_impact": "पोषक तत्वों का कम खनिजीकरण और कमजोर मृदा स्वास्थ्य।",
+        "identification_signs": "",
+        "confirmation_guidance": "विशेषज्ञ परीक्षण से सूक्ष्मजीवी जैवभार कार्बन, श्वसन या खनिजीकरण तथा मृदा दशा का आकलन करें।"
+      }
+    }
+  },
+  {
+    "slug": "low-soil-microbial-diversity",
+    "problem_type": "biological",
+    "image": null,
+    "default_priority": "medium",
+    "sort_order": 45,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Reduced Soil Microbial Diversity",
+        "short_description": "Reduced richness or diversity of soil microorganisms.",
+        "description": "Soil biological diversity supports soil ecosystem functions and nutrient cycling.",
+        "possible_causes": "Intensive soil disturbance and indiscriminate chemical inputs.",
+        "crop_impact": "Reduced biological functioning may weaken soil fertility and resilience.",
+        "identification_signs": "",
+        "confirmation_guidance": "Use a specialist soil microbial-diversity assessment; do not infer diversity from appearance alone."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा सूक्ष्मजीव विविधता में कमी",
+        "short_description": "मिट्टी में सूक्ष्मजीवों की विविधता या प्रजातीय समृद्धि घटना।",
+        "description": "मृदा जैव विविधता मिट्टी के पारिस्थितिक कार्यों और पोषक चक्र में सहायक होती है।",
+        "possible_causes": "अत्यधिक मृदा व्यवधान और अंधाधुंध रसायन प्रयोग।",
+        "crop_impact": "जैविक कार्य कमजोर होने से मृदा उर्वरता और सहनशीलता प्रभावित हो सकती है।",
+        "identification_signs": "",
+        "confirmation_guidance": "मृदा सूक्ष्मजीव विविधता का विशेषज्ञ से परीक्षण कराएँ; केवल रूप देखकर निष्कर्ष न निकालें।"
+      }
+    }
+  },
+  {
+    "slug": "plant-parasitic-soil-nematodes",
+    "problem_type": "biological",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 46,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Plant-Parasitic Soil Nematodes",
+        "short_description": "Harmful nematodes infest crop roots or associated soil.",
+        "description": "Plant-parasitic nematodes feed on or enter root tissues. The textbook describes cyst nematodes in wheat and root-knot nematodes in vegetables as examples.",
+        "possible_causes": "Presence and multiplication of plant-parasitic nematodes in susceptible crop roots and soil.",
+        "crop_impact": "Restricted water and nutrient absorption, poor growth, reduced yield and patchy crop development.",
+        "identification_signs": "Stunted patches, root swelling or galls in root-knot infestation; cysts may be present on wheat roots.",
+        "confirmation_guidance": "Arrange soil and root examination by a nematology laboratory to identify the parasite; do not assume all soil nematodes are harmful."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा में पादप परजीवी सूत्रकृमि",
+        "short_description": "हानिकारक सूत्रकृमि फसल की जड़ों या उनसे जुड़ी मिट्टी में पाए जाते हैं।",
+        "description": "पादप परजीवी सूत्रकृमि जड़ ऊतकों से भोजन लेते हैं या उनमें प्रवेश करते हैं। पाठ्यपुस्तक में गेहूँ के मोल्या रोग तथा सब्जियों के जड़ ग्रंथि रोग के उदाहरण हैं।",
+        "possible_causes": "संवेदनशील फसल की जड़ों और मिट्टी में पादप परजीवी सूत्रकृमियों की उपस्थिति और संख्या बढ़ना।",
+        "crop_impact": "कम जल और पोषक अवशोषण, कमजोर वृद्धि, कम उपज और खेत में असमान बढ़वार।",
+        "identification_signs": "खेत में बौने पौधों के समूह, जड़ ग्रंथि संक्रमण में जड़ों पर गाँठें; गेहूँ की जड़ों पर पुटियाँ हो सकती हैं।",
+        "confirmation_guidance": "सूत्रकृमि की पहचान के लिए प्रयोगशाला से मृदा और जड़ों का परीक्षण कराएँ; सभी मृदा सूत्रकृमियों को हानिकारक न मानें।"
+      }
+    }
+  },
+  {
+    "slug": "heavy-metal-contamination",
+    "problem_type": "contamination",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 47,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Heavy Metal and Metalloid Contamination",
+        "short_description": "Potentially harmful metals or metalloids accumulate in soil.",
+        "description": "Contaminants such as lead, cadmium, chromium and arsenic can impair soil function and threaten ecosystem and human health.",
+        "possible_causes": "Industrial discharges, waste disposal, traffic emissions and contaminated urban sites.",
+        "crop_impact": "Potential impairment of soil function and risks of contaminant uptake into agricultural produce.",
+        "identification_signs": "",
+        "confirmation_guidance": "Arrange accredited laboratory contaminant analysis and professional interpretation before agricultural use."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "भारी धातु और उपधातु प्रदूषण",
+        "short_description": "मिट्टी में हानिकारक धातुओं या उपधातुओं का संचय।",
+        "description": "सीसा, कैडमियम, क्रोमियम और आर्सेनिक जैसे प्रदूषक मृदा कार्यों तथा पारिस्थितिकी व मानव स्वास्थ्य को नुकसान पहुँचा सकते हैं।",
+        "possible_causes": "औद्योगिक उत्सर्जन, कचरा निपटान, वाहनों का उत्सर्जन और दूषित शहरी स्थल।",
+        "crop_impact": "मृदा कार्य प्रभावित होने और कृषि उपज में प्रदूषक पहुँचने की आशंका।",
+        "identification_signs": "",
+        "confirmation_guidance": "कृषि उपयोग से पहले मान्यता प्राप्त प्रयोगशाला में प्रदूषक जाँच और विशेषज्ञ आकलन कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "pesticide-residue-contamination",
+    "problem_type": "contamination",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 48,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Pesticide Residue Contamination",
+        "short_description": "Persistent or harmful pesticide residues occur in soil.",
+        "description": "Some pesticides persist in soil and may enter the food chain or harm soil organisms.",
+        "possible_causes": "Indiscriminate or excessive pesticide use and contaminated waste.",
+        "crop_impact": "Potential damage to beneficial microbes, soil functions and food safety.",
+        "identification_signs": "",
+        "confirmation_guidance": "Use a qualified laboratory for pesticide-residue analysis based on site and application history."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "कीटनाशी अवशेष प्रदूषण",
+        "short_description": "मिट्टी में टिकाऊ या हानिकारक कीटनाशी अवशेष होना।",
+        "description": "कुछ कीटनाशी मिट्टी में बने रहते हैं और खाद्य शृंखला में पहुँच सकते हैं या मृदा जीवों को प्रभावित कर सकते हैं।",
+        "possible_causes": "अंधाधुंध या अत्यधिक कीटनाशी प्रयोग और दूषित अपशिष्ट।",
+        "crop_impact": "लाभकारी सूक्ष्मजीवों, मृदा कार्यों और खाद्य सुरक्षा को संभावित हानि।",
+        "identification_signs": "",
+        "confirmation_guidance": "स्थल और प्रयोग इतिहास के आधार पर योग्य प्रयोगशाला से कीटनाशी अवशेषों का परीक्षण कराएँ।"
+      }
+    }
+  },
+  {
+    "slug": "petroleum-hydrocarbon-contamination",
+    "problem_type": "contamination",
+    "image": null,
+    "default_priority": "high",
+    "sort_order": 49,
+    "verification_status": "pending",
+    "is_active": 0,
+    "soil_problem_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Petroleum Hydrocarbon Contamination",
+        "short_description": "Soil contains petroleum-derived organic pollutants.",
+        "description": "Oil spills or petroleum-related pollution can contaminate soil and compromise its functions.",
+        "possible_causes": "Oil spills, industrial activity and improper waste disposal.",
+        "crop_impact": "Potential soil-function degradation; the source does not specify crop-specific effects.",
+        "identification_signs": "",
+        "confirmation_guidance": "Arrange professional analysis of suspected petroleum contamination before agricultural use."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "पेट्रोलियम हाइड्रोकार्बन प्रदूषण",
+        "short_description": "मिट्टी में पेट्रोलियम से उत्पन्न जैविक प्रदूषक होना।",
+        "description": "तेल रिसाव या पेट्रोलियम संबंधी प्रदूषण मृदा को दूषित करके उसके कार्यों को प्रभावित कर सकता है।",
+        "possible_causes": "तेल रिसाव, औद्योगिक गतिविधि और अनुचित कचरा निपटान।",
+        "crop_impact": "मृदा कार्यों में संभावित गिरावट; स्रोत में फसल-विशिष्ट प्रभाव नहीं बताए गए हैं।",
+        "identification_signs": "",
+        "confirmation_guidance": "कृषि उपयोग से पहले संदिग्ध पेट्रोलियम प्रदूषण का विशेषज्ञ परीक्षण कराएँ।"
+      }
+    }
+  }
+]

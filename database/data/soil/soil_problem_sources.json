@@ -1,0 +1,953 @@
+[
+  {
+    "slug": "soil-compaction",
+    "sources": [
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "296, 307",
+        "scope": "definition and physical assessment"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "66",
+        "scope": "management causes and impacts"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "4",
+        "scope": "bulk density and porosity"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-hardpan",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "66",
+        "scope": "puddling and hardpan"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "10, 13",
+        "scope": "sodic hardpan and caliche"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "4",
+        "scope": "physical assessment"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-surface-crusting",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "15–16",
+        "scope": "crusting characteristics, causes and effects"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "poor-soil-structure",
+    "sources": [
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "296, 302",
+        "scope": "aggregate structure and degradation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "66",
+        "scope": "aggregate breakdown"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "5",
+        "scope": "structure"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "poor-drainage",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "1, 8, 11, 14",
+        "scope": "infiltration and drainage limitations"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "4, 14",
+        "scope": "porosity and drainage"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-waterlogging",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "14",
+        "scope": "definition, gley features and effects"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "67",
+        "scope": "flood irrigation"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "poor-soil-aeration",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "11, 14–15",
+        "scope": "restricted aeration"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "4",
+        "scope": "porosity"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "low-water-holding-capacity",
+    "sources": [
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "4, 9",
+        "scope": "sandy soils and water holding"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "34, 67",
+        "scope": "organic carbon and retention"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "1, 4",
+        "scope": "permeability"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "excessive-soil-permeability",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "1, 3–4",
+        "scope": "excessive permeability"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "67",
+        "scope": "deep percolation and nutrient losses"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "shallow-stony-soil",
+    "sources": [
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "9",
+        "scope": "shallow stony hill soils"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "13",
+        "scope": "restrictive caliche layer"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "34",
+        "scope": "physical indicators"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "water-erosion",
+    "sources": [
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "206–210",
+        "scope": "water erosion mechanisms"
+      },
+      {
+        "file": "comp_env_2008-09_chp5.pdf",
+        "pdf_pages": "2–3",
+        "scope": "topsoil loss and gullies"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "wind-erosion",
+    "sources": [
+      {
+        "file": "comp_env_2008-09_chp5.pdf",
+        "pdf_pages": "2–3",
+        "scope": "wind erosion and crop damage"
+      },
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "207",
+        "scope": "erosion mechanism"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-moisture-deficit",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "67",
+        "scope": "poor moisture retention"
+      },
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "96–98",
+        "scope": "dryland water limitations"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "9",
+        "scope": "low retention in desert soils"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-acidity",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "2–4",
+        "scope": "acid soils and impacts"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "6, 12, 16",
+        "scope": "pH testing"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-alkalinity",
+    "sources": [
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "6, 16, 20",
+        "scope": "pH and nutrient availability"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "10–11, 13",
+        "scope": "alkaline conditions"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-salinity",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "7–8",
+        "scope": "saline soils"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14, 16–17",
+        "scope": "EC and causes"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Source EC thresholds and extract methods are not interchangeable."
+  },
+  {
+    "slug": "soil-sodicity",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "10–11",
+        "scope": "sodium dispersion and effects"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "7, 14",
+        "scope": "exchangeable sodium"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Akhila section 11.5 has an inconsistent EC criterion; no numerical sodicity classification hard-coded."
+  },
+  {
+    "slug": "saline-sodic-soil",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "12–13",
+        "scope": "combined salinity and sodicity"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "degraded-alkali-soil",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "13",
+        "scope": "degraded alkali profile"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "acid-sulphate-soil",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "5–7",
+        "scope": "acid sulphate formation, features, effects"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "calcareous-soil-constraint",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "13",
+        "scope": "calcareous soil constraints"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "20",
+        "scope": "alkaline micronutrient availability"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "aluminium-toxicity",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "2, 4, 6",
+        "scope": "aluminium toxicity"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "67",
+        "scope": "short roots"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "iron-toxicity",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "4–6",
+        "scope": "metal availability and toxicity"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": "Source does not give a distinctive visual symptom; confirmation is an editorial application of source characterization."
+  },
+  {
+    "slug": "manganese-toxicity",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "4–6",
+        "scope": "metal availability and toxicity"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": "Source does not give a distinctive visual symptom; confirmation is an editorial application of source characterization."
+  },
+  {
+    "slug": "phosphorus-fixation",
+    "sources": [
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "4, 11",
+        "scope": "fixation in acid and sodic soil"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "44–46",
+        "scope": "phosphorus dynamics"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "nitrogen-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "87, 92",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "42, 71",
+        "scope": "nitrogen causes and functions"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "phosphorus-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "88, 92",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "72–73",
+        "scope": "crop impacts"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "4",
+        "scope": "fixation"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "potassium-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "88, 92–93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "48–49, 74",
+        "scope": "K mining and effects"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "calcium-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "2, 4, 11",
+        "scope": "Ca availability"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "magnesium-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "2, 4, 11",
+        "scope": "Mg availability"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "sulphur-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "49–51",
+        "scope": "S deficiency and variability"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "zinc-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "49–51",
+        "scope": "Zn deficiency"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "20",
+        "scope": "pH effect"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "iron-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "49–51",
+        "scope": "Fe deficiency"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "20",
+        "scope": "pH effect"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "manganese-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "49–50",
+        "scope": "Mn deficiency"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "20",
+        "scope": "pH effect"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "copper-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "49–50",
+        "scope": "Cu deficiency"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "20",
+        "scope": "pH effect"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "boron-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "93–94",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "4",
+        "scope": "B availability"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "49–51",
+        "scope": "B deficiency"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "molybdenum-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "91, 94",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "2, 4",
+        "scope": "Mo availability"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "chlorine-deficiency",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "91, 94",
+        "scope": "nutrient function or deficiency symptoms (printed page = PDF page minus 9)"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "general soil sampling and test interpretation"
+      }
+    ],
+    "unfilled_fields": [
+      "possible_causes"
+    ],
+    "review_note": "Confirmation guidance is a synthesis of general soil testing and nutrient-specific evidence; no universal cutoff assigned."
+  },
+  {
+    "slug": "multi-nutrient-deficiency",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "50–51",
+        "scope": "combined nutrient deficiencies"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "soil tests"
+      },
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "92–94",
+        "scope": "symptom diversity"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "soil-nutrient-imbalance",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "64–66, 71–74",
+        "scope": "imbalanced fertilization and crop effect"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "14–17",
+        "scope": "tests"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "excess-nitrogen",
+    "sources": [
+      {
+        "file": "KrashiRasayan12th.pdf",
+        "pdf_pages": "87–88",
+        "scope": "excess nitrogen impacts"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "71",
+        "scope": "nitrate accumulation"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "nutrient-mining",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "48–49, 66",
+        "scope": "nutrient depletion through harvest"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "nutrient-leaching",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "42, 66–67, 71",
+        "scope": "nutrient losses"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "2–4",
+        "scope": "base leaching"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "low-soil-organic-carbon",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "34, 37–41, 66–67",
+        "scope": "SOC roles and loss"
+      },
+      {
+        "file": "kegr105.pdf",
+        "pdf_pages": "17",
+        "scope": "SOC rating"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": ""
+  },
+  {
+    "slug": "low-soil-microbial-activity",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "34, 66–67",
+        "scope": "microbial indicators and causes"
+      },
+      {
+        "file": "11_Akhila+M.+S.pdf",
+        "pdf_pages": "4, 11, 14",
+        "scope": "microbial impacts"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": "No reliable visual identification supplied."
+  },
+  {
+    "slug": "low-soil-microbial-diversity",
+    "sources": [
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "34, 66",
+        "scope": "microbial diversity indicators and disturbance"
+      },
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "297",
+        "scope": "biological factors"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": ""
+  },
+  {
+    "slug": "plant-parasitic-soil-nematodes",
+    "sources": [
+      {
+        "file": "KrishiJeevVigyan12th.pdf",
+        "pdf_pages": "127–132",
+        "scope": "plant-parasitic nematodes, wheat molya and vegetable root-knot disease; printed pp. 118–123"
+      }
+    ],
+    "unfilled_fields": [],
+    "review_note": "Includes a general soil infestation only; named crop diseases are not separate soil-problem records."
+  },
+  {
+    "slug": "heavy-metal-contamination",
+    "sources": [
+      {
+        "file": "56.-Urban-Soil-Contamination-in-India-Challenges-and-Breakthrough-Solutions.pdf",
+        "pdf_pages": "1–3",
+        "scope": "metals and pollution sources"
+      },
+      {
+        "file": "AdvancesinAgronomyVolume1.pdf",
+        "pdf_pages": "297",
+        "scope": "soil contaminants"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": "No visual diagnostic criteria supplied; professional testing referral is editorial safety guidance."
+  },
+  {
+    "slug": "pesticide-residue-contamination",
+    "sources": [
+      {
+        "file": "56.-Urban-Soil-Contamination-in-India-Challenges-and-Breakthrough-Solutions.pdf",
+        "pdf_pages": "1, 3",
+        "scope": "pesticides as soil contaminants"
+      },
+      {
+        "file": "comp_env_2008-09_chp5.pdf",
+        "pdf_pages": "3",
+        "scope": "persistent pesticide residues"
+      },
+      {
+        "file": "Healing-Soils-in-India.pdf",
+        "pdf_pages": "66",
+        "scope": "microbial impacts"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": "No visual diagnostic criteria supplied; specialist laboratory referral is editorial."
+  },
+  {
+    "slug": "petroleum-hydrocarbon-contamination",
+    "sources": [
+      {
+        "file": "56.-Urban-Soil-Contamination-in-India-Challenges-and-Breakthrough-Solutions.pdf",
+        "pdf_pages": "1, 3",
+        "scope": "petroleum pollutants and oil spills"
+      }
+    ],
+    "unfilled_fields": [
+      "identification_signs"
+    ],
+    "review_note": "No crop-specific symptom or test protocol in source; referral is editorial."
+  }
+]

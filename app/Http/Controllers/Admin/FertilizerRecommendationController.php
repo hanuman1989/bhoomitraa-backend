@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateFertilizerRecommendationRequest;
 use App\Http\Requests\Admin\UpdateFertilizerRecommendationStatusRequest;
 use App\Http\Resources\Admin\FertilizerRecommendationResource;
 use App\Models\Crop;
+use App\Models\FertilizerNutrient;
 use App\Models\FertilizerRecommendation;
 use App\Models\FertilizerRecommendationNutrient;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,7 +84,8 @@ class FertilizerRecommendationController extends Controller
             'kg' => 'Kilogram (kg)', 'ha' => 'Hectare (ha)', 'all' => 'All regions', 'specific' => 'Specific regions',
             'N' => 'Nitrogen (N)', 'P2O5' => 'Phosphorus (P2O5)', 'K2O' => 'Potassium (K2O)', 'S' => 'Sulphur (S)',
             'Zn' => 'Zinc (Zn)', 'Fe' => 'Iron (Fe)', 'Mn' => 'Manganese (Mn)', 'Cu' => 'Copper (Cu)',
-            'B' => 'Boron (B)', 'Ca' => 'Calcium (Ca)', 'Mg' => 'Magnesium (Mg)', 'OC' => 'Organic carbon (OC)',
+            'B' => 'Boron (B)', 'Mo' => 'Molybdenum (Mo)', 'Cl' => 'Chlorine (Cl)', 'Ni' => 'Nickel (Ni)',
+            'Ca' => 'Calcium (Ca)', 'Mg' => 'Magnesium (Mg)', 'OC' => 'Organic carbon (OC)',
         ];
         $data = [];
         foreach ([
@@ -98,6 +100,10 @@ class FertilizerRecommendationController extends Controller
         ] as $key => $values) {
             $data[$key] = array_map(static fn (string $value): array => ['value' => $value, 'label' => $labels[$value] ?? $value], $values);
         }
+        $data['nutrient_codes'] = array_map(static fn (array $option): array => [...$option, 'group' => FertilizerNutrient::CODE_GROUPS[$option['value']],
+            'group_label' => __('fertilizers.nutrient_groups.'.FertilizerNutrient::CODE_GROUPS[$option['value']])], $data['nutrient_codes']);
+        $data['nutrient_groups'] = array_map(static fn (string $group): array => ['value' => $group, 'label' => __('fertilizers.nutrient_groups.'.$group)],
+            FertilizerNutrient::GROUPS);
         $data['soil_condition_definition'] = 'Soil texture; does not describe pH, fertility or salinity.';
 
         return response()->json(['status' => true, 'data' => $data, 'pagination' => null, 'message' => 'Fertilizer recommendation options retrieved successfully.']);

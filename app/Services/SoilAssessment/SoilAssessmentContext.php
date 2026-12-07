@@ -52,29 +52,42 @@ final class SoilAssessmentContext
      */
     public function applicability(string $scope, ?array $snapshot): string
     {
+        return self::areaApplicability($scope, $snapshot, $this->areaScope, $this->areaSnapshot, $this->farmBoundaryHash, $this->cycle?->id);
+    }
+
+    /**
+     * The same rules between a saved record's area and any target area: the target's scope and
+     * snapshot, the farm boundary hash the target was taken with, and the target's crop cycle.
+     *
+     * @param  array<string, mixed>|null  $snapshot
+     * @param  array<string, mixed>  $targetSnapshot
+     */
+    public static function areaApplicability(string $scope, ?array $snapshot, string $targetScope, array $targetSnapshot,
+        ?string $farmBoundaryHash, ?int $targetCycleId): string
+    {
         $hash = $snapshot['boundary_hash'] ?? null;
         if ($scope === 'farm') {
             // A whole-farm record covers every part of the farm while the farm boundary is unchanged.
             // A farm that was not mapped then and is still not mapped is the same whole farm.
             return match (true) {
-                $hash === null => $this->farmBoundaryHash === null ? 'applicable' : 'uncertain_area',
-                $hash === $this->farmBoundaryHash => 'applicable',
+                $hash === null => $farmBoundaryHash === null ? 'applicable' : 'uncertain_area',
+                $hash === $farmBoundaryHash => 'applicable',
                 default => 'different_area',
             };
         }
         // A crop-area record is never reused for the whole farm (SRS §8.2, §9.2).
-        if ($this->areaScope === 'farm') {
+        if ($targetScope === 'farm') {
             return 'different_area';
         }
         if ($hash !== null) {
-            return $hash === $this->areaSnapshot['boundary_hash'] ? 'applicable' : 'different_area';
+            return $hash === ($targetSnapshot['boundary_hash'] ?? null) ? 'applicable' : 'different_area';
         }
 
         // Without a drawn boundary, only this crop's own unchanged area is known to be the same area.
-        $sameCrop = $this->areaSnapshot['boundary_hash'] === null
-            && ($snapshot['source_crop_cycle_id'] ?? null) === $this->cycle?->id
-            && ($snapshot['cultivated_area'] ?? null) === $this->areaSnapshot['cultivated_area']
-            && ($snapshot['area_unit'] ?? null) === $this->areaSnapshot['area_unit'];
+        $sameCrop = ($targetSnapshot['boundary_hash'] ?? null) === null
+            && ($snapshot['source_crop_cycle_id'] ?? null) === $targetCycleId
+            && ($snapshot['cultivated_area'] ?? null) === ($targetSnapshot['cultivated_area'] ?? null)
+            && ($snapshot['area_unit'] ?? null) === ($targetSnapshot['area_unit'] ?? null);
 
         return $sameCrop ? 'applicable' : 'uncertain_area';
     }

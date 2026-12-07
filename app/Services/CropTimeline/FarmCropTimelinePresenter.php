@@ -8,6 +8,9 @@ use App\Models\CropStage;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Models\Season;
+use App\Services\SoilAssessment\SoilAssessmentContextResolver;
+use App\Services\SoilAssessment\SoilAssessmentService;
+use App\Services\SoilReport\SoilReportPresenter;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,7 +34,11 @@ class FarmCropTimelinePresenter
 
     private string $otherLocale;
 
-    public function __construct()
+    /** @var array<int, array<string, mixed>|null> the Soil report panel per crop cycle, built once */
+    private array $soilReportSummaries = [];
+
+    public function __construct(private SoilAssessmentContextResolver $soilContexts, private SoilAssessmentService $soilAssessments,
+        private SoilReportPresenter $soilReports)
     {
         $this->today = CarbonImmutable::now(config('crop_timeline.timezone'))->toDateString();
         $this->locale = app()->getLocale();
@@ -304,6 +311,7 @@ class FarmCropTimelinePresenter
                 'description' => __("crop_timeline.smart_actions.$key.description"),
                 'icon' => config("crop_timeline.smart_actions.$key.icon"), 'tone' => config("crop_timeline.smart_actions.$key.tone"),
                 'used_at_label' => $uses->has($key) ? $this->date($this->local($uses[$key]->used_at), false) : null,
+                ...($key === SoilAssessmentContextResolver::ACTION ? ['soil_report_summary' => $this->soilReportSummary($cycle)] : []),
             ]);
         // Only required (record-saving) actions count as remaining; information-only actions never do.
         $remaining = $smartActions->filter(fn (array $action): bool => (bool) config("crop_timeline.smart_actions.{$action['key']}.required")
@@ -345,6 +353,23 @@ class FarmCropTimelinePresenter
             'smart_actions' => $smartActions->all(),
             'tools_remaining' => $remaining,
         ];
+    }
+
+    /**
+     * The Soil report panel under Soil Assessment: the summary of this crop's latest saved assessment
+     * with its changes since the previous report, or null before the first assessment.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function soilReportSummary(FarmCropCycle $cycle): ?array
+    {
+        if (! array_key_exists($cycle->id, $this->soilReportSummaries)) {
+            $assessment = $this->soilAssessments->currentSaved($this->soilContexts->forCycle($cycle));
+            $this->soilReportSummaries[$cycle->id] = $assessment === null ? null
+                : $this->soilReports->summary($assessment->load('report'), withChanges: true);
+        }
+
+        return $this->soilReportSummaries[$cycle->id];
     }
 
     /** @return array<string, mixed> */

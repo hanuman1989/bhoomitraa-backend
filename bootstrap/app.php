@@ -36,10 +36,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $exception): bool => $request->is('api', 'api/*') || $request->expectsJson());
+        $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $exception): bool => $request->is('api', 'api/*', 'soil-problems', 'fertilizers') || $request->expectsJson());
 
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
-            if (! $request->is('api', 'api/*')) {
+            if (! $request->is('api', 'api/*', 'soil-problems', 'fertilizers')) {
                 return $response;
             }
 
@@ -58,7 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($httpStatus === 403 && $exception instanceof HttpExceptionInterface && in_array($exception->getMessage(), ['Admin account is inactive.', 'User account is inactive.'], true)) {
                 $message = $exception->getMessage();
             }
-            if ($httpStatus === 409 && $request->routeIs('account.farm-crops.*') && $exception instanceof HttpExceptionInterface) {
+            if ($httpStatus === 409 && $request->routeIs('account.farm-crops.*', 'admin.soil-treatments.*') && $exception instanceof HttpExceptionInterface) {
                 $message = $exception->getMessage();
             }
 

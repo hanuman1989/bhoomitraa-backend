@@ -15,6 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(SoilManagementSeeder::class);
+        $this->call(FertilizerSeeder::class);
+        $this->call(SoilTreatmentFertilizerSeeder::class);
+
         // User::factory(10)->create();
 
         User::factory()->create([

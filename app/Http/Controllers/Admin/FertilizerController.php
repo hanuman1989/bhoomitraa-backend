@@ -238,16 +238,16 @@ class FertilizerController extends Controller
                     $image->save();
                 }
                 $fertilizer->unsetRelation('images');
+                // A knowledge source is optional and its status never blocks saving, verification or activation.
                 if ($request->exists('source_id')) {
                     $fertilizer->source_id = $request->validated('source_id');
+                    if ($fertilizer->source_id !== null && ! KnowledgeSource::query()->whereKey($fertilizer->source_id)->lockForUpdate()->exists()) {
+                        throw ValidationException::withMessages(['source_id' => ['The selected source id is invalid.']]);
+                    }
                 }
                 $fertilizer->verification_status = $request->validated('verification_status');
                 if ($request->exists('is_active')) {
                     $fertilizer->requested_is_active = $request->boolean('is_active');
-                }
-                $errors = $this->sourceErrors($fertilizer, lock: true);
-                if ($errors !== []) {
-                    throw ValidationException::withMessages($errors);
                 }
                 $fertilizer->is_active = $fertilizer->setup_status === 'completed' && $fertilizer->requested_is_active;
                 if ($fertilizer->is_active) {
@@ -298,7 +298,7 @@ class FertilizerController extends Controller
             if ($fertilizer->requested_is_active) {
                 Gate::forUser($request->user())->authorize('review-knowledge-sources');
             }
-            $errors = $this->completionErrors($fertilizer, lock: true);
+            $errors = $this->completionErrors($fertilizer);
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
             }
@@ -320,7 +320,7 @@ class FertilizerController extends Controller
             abort_if($request->boolean('is_active') && $fertilizer->setup_status !== 'completed', 409, 'Complete the fertilizer wizard before activation.');
             if ($request->boolean('is_active')) {
                 $fertilizer->requested_is_active = true;
-                $errors = $this->completionErrors($fertilizer, lock: true);
+                $errors = $this->completionErrors($fertilizer);
                 if ($errors !== []) {
                     throw ValidationException::withMessages($errors);
                 }
@@ -390,26 +390,12 @@ class FertilizerController extends Controller
     }
 
     /** @return array<string, list<string>> */
-    private function sourceErrors(Fertilizer $fertilizer, bool $lock = false): array
-    {
-        if ($fertilizer->source_id === null) {
-            return [];
-        }
-        $source = KnowledgeSource::query()->whereKey($fertilizer->source_id)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first();
-        if ($source === null || ($fertilizer->verification_status === 'verified' && (! $source->is_active || $source->verification_status !== 'verified' || ! $source->hasUsableReference()))) {
-            return ['source_id' => ['Select an eligible source; verification requires an active, verified source with a usable reference.']];
-        }
-
-        return [];
-    }
-
-    /** @return array<string, list<string>> */
-    private function completionErrors(Fertilizer $fertilizer, bool $lock = false): array
+    private function completionErrors(Fertilizer $fertilizer): array
     {
         $fertilizer->loadMissing(['translations', 'images', 'nutrients']);
         $values = [...$fertilizer->only($fertilizer->getFillable()), 'name' => $fertilizer->translations->firstWhere('locale', config('languages.default'))?->name];
         $errors = Validator::make($values, StoreFertilizerStepOneRequest::fieldRules($fertilizer))->errors()->messages();
-        $errors = [...$errors, ...$fertilizer->basicErrors(), ...$this->translationErrors($fertilizer), ...$this->sourceErrors($fertilizer, $lock)];
+        $errors = [...$errors, ...$fertilizer->basicErrors(), ...$this->translationErrors($fertilizer)];
         $rows = $fertilizer->nutrients->map(fn (FertilizerNutrient $row): array => $row->only(['nutrient_code', 'content_value', 'content_unit_code']))->all();
         $nutrientErrors = Validator::make(['nutrients' => $rows], SaveFertilizerNutrientsRequest::fieldRules())->errors()->messages();
         $errors = [...$errors, ...($nutrientErrors !== [] ? $nutrientErrors : SaveFertilizerNutrientsRequest::compositionErrors($fertilizer, $rows))];
