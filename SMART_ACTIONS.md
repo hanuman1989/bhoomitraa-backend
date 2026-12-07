@@ -72,6 +72,7 @@ app/
 │   └── Resources/Account/
 │       ├── CropDetailsSmartActionResource.php      # one Resource per action payload
 │       ├── SoilAssessment*Resource.php             # dialog payload, draft, one assessment
+│       ├── SoilReportResource.php, SoilReportSummaryResource.php # one Soil Report: full, summary
 │       ├── SowingMethodOptionResource.php          # one method in the Sowing / Planting Method picker
 │       ├── FieldLayoutOptionResource.php           # one layout card with its registry fields
 │       ├── FarmCropLayoutResource.php              # the saved layout plan and its review state
@@ -83,7 +84,7 @@ app/
 │   ├── FarmCropActivity.php                        # offering(), recordSmartActionUse(), markRecordAdded()
 │   ├── FarmCropActivitySmartAction.php             # usage rows
 │   ├── FarmCropLayout.php                          # one saved Field Layout & Spacing plan per crop cycle
-│   ├── FarmerSoil{Assessment,AssessmentResult}.php
+│   ├── FarmerSoil{Assessment,AssessmentResult,Report}.php
 │   ├── SoilAssessment{Type,TypeTranslation}.php
 │   └── SoilTest.php, SoilTestResult.php            # one lab report (sample) and its measured parameters
 └── Services/
@@ -93,6 +94,7 @@ app/
     ├── FieldLayout/                                # FieldLayoutService (layouts, preview, save, review),
     │                                               # FieldLayoutCalculator (estimates), FieldLayoutLabels (text)
     ├── SoilAssessment/                             # options registry, context resolver, services, presenter
+    ├── SoilReport/                                 # Soil Report: service, recommender, builder, timing, presenter
     └── SoilTest/                                   # SoilTestService (reports, writes), SoilTestParameters (registry)
         └── Extraction/                             # report reading: providers, schema, files, normalizer, lifecycle
 app/Jobs/SoilTest/ExtractSoilTestReportJob.php      # reads one attempt on the `soil-extraction` queue
@@ -104,6 +106,7 @@ config/
 └── soil_test_extraction.php                        # report reading: on/off, provider, limits, provider registry
 lang/{en,hi}/crop_timeline.php                      # card labels and payload labels
 lang/{en,hi}/soil_assessment.php                    # an action with many labels gets its own file
+lang/{en,hi}/soil_report.php                        # Soil Report labels, notices and messages
 lang/{en,hi}/field_layout.php                       # layout field labels, units, estimates, review reasons
 lang/{en,hi}/soil_test.php                          # parameter, unit, source, area and banner labels
 lang/{en,hi}/soil_test_extraction.php               # reading statuses, reasons, warnings, issues, conflicts
@@ -111,6 +114,7 @@ routes/api.php                                      # account group: crop-activi
 tests/Feature/
 ├── FarmCropTimelineTest.php                        # timeline cards and Crop Details
 ├── SoilAssessmentSmartActionTest.php               # Soil Assessment endpoints, usage, soil context
+├── SoilReportTest.php                              # Soil Report generation, content, comparison, summaries
 ├── SoilTestSmartActionTest.php                     # Soil Test reports, results, files, history, legacy rows
 ├── SoilTest/Extraction/                            # report reading: API flow, provider contract, normalizer
 ├── SowingMethodSmartActionTest.php                 # Sowing / Planting Method read, save, conflicts
@@ -135,18 +139,21 @@ Soil Assessment routes (prefix `/crop-activities/{activity}/smart-actions/soil-a
 
 | Method | Path | Name suffix | Purpose |
 | --- | --- | --- | --- |
-| GET | `/` | (none) | Dialog payload: the open draft, else this crop's saved assessment, else a new one |
+| GET | `/` | (none) | Dialog payload: the open draft, else this crop's saved assessment, else a new one; `latest_report` summary |
 | POST | `/drafts` | `.drafts.store` | Start (201) or return (200) the open draft |
 | PUT | `/drafts/{draft}/steps/{step}` | `.drafts.steps.update` | Save question 1–6 |
 | PATCH | `/drafts/{draft}/progress` | `.drafts.progress.update` | Persist notes; echo client-local step/unsaved choice |
 | POST | `/drafts/{draft}/photos` | `.drafts.photos.store` | Stage a photo (multipart) |
 | GET | `/drafts/{draft}/photos/{photo}` | `.drafts.photos.show` | Stream a staged photo |
 | DELETE | `/drafts/{draft}/photos/{photo}` | `.drafts.photos.destroy` | Remove a staged photo |
-| POST | `/drafts/{draft}/finalize` | `.drafts.finalize` | Save; returns the activity mutation plus `soil_assessment` |
+| POST | `/drafts/{draft}/finalize` | `.drafts.finalize` | Save; returns the activity mutation plus `soil_assessment` and `report` (`status`, `id`, `message`, `summary`) |
 | DELETE | `/drafts/{draft}` | `.drafts.destroy` | Discard |
-| GET | `/history?question=&page=` | `.history.index` | Paginated history |
+| GET | `/history?question=&page=` | `.history.index` | Paginated history; each row has a `report` summary |
 | GET | `/history/{assessment}` | `.history.show` | One assessment |
 | GET | `/history/{assessment}/photos/{photo}` | `.history.photos.show` | Stream a saved photo |
+| GET | `/history/{assessment}/report` | `.history.report.show` | The assessment's current Soil Report version; 404 while it has none |
+| POST | `/history/{assessment}/report` | `.history.report.store` | Create the missing report (201) or return the current one (200); allowed on read-only crops and inactive farms; `throttle:soil-report` |
+| POST | `/history/{assessment}/report/regenerate` | `.history.report.regenerate` | Update report: a new version (201), the first one when none exists (201), or unchanged (200); allowed on read-only crops and inactive farms; `throttle:soil-report` |
 
 The Farm Manager opens the same Soil Assessment for a whole farm, without a crop: the same paths under `/farms/{farm}/soil-assessment`, named `account.farms.soil-assessment.*`. One controller serves both groups through a `SoilAssessmentTarget` (activity or farm).
 
@@ -163,6 +170,7 @@ Soil Assessment rules (the refactor and rollout contract are in [docs/soil-asses
 - Photos keep private `{id, storage_key, mime_type, size}` references; responses expose only id, mime_type and size. Authorized draft/history endpoints stream the files.
 - `SoilContextService::forCycle()` reads completed normalized results only. The approved cleanup migration verifies and archives legacy storage before dropping it. The historical import command is retained for older installations; runtime code does not use legacy tables.
 - Both languages remain available in question/answer metadata. Master data also returns IDs, descriptions, translations and image URLs. Existing route URLs are retained; see the implementation document for token, checkpoint and conflict-envelope compatibility details.
+- **Soil Report** (contract in [docs/soil-report/SOIL_REPORT_IMPLEMENTATION.md](docs/soil-report/SOIL_REPORT_IMPLEMENTATION.md)): versioned reports per saved assessment in `farmer_soil_reports`, the first created right after finalize commits. Each version is an unchangeable snapshot; **Update report** rebuilds it from the same answers with today's verified knowledge and keeps the previous version, superseded (`current_slot` NULL). UNIQUE (`farmer_soil_assessment_id`, `current_slot`) allows one current version, and only the current version is shown, summarised and compared. A report failure never affects the saved assessment. The timeline card of the `soil_assessment` action carries `soil_report_summary`. The report never writes activities, usage or farm data. Create and Update share the named `soil-report` limiter (6 a minute per farmer, both prefixes).
 
 Crop Details sources:
 

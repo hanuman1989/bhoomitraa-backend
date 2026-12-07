@@ -3,7 +3,6 @@
 use App\Models\AdminUser;
 use App\Models\Fertilizer;
 use App\Models\FertilizerImage;
-use App\Models\KnowledgeSource;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
@@ -128,17 +127,19 @@ test('failed image persistence rolls back metadata and cleans new files while pr
     Storage::fake('public');
     Exceptions::fake();
     $admin = AdminUser::factory()->superUser()->create();
-    $fertilizer = Fertilizer::factory()->withTranslations()->create(['completed_step' => 3]);
+    // A finalized product without its required nutrient rows cannot be activated: the failure happens after files are stored.
+    $fertilizer = Fertilizer::factory()->completed()->create();
     $image = FertilizerImage::factory()->for($fertilizer)->create(['image_path' => 'fertilizers/'.$fertilizer->id.'/original.jpg']);
     Storage::disk('public')->put($image->image_path, 'original');
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->post('/api/admin/fertilizers/'.$fertilizer->id.'/step-4', [
-        'verification_status' => 'verified', 'source_id' => KnowledgeSource::factory()->create()->id,
+        'verification_status' => 'verified', 'is_active' => true,
         'remove_image_ids' => [$image->id], 'images' => ['new' => fertilizerUpload()]], ['Accept' => 'application/json'])
-        ->assertUnprocessable()->assertJsonValidationErrors('source_id');
+        ->assertUnprocessable()->assertJsonValidationErrors('nutrients');
     $this->assertModelExists($image);
     $this->assertDatabaseCount('fertilizer_images', 1);
     expect(Storage::disk('public')->allFiles())->toBe([$image->image_path]);
-    expect($fertilizer->fresh()->completed_step)->toBe(3);
+    expect($fertilizer->fresh()->only(['verification_status', 'is_active', 'requested_is_active']))
+        ->toBe(['verification_status' => 'pending', 'is_active' => false, 'requested_is_active' => false]);
 });
 
 test('an upload storage failure cannot advance wizard progress or leave image metadata', function () {

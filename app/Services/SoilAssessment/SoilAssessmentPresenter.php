@@ -3,6 +3,7 @@
 namespace App\Services\SoilAssessment;
 
 use App\Models\FarmerSoilAssessment;
+use App\Services\SoilReport\SoilReportPresenter;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
@@ -11,7 +12,7 @@ use Illuminate\Support\Arr;
 class SoilAssessmentPresenter
 {
     public function __construct(private SoilAssessmentService $assessments, private SoilAssessmentDraftService $drafts,
-        private SoilAssessmentContextResolver $contexts) {}
+        private SoilAssessmentContextResolver $contexts, private SoilReportPresenter $reports) {}
 
     /**
      * The main read payload. Resume order: the open draft, else this crop's saved assessment, else a new one at Step 1.
@@ -24,6 +25,8 @@ class SoilAssessmentPresenter
         // A completed or cancelled crop shows only its saved summary and history, never an unfinished draft.
         $draft = $canWrite ? $this->drafts->openDraft($context) : null;
         $saved = $draft === null ? $this->assessments->currentSaved($context) : null;
+        // The saved-assessment banner: the Soil Report of this crop's latest saved assessment, also while a new draft is open.
+        $latest = $saved ?? ($draft === null ? null : $this->assessments->currentSaved($context));
         $historyCount = $this->assessments->historyCount($context);
         $title = $context->activity?->template->loadMissing('translations')->translation()?->title;
         $view = $this->context($context);
@@ -45,6 +48,7 @@ class SoilAssessmentPresenter
             'questions' => SoilAssessmentOptions::questions(),
             'draft' => $draft === null ? null : $this->draft($context, $draft),
             'saved' => $saved === null ? null : $this->assessment($context, $saved),
+            'latest_report' => $latest === null ? null : $this->reports->summary($latest->loadMissing('report')),
             // A draft keeps the reference it started with; otherwise the latest applicable assessment.
             'previous' => $this->previousReference($context, $draft),
             'history' => ['available' => $historyCount > 0, 'count' => $historyCount],

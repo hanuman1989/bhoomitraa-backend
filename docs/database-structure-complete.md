@@ -3070,7 +3070,7 @@ CREATE TABLE `farm_crop_yield_estimates` (
 
 | Constraint | Columns | References | On update | On delete |
 | --- | --- | --- | --- | --- |
-| `fertilizers_source_id_foreign` | `source_id` | [`knowledge_sources`](#table-knowledge-sources) (`id`) | `RESTRICT` | `RESTRICT` |
+| `fertilizers_source_id_foreign` | `source_id` | [`knowledge_sources`](#table-knowledge-sources) (`id`) | `RESTRICT` | `SET NULL` |
 
 ### Check constraints
 
@@ -3110,7 +3110,7 @@ CREATE TABLE `fertilizers` (
   KEY `fertilizers_setup_status_is_active_index` (`setup_status`,`is_active`),
   KEY `fertilizers_fertilizer_type_form_index` (`fertilizer_type`,`form`),
   KEY `fertilizers_verification_status_index` (`verification_status`),
-  CONSTRAINT `fertilizers_source_id_foreign` FOREIGN KEY (`source_id`) REFERENCES `knowledge_sources` (`id`),
+  CONSTRAINT `fertilizers_source_id_foreign` FOREIGN KEY (`source_id`) REFERENCES `knowledge_sources` (`id`) ON DELETE SET NULL,
   CONSTRAINT `chk_fertilizer_pack` CHECK (`reference_pack_quantity` is null or `reference_pack_quantity` > 0)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```

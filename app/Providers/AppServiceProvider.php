@@ -10,6 +10,8 @@ use App\Observers\CategoryObserver;
 use App\Observers\CropObserver;
 use App\Observers\KnowledgeSourceAttachmentObserver;
 use App\Services\SeedManager;
+use App\Services\SoilProblemManager;
+use App\Services\SoilTreatmentManager;
 use App\Services\SowingMethodManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -32,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CategoryObserver::class);
         $this->app->singleton(SowingMethodManager::class);
         $this->app->singleton(SeedManager::class);
+        $this->app->singleton(SoilProblemManager::class);
+        $this->app->singleton(SoilTreatmentManager::class);
     }
 
     /**
@@ -49,6 +53,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-crops', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
         Gate::define('manage-seeds', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
         Gate::define('manage-soil-assessment-types', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
+        Gate::define('manage-soil-problems', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
+        Gate::define('verify-soil-problems', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status && $user->is_super_user);
+        Gate::define('manage-soil-problem-rules', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
+        Gate::define('verify-soil-problem-rules', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status && $user->is_super_user);
+        Gate::define('manage-soil-treatments', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
+        Gate::define('verify-soil-treatments', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status && $user->is_super_user);
         Gate::define('manage-sowing-methods', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
         Gate::define('manage-crop-field-layouts', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
         Gate::define('manage-fertilizers', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
@@ -65,6 +75,10 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(TransactionRolledBack::class, [SowingMethodManager::class, 'rolledBack']);
         Event::listen(TransactionCommitted::class, [SeedManager::class, 'committed']);
         Event::listen(TransactionRolledBack::class, [SeedManager::class, 'rolledBack']);
+        Event::listen(TransactionCommitted::class, [SoilProblemManager::class, 'committed']);
+        Event::listen(TransactionRolledBack::class, [SoilProblemManager::class, 'rolledBack']);
+        Event::listen(TransactionCommitted::class, [SoilTreatmentManager::class, 'committed']);
+        Event::listen(TransactionRolledBack::class, [SoilTreatmentManager::class, 'rolledBack']);
 
         RateLimiter::for('login', function (Request $request): array {
             $identifier = $request->input($request->routeIs('account.login') ? 'login' : 'email');
@@ -77,6 +91,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('account-register', fn (Request $request): Limit => Limit::perMinute(5)->by('account-register:'.$request->ip()));
+
+        // Creating and updating a Soil Report, on both route prefixes, share one budget per farmer.
+        RateLimiter::for('soil-report', fn (Request $request): Limit => Limit::perMinute(6)
+            ->by('soil-report:'.($request->user('user')?->getAuthIdentifier() ?? $request->ip())));
 
         RateLimiter::for('account-password', function (Request $request): array {
             $email = $request->input('email');

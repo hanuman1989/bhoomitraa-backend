@@ -185,7 +185,34 @@ test('options expose the shared vocabulary and every advertised option is accept
     }
     $rows = array_map(fn (array $option): array => recommendationNutrient($option['value'], '0.0001'), $options['nutrient_codes']);
     $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => $rows]))
-        ->assertCreated()->assertJsonCount(12, 'data.nutrients')->assertJsonPath('data.nutrients.0.recommended_quantity', '0.0001');
+        ->assertCreated()->assertJsonCount(count(FertilizerNutrient::CODES), 'data.nutrients')->assertJsonPath('data.nutrients.0.recommended_quantity', '0.0001');
+});
+
+test('every nutrient option carries its group with group labels localized in English and Hindi', function () {
+    $admin = AdminUser::factory()->create();
+    $expected = ['N' => 'primary', 'P2O5' => 'primary', 'K2O' => 'primary', 'S' => 'secondary', 'Ca' => 'secondary', 'Mg' => 'secondary',
+        'Zn' => 'micronutrient', 'Fe' => 'micronutrient', 'Mn' => 'micronutrient', 'Cu' => 'micronutrient', 'B' => 'micronutrient',
+        'Mo' => 'micronutrient', 'Cl' => 'micronutrient', 'Ni' => 'micronutrient', 'OC' => 'organic'];
+    $english = ['primary' => 'Primary Nutrients', 'secondary' => 'Secondary Nutrients', 'micronutrient' => 'Micronutrients', 'organic' => 'Organic Composition'];
+    $hindi = ['primary' => 'प्राथमिक पोषक तत्व', 'secondary' => 'द्वितीयक पोषक तत्व', 'micronutrient' => 'सूक्ष्म पोषक तत्व', 'organic' => 'जैविक संघटन'];
+    expect(FertilizerNutrient::CODE_GROUPS)->toEqualCanonicalizing($expected);
+    expect(array_keys(FertilizerNutrient::CODE_GROUPS))->toEqualCanonicalizing(FertilizerNutrient::CODES);
+
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken);
+    foreach (['en' => $english, 'hi' => $hindi] as $locale => $labels) {
+        $response = $this->withHeader('X-Locale', $locale)->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()->assertJsonPath('pagination', null);
+        expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
+        $options = $response->json('data.nutrient_codes');
+        expect($options)->toHaveCount(15);
+        expect(array_column($options, 'value'))->toBe(FertilizerNutrient::CODES);
+        foreach ($options as $option) {
+            expect(array_keys($option))->toBe(['value', 'label', 'group', 'group_label']);
+            expect($option['group'])->toBe($expected[$option['value']]);
+            expect($option['group_label'])->toBe($labels[$option['group']]);
+        }
+        expect($options[0])->toBe(['value' => 'N', 'label' => 'Nitrogen (N)', 'group' => 'primary', 'group_label' => $labels['primary']]);
+        expect($response->json('data.nutrient_groups'))->toBe(array_map(fn (string $group): array => ['value' => $group, 'label' => $labels[$group]], array_keys($labels)));
+    }
 });
 
 test('reference code is nullable globally unique and excluded from its own update', function () {

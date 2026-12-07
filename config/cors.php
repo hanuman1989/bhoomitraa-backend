@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'paths' => ['api/*'],
+    'paths' => ['api/*', 'soil-problems', 'fertilizers'],
 
     'allowed_methods' => ['*'],
 

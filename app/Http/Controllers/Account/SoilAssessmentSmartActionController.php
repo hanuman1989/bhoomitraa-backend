@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\FinalizeSoilAssessmentRequest;
+use App\Http\Requests\Account\RegenerateSoilReportRequest;
 use App\Http\Requests\Account\SaveSoilAssessmentStepRequest;
 use App\Http\Requests\Account\SoilAssessmentHistoryRequest;
 use App\Http\Requests\Account\StoreSoilAssessmentPhotoRequest;
@@ -12,12 +13,16 @@ use App\Http\Resources\Account\FarmCropActivityResource;
 use App\Http\Resources\Account\SoilAssessmentDraftResource;
 use App\Http\Resources\Account\SoilAssessmentResource;
 use App\Http\Resources\Account\SoilAssessmentSmartActionResource;
+use App\Http\Resources\Account\SoilReportResource;
+use App\Http\Resources\Account\SoilReportSummaryResource;
 use App\Http\Resources\SoilAssessmentTypeResource;
 use App\Models\SoilAssessmentType;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
 use App\Services\SoilAssessment\SoilAssessmentDraftService;
 use App\Services\SoilAssessment\SoilAssessmentService;
 use App\Services\SoilAssessment\SoilAssessmentTarget;
+use App\Services\SoilReport\SoilReportService;
+use App\Services\SoilReport\SoilReportText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -29,12 +34,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Manager for a whole farm (`{farm}` routes); both route groups share these methods. Every lookup
  * follows farmer → farm → crop → activity → draft (404 for another farmer, 422 when the template
  * does not offer the action). Reads work for any status; writes on a completed or cancelled crop,
- * or an inactive farm, return 409.
+ * or an inactive farm, return 409. Creating or updating a Soil Report writes no farm data, so it is
+ * allowed for any status.
  */
 class SoilAssessmentSmartActionController extends Controller
 {
     public function __construct(private SoilAssessmentContextResolver $contexts, private SoilAssessmentService $assessments,
-        private SoilAssessmentDraftService $drafts) {}
+        private SoilAssessmentDraftService $drafts, private SoilReportService $reports) {}
 
     public function masterData(Request $request): JsonResponse
     {
@@ -112,15 +118,20 @@ class SoilAssessmentSmartActionController extends Controller
 
     /**
      * From the Crop Timeline: the ActivityMutationData (activity, stats, current_stage_id, section)
-     * plus the saved assessment. From the Farm Manager: the saved assessment only.
+     * plus the saved assessment. From the Farm Manager: the saved assessment only. Both add `report`:
+     * the Soil Report is built after the save has committed, and a failure never undoes the save.
      */
     public function finalize(FinalizeSoilAssessmentRequest $request): JsonResponse
     {
         [$context, $assessment] = $this->assessments->finalize($this->userId($request), $this->target($request),
             $this->draftId($request), $request->validated('expected_updated_at') ?? $request->validated('revision'));
+        $report = $this->reports->generateSafely($assessment);
         $saved = (new SoilAssessmentResource($assessment, $context))->resolve($request);
         $data = $context->activity === null ? ['soil_assessment' => $saved]
             : [...(new FarmCropActivityResource($context->activity))->resolve($request), 'soil_assessment' => $saved];
+        $data['report'] = ['status' => $report === null ? 'failed' : 'ready', 'id' => $report?->id,
+            'message' => $report === null ? SoilReportText::lang('soil_report.messages.failed') : null,
+            'summary' => (new SoilReportSummaryResource($assessment))->resolve($request)];
 
         return response()->json(['status' => true, 'data' => $data, 'pagination' => null,
             'message' => __('soil_assessment.messages.finalized')]);
@@ -139,9 +150,11 @@ class SoilAssessmentSmartActionController extends Controller
         $context = $this->contexts->resolve($this->userId($request), $this->target($request));
         $question = $request->validated('question');
         $items = $this->assessments->history($context)->appends($request->only('question'));
+        $items->getCollection()->load('report');
 
         return response()->json(['status' => true,
-            'data' => $items->getCollection()->map(fn ($assessment): array => (new SoilAssessmentResource($assessment, $context, $question))->resolve($request))->all(),
+            'data' => $items->getCollection()->map(fn ($assessment): array => [...(new SoilAssessmentResource($assessment, $context, $question))->resolve($request),
+                'report' => (new SoilReportSummaryResource($assessment))->resolve($request)])->all(),
             'pagination' => ['current_page' => $items->currentPage(), 'last_page' => $items->lastPage(), 'per_page' => $items->perPage(),
                 'total' => $items->total(), 'from' => $items->firstItem(), 'to' => $items->lastItem(),
                 'next_page_url' => $items->nextPageUrl(), 'prev_page_url' => $items->previousPageUrl()],
@@ -154,6 +167,50 @@ class SoilAssessmentSmartActionController extends Controller
         $assessment = $this->assessments->find($context, (string) $request->route('assessment'));
 
         return $this->respond(new SoilAssessmentResource($assessment, $context), 'assessment_retrieved');
+    }
+
+    /** The saved assessment's Soil Report; 404 (with its own message) while it has none. */
+    public function report(Request $request): JsonResponse
+    {
+        $context = $this->contexts->resolve($this->userId($request), $this->target($request));
+        $assessment = $this->assessments->find($context, (string) $request->route('assessment'))->load('report');
+        if ($assessment->report === null) {
+            return response()->json(['status' => false, 'data' => null, 'pagination' => null, 'message' => __('soil_report.messages.not_found')], 404);
+        }
+
+        return response()->json(['status' => true, 'data' => (new SoilReportResource($assessment->report->setRelation('assessment', $assessment)))->resolve($request),
+            'pagination' => null, 'message' => __('soil_report.messages.retrieved')]);
+    }
+
+    /** Create report / Try again: 201 with a new report, 200 when the assessment already has one. */
+    public function generateReport(Request $request): JsonResponse
+    {
+        $context = $this->contexts->resolve($this->userId($request), $this->target($request));
+        $assessment = $this->assessments->find($context, (string) $request->route('assessment'));
+        $report = $this->reports->generateForAssessment($assessment);
+        $created = $report->wasRecentlyCreated;
+
+        return response()->json(['status' => true, 'data' => (new SoilReportResource($report->setRelation('assessment', $assessment)))->resolve($request),
+            'pagination' => null, 'message' => __($created ? 'soil_report.messages.generated' : 'soil_report.messages.existing')], $created ? 201 : 200);
+    }
+
+    /**
+     * Update report: 201 with the new current version (`messages.generated` when it is the first one),
+     * 200 with the current report when nothing changed. Writes no farm data, so any crop status works.
+     */
+    public function regenerateReport(RegenerateSoilReportRequest $request): JsonResponse
+    {
+        $context = $this->contexts->resolve($this->userId($request), $this->target($request));
+        $assessment = $this->assessments->find($context, (string) $request->route('assessment'));
+        ['report' => $report, 'changed' => $changed] = $this->reports->regenerate($assessment);
+        $message = match (true) {
+            ! $changed => 'soil_report.regenerate.unchanged',
+            $report->revision === 1 => 'soil_report.messages.generated',
+            default => 'soil_report.regenerate.updated',
+        };
+
+        return response()->json(['status' => true, 'data' => (new SoilReportResource($report->setRelation('assessment', $assessment)))->resolve($request),
+            'pagination' => null, 'message' => __($message)], $changed ? 201 : 200);
     }
 
     public function assessmentPhoto(Request $request): StreamedResponse

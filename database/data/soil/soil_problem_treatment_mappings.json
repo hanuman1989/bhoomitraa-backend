@@ -1,0 +1,1994 @@
+[
+  {
+    "soil_problem_slug": "soil-compaction",
+    "soil_treatment_slug": "subsoiling",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-compaction",
+    "soil_treatment_slug": "controlled-traffic-farming",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-compaction",
+    "soil_treatment_slug": "cover-cropping",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-hardpan",
+    "soil_treatment_slug": "subsoiling",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-surface-crusting",
+    "soil_treatment_slug": "surface-crust-breaking",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-surface-crusting",
+    "soil_treatment_slug": "organic-mulching",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "organic-mulching",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "gypsum-sodic-reclamation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "farmyard-manure",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "compost-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "green-manuring",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "biochar-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "organic-amendments-sodic-soil",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "controlled-traffic-farming",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "conservation-tillage",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 8,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-structure",
+    "soil_treatment_slug": "cover-cropping",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 9,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "land-levelling",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "raised-bed-cultivation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "surface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "subsurface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "bio-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "waterlogging-tolerant-crops",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-drainage",
+    "soil_treatment_slug": "graded-bunding",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "land-levelling",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "raised-bed-cultivation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "surface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "subsurface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "bio-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "waterlogging-tolerant-crops",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "graded-bunding",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-waterlogging",
+    "soil_treatment_slug": "precision-irrigation",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-aeration",
+    "soil_treatment_slug": "raised-bed-cultivation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-aeration",
+    "soil_treatment_slug": "surface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "poor-soil-aeration",
+    "soil_treatment_slug": "subsurface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-water-holding-capacity",
+    "soil_treatment_slug": "biochar-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "excessive-soil-permeability",
+    "soil_treatment_slug": "biochar-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "land-levelling",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "organic-mulching",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "farmyard-manure",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "conservation-tillage",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "contour-farming",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "contour-bunding",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "graded-bunding",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "bench-terracing",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "strip-cropping",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 8,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "vegetative-barriers",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 9,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "check-dams",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 10,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "cover-cropping",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 11,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "water-erosion",
+    "soil_treatment_slug": "crop-residue-retention",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 12,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "wind-erosion",
+    "soil_treatment_slug": "organic-mulching",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "wind-erosion",
+    "soil_treatment_slug": "conservation-tillage",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "wind-erosion",
+    "soil_treatment_slug": "vegetative-barriers",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "wind-erosion",
+    "soil_treatment_slug": "cover-cropping",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "wind-erosion",
+    "soil_treatment_slug": "crop-residue-retention",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-moisture-deficit",
+    "soil_treatment_slug": "organic-mulching",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-moisture-deficit",
+    "soil_treatment_slug": "contour-farming",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-moisture-deficit",
+    "soil_treatment_slug": "contour-bunding",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-moisture-deficit",
+    "soil_treatment_slug": "precision-irrigation",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-moisture-deficit",
+    "soil_treatment_slug": "crop-residue-retention",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "reported",
+      "suspected",
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-acidity",
+    "soil_treatment_slug": "agricultural-liming",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-acidity",
+    "soil_treatment_slug": "gypsum-subsoil-acidity",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-acidity",
+    "soil_treatment_slug": "acid-tolerant-crops",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-alkalinity",
+    "soil_treatment_slug": "gypsum-sodic-reclamation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-salinity",
+    "soil_treatment_slug": "salt-leaching",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-salinity",
+    "soil_treatment_slug": "surface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-salinity",
+    "soil_treatment_slug": "subsurface-drainage",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-salinity",
+    "soil_treatment_slug": "surface-salt-removal",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-salinity",
+    "soil_treatment_slug": "salt-tolerant-crops",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "gypsum-sodic-reclamation",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "land-levelling",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "salt-tolerant-crops",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "farmyard-manure",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "compost-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "green-manuring",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "legume-crop-rotation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-sodicity",
+    "soil_treatment_slug": "organic-amendments-sodic-soil",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "saline-sodic-soil",
+    "soil_treatment_slug": "gypsum-sodic-reclamation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "saline-sodic-soil",
+    "soil_treatment_slug": "salt-leaching",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "saline-sodic-soil",
+    "soil_treatment_slug": "salt-tolerant-crops",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "saline-sodic-soil",
+    "soil_treatment_slug": "organic-amendments-sodic-soil",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "acid-sulphate-soil",
+    "soil_treatment_slug": "acid-sulphate-water-table-management",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "calcareous-soil-constraint",
+    "soil_treatment_slug": "iron-sulphate-correction",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "aluminium-toxicity",
+    "soil_treatment_slug": "agricultural-liming",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "aluminium-toxicity",
+    "soil_treatment_slug": "gypsum-subsoil-acidity",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "iron-toxicity",
+    "soil_treatment_slug": "agricultural-liming",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "iron-toxicity",
+    "soil_treatment_slug": "intermittent-drainage-iron-toxicity",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "manganese-toxicity",
+    "soil_treatment_slug": "agricultural-liming",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-fixation",
+    "soil_treatment_slug": "agricultural-liming",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-fixation",
+    "soil_treatment_slug": "triple-superphosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-fixation",
+    "soil_treatment_slug": "phosphate-solubilizing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "urea-nitrogen-correction",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "green-manuring",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "legume-crop-rotation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "split-nitrogen-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "slow-release-nitrogen",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "diammonium-phosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nitrogen-deficiency",
+    "soil_treatment_slug": "nitrogen-fixing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-deficiency",
+    "soil_treatment_slug": "single-superphosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-deficiency",
+    "soil_treatment_slug": "triple-superphosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-deficiency",
+    "soil_treatment_slug": "rock-phosphate-acid-soil",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-deficiency",
+    "soil_treatment_slug": "diammonium-phosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "phosphorus-deficiency",
+    "soil_treatment_slug": "phosphate-solubilizing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "potassium-deficiency",
+    "soil_treatment_slug": "muriate-of-potash",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "potassium-deficiency",
+    "soil_treatment_slug": "sulphate-of-potash",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "potassium-deficiency",
+    "soil_treatment_slug": "potassium-solubilizing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "calcium-deficiency",
+    "soil_treatment_slug": "single-superphosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "magnesium-deficiency",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "sulphur-deficiency",
+    "soil_treatment_slug": "single-superphosphate",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "sulphur-deficiency",
+    "soil_treatment_slug": "sulphate-of-potash",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "zinc-deficiency",
+    "soil_treatment_slug": "zinc-sulphate-correction",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "zinc-deficiency",
+    "soil_treatment_slug": "foliar-nutrient-correction",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "iron-deficiency",
+    "soil_treatment_slug": "iron-sulphate-correction",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "iron-deficiency",
+    "soil_treatment_slug": "foliar-nutrient-correction",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "manganese-deficiency",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "copper-deficiency",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "boron-deficiency",
+    "soil_treatment_slug": "boron-deficiency-correction",
+    "recommendation_type": "primary",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "molybdenum-deficiency",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "multi-nutrient-deficiency",
+    "soil_treatment_slug": "vermicompost-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "multi-nutrient-deficiency",
+    "soil_treatment_slug": "integrated-nutrient-management",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "multi-nutrient-deficiency",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "multi-nutrient-deficiency",
+    "soil_treatment_slug": "foliar-nutrient-correction",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-nutrient-imbalance",
+    "soil_treatment_slug": "integrated-nutrient-management",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "soil-nutrient-imbalance",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "excess-nitrogen",
+    "soil_treatment_slug": "integrated-nutrient-management",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "excess-nitrogen",
+    "soil_treatment_slug": "split-nitrogen-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-mining",
+    "soil_treatment_slug": "legume-crop-rotation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-mining",
+    "soil_treatment_slug": "integrated-nutrient-management",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-mining",
+    "soil_treatment_slug": "customized-fertilization",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-leaching",
+    "soil_treatment_slug": "biochar-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-leaching",
+    "soil_treatment_slug": "split-nitrogen-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-leaching",
+    "soil_treatment_slug": "slow-release-nitrogen",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "nutrient-leaching",
+    "soil_treatment_slug": "precision-irrigation",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "farmyard-manure",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "compost-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "vermicompost-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "green-manuring",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "legume-crop-rotation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "biochar-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "integrated-nutrient-management",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "organic-matter-decomposer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "conservation-tillage",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 8,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "cover-cropping",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 9,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-organic-carbon",
+    "soil_treatment_slug": "crop-residue-retention",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 10,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "farmyard-manure",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "compost-application",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "green-manuring",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "legume-crop-rotation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "phosphate-solubilizing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "potassium-solubilizing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "nitrogen-fixing-biofertilizer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "organic-matter-decomposer",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-activity",
+    "soil_treatment_slug": "crop-residue-retention",
+    "recommendation_type": "preventive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 8,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "low-soil-microbial-diversity",
+    "soil_treatment_slug": "legume-crop-rotation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "plant-parasitic-soil-nematodes",
+    "soil_treatment_slug": "cover-crop-nematode-suppression",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "heavy-metal-contamination",
+    "soil_treatment_slug": "phytoremediation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "heavy-metal-contamination",
+    "soil_treatment_slug": "soil-washing-remediation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "heavy-metal-contamination",
+    "soil_treatment_slug": "electrokinetic-remediation",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "pesticide-residue-contamination",
+    "soil_treatment_slug": "bioremediation-organic-contaminants",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  },
+  {
+    "soil_problem_slug": "petroleum-hydrocarbon-contamination",
+    "soil_treatment_slug": "bioremediation-organic-contaminants",
+    "recommendation_type": "supportive",
+    "allowed_evidence": [
+      "lab_supported"
+    ],
+    "applicability_conditions": null,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0
+  }
+]

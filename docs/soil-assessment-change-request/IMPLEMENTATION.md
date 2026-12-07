@@ -13,7 +13,7 @@ The runtime uses exactly four new tables:
 
 There are no crop_performance, soil_moisture, or soil_problems columns on the new header. There are no activity, payload, active_slot, current_step, or revision columns.
 
-Repository inspection confirmed the three supplied legacy tables. The deployed drafts table also includes nullable farm_id and nullable farm_crop_activity_id, added by the later Farm Manager migration. The connected database represents JSON columns as LONGTEXT with JSON validation. Before implementation, it contained two profiles, two completed assessments and three draft receipts, two finalized and one unfinished. Existing lab soil_tests / soil_test_results remain separate and unchanged. The older, unused farm_crop_soil_assessments wizard table is removed by the subsequent guarded cleanup described below.
+Repository inspection confirmed the three supplied legacy tables. The deployed drafts table also includes nullable farm_id and nullable farm_crop_activity_id, added by the later Farm Manager migration. The connected database represents JSON columns as LONGTEXT with JSON validation. Before implementation, it contained two profiles, two completed assessments and three draft receipts, two finalized and one unfinished. Existing lab soil_tests / soil_test_results and the older farm_crop_soil_assessments module are separate and are not converted or dropped.
 
 New foreign keys restrict deletion of farms, owners and referenced normal options. Crop/cycle deletion preserves completed assessment headers and their snapshots. Translation deletion follows its authorized master; result deletion follows its assessment. Result checks enforce the six categories and exactly one normal/special value. Unique indexes prevent duplicate normal and special selections. API validation additionally enforces category membership, active options, cardinality and exclusive choices.
 
@@ -172,25 +172,13 @@ Do not run unrelated pending migrations as part of this rollout. Back up the dat
    php artisan soil-assessments:migrate --verify --no-interaction
 7. Restore service with php artisan up --no-interaction after verification and smoke tests.
 
-After owner approval, retire the legacy tables in a maintenance window:
-
-```text
-php artisan down --no-interaction
-php artisan migrate --path=database/migrations/2026_12_03_183635_drop_legacy_soil_assessment_tables.php --no-interaction
-php artisan up --no-interaction
-```
-
-Running the cleanup against populated tables without maintenance mode intentionally stops with an actionable error. The cleanup verifies completed history and imported draft identity, checks incoming foreign keys, then saves and reads back a private JSON backup containing the original CREATE TABLE statements and every legacy row. Backup files are under soil-assessment-retirement on the configured private disk; this project currently resolves that to storage/app/knowledge-source-documents/soil-assessment-retirement. Any failed verification or backup stops before the first table drop.
-
-For retirement verification only, soil-assessments:migrate --verify --allow-updated-drafts accepts newer revisions of previously imported drafts, including drafts finalized after cutover. Owner, crop, area, creation identity and non-regressing processed progress must still match. A completed imported draft can have a subsequent active draft for the same cycle. The flag is rejected for imports and never overwrites current answers or completions. Ordinary import/verification remains strict.
-
 The import requires maintenance mode outside automated tests. It is transactional; any conflict prevents every target write. Unmapped options, orphaned references, conflicting profile areas, non-contiguous old progress, invalid selections, inconsistent context and target-ID collisions are reported rather than guessed. Existing target records must exactly match their source before a repeat import can succeed; post-cutover farmer edits are never overwritten.
 
 Mapping is deterministic: completed assessments retain their IDs; standalone profiles use max legacy assessment ID + profile ID; unfinished drafts use max legacy assessment ID + max legacy profile ID + draft ID. Finalized receipts map to the already imported completion. No mapping table is added. Preserve the source inventory and the command's JSON report until cleanup. Run the initial backfill before accepting new writes into the target tables.
 
 Standalone valid profiles become historical completed headers containing only their actual answers. Missing answers are not fabricated. Profile answer dates and meaningful header dates, scope, source, notes and photo references are retained. Empty profile rows remain in the legacy inventory with a warning. Unsaved checkpoint selections remain in the retained legacy payload and are reported for client reselection; successfully saved answers are normalized.
 
-The old profile/assessment/draft models and runtime persistence paths are removed. The approved cleanup migration retires the three physical legacy tables in draft → assessment → profile foreign-key order. Executed migration files remain as history, and the import command remains available for older installations. Backfill tests explicitly recreate the historical schema; normal installations finish with only the four normalized Soil Assessment tables. The cleanup migration's down method refuses automatic rollback because recreating empty tables would not recover the removed data; recovery requires the private backup and reconciliation of subsequent writes.
+The old profile/assessment/draft models and runtime persistence paths are removed. The three physical legacy tables and executed migrations remain untouched. No destructive cleanup migration is included. Their eventual removal requires verified frontend migration, reconciliation, dependency checks and explicit owner approval, in draft → assessment → profile foreign-key order.
 
 After new writes, code rollback alone cannot reconstruct the old profile/draft architecture. Export/reconcile new headers and results, notes and files before rollback; use a forward recovery or a tested restore/replay plan. Do not blindly roll back the new migrations or reset the database.
 
@@ -200,7 +188,6 @@ Focused suites cover master CRUD/security/translation updates, all current optio
 
 Commands:
 - php artisan test --compact tests/Feature/SoilAssessmentTypeControllerTest.php tests/Feature/SoilAssessmentSmartActionTest.php tests/Feature/SoilAssessmentRefactorMigrationTest.php tests/Feature/FarmerSoilAssessmentTest.php
-- php artisan test --compact tests/Feature/SoilAssessmentLegacyCleanupTest.php
 - Set SOIL_ASSESSMENT_MARIADB=1, then run php artisan test --compact tests/Feature/SoilAssessmentMariaDbTest.php.
 - php artisan route:list --path=soil-assessment --except-vendor --no-interaction
 - php vendor/bin/pint --dirty --format agent
@@ -214,22 +201,4 @@ No frontend files, application dependencies, laboratory Soil Test schemas, ferti
 Both additive migrations were applied locally and the catalog was seeded. Preflight, transactional import and verification all completed without conflicts or warnings. The local target contains 64 options, 128 translations, two completed assessments, one unfinished shared draft and 23 result rows. Completed assessment IDs 12 and 13 were preserved; legacy draft 23 maps to new draft 45. Finalized receipts 21 and 22 map to completions 12 and 13. The three legacy table counts remain 2 profiles, 2 assessments and 3 receipts, unchanged. A JSON reconciliation report is stored on the private disk.
 
 The final focused/regression run passed 126 tests with 1,922 assertions, including the isolated MariaDB upgrade check, Soil Test and Crop Timeline suites. Pint, PHP syntax checks, route inspection and git diff whitespace checks passed. Maintenance mode was exited after import. The complete application suite remains for the project owner to run with php artisan test --compact.
-
-## Approved legacy cleanup — 4 December 2026
-
-The owner explicitly approved removal. Migration 2026_12_03_183635_drop_legacy_soil_assessment_tables was applied locally in maintenance mode, and the application was restored afterward. The three legacy tables and their old columns are now absent. Only the four normalized Soil Assessment tables remain.
-
-The previously imported draft 45 had been finalized, and a newer draft 46 had been started. Retirement verification preserved those newer records instead of comparing their mutable fields to an obsolete draft receipt. After cleanup the normalized storage contains 4 assessment headers, 30 result rows, 64 options and 128 translations. A private, read-verified archive retains all seven legacy rows (3 draft receipts, 2 assessments and 2 profiles), their original table definitions and the reconciliation report. No normalized rows or photo files were removed. Running php artisan migrate now reports Nothing to migrate.
-
-The post-cleanup regression run passed 135 tests with 1,986 assertions, including the cleanup safety checks, legacy upgrade tests, isolated MariaDB upgrade/removal, Soil Test and Crop Timeline suites.
-
-## Obsolete Add Crop soil table cleanup — 4 December 2026
-
-The owner separately approved removal of farm_crop_soil_assessments. Local inspection found zero rows, no incoming foreign keys and no dependent views, triggers or stored routines. No application endpoints or services used it. Its unused model, FarmCropCycle relationship and farm_crops.soil_assessment configuration were removed; current Soil Assessment, laboratory Soil Test, fertilizer and timeline persistence paths remain in place.
-
-Forward migration 2026_12_04_043211_drop_obsolete_farm_crop_soil_assessments_table removes only this table and refuses to proceed if any legacy observations exist. It does not map incompatible legacy values or discard saved observations. Its rollback restores the empty historical schema; the original creation migration remains unchanged. Crop-edit regression coverage now verifies preservation of normalized assessment headers and results alongside existing seed and fertilizer records.
-
-The migration was applied locally. Verification confirmed the obsolete table is absent; all four normalized tables and laboratory soil_tests / soil_test_results remain present. Counts before and after removal stayed at 4 assessment headers, 30 result rows, 64 options and 128 translations. A subsequent php artisan migrate --no-interaction reported Nothing to migrate.
-
-The related regression run passed 298 tests with 3,332 assertions, covering farm and crop management, current Soil Assessment, legacy migration safeguards, laboratory Soil Test, Crop Timeline, sowing-method and field-layout Smart Actions, and the isolated MariaDB upgrade/removal check. Pint, migration syntax and git diff whitespace checks passed. The project owner should also run the complete application suite with php artisan test --compact.
 

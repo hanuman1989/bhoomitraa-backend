@@ -329,7 +329,7 @@ test('the farm manager finalizes without a crop and never records activity usage
     $draft = soilAssessmentAnswer($this, $farm['url'], soilAssessmentFull());
     expect($draft)->toMatchArray(['crop_id' => null, 'farm_crop_cycle_id' => null, 'farm_id' => $farm['farm']->id]);
     $saved = $this->postJson("{$farm['url']}/drafts/{$draft['id']}/finalize", ['revision' => $draft['revision']])->assertOk()->json('data');
-    expect(array_keys($saved))->toBe(['soil_assessment']);
+    expect(array_keys($saved))->toBe(['soil_assessment', 'report']);
     expect($saved['soil_assessment'])->toMatchArray(['id' => $draft['id'], 'area_scope' => 'farm', 'origin' => 'farm']);
     $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });

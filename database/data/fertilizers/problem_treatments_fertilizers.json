@@ -1,0 +1,162 @@
+[
+  {
+    "treatment_id": 19,
+    "fertilizer_id": 22
+  },
+  {
+    "treatment_id": 19,
+    "fertilizer_id": 23
+  },
+  {
+    "treatment_id": 19,
+    "fertilizer_id": 24
+  },
+  {
+    "treatment_id": 20,
+    "fertilizer_id": 21
+  },
+  {
+    "treatment_id": 21,
+    "fertilizer_id": 21
+  },
+  {
+    "treatment_id": 29,
+    "fertilizer_id": 25
+  },
+  {
+    "treatment_id": 30,
+    "fertilizer_id": 26
+  },
+  {
+    "treatment_id": 30,
+    "fertilizer_id": 27
+  },
+  {
+    "treatment_id": 30,
+    "fertilizer_id": 28
+  },
+  {
+    "treatment_id": 30,
+    "fertilizer_id": 29
+  },
+  {
+    "treatment_id": 30,
+    "fertilizer_id": 37
+  },
+  {
+    "treatment_id": 30,
+    "fertilizer_id": 38
+  },
+  {
+    "treatment_id": 31,
+    "fertilizer_id": 30
+  },
+  {
+    "treatment_id": 32,
+    "fertilizer_id": 31
+  },
+  {
+    "treatment_id": 36,
+    "fertilizer_id": 41
+  },
+  {
+    "treatment_id": 37,
+    "fertilizer_id": 25
+  },
+  {
+    "treatment_id": 37,
+    "fertilizer_id": 26
+  },
+  {
+    "treatment_id": 37,
+    "fertilizer_id": 31
+  },
+  {
+    "treatment_id": 37,
+    "fertilizer_id": 40
+  },
+  {
+    "treatment_id": 40,
+    "fertilizer_id": 53
+  },
+  {
+    "treatment_id": 41,
+    "fertilizer_id": 2
+  },
+  {
+    "treatment_id": 42,
+    "fertilizer_id": 5
+  },
+  {
+    "treatment_id": 43,
+    "fertilizer_id": 6
+  },
+  {
+    "treatment_id": 44,
+    "fertilizer_id": 15
+  },
+  {
+    "treatment_id": 45,
+    "fertilizer_id": 4
+  },
+  {
+    "treatment_id": 46,
+    "fertilizer_id": 8
+  },
+  {
+    "treatment_id": 47,
+    "fertilizer_id": 9
+  },
+  {
+    "treatment_id": 48,
+    "fertilizer_id": 18
+  },
+  {
+    "treatment_id": 49,
+    "fertilizer_id": 19
+  },
+  {
+    "treatment_id": 50,
+    "fertilizer_id": 57
+  },
+  {
+    "treatment_id": 50,
+    "fertilizer_id": 58
+  },
+  {
+    "treatment_id": 52,
+    "fertilizer_id": 45
+  },
+  {
+    "treatment_id": 52,
+    "fertilizer_id": 61
+  },
+  {
+    "treatment_id": 53,
+    "fertilizer_id": 46
+  },
+  {
+    "treatment_id": 54,
+    "fertilizer_id": 42
+  },
+  {
+    "treatment_id": 54,
+    "fertilizer_id": 43
+  },
+  {
+    "treatment_id": 54,
+    "fertilizer_id": 44
+  },
+  {
+    "treatment_id": 54,
+    "fertilizer_id": 49
+  },
+  {
+    "treatment_id": 54,
+    "fertilizer_id": 50
+  },
+  {
+    "treatment_id": 55,
+    "fertilizer_id": 52
+  }
+]

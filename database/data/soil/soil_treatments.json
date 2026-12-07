@@ -1,0 +1,2198 @@
+[
+  {
+    "slug": "controlled-traffic-farming",
+    "treatment_type": "physical",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 0,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Controlled Traffic Farming",
+        "short_description": "Restrict machinery movement to designated lanes to limit repeated pressure on the cropped soil.",
+        "description": "Restrict machinery movement to designated lanes to limit repeated pressure on the cropped soil.",
+        "benefits": "Preserves pore space and soil structure.",
+        "application_guidance": "Plan permanent traffic lanes for field operations.",
+        "precautions": "This prevents further compaction rather than removing an existing hardpan.",
+        "expected_improvement": "Less new compaction outside traffic lanes."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "नियंत्रित कृषि यंत्र आवागमन",
+        "short_description": "कृषि यंत्रों का आवागमन निर्धारित रास्तों तक सीमित रखकर फसल क्षेत्र की मिट्टी पर बार-बार पड़ने वाला दबाव घटाना।",
+        "description": "कृषि यंत्रों का आवागमन निर्धारित रास्तों तक सीमित रखकर फसल क्षेत्र की मिट्टी पर बार-बार पड़ने वाला दबाव घटाना।",
+        "benefits": "मृदा के रंध्र और संरचना सुरक्षित रहते हैं।",
+        "application_guidance": "खेत के कार्यों के लिए यंत्रों के निश्चित रास्ते तय करें।",
+        "precautions": "यह आगे का संघनन घटाता है; पहले से बनी कठोर परत को नहीं हटाता।",
+        "expected_improvement": "यंत्रों के रास्तों से बाहर नया संघनन कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "subsoiling",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 1,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Subsoiling and Deep Tillage",
+        "short_description": "Mechanical loosening of a restrictive subsurface layer can improve root-zone permeability.",
+        "description": "Mechanical loosening of a restrictive subsurface layer can improve root-zone permeability.",
+        "benefits": "Improves root access and movement of water and air where a hardpan is present.",
+        "application_guidance": "Have the restrictive layer diagnosed before choosing a suitable implement and depth.",
+        "precautions": "Mechanical loosening alone does not correct sodium-induced dispersion; use specialist guidance.",
+        "expected_improvement": "Reduced resistance at the diagnosed layer."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अधोमृदा की गहरी जुताई",
+        "short_description": "जड़ों के क्षेत्र में बाधक अधोमृदा की कठोर परत को यांत्रिक रूप से ढीला करने से पारगम्यता सुधर सकती है।",
+        "description": "जड़ों के क्षेत्र में बाधक अधोमृदा की कठोर परत को यांत्रिक रूप से ढीला करने से पारगम्यता सुधर सकती है।",
+        "benefits": "कठोर परत होने पर जड़ों का फैलाव तथा जल और वायु का संचरण सुधरता है।",
+        "application_guidance": "उपयुक्त यंत्र और गहराई तय करने से पहले बाधक परत की जाँच कराएँ।",
+        "precautions": "केवल गहरी जुताई से सोडियम के कारण मिट्टी का बिखराव ठीक नहीं होता; विशेषज्ञ की सलाह लें।",
+        "expected_improvement": "चिह्नित कठोर परत में जड़ों के प्रवेश का प्रतिरोध घटना।"
+      }
+    }
+  },
+  {
+    "slug": "surface-crust-breaking",
+    "treatment_type": "physical",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 2,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Surface Crust Breaking",
+        "short_description": "Shallow mechanical disruption of a hardened surface layer restores openings for seedlings and water entry.",
+        "description": "Shallow mechanical disruption of a hardened surface layer restores openings for seedlings and water entry.",
+        "benefits": "Improves seedling emergence and surface infiltration.",
+        "application_guidance": "Choose light surface cultivation suited to the crop and the crust.",
+        "precautions": "Avoid disturbing emerging seedlings or excessive tillage.",
+        "expected_improvement": "Less surface sealing and better emergence."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "मृदा की सतही पपड़ी तोड़ना",
+        "short_description": "मिट्टी की सतह पर बनी कठोर पपड़ी को उथले स्तर पर ढीला करने से अंकुरों और पानी के प्रवेश का रास्ता खुलता है।",
+        "description": "मिट्टी की सतह पर बनी कठोर पपड़ी को उथले स्तर पर ढीला करने से अंकुरों और पानी के प्रवेश का रास्ता खुलता है।",
+        "benefits": "अंकुर निकलने और सतह से पानी के प्रवेश में सुधार।",
+        "application_guidance": "फसल और पपड़ी के अनुसार हल्की सतही गुड़ाई चुनें।",
+        "precautions": "उगते अंकुरों को नुकसान तथा जरूरत से ज्यादा जुताई से बचें।",
+        "expected_improvement": "सतही पपड़ी कम होना और बेहतर अंकुर निकलना।"
+      }
+    }
+  },
+  {
+    "slug": "conservation-tillage",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 3,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Conservation Tillage",
+        "short_description": "Reduced or zero tillage limits disturbance and retains protective residues.",
+        "description": "Reduced or zero tillage limits disturbance and retains protective residues.",
+        "benefits": "Reduces erosion and supports organic matter retention.",
+        "application_guidance": "Choose a reduced-disturbance establishment method appropriate to the cropping system.",
+        "precautions": "Do not assume zero tillage removes an existing deep hardpan.",
+        "expected_improvement": "Better surface cover and lower erosion risk."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "संरक्षण जुताई",
+        "short_description": "कम या बिना जुताई की पद्धति मिट्टी की हलचल घटाती है और सुरक्षात्मक फसल अवशेष बनाए रखती है।",
+        "description": "कम या बिना जुताई की पद्धति मिट्टी की हलचल घटाती है और सुरक्षात्मक फसल अवशेष बनाए रखती है।",
+        "benefits": "अपरदन घटता है और जैविक पदार्थ के संरक्षण में मदद मिलती है।",
+        "application_guidance": "फसल प्रणाली के अनुकूल कम मिट्टी उलटने वाली बुवाई विधि चुनें।",
+        "precautions": "बिना जुताई की पद्धति को पहले से बनी गहरी कठोर परत का इलाज न मानें।",
+        "expected_improvement": "बेहतर सतही आवरण और अपरदन का कम जोखिम।"
+      }
+    }
+  },
+  {
+    "slug": "land-levelling",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 4,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Land Levelling",
+        "short_description": "Field grading improves the distribution and movement of irrigation and drainage water.",
+        "description": "Field grading improves the distribution and movement of irrigation and drainage water.",
+        "benefits": "Reduces local ponding and uneven water application.",
+        "application_guidance": "Arrange field levelling with an appropriate drainage layout.",
+        "precautions": "Preserve suitable outlet gradients; site design needs review.",
+        "expected_improvement": "More uniform water distribution."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "भूमि समतलीकरण",
+        "short_description": "खेत का समतलीकरण सिंचाई और निकास के पानी के वितरण तथा प्रवाह को बेहतर बनाता है।",
+        "description": "खेत का समतलीकरण सिंचाई और निकास के पानी के वितरण तथा प्रवाह को बेहतर बनाता है।",
+        "benefits": "स्थानीय जलभराव तथा असमान सिंचाई घट सकती है।",
+        "application_guidance": "उपयुक्त जल निकास व्यवस्था के साथ खेत का समतलीकरण कराएँ।",
+        "precautions": "उचित निकास ढाल बनाए रखें; स्थल की योजना की समीक्षा कराएँ।",
+        "expected_improvement": "खेत में पानी का अधिक समान वितरण।"
+      }
+    }
+  },
+  {
+    "slug": "raised-bed-cultivation",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 5,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Raised Bed Cultivation",
+        "short_description": "Raised beds elevate the crop root zone above water-prone furrows.",
+        "description": "Raised beds elevate the crop root zone above water-prone furrows.",
+        "benefits": "Improves root-zone aeration in waterlogging-prone fields.",
+        "application_guidance": "Select raised beds during field preparation and provide a drainage outlet.",
+        "precautions": "Beds do not replace adequate drainage under persistent high water tables.",
+        "expected_improvement": "Less saturation around roots."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "उठी हुई क्यारियों में खेती",
+        "short_description": "उठी हुई क्यारियाँ फसल की जड़ों को जलभराव वाली नालियों से ऊपर रखती हैं।",
+        "description": "उठी हुई क्यारियाँ फसल की जड़ों को जलभराव वाली नालियों से ऊपर रखती हैं।",
+        "benefits": "जलभराव वाले खेतों में जड़ों के क्षेत्र का वायु संचार सुधरता है।",
+        "application_guidance": "खेत की तैयारी के समय उठी क्यारियाँ और पानी के निकास का मार्ग रखें।",
+        "precautions": "लगातार ऊँचे भूजल स्तर पर क्यारियाँ पर्याप्त निकास का विकल्प नहीं हैं।",
+        "expected_improvement": "जड़ों के आसपास जल संतृप्ति कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "surface-drainage",
+    "treatment_type": "water_management",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 6,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Surface Drainage",
+        "short_description": "Surface drains carry excess field water away from the cropped area.",
+        "description": "Surface drains carry excess field water away from the cropped area.",
+        "benefits": "Reduces water stagnation and supports salt management.",
+        "application_guidance": "Have drainage routes and safe outlets assessed for the field.",
+        "precautions": "Avoid releasing saline drainage into sensitive water bodies; acid sulphate soils need separate review.",
+        "expected_improvement": "Shorter periods of ponding."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सतही जल निकास",
+        "short_description": "सतही नालियाँ खेत का अतिरिक्त पानी फसल क्षेत्र से बाहर ले जाती हैं।",
+        "description": "सतही नालियाँ खेत का अतिरिक्त पानी फसल क्षेत्र से बाहर ले जाती हैं।",
+        "benefits": "पानी ठहरना घटता है और लवण प्रबंधन में सहायता मिलती है।",
+        "application_guidance": "खेत के निकास मार्ग और सुरक्षित अंतिम निकास का आकलन कराएँ।",
+        "precautions": "लवणयुक्त निकास जल को संवेदनशील जलस्रोतों में न छोड़ें; अम्ल सल्फेट मृदा की अलग समीक्षा जरूरी है।",
+        "expected_improvement": "पानी ठहरने की अवधि कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "subsurface-drainage",
+    "treatment_type": "water_management",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 7,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Subsurface Drainage",
+        "short_description": "A professionally designed subsurface drainage system removes excess water below the ground surface.",
+        "description": "A professionally designed subsurface drainage system removes excess water below the ground surface.",
+        "benefits": "Improves aeration and supports management of shallow water tables and salts.",
+        "application_guidance": "Obtain a soil and water-table assessment and an engineered drainage plan.",
+        "precautions": "Not a routine intervention for acid sulphate soil; drainage effluent requires safe disposal.",
+        "expected_improvement": "Lower unwanted root-zone saturation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "भूमिगत जल निकास",
+        "short_description": "विशेषज्ञ द्वारा तैयार भूमिगत निकास व्यवस्था सतह के नीचे का अतिरिक्त पानी हटाती है।",
+        "description": "विशेषज्ञ द्वारा तैयार भूमिगत निकास व्यवस्था सतह के नीचे का अतिरिक्त पानी हटाती है।",
+        "benefits": "वायु संचार सुधरता है और उथले भूजल तथा लवण के प्रबंधन में मदद मिलती है।",
+        "application_guidance": "मृदा और भूजल स्तर की जाँच तथा तकनीकी जल निकास योजना प्राप्त करें।",
+        "precautions": "अम्ल सल्फेट मिट्टी में सामान्य उपाय नहीं; निकास जल का सुरक्षित निपटान आवश्यक है।",
+        "expected_improvement": "जड़ों के क्षेत्र में अनचाही जल संतृप्ति कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "bio-drainage",
+    "treatment_type": "biological",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 8,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Bio-drainage",
+        "short_description": "Suitable deep-rooted vegetation can remove excess soil water through transpiration.",
+        "description": "Suitable deep-rooted vegetation can remove excess soil water through transpiration.",
+        "benefits": "Supports long-term management of waterlogging.",
+        "application_guidance": "Have tree species, spacing and water-table conditions evaluated for the site.",
+        "precautions": "Consider effects on adjacent crops and water resources; not an immediate drainage substitute.",
+        "expected_improvement": "Gradual reduction of excess water where suitable."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जैविक जल निकास",
+        "short_description": "उपयुक्त गहरी जड़ों वाली वनस्पति वाष्पोत्सर्जन से मिट्टी का अतिरिक्त पानी कम कर सकती है।",
+        "description": "उपयुक्त गहरी जड़ों वाली वनस्पति वाष्पोत्सर्जन से मिट्टी का अतिरिक्त पानी कम कर सकती है।",
+        "benefits": "दीर्घकालिक जलभराव प्रबंधन में सहायता।",
+        "application_guidance": "स्थल के लिए वृक्ष प्रजाति, दूरी और भूजल की स्थिति का मूल्यांकन कराएँ।",
+        "precautions": "पास की फसलों और जलसंसाधनों पर प्रभाव देखें; यह तत्काल जल निकास का विकल्प नहीं है।",
+        "expected_improvement": "अनुकूल स्थल में अतिरिक्त पानी धीरे-धीरे कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "organic-mulching",
+    "treatment_type": "organic",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 9,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Organic Mulching",
+        "short_description": "Plant residue cover protects exposed soil against rain impact, wind and evaporative water loss.",
+        "description": "Plant residue cover protects exposed soil against rain impact, wind and evaporative water loss.",
+        "benefits": "Reduces crusting, erosion and moisture loss.",
+        "application_guidance": "Retain or spread suitable crop residues as surface cover according to crop and field conditions.",
+        "precautions": "Use suitable clean material and avoid obstructing crop establishment.",
+        "expected_improvement": "More stable surface and better moisture retention."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जैविक पलवार बिछाना",
+        "short_description": "फसल अवशेषों का आवरण खुली मिट्टी को बारिश की मार, हवा और वाष्पीकरण से बचाता है।",
+        "description": "फसल अवशेषों का आवरण खुली मिट्टी को बारिश की मार, हवा और वाष्पीकरण से बचाता है।",
+        "benefits": "पपड़ी, अपरदन और नमी की हानि घटती है।",
+        "application_guidance": "फसल और खेत की स्थिति के अनुसार उपयुक्त फसल अवशेष सतह पर रखें।",
+        "precautions": "उपयुक्त स्वच्छ सामग्री लें और फसल स्थापना में बाधा न आने दें।",
+        "expected_improvement": "अधिक स्थिर सतह और बेहतर नमी संरक्षण।"
+      }
+    }
+  },
+  {
+    "slug": "contour-farming",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 10,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Contour Farming",
+        "short_description": "Crop rows follow the contour rather than the main downhill direction.",
+        "description": "Crop rows follow the contour rather than the main downhill direction.",
+        "benefits": "Slows runoff and supports soil conservation.",
+        "application_guidance": "Plan cultivation layout around the field contours.",
+        "precautions": "Steep or difficult terrain may require engineered conservation structures.",
+        "expected_improvement": "Reduced runoff-driven topsoil loss."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "समोच्च खेती",
+        "short_description": "फसल की कतारें मुख्य ढाल की दिशा में न होकर समोच्च रेखाओं के अनुसार रखी जाती हैं।",
+        "description": "फसल की कतारें मुख्य ढाल की दिशा में न होकर समोच्च रेखाओं के अनुसार रखी जाती हैं।",
+        "benefits": "सतही बहाव धीमा होता है और मिट्टी का संरक्षण होता है।",
+        "application_guidance": "खेत की समोच्च रेखाओं के अनुसार खेती की रूपरेखा तय करें।",
+        "precautions": "अधिक ढाल या कठिन भूमि पर तकनीकी संरक्षण संरचनाएँ जरूरी हो सकती हैं।",
+        "expected_improvement": "बहाव से ऊपरी मिट्टी का नुकसान घटना।"
+      }
+    }
+  },
+  {
+    "slug": "contour-bunding",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 11,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Contour Bunding",
+        "short_description": "Contour embankments interrupt runoff and retain water on suitable sloping land.",
+        "description": "Contour embankments interrupt runoff and retain water on suitable sloping land.",
+        "benefits": "Reduces slope-related soil loss and conserves rainwater.",
+        "application_guidance": "Have rainfall, soil permeability and slope assessed before designing bunds.",
+        "precautions": "The source cautions against contour bunding in slowly permeable or clayey soils.",
+        "expected_improvement": "Lower runoff and increased retained rainwater where suitable."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "समोच्च मेड़बंदी",
+        "short_description": "समोच्च मेड़ें उपयुक्त ढाल वाली भूमि पर बहाव रोककर पानी को खेत में ठहराती हैं।",
+        "description": "समोच्च मेड़ें उपयुक्त ढाल वाली भूमि पर बहाव रोककर पानी को खेत में ठहराती हैं।",
+        "benefits": "ढाल से मिट्टी की हानि घटती है और वर्षाजल संरक्षित होता है।",
+        "application_guidance": "मेड़ की योजना से पहले वर्षा, मृदा पारगम्यता और ढाल का आकलन कराएँ।",
+        "precautions": "स्रोत कम पारगम्य या चिकनी मिट्टी में समोच्च मेड़बंदी की सामान्य अनुशंसा नहीं करता।",
+        "expected_improvement": "उपयुक्त स्थल में कम बहाव और अधिक वर्षाजल संरक्षण।"
+      }
+    }
+  },
+  {
+    "slug": "graded-bunding",
+    "treatment_type": "physical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 12,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Graded Bunding",
+        "short_description": "Graded embankments guide excess runoff toward a suitable outlet at controlled velocity.",
+        "description": "Graded embankments guide excess runoff toward a suitable outlet at controlled velocity.",
+        "benefits": "Reduces erosion while allowing surplus water to leave.",
+        "application_guidance": "Obtain a conservation layout designed for rainfall and soil permeability.",
+        "precautions": "Maintain the outlet and bunds to prevent concentrated erosion.",
+        "expected_improvement": "Less damaging runoff and ponding."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "ढालदार मेड़बंदी",
+        "short_description": "ढालदार मेड़ें अतिरिक्त बहाव को नियंत्रित गति से उपयुक्त निकास की ओर ले जाती हैं।",
+        "description": "ढालदार मेड़ें अतिरिक्त बहाव को नियंत्रित गति से उपयुक्त निकास की ओर ले जाती हैं।",
+        "benefits": "अपरदन घटता है और अतिरिक्त पानी बाहर निकल पाता है।",
+        "application_guidance": "वर्षा और मिट्टी की पारगम्यता के अनुसार संरक्षण योजना बनवाएँ।",
+        "precautions": "केंद्रित अपरदन रोकने के लिए निकास तथा मेड़ों का रखरखाव करें।",
+        "expected_improvement": "हानिकारक बहाव तथा पानी का ठहराव कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "bench-terracing",
+    "treatment_type": "physical",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 13,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Bench Terracing",
+        "short_description": "Terraces divide steep terrain into shorter, flatter cultivated sections.",
+        "description": "Terraces divide steep terrain into shorter, flatter cultivated sections.",
+        "benefits": "Reduces runoff energy and slope erosion.",
+        "application_guidance": "Seek an engineered terrace design suited to the slope and drainage.",
+        "precautions": "Poorly designed terraces can concentrate runoff; specialist design is needed.",
+        "expected_improvement": "Reduced downslope sediment transport."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सीढ़ीनुमा खेत बनाना",
+        "short_description": "सीढ़ीनुमा खेत खड़ी ढाल को छोटे और अपेक्षाकृत समतल खेती क्षेत्रों में बाँटते हैं।",
+        "description": "सीढ़ीनुमा खेत खड़ी ढाल को छोटे और अपेक्षाकृत समतल खेती क्षेत्रों में बाँटते हैं।",
+        "benefits": "बहाव की शक्ति और ढाल का अपरदन घटता है।",
+        "application_guidance": "ढाल और जल निकास के अनुसार तकनीकी सीढ़ीनुमा खेत की योजना बनवाएँ।",
+        "precautions": "गलत बनावट से बहाव केंद्रित हो सकता है; विशेषज्ञ की योजना आवश्यक है।",
+        "expected_improvement": "ढाल के नीचे मिट्टी का बहकर जाना कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "strip-cropping",
+    "treatment_type": "cultural",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 14,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Strip Cropping",
+        "short_description": "Alternate strips of erosion-resistant and less protective crops across the slope.",
+        "description": "Alternate strips of erosion-resistant and less protective crops across the slope.",
+        "benefits": "Protective strips slow runoff and retain sediment.",
+        "application_guidance": "Select locally suitable close-growing protective crops and complementary main crops.",
+        "precautions": "Match strip layout to the slope and cropping system.",
+        "expected_improvement": "Less soil loss between crop strips."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "पट्टीदार खेती",
+        "short_description": "ढाल के आर-पार अपरदन रोकने वाली और अपेक्षाकृत कम सुरक्षात्मक फसलों की पट्टियाँ बारी-बारी से लगाना।",
+        "description": "ढाल के आर-पार अपरदन रोकने वाली और अपेक्षाकृत कम सुरक्षात्मक फसलों की पट्टियाँ बारी-बारी से लगाना।",
+        "benefits": "सुरक्षात्मक पट्टियाँ बहाव धीमा करके मिट्टी रोकती हैं।",
+        "application_guidance": "स्थानीय दशाओं के अनुकूल घनी सुरक्षात्मक और पूरक मुख्य फसलें चुनें।",
+        "precautions": "पट्टियों की व्यवस्था ढाल और फसल प्रणाली के अनुसार रखें।",
+        "expected_improvement": "फसल पट्टियों के बीच मिट्टी की हानि कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "vegetative-barriers",
+    "treatment_type": "biological",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 15,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Vegetative Barriers and Wind Protection",
+        "short_description": "Grasses, shrubs or trees form protective barriers against runoff or wind.",
+        "description": "Grasses, shrubs or trees form protective barriers against runoff or wind.",
+        "benefits": "Slows erosive movement and stabilizes soil with roots.",
+        "application_guidance": "Choose locally appropriate vegetation and barrier placement for the erosion agent.",
+        "precautions": "Consider crop competition, maintenance and local species suitability.",
+        "expected_improvement": "Reduced movement of loose surface soil."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "वनस्पति अवरोध और वायु संरक्षण",
+        "short_description": "घास, झाड़ियाँ या वृक्ष बहते पानी अथवा हवा के विरुद्ध सुरक्षात्मक अवरोध बनाते हैं।",
+        "description": "घास, झाड़ियाँ या वृक्ष बहते पानी अथवा हवा के विरुद्ध सुरक्षात्मक अवरोध बनाते हैं।",
+        "benefits": "अपरदनकारी प्रवाह धीमा होता है और जड़ों से मिट्टी स्थिर रहती है।",
+        "application_guidance": "अपरदन के प्रकार के अनुसार स्थानीय वनस्पति और अवरोध की जगह चुनें।",
+        "precautions": "फसल के साथ प्रतिस्पर्धा, रखरखाव और प्रजाति की स्थानीय उपयुक्तता देखें।",
+        "expected_improvement": "ढीली सतही मिट्टी का स्थानांतरण कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "check-dams",
+    "treatment_type": "physical",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 16,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Check Dams and Sediment Retention",
+        "short_description": "Conservation structures intercept sediment carried by concentrated runoff.",
+        "description": "Conservation structures intercept sediment carried by concentrated runoff.",
+        "benefits": "Limits downstream sediment transport.",
+        "application_guidance": "Have the drainage line and a suitable retention structure assessed professionally.",
+        "precautions": "Site design and maintenance are essential; not a do-it-yourself construction plan.",
+        "expected_improvement": "Less sediment leaving the treated drainage area."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "चेक डैम और तलछट रोकथाम",
+        "short_description": "संरक्षण संरचनाएँ केंद्रित बहाव में बहकर आई मिट्टी को रोकती हैं।",
+        "description": "संरक्षण संरचनाएँ केंद्रित बहाव में बहकर आई मिट्टी को रोकती हैं।",
+        "benefits": "नीचे की ओर तलछट का परिवहन घटता है।",
+        "application_guidance": "बहाव मार्ग और उपयुक्त रोक संरचना का विशेषज्ञ से आकलन कराएँ।",
+        "precautions": "स्थल की तकनीकी योजना और रखरखाव आवश्यक हैं; यह स्वयं निर्माण की योजना नहीं है।",
+        "expected_improvement": "उपचारित बहाव क्षेत्र से कम तलछट निकलना।"
+      }
+    }
+  },
+  {
+    "slug": "precision-irrigation",
+    "treatment_type": "water_management",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 17,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Precision Irrigation and Scheduling",
+        "short_description": "Match water supply to site and crop demand using suitable irrigation methods and scheduling.",
+        "description": "Match water supply to site and crop demand using suitable irrigation methods and scheduling.",
+        "benefits": "Conserves water and reduces avoidable nutrient leaching.",
+        "application_guidance": "Choose drip or sprinkler irrigation where appropriate and adjust scheduling to soil moisture.",
+        "precautions": "Do not add irrigation to already saturated soil; salt-affected fields need water-quality assessment.",
+        "expected_improvement": "More stable moisture and fewer avoidable losses."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सटीक सिंचाई और समय निर्धारण",
+        "short_description": "उपयुक्त सिंचाई विधि और समय निर्धारण से पानी की आपूर्ति स्थल और फसल की जरूरत के अनुरूप करना।",
+        "description": "उपयुक्त सिंचाई विधि और समय निर्धारण से पानी की आपूर्ति स्थल और फसल की जरूरत के अनुरूप करना।",
+        "benefits": "पानी बचता है और पोषक तत्वों का अनावश्यक निक्षालन घटता है।",
+        "application_guidance": "उपयुक्त होने पर बूंद या फव्वारा सिंचाई चुनें और मृदा नमी के अनुसार समय तय करें।",
+        "precautions": "पहले से जल संतृप्त मिट्टी में सिंचाई न करें; लवण प्रभावित खेत में जल गुणवत्ता की जाँच जरूरी है।",
+        "expected_improvement": "अधिक स्थिर नमी और कम अनावश्यक हानि।"
+      }
+    }
+  },
+  {
+    "slug": "agricultural-liming",
+    "treatment_type": "chemical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 18,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Agricultural Liming",
+        "short_description": "A suitable liming material reduces soil acidity and exchangeable acidity in ordinary acid soils.",
+        "description": "A suitable liming material reduces soil acidity and exchangeable acidity in ordinary acid soils.",
+        "benefits": "Improves base saturation, reduces metal toxicity and can improve phosphorus availability.",
+        "application_guidance": "Use a laboratory lime-requirement assessment and crop-specific expert recommendation before land preparation.",
+        "precautions": "Do not use a fixed universal dose or apply lime to alkaline soils; acid sulphate soils require separate management.",
+        "expected_improvement": "Soil pH approaches the suitable crop range and acidity-related stress decreases."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "कृषि चूना उपचार",
+        "short_description": "उपयुक्त चूनायुक्त पदार्थ सामान्य अम्लीय मिट्टी की सक्रिय और विनिमेय अम्लता घटाता है।",
+        "description": "उपयुक्त चूनायुक्त पदार्थ सामान्य अम्लीय मिट्टी की सक्रिय और विनिमेय अम्लता घटाता है।",
+        "benefits": "क्षार संतृप्ति बढ़ती है, धातु विषाक्तता घटती है और फॉस्फोरस की उपलब्धता सुधर सकती है।",
+        "application_guidance": "खेत की तैयारी से पहले प्रयोगशाला में चूने की आवश्यकता का आकलन और फसल आधारित विशेषज्ञ अनुशंसा प्राप्त करें।",
+        "precautions": "सार्वभौमिक मात्रा तय न करें, क्षारीय मिट्टी में चूना न दें; अम्ल सल्फेट मिट्टी का अलग प्रबंधन जरूरी है।",
+        "expected_improvement": "मृदा पीएच फसल के अनुकूल सीमा की ओर बढ़े और अम्लता संबंधी तनाव घटे।"
+      }
+    }
+  },
+  {
+    "slug": "gypsum-sodic-reclamation",
+    "treatment_type": "chemical",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 19,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Gypsum for Sodic Soil Reclamation",
+        "short_description": "Calcium supplied by gypsum can replace exchangeable sodium and support soil aggregation when sodicity is confirmed.",
+        "description": "Calcium supplied by gypsum can replace exchangeable sodium and support soil aggregation when sodicity is confirmed.",
+        "benefits": "Improves structural stability and water movement when displaced salts are removed safely.",
+        "application_guidance": "Have gypsum requirement, EC, ESP or SAR, drainage and irrigation-water quality evaluated; follow the resulting reclamation plan.",
+        "precautions": "High pH alone is not proof of sodicity; gypsum is not a universal treatment for saline soil.",
+        "expected_improvement": "Lower exchangeable sodium and improved infiltration where treatment succeeds."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सोडिक मृदा सुधार हेतु जिप्सम",
+        "short_description": "सोडिकता की पुष्टि होने पर जिप्सम से प्राप्त कैल्शियम विनिमेय सोडियम को विस्थापित करके मृदा कणों के समूहन में मदद करता है।",
+        "description": "सोडिकता की पुष्टि होने पर जिप्सम से प्राप्त कैल्शियम विनिमेय सोडियम को विस्थापित करके मृदा कणों के समूहन में मदद करता है।",
+        "benefits": "विस्थापित लवण सुरक्षित ढंग से हटने पर संरचना और जल संचरण सुधरते हैं।",
+        "application_guidance": "जिप्सम आवश्यकता, ईसी, ईएसपी या एसएआर, जल निकास तथा सिंचाई जल गुणवत्ता की जाँच कराकर सुधार योजना अपनाएँ।",
+        "precautions": "केवल उच्च पीएच सोडिकता का प्रमाण नहीं है; जिप्सम हर लवणीय मिट्टी का उपचार नहीं है।",
+        "expected_improvement": "सफल उपचार में विनिमेय सोडियम घटना तथा पानी का प्रवेश सुधरना।"
+      }
+    }
+  },
+  {
+    "slug": "gypsum-subsoil-acidity",
+    "treatment_type": "chemical",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 20,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Gypsum for Subsoil Aluminium Stress",
+        "short_description": "Gypsum can reduce aluminium-related constraints in acidic subsoil through calcium and sulphate effects.",
+        "description": "Gypsum can reduce aluminium-related constraints in acidic subsoil through calcium and sulphate effects.",
+        "benefits": "May improve rooting in affected subsoil.",
+        "application_guidance": "Request a depth-specific soil assessment before selecting a subsoil amendment.",
+        "precautions": "Gypsum does not substitute for liming to correct surface-soil acidity.",
+        "expected_improvement": "Reduced aluminium-related root restriction."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अधोमृदा में एल्युमिनियम तनाव हेतु जिप्सम",
+        "short_description": "जिप्सम कैल्शियम और सल्फेट के प्रभाव से अम्लीय अधोमृदा में एल्युमिनियम संबंधी बाधाएँ कम कर सकता है।",
+        "description": "जिप्सम कैल्शियम और सल्फेट के प्रभाव से अम्लीय अधोमृदा में एल्युमिनियम संबंधी बाधाएँ कम कर सकता है।",
+        "benefits": "प्रभावित अधोमृदा में जड़ों का विकास बेहतर हो सकता है।",
+        "application_guidance": "अधोमृदा सुधारक चुनने से पहले अलग-अलग गहराई की मिट्टी की जाँच कराएँ।",
+        "precautions": "सतही मिट्टी की अम्लता घटाने के लिए जिप्सम चूने का विकल्प नहीं है।",
+        "expected_improvement": "एल्युमिनियम के कारण जड़ों की बाधा घटना।"
+      }
+    }
+  },
+  {
+    "slug": "salt-leaching",
+    "treatment_type": "water_management",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 21,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Controlled Salt Leaching",
+        "short_description": "Suitable irrigation water moves accumulated soluble salts below the crop root zone when effective drainage exists.",
+        "description": "Suitable irrigation water moves accumulated soluble salts below the crop root zone when effective drainage exists.",
+        "benefits": "Reduces root-zone soluble salt stress.",
+        "application_guidance": "Use a professionally assessed water-quality, salt-balance and drainage plan.",
+        "precautions": "Saline-sodic soil may deteriorate if salts are removed without addressing exchangeable sodium; protect receiving waters.",
+        "expected_improvement": "Lower root-zone EC under a comparable test method."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "नियंत्रित लवण निक्षालन",
+        "short_description": "प्रभावी जल निकास होने पर उपयुक्त सिंचाई जल घुलनशील लवणों को फसल की जड़ों के क्षेत्र से नीचे ले जाता है।",
+        "description": "प्रभावी जल निकास होने पर उपयुक्त सिंचाई जल घुलनशील लवणों को फसल की जड़ों के क्षेत्र से नीचे ले जाता है।",
+        "benefits": "जड़ों के क्षेत्र में घुलनशील लवणों का तनाव घटता है।",
+        "application_guidance": "जल गुणवत्ता, लवण संतुलन और निकास की विशेषज्ञ द्वारा आकलित योजना अपनाएँ।",
+        "precautions": "विनिमेय सोडियम का सुधार किए बिना लवण हटाने पर लवणीय-सोडिक मृदा बिगड़ सकती है; निकास जल प्राप्त करने वाले जलस्रोत सुरक्षित रखें।",
+        "expected_improvement": "समान जाँच विधि से जड़ों के क्षेत्र की ईसी कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "surface-salt-removal",
+    "treatment_type": "physical",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 22,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Surface Salt Removal",
+        "short_description": "Removal of concentrated surface salt deposits can temporarily reduce local salt accumulation.",
+        "description": "Removal of concentrated surface salt deposits can temporarily reduce local salt accumulation.",
+        "benefits": "Reduces visible concentrated salt deposits.",
+        "application_guidance": "Have severely affected surface patches assessed for removal and safe disposal.",
+        "precautions": "This is temporary; it does not correct the salt source or deeper salinity.",
+        "expected_improvement": "Less visible salt crust, with possible recurrence."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सतह पर जमा लवण हटाना",
+        "short_description": "सतह पर अधिक जमा लवण हटाने से स्थानीय लवण संचय अस्थायी रूप से कम हो सकता है।",
+        "description": "सतह पर अधिक जमा लवण हटाने से स्थानीय लवण संचय अस्थायी रूप से कम हो सकता है।",
+        "benefits": "दिखाई देने वाला सघन लवण जमाव कम होता है।",
+        "application_guidance": "अत्यधिक प्रभावित सतही भागों से लवण हटाने और सुरक्षित निपटान का आकलन कराएँ।",
+        "precautions": "यह अस्थायी उपाय है; लवण के स्रोत या गहरी लवणता को ठीक नहीं करता।",
+        "expected_improvement": "दिखाई देने वाली लवण पपड़ी घटना, पर दोबारा बनने की संभावना।"
+      }
+    }
+  },
+  {
+    "slug": "salt-tolerant-crops",
+    "treatment_type": "cultural",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 23,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Salt-Tolerant Crop Selection",
+        "short_description": "Select crop species or varieties compatible with the measured salt or sodium constraint.",
+        "description": "Select crop species or varieties compatible with the measured salt or sodium constraint.",
+        "benefits": "Maintains crop production during soil reclamation where tolerant crops are suitable.",
+        "application_guidance": "Use local crop and variety recommendations matched to soil and water analyses.",
+        "precautions": "Tolerance differs by crop, variety and growth stage; this is adaptation, not salt removal.",
+        "expected_improvement": "Lower salt-related crop injury where selection is appropriate."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "लवण सहनशील फसल चयन",
+        "short_description": "मापी गई लवणता या सोडियम संबंधी बाधा के अनुकूल फसल अथवा किस्म चुनना।",
+        "description": "मापी गई लवणता या सोडियम संबंधी बाधा के अनुकूल फसल अथवा किस्म चुनना।",
+        "benefits": "सहनशील फसल उपयुक्त होने पर मृदा सुधार के दौरान उत्पादन बनाए रखने में सहायता।",
+        "application_guidance": "मृदा और जल जाँच के अनुसार स्थानीय फसल तथा किस्म की अनुशंसाएँ अपनाएँ।",
+        "precautions": "सहनशीलता फसल, किस्म और वृद्धि अवस्था के अनुसार बदलती है; यह अनुकूलन है, लवण हटाना नहीं।",
+        "expected_improvement": "उचित चयन होने पर लवण के कारण फसल क्षति घटना।"
+      }
+    }
+  },
+  {
+    "slug": "waterlogging-tolerant-crops",
+    "treatment_type": "cultural",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 24,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Waterlogging-Tolerant Crop Selection",
+        "short_description": "Select crops or varieties able to tolerate the expected wet conditions.",
+        "description": "Select crops or varieties able to tolerate the expected wet conditions.",
+        "benefits": "May reduce crop losses in waterlogging-prone land.",
+        "application_guidance": "Consider locally suitable wet-condition crops such as rice or jute where agronomically appropriate.",
+        "precautions": "Crop tolerance does not eliminate the drainage problem.",
+        "expected_improvement": "Improved crop survival under suitable wet conditions."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जलभराव सहनशील फसल चयन",
+        "short_description": "अनुमानित अधिक गीली दशाओं को सहन करने वाली फसल या किस्म चुनना।",
+        "description": "अनुमानित अधिक गीली दशाओं को सहन करने वाली फसल या किस्म चुनना।",
+        "benefits": "जलभराव प्रभावित भूमि में फसल हानि कम हो सकती है।",
+        "application_guidance": "कृषि की दृष्टि से उपयुक्त होने पर धान या जूट जैसी स्थानीय जलभराव सहनशील फसलों पर विचार करें।",
+        "precautions": "फसल की सहनशीलता से जल निकास की समस्या समाप्त नहीं होती।",
+        "expected_improvement": "अनुकूल गीली दशाओं में फसल जीवित रहने की संभावना बढ़ना।"
+      }
+    }
+  },
+  {
+    "slug": "acid-tolerant-crops",
+    "treatment_type": "cultural",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 25,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Acid-Tolerant Crop Selection",
+        "short_description": "Match crop choice to the acidic soil condition and local climate.",
+        "description": "Match crop choice to the acidic soil condition and local climate.",
+        "benefits": "Supports production where acidity limits sensitive crops.",
+        "application_guidance": "Use crop-specific acidity tolerance and the measured soil pH to select a suitable crop.",
+        "precautions": "Selection alone does not neutralize acidity or guarantee freedom from metal toxicity.",
+        "expected_improvement": "Less acidity-related crop stress in adapted crops."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अम्लीय मृदा सहनशील फसल चयन",
+        "short_description": "फसल का चयन मिट्टी की अम्लीय दशा और स्थानीय जलवायु के अनुसार करना।",
+        "description": "फसल का चयन मिट्टी की अम्लीय दशा और स्थानीय जलवायु के अनुसार करना।",
+        "benefits": "जहाँ अम्लता संवेदनशील फसलों को बाधित करती है वहाँ उत्पादन में सहायता।",
+        "application_guidance": "मृदा के मापे गए पीएच और फसल की अम्लता सहनशीलता के अनुसार उपयुक्त फसल चुनें।",
+        "precautions": "केवल चयन से अम्लता निष्प्रभावी नहीं होती और धातु विषाक्तता से सुरक्षा की गारंटी नहीं मिलती।",
+        "expected_improvement": "अनुकूलित फसलों में अम्लता संबंधी तनाव कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "acid-sulphate-water-table-management",
+    "treatment_type": "water_management",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 26,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Acid Sulphate Soil Water-Table Management",
+        "short_description": "Specialist water-table management aims to limit oxygen exposure of sulphide-bearing layers and prevent further acid generation.",
+        "description": "Specialist water-table management aims to limit oxygen exposure of sulphide-bearing layers and prevent further acid generation.",
+        "benefits": "Reduces risk of sulphide oxidation and acid runoff.",
+        "application_guidance": "Obtain site characterization and an expert water-management plan that minimizes disturbance of the sulphidic layer.",
+        "precautions": "Do not apply ordinary drainage or routine liming recommendations to these soils without specialist review.",
+        "expected_improvement": "Reduced further acidification where the water regime is managed successfully."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अम्ल सल्फेट मृदा का भूजल स्तर प्रबंधन",
+        "short_description": "विशेषज्ञ भूजल स्तर प्रबंधन का उद्देश्य सल्फाइड युक्त परतों का ऑक्सीजन से संपर्क सीमित करके आगे अम्ल बनने से रोकना है।",
+        "description": "विशेषज्ञ भूजल स्तर प्रबंधन का उद्देश्य सल्फाइड युक्त परतों का ऑक्सीजन से संपर्क सीमित करके आगे अम्ल बनने से रोकना है।",
+        "benefits": "सल्फाइड ऑक्सीकरण तथा अम्लीय बहाव का जोखिम घटता है।",
+        "application_guidance": "स्थल की पहचान और सल्फाइड युक्त परत में न्यूनतम छेड़छाड़ वाली विशेषज्ञ जल प्रबंधन योजना प्राप्त करें।",
+        "precautions": "विशेषज्ञ समीक्षा के बिना इस मिट्टी पर सामान्य जल निकास या चूना उपचार की अनुशंसा लागू न करें।",
+        "expected_improvement": "सफल जल प्रबंधन होने पर आगे अम्लीकरण घटना।"
+      }
+    }
+  },
+  {
+    "slug": "intermittent-drainage-iron-toxicity",
+    "treatment_type": "water_management",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 27,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Intermittent Drainage for Iron Toxicity",
+        "short_description": "Temporary aeration of suitable flooded soil can reduce excessive soluble ferrous iron.",
+        "description": "Temporary aeration of suitable flooded soil can reduce excessive soluble ferrous iron.",
+        "benefits": "May reduce iron stress in crops growing in reduced soil conditions.",
+        "application_guidance": "Confirm the cause of iron toxicity and obtain a crop-specific drainage schedule.",
+        "precautions": "Do not drain sulphidic layers of acid sulphate soil without specialist assessment.",
+        "expected_improvement": "Lower soluble iron stress in suitable soils."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "लोहा विषाक्तता हेतु अंतरालिक जल निकास",
+        "short_description": "उपयुक्त जलमग्न मिट्टी में अस्थायी वायु संचार से अधिक घुलनशील फेरस लोहा कम हो सकता है।",
+        "description": "उपयुक्त जलमग्न मिट्टी में अस्थायी वायु संचार से अधिक घुलनशील फेरस लोहा कम हो सकता है।",
+        "benefits": "अपचयित मृदा दशाओं में उगती फसलों का लोहा तनाव कम हो सकता है।",
+        "application_guidance": "लोहा विषाक्तता के कारण की पुष्टि करके फसल आधारित जल निकास का समय निर्धारित कराएँ।",
+        "precautions": "विशेषज्ञ आकलन के बिना अम्ल सल्फेट मृदा की सल्फाइड परतों का जल निकास न करें।",
+        "expected_improvement": "उपयुक्त मिट्टी में घुलनशील लोहे का तनाव कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "farmyard-manure",
+    "treatment_type": "organic",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 28,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Farmyard Manure Application",
+        "short_description": "Farmyard manure adds decomposable organic matter and nutrients to soil.",
+        "description": "Farmyard manure adds decomposable organic matter and nutrients to soil.",
+        "benefits": "Supports aggregation, nutrient cycling and microbial activity.",
+        "application_guidance": "Use well-decomposed manure as part of a locally recommended nutrient plan.",
+        "precautions": "Account for manure nutrient contributions and quality; it does not replace diagnosed amendments.",
+        "expected_improvement": "Gradual improvement in organic matter and structure."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सड़ी गोबर खाद का प्रयोग",
+        "short_description": "सड़ी गोबर खाद मिट्टी में विघटनशील जैविक पदार्थ और पोषक तत्व जोड़ती है।",
+        "description": "सड़ी गोबर खाद मिट्टी में विघटनशील जैविक पदार्थ और पोषक तत्व जोड़ती है।",
+        "benefits": "मृदा कणों का समूहन, पोषक चक्र और सूक्ष्मजीव सक्रियता में सहायता।",
+        "application_guidance": "स्थानीय पोषण योजना के अनुसार अच्छी तरह सड़ी खाद का उपयोग करें।",
+        "precautions": "खाद की गुणवत्ता और उससे प्राप्त पोषक तत्वों का हिसाब रखें; यह निदान आधारित सुधारक का विकल्प नहीं है।",
+        "expected_improvement": "जैविक पदार्थ और संरचना में धीरे-धीरे सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "compost-application",
+    "treatment_type": "organic",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 29,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Compost Application",
+        "short_description": "Mature compost supplies stabilized organic matter and nutrients.",
+        "description": "Mature compost supplies stabilized organic matter and nutrients.",
+        "benefits": "Supports microbial activity, aggregation and soil fertility.",
+        "application_guidance": "Select quality compost and include its nutrient content in the crop nutrient plan.",
+        "precautions": "Avoid contaminated or immature compost; use only quality-assured inputs.",
+        "expected_improvement": "Gradually improved organic matter and soil condition."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "कम्पोस्ट खाद का प्रयोग",
+        "short_description": "परिपक्व कम्पोस्ट स्थिर जैविक पदार्थ और पोषक तत्व उपलब्ध कराता है।",
+        "description": "परिपक्व कम्पोस्ट स्थिर जैविक पदार्थ और पोषक तत्व उपलब्ध कराता है।",
+        "benefits": "सूक्ष्मजीव सक्रियता, समूहन और मृदा उर्वरता में सहायता।",
+        "application_guidance": "गुणवत्तापूर्ण कम्पोस्ट चुनें और उसके पोषक तत्वों को फसल पोषण योजना में शामिल करें।",
+        "precautions": "दूषित या अधपके कम्पोस्ट से बचें; गुणवत्ता सुनिश्चित सामग्री लें।",
+        "expected_improvement": "जैविक पदार्थ और मृदा की दशा में क्रमिक सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "vermicompost-application",
+    "treatment_type": "organic",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 30,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Vermicompost Application",
+        "short_description": "Vermicompost is an organic nutrient input produced through earthworm-assisted decomposition.",
+        "description": "Vermicompost is an organic nutrient input produced through earthworm-assisted decomposition.",
+        "benefits": "Contributes organic matter and nutrients within integrated nutrient management.",
+        "application_guidance": "Use quality vermicompost at locally recommended rates within the total nutrient budget.",
+        "precautions": "Nutrient content varies; do not assume it fully corrects a laboratory-confirmed deficiency.",
+        "expected_improvement": "Improved organic nutrient inputs over time."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "केंचुआ खाद का प्रयोग",
+        "short_description": "केंचुआ खाद केंचुओं की सहायता से जैविक पदार्थ के विघटन द्वारा बनी पोषक सामग्री है।",
+        "description": "केंचुआ खाद केंचुओं की सहायता से जैविक पदार्थ के विघटन द्वारा बनी पोषक सामग्री है।",
+        "benefits": "समेकित पोषक प्रबंधन में जैविक पदार्थ और पोषक तत्व जोड़ती है।",
+        "application_guidance": "कुल पोषक बजट में स्थानीय अनुशंसा के अनुसार गुणवत्ता वाली केंचुआ खाद का उपयोग करें।",
+        "precautions": "पोषक मात्रा बदल सकती है; इसे जाँच से पुष्ट कमी का पूर्ण उपचार न मानें।",
+        "expected_improvement": "समय के साथ जैविक पोषक आपूर्ति सुधरना।"
+      }
+    }
+  },
+  {
+    "slug": "green-manuring",
+    "treatment_type": "organic",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 31,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Green Manuring",
+        "short_description": "Grow suitable green-manure crops and return their biomass to the soil before the main crop.",
+        "description": "Grow suitable green-manure crops and return their biomass to the soil before the main crop.",
+        "benefits": "Adds organic matter and, with legumes, contributes biologically fixed nitrogen.",
+        "application_guidance": "Choose a locally adapted crop such as dhaincha or sunn hemp and plan incorporation by its growth stage.",
+        "precautions": "Consider moisture availability and decomposition before sowing the next crop.",
+        "expected_improvement": "Gradual rise in organic inputs and improved nutrient cycling."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "हरी खाद",
+        "short_description": "उपयुक्त हरी खाद की फसल उगाकर मुख्य फसल से पहले उसका जैवभार मिट्टी में लौटाना।",
+        "description": "उपयुक्त हरी खाद की फसल उगाकर मुख्य फसल से पहले उसका जैवभार मिट्टी में लौटाना।",
+        "benefits": "जैविक पदार्थ बढ़ता है और दलहनी फसल से जैविक रूप से स्थिर नाइट्रोजन मिलता है।",
+        "application_guidance": "ढैंचा या सनई जैसी स्थानीय अनुकूल फसल चुनकर उसकी वृद्धि अवस्था के अनुसार मिट्टी में मिलाने की योजना बनाएँ।",
+        "precautions": "अगली फसल की बुवाई से पहले नमी और विघटन की स्थिति पर ध्यान दें।",
+        "expected_improvement": "जैविक पदार्थ की आपूर्ति और पोषक चक्र में क्रमिक सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "cover-cropping",
+    "treatment_type": "cultural",
+    "application_timing": "between_crops",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 32,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Cover Cropping",
+        "short_description": "Grow protective vegetation between main crops to keep soil covered and rooted.",
+        "description": "Grow protective vegetation between main crops to keep soil covered and rooted.",
+        "benefits": "Limits erosion and supports organic matter and soil structure.",
+        "application_guidance": "Select a cover crop based on climate, soil, water availability and the next crop.",
+        "precautions": "Choose termination timing to avoid unwanted seed production or competition with the next crop.",
+        "expected_improvement": "Better protective soil cover and gradual structural improvement."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "आवरण फसल उगाना",
+        "short_description": "मुख्य फसलों के बीच सुरक्षात्मक वनस्पति उगाकर मिट्टी को ढका और जड़ों से बँधा रखना।",
+        "description": "मुख्य फसलों के बीच सुरक्षात्मक वनस्पति उगाकर मिट्टी को ढका और जड़ों से बँधा रखना।",
+        "benefits": "अपरदन सीमित होता है तथा जैविक पदार्थ और संरचना में सहायता मिलती है।",
+        "application_guidance": "जलवायु, मिट्टी, जल उपलब्धता और अगली फसल के अनुसार आवरण फसल चुनें।",
+        "precautions": "अनचाहे बीज बनने या अगली फसल से प्रतिस्पर्धा से बचने के लिए समाप्ति का सही समय चुनें।",
+        "expected_improvement": "मिट्टी का बेहतर सुरक्षात्मक आवरण और धीरे-धीरे संरचना में सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "crop-residue-retention",
+    "treatment_type": "organic",
+    "application_timing": "post_harvest",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 33,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Crop Residue Retention",
+        "short_description": "Retain suitable harvested crop residues on the soil or return them to the soil instead of removing all biomass.",
+        "description": "Retain suitable harvested crop residues on the soil or return them to the soil instead of removing all biomass.",
+        "benefits": "Returns carbon and nutrients and can protect against erosion.",
+        "application_guidance": "Select residue placement or incorporation according to the cropping system.",
+        "precautions": "Manage residue quality and decomposition; nutrient release differs among residue types.",
+        "expected_improvement": "Improved surface protection and gradual carbon replenishment."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "फसल अवशेष संरक्षण",
+        "short_description": "कटाई के बाद सभी जैवभार हटाने के बजाय उपयुक्त फसल अवशेषों को मिट्टी की सतह पर रखें या मिट्टी में लौटाएँ।",
+        "description": "कटाई के बाद सभी जैवभार हटाने के बजाय उपयुक्त फसल अवशेषों को मिट्टी की सतह पर रखें या मिट्टी में लौटाएँ।",
+        "benefits": "कार्बन और पोषक तत्व वापस मिलते हैं तथा अपरदन से सुरक्षा हो सकती है।",
+        "application_guidance": "फसल प्रणाली के अनुसार अवशेष सतह पर रखने या मिट्टी में मिलाने की विधि चुनें।",
+        "precautions": "अवशेष की गुणवत्ता और विघटन का प्रबंधन करें; अलग अवशेषों से पोषक तत्व अलग गति से निकलते हैं।",
+        "expected_improvement": "सतही सुरक्षा और कार्बन की धीरे-धीरे पूर्ति।"
+      }
+    }
+  },
+  {
+    "slug": "legume-crop-rotation",
+    "treatment_type": "cultural",
+    "application_timing": "between_crops",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 34,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Legume-Based Crop Rotation",
+        "short_description": "Diversify the cropping sequence with suitable legumes and complementary crops.",
+        "description": "Diversify the cropping sequence with suitable legumes and complementary crops.",
+        "benefits": "Supports biological nitrogen fixation, soil structure and microbial activity.",
+        "application_guidance": "Choose locally adapted legumes within a rotation suited to soil and water conditions.",
+        "precautions": "Legume tolerance varies under salt and waterlogging stress; account for nutrient removal in harvest.",
+        "expected_improvement": "More diverse cropping and improved nitrogen contribution over cycles."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "दलहन आधारित फसल चक्र",
+        "short_description": "उपयुक्त दलहनी और पूरक फसलों को शामिल करके फसल क्रम में विविधता लाना।",
+        "description": "उपयुक्त दलहनी और पूरक फसलों को शामिल करके फसल क्रम में विविधता लाना।",
+        "benefits": "जैविक नाइट्रोजन स्थिरीकरण, मृदा संरचना और सूक्ष्मजीव सक्रियता में सहायता।",
+        "application_guidance": "मृदा और जल दशाओं के अनुकूल फसल चक्र में स्थानीय दलहन चुनें।",
+        "precautions": "लवण और जलभराव में दलहन की सहनशीलता अलग होती है; कटाई से हटे पोषक तत्वों का हिसाब रखें।",
+        "expected_improvement": "फसल विविधता और फसल चक्रों में नाइट्रोजन योगदान में सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "biochar-application",
+    "treatment_type": "organic",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 35,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Biochar Amendment",
+        "short_description": "Suitable biochar can contribute stable carbon and improve pore properties and retention of water and nutrients.",
+        "description": "Suitable biochar can contribute stable carbon and improve pore properties and retention of water and nutrients.",
+        "benefits": "May improve moisture retention and long-term soil carbon.",
+        "application_guidance": "Use a quality-assessed agricultural product selected for the measured soil condition and expert guidance.",
+        "precautions": "Properties vary with feedstock and processing; verify pH, salinity and quality before use.",
+        "expected_improvement": "Improved retention where soil and product are compatible."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "बायोचार मृदा सुधार",
+        "short_description": "उपयुक्त बायोचार स्थिर कार्बन जोड़कर रंध्र गुण तथा जल और पोषक तत्वों का धारण सुधार सकता है।",
+        "description": "उपयुक्त बायोचार स्थिर कार्बन जोड़कर रंध्र गुण तथा जल और पोषक तत्वों का धारण सुधार सकता है।",
+        "benefits": "नमी संरक्षण और दीर्घकालिक मृदा कार्बन में सुधार हो सकता है।",
+        "application_guidance": "मापी गई मृदा दशा और विशेषज्ञ की सलाह के अनुसार गुणवत्ता जाँचा कृषि उत्पाद चुनें।",
+        "precautions": "कच्ची सामग्री और निर्माण के अनुसार गुण बदलते हैं; उपयोग से पहले पीएच, लवणता और गुणवत्ता जाँचें।",
+        "expected_improvement": "मिट्टी और उत्पाद अनुकूल होने पर धारण क्षमता सुधरना।"
+      }
+    }
+  },
+  {
+    "slug": "organic-amendments-sodic-soil",
+    "treatment_type": "organic",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 36,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Organic Amendments for Sodic Soil",
+        "short_description": "Organic inputs complement sodic-soil reclamation by supporting aggregation and drainage.",
+        "description": "Organic inputs complement sodic-soil reclamation by supporting aggregation and drainage.",
+        "benefits": "Improves physical soil condition and nutrient supply.",
+        "application_guidance": "Include suitable manure, compost, residues or green manure in an expert reclamation plan.",
+        "precautions": "Do not replace required calcium amendments and safe salt removal with organic inputs alone.",
+        "expected_improvement": "Gradually improved aggregation and infiltration."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सोडिक मिट्टी में जैविक सुधारक",
+        "short_description": "जैविक पदार्थ समूहन और जल निकास में सहायता देकर सोडिक मिट्टी सुधार के पूरक बनते हैं।",
+        "description": "जैविक पदार्थ समूहन और जल निकास में सहायता देकर सोडिक मिट्टी सुधार के पूरक बनते हैं।",
+        "benefits": "मृदा की भौतिक दशा तथा पोषक आपूर्ति सुधरती है।",
+        "application_guidance": "विशेषज्ञ सुधार योजना में उपयुक्त गोबर खाद, कम्पोस्ट, अवशेष या हरी खाद शामिल करें।",
+        "precautions": "आवश्यक कैल्शियम सुधारक और सुरक्षित लवण निकासी के स्थान पर केवल जैविक पदार्थ न दें।",
+        "expected_improvement": "समूहन और जल प्रवेश में धीरे-धीरे सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "integrated-nutrient-management",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 37,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Integrated Nutrient Management",
+        "short_description": "Combine mineral fertilizers, organic inputs and suitable biological inputs according to crop and soil requirements.",
+        "description": "Combine mineral fertilizers, organic inputs and suitable biological inputs according to crop and soil requirements.",
+        "benefits": "Balances nutrient supply and supports soil fertility and nutrient use efficiency.",
+        "application_guidance": "Use the soil report, crop demand and nutrient contributions from all sources to plan fertilization.",
+        "precautions": "Avoid blanket rates or adding extra nitrogen when other nutrients are limiting.",
+        "expected_improvement": "More balanced available nutrient levels and reduced unnecessary inputs."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "समेकित पोषक तत्व प्रबंधन",
+        "short_description": "फसल और मृदा की आवश्यकता के अनुसार खनिज उर्वरक, जैविक खाद और उपयुक्त जीव उर्वरक का समन्वय करना।",
+        "description": "फसल और मृदा की आवश्यकता के अनुसार खनिज उर्वरक, जैविक खाद और उपयुक्त जीव उर्वरक का समन्वय करना।",
+        "benefits": "पोषक आपूर्ति संतुलित होती है तथा उर्वरता और पोषक उपयोग दक्षता में सहायता मिलती है।",
+        "application_guidance": "उर्वरक योजना के लिए मृदा रिपोर्ट, फसल की जरूरत और सभी स्रोतों से प्राप्त पोषक तत्वों का उपयोग करें।",
+        "precautions": "सभी खेतों में समान मात्रा या अन्य पोषक तत्व सीमित होने पर अतिरिक्त नाइट्रोजन देने से बचें।",
+        "expected_improvement": "उपलब्ध पोषक स्तर अधिक संतुलित और अनावश्यक उर्वरक कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "split-nitrogen-application",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 38,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Split Nitrogen Application",
+        "short_description": "Match nitrogen supply to crop uptake by dividing the recommended total across appropriate growth stages.",
+        "description": "Match nitrogen supply to crop uptake by dividing the recommended total across appropriate growth stages.",
+        "benefits": "Reduces avoidable nitrogen losses and improves nutrient use efficiency.",
+        "application_guidance": "Set total N from soil and crop recommendations, then select crop-specific split timing.",
+        "precautions": "Splitting does not justify increasing the total dose; if N is excessive, revise the total first.",
+        "expected_improvement": "Better synchronization of N supply with uptake and less loss."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "नाइट्रोजन की विभाजित मात्रा",
+        "short_description": "अनुशंसित कुल नाइट्रोजन को उपयुक्त वृद्धि अवस्थाओं में बाँटकर फसल की जरूरत से मिलाना।",
+        "description": "अनुशंसित कुल नाइट्रोजन को उपयुक्त वृद्धि अवस्थाओं में बाँटकर फसल की जरूरत से मिलाना।",
+        "benefits": "अनावश्यक नाइट्रोजन हानि घटती है तथा पोषक उपयोग दक्षता सुधरती है।",
+        "application_guidance": "मृदा और फसल अनुशंसा से कुल नाइट्रोजन तय करें, फिर फसल के अनुसार विभाजित समय चुनें।",
+        "precautions": "विभाजित मात्रा कुल खुराक बढ़ाने का आधार नहीं है; नाइट्रोजन अधिक हो तो पहले कुल मात्रा सुधारें।",
+        "expected_improvement": "नाइट्रोजन आपूर्ति और अवशोषण का बेहतर मेल तथा कम हानि।"
+      }
+    }
+  },
+  {
+    "slug": "slow-release-nitrogen",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 39,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Slow-Release Nitrogen Fertilization",
+        "short_description": "Suitable slow-release or coated nitrogen products extend nutrient release to better match crop needs.",
+        "description": "Suitable slow-release or coated nitrogen products extend nutrient release to better match crop needs.",
+        "benefits": "May reduce volatilization or leaching losses and improve N availability.",
+        "application_guidance": "Select a recommended quality-assured formulation according to soil conditions and crop demand.",
+        "precautions": "Do not treat all coated or slow-release products as equivalent.",
+        "expected_improvement": "Longer availability of supplied nitrogen where the product is suitable."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "धीरे उपलब्ध होने वाला नाइट्रोजन उर्वरक",
+        "short_description": "उपयुक्त धीमे विमोचन या लेपित नाइट्रोजन उत्पाद पोषक तत्व की उपलब्धता को फसल की जरूरत से मिलाने में मदद करते हैं।",
+        "description": "उपयुक्त धीमे विमोचन या लेपित नाइट्रोजन उत्पाद पोषक तत्व की उपलब्धता को फसल की जरूरत से मिलाने में मदद करते हैं।",
+        "benefits": "वाष्पीकरण या निक्षालन से हानि कम हो सकती है और नाइट्रोजन उपलब्धता सुधर सकती है।",
+        "application_guidance": "मृदा दशा और फसल की जरूरत के अनुसार अनुशंसित गुणवत्ता वाला उत्पाद चुनें।",
+        "precautions": "सभी लेपित या धीमे विमोचन वाले उत्पादों को समान न मानें।",
+        "expected_improvement": "उत्पाद उपयुक्त होने पर दिए गए नाइट्रोजन की अधिक समय तक उपलब्धता।"
+      }
+    }
+  },
+  {
+    "slug": "urea-nitrogen-correction",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 40,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Nitrogen Fertilization with Urea",
+        "short_description": "Urea supplies nitrogen to crops where a nitrogen shortage has been established.",
+        "description": "Urea supplies nitrogen to crops where a nitrogen shortage has been established.",
+        "benefits": "Supports vegetative development and crop nutrition when N is limiting.",
+        "application_guidance": "Use soil-test and crop-based nitrogen recommendations and appropriate timing.",
+        "precautions": "Avoid excess application and account for N already supplied by other fertilizers and manure.",
+        "expected_improvement": "Improved nitrogen supply to responsive crops."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "यूरिया से नाइट्रोजन पूर्ति",
+        "short_description": "नाइट्रोजन की कमी स्थापित होने पर यूरिया फसल को नाइट्रोजन उपलब्ध कराता है।",
+        "description": "नाइट्रोजन की कमी स्थापित होने पर यूरिया फसल को नाइट्रोजन उपलब्ध कराता है।",
+        "benefits": "नाइट्रोजन सीमित होने पर वानस्पतिक वृद्धि और फसल पोषण में सहायता।",
+        "application_guidance": "मृदा परीक्षण और फसल आधारित नाइट्रोजन अनुशंसा तथा उपयुक्त समय अपनाएँ।",
+        "precautions": "अधिक प्रयोग से बचें तथा अन्य उर्वरकों और खाद से मिले नाइट्रोजन का हिसाब रखें।",
+        "expected_improvement": "प्रतिक्रियाशील फसलों में नाइट्रोजन आपूर्ति बेहतर होना।"
+      }
+    }
+  },
+  {
+    "slug": "single-superphosphate",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 41,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Single Superphosphate Fertilization",
+        "short_description": "Single superphosphate is a phosphorus fertilizer that also supplies sulphur and calcium.",
+        "description": "Single superphosphate is a phosphorus fertilizer that also supplies sulphur and calcium.",
+        "benefits": "Provides multiple essential nutrients where the combination is needed.",
+        "application_guidance": "Select SSP when the soil and crop nutrient budget supports its phosphorus and accompanying nutrients.",
+        "precautions": "Do not add phosphorus solely to correct S or Ca if phosphorus is already excessive.",
+        "expected_improvement": "Improved supply of the limiting nutrients where SSP is appropriate."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सिंगल सुपर फॉस्फेट से पोषण",
+        "short_description": "सिंगल सुपर फॉस्फेट फॉस्फोरस उर्वरक है जो गंधक और कैल्शियम भी देता है।",
+        "description": "सिंगल सुपर फॉस्फेट फॉस्फोरस उर्वरक है जो गंधक और कैल्शियम भी देता है।",
+        "benefits": "जहाँ इन तत्वों की संयुक्त आवश्यकता हो वहाँ कई आवश्यक पोषक तत्व मिलते हैं।",
+        "application_guidance": "मृदा और फसल पोषक बजट में फॉस्फोरस और साथ मिलने वाले तत्वों की जरूरत हो तो एसएसपी चुनें।",
+        "precautions": "फॉस्फोरस पहले से अधिक हो तो केवल गंधक या कैल्शियम की कमी के लिए अतिरिक्त फॉस्फोरस न दें।",
+        "expected_improvement": "एसएसपी उपयुक्त होने पर सीमित पोषक तत्वों की आपूर्ति में सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "triple-superphosphate",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 42,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Triple Superphosphate Fertilization",
+        "short_description": "TSP supplies concentrated, readily available phosphorus and also contains calcium.",
+        "description": "TSP supplies concentrated, readily available phosphorus and also contains calcium.",
+        "benefits": "Can improve phosphorus availability when source, rate, placement and timing are matched to the soil.",
+        "application_guidance": "Follow soil-test-based P requirements and select suitable placement and crop stage.",
+        "precautions": "Avoid excessive P and account for fixation mechanisms; high P input alone does not resolve fixation.",
+        "expected_improvement": "Improved P supply and crop uptake in responsive soils."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "ट्रिपल सुपर फॉस्फेट से पोषण",
+        "short_description": "टीएसपी सघन और आसानी से उपलब्ध फॉस्फोरस देता है तथा कैल्शियम भी होता है।",
+        "description": "टीएसपी सघन और आसानी से उपलब्ध फॉस्फोरस देता है तथा कैल्शियम भी होता है।",
+        "benefits": "स्रोत, मात्रा, स्थान और समय मिट्टी के अनुरूप होने पर फॉस्फोरस उपलब्धता सुधर सकती है।",
+        "application_guidance": "मृदा परीक्षण आधारित फॉस्फोरस आवश्यकता और उपयुक्त स्थान तथा फसल अवस्था चुनें।",
+        "precautions": "अधिक फॉस्फोरस से बचें और स्थिरीकरण के कारणों को देखें; केवल अधिक मात्रा स्थिरीकरण ठीक नहीं करती।",
+        "expected_improvement": "प्रतिक्रियाशील मिट्टी में फॉस्फोरस आपूर्ति और फसल अवशोषण में सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "rock-phosphate-acid-soil",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 43,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Rock Phosphate in Acid Soil",
+        "short_description": "Rock phosphate is identified as an option for phosphorus management in acid soils.",
+        "description": "Rock phosphate is identified as an option for phosphorus management in acid soils.",
+        "benefits": "May provide phosphorus under suitable acidic conditions.",
+        "application_guidance": "Confirm soil pH and phosphorus requirement before selecting a suitable phosphate source.",
+        "precautions": "Suitability depends on soil reaction and source; not a universal substitute for soluble P fertilizers.",
+        "expected_improvement": "Improved P nutrition where source and soil are compatible."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "अम्लीय मिट्टी में रॉक फॉस्फेट",
+        "short_description": "अम्लीय मिट्टी में फॉस्फोरस प्रबंधन के लिए रॉक फॉस्फेट एक विकल्प है।",
+        "description": "अम्लीय मिट्टी में फॉस्फोरस प्रबंधन के लिए रॉक फॉस्फेट एक विकल्प है।",
+        "benefits": "उपयुक्त अम्लीय दशा में फॉस्फोरस मिल सकता है।",
+        "application_guidance": "उपयुक्त फॉस्फेट स्रोत चुनने से पहले मिट्टी का पीएच और फॉस्फोरस आवश्यकता जाँचें।",
+        "precautions": "उपयुक्तता मृदा अभिक्रिया और स्रोत पर निर्भर है; घुलनशील फॉस्फोरस उर्वरक का सार्वभौमिक विकल्प नहीं है।",
+        "expected_improvement": "स्रोत और मिट्टी अनुकूल होने पर फॉस्फोरस पोषण में सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "diammonium-phosphate",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 44,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Diammonium Phosphate Fertilization",
+        "short_description": "DAP is a fertilizer supplying both nitrogen and phosphorus.",
+        "description": "DAP is a fertilizer supplying both nitrogen and phosphorus.",
+        "benefits": "Supplies two primary nutrients when both are required.",
+        "application_guidance": "Select DAP only within the combined N and P nutrient budget.",
+        "precautions": "Count the N and P supplied by DAP before choosing additional fertilizers.",
+        "expected_improvement": "Improved N and P supply in responsive soils."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "डाई अमोनियम फॉस्फेट से पोषण",
+        "short_description": "डीएपी नाइट्रोजन और फॉस्फोरस दोनों देने वाला उर्वरक है।",
+        "description": "डीएपी नाइट्रोजन और फॉस्फोरस दोनों देने वाला उर्वरक है।",
+        "benefits": "दोनों की आवश्यकता होने पर दो प्राथमिक पोषक तत्व मिलते हैं।",
+        "application_guidance": "नाइट्रोजन और फॉस्फोरस के संयुक्त पोषक बजट के भीतर ही डीएपी चुनें।",
+        "precautions": "अतिरिक्त उर्वरक चुनने से पहले डीएपी से मिलने वाले नाइट्रोजन और फॉस्फोरस का हिसाब रखें।",
+        "expected_improvement": "प्रतिक्रियाशील मिट्टी में नाइट्रोजन और फॉस्फोरस की बेहतर आपूर्ति।"
+      }
+    }
+  },
+  {
+    "slug": "muriate-of-potash",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 45,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Muriate of Potash Fertilization",
+        "short_description": "Muriate of potash supplies potassium in chloride form.",
+        "description": "Muriate of potash supplies potassium in chloride form.",
+        "benefits": "Corrects insufficient potassium supply where this source is suitable.",
+        "application_guidance": "Use crop-specific potassium recommendations and choose a suitable K source.",
+        "precautions": "Consider chloride sensitivity and existing salinity before selecting a chloride-containing fertilizer.",
+        "expected_improvement": "Better K nutrition in responsive crops."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "म्यूरेट ऑफ पोटाश से पोषण",
+        "short_description": "म्यूरेट ऑफ पोटाश क्लोराइड के रूप में पोटैशियम देता है।",
+        "description": "म्यूरेट ऑफ पोटाश क्लोराइड के रूप में पोटैशियम देता है।",
+        "benefits": "यह स्रोत उपयुक्त होने पर पोटैशियम की अपर्याप्त आपूर्ति सुधारता है।",
+        "application_guidance": "फसल आधारित पोटैशियम अनुशंसा तथा उपयुक्त स्रोत चुनें।",
+        "precautions": "क्लोराइड युक्त उर्वरक चुनने से पहले क्लोराइड संवेदनशीलता और वर्तमान लवणता देखें।",
+        "expected_improvement": "प्रतिक्रियाशील फसलों में पोटैशियम पोषण सुधरना।"
+      }
+    }
+  },
+  {
+    "slug": "sulphate-of-potash",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 46,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Sulphate of Potash Fertilization",
+        "short_description": "Sulphate of potash supplies potassium and sulphur.",
+        "description": "Sulphate of potash supplies potassium and sulphur.",
+        "benefits": "Provides K and S where those nutrients are required.",
+        "application_guidance": "Select a potassium source according to soil-test results, crop needs and salt constraints.",
+        "precautions": "Account for both supplied nutrients; avoid excess potassium where K is sufficient.",
+        "expected_improvement": "Improved K and S supply where deficient."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सल्फेट ऑफ पोटाश से पोषण",
+        "short_description": "सल्फेट ऑफ पोटाश पोटैशियम और गंधक देता है।",
+        "description": "सल्फेट ऑफ पोटाश पोटैशियम और गंधक देता है।",
+        "benefits": "जहाँ आवश्यकता हो वहाँ पोटैशियम और गंधक की पूर्ति होती है।",
+        "application_guidance": "मृदा परीक्षण परिणाम, फसल की जरूरत और लवण संबंधी बाधाओं के अनुसार पोटैशियम स्रोत चुनें।",
+        "precautions": "दोनों पोषक तत्वों का हिसाब रखें; पोटैशियम पर्याप्त हो तो अधिक न दें।",
+        "expected_improvement": "कमी होने पर पोटैशियम और गंधक की बेहतर आपूर्ति।"
+      }
+    }
+  },
+  {
+    "slug": "zinc-sulphate-correction",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 47,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Zinc Deficiency Correction",
+        "short_description": "Zinc sulphate is a source of zinc for confirmed deficiency.",
+        "description": "Zinc sulphate is a source of zinc for confirmed deficiency.",
+        "benefits": "Supports zinc nutrition and growth in responsive crops.",
+        "application_guidance": "Choose a soil-test and crop-based zinc recommendation from local extension guidance.",
+        "precautions": "Do not repeat application automatically or diagnose zinc deficiency from leaf colour alone.",
+        "expected_improvement": "Improved zinc availability and reduced deficiency symptoms where responsive."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जस्ता की कमी का सुधार",
+        "short_description": "जस्ता की पुष्टि की गई कमी के लिए जिंक सल्फेट जस्ता का स्रोत है।",
+        "description": "जस्ता की पुष्टि की गई कमी के लिए जिंक सल्फेट जस्ता का स्रोत है।",
+        "benefits": "प्रतिक्रियाशील फसलों में जस्ता पोषण और वृद्धि में सहायता।",
+        "application_guidance": "स्थानीय कृषि प्रसार की मृदा परीक्षण और फसल आधारित जस्ता अनुशंसा चुनें।",
+        "precautions": "स्वतः बार-बार प्रयोग न करें और केवल पत्ती के रंग से जस्ता की कमी तय न करें।",
+        "expected_improvement": "प्रतिक्रिया होने पर जस्ता उपलब्धता बढ़ना और कमी के लक्षण घटना।"
+      }
+    }
+  },
+  {
+    "slug": "iron-sulphate-correction",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 48,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Iron Deficiency Correction",
+        "short_description": "Iron-containing fertilizers are an option when inadequate iron supply is confirmed.",
+        "description": "Iron-containing fertilizers are an option when inadequate iron supply is confirmed.",
+        "benefits": "Supports iron nutrition in crops affected by deficiency.",
+        "application_guidance": "Use a crop-specific iron recommendation considering soil pH and available iron.",
+        "precautions": "High-pH soil can restrict iron availability; do not use this for iron toxicity.",
+        "expected_improvement": "Improved iron nutrition where the selected form is effective."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "लोहा की कमी का सुधार",
+        "short_description": "लोहा आपूर्ति अपर्याप्त होने की पुष्टि पर लौह युक्त उर्वरक एक विकल्प हैं।",
+        "description": "लोहा आपूर्ति अपर्याप्त होने की पुष्टि पर लौह युक्त उर्वरक एक विकल्प हैं।",
+        "benefits": "कमी प्रभावित फसलों के लौह पोषण में सहायता।",
+        "application_guidance": "मृदा पीएच और उपलब्ध लोहे को ध्यान में रखकर फसल आधारित लौह अनुशंसा अपनाएँ।",
+        "precautions": "उच्च पीएच वाली मिट्टी में लोहा उपलब्धता सीमित हो सकती है; लोहा विषाक्तता में इसका उपयोग न करें।",
+        "expected_improvement": "चुना गया रूप प्रभावी होने पर लौह पोषण बेहतर होना।"
+      }
+    }
+  },
+  {
+    "slug": "boron-deficiency-correction",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 49,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Boron Deficiency Correction",
+        "short_description": "The problem-soil chapter identifies boron-containing fertilizers as a correction for confirmed boron shortage.",
+        "description": "The problem-soil chapter identifies boron-containing fertilizers as a correction for confirmed boron shortage.",
+        "benefits": "Improves boron supply in deficient crops and soil.",
+        "application_guidance": "Use only a crop-specific laboratory-based recommendation from an agricultural specialist.",
+        "precautions": "Avoid unnecessary application; the appropriate amount is crop- and soil-specific.",
+        "expected_improvement": "Reduced boron deficiency where properly diagnosed and managed."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "बोरॉन की कमी का सुधार",
+        "short_description": "समस्याग्रस्त मृदा अध्याय पुष्टि की गई बोरॉन कमी के सुधार के लिए बोरॉन युक्त उर्वरक बताता है।",
+        "description": "समस्याग्रस्त मृदा अध्याय पुष्टि की गई बोरॉन कमी के सुधार के लिए बोरॉन युक्त उर्वरक बताता है।",
+        "benefits": "कमी वाली फसल और मिट्टी में बोरॉन आपूर्ति सुधारता है।",
+        "application_guidance": "केवल कृषि विशेषज्ञ की फसल आधारित प्रयोगशाला जाँच पर आधारित अनुशंसा अपनाएँ।",
+        "precautions": "अनावश्यक प्रयोग से बचें; उचित मात्रा फसल और मिट्टी के अनुसार बदलती है।",
+        "expected_improvement": "सही निदान और प्रबंधन होने पर बोरॉन की कमी घटना।"
+      }
+    }
+  },
+  {
+    "slug": "customized-fertilization",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 50,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Customized Balanced Fertilization",
+        "short_description": "Match a combination of macro, secondary and micronutrients to soil, crop and regional requirements.",
+        "description": "Match a combination of macro, secondary and micronutrients to soil, crop and regional requirements.",
+        "benefits": "Addresses documented nutrient gaps without relying on a single nutrient.",
+        "application_guidance": "Request a nutrient-specific recommendation based on laboratory results; choose only a suitable formulation.",
+        "precautions": "The source supports customization generally, not a specific corrective product or dose for each listed nutrient.",
+        "expected_improvement": "More balanced nutrient supply where the formulation matches measured deficiencies."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "आवश्यकता आधारित संतुलित उर्वरीकरण",
+        "short_description": "मृदा, फसल और क्षेत्र की जरूरत के अनुसार मुख्य, द्वितीयक और सूक्ष्म पोषक तत्वों का संयोजन चुनना।",
+        "description": "मृदा, फसल और क्षेत्र की जरूरत के अनुसार मुख्य, द्वितीयक और सूक्ष्म पोषक तत्वों का संयोजन चुनना।",
+        "benefits": "एक ही पोषक तत्व पर निर्भरता के बिना प्रमाणित पोषक कमी को संबोधित करता है।",
+        "application_guidance": "प्रयोगशाला परिणामों के आधार पर पोषक तत्व विशेष की अनुशंसा लें; केवल उपयुक्त मिश्रण चुनें।",
+        "precautions": "स्रोत सामान्य आवश्यकता आधारित मिश्रण का समर्थन करता है, सूची के प्रत्येक तत्व की विशेष सुधार सामग्री या मात्रा का नहीं।",
+        "expected_improvement": "मिश्रण मापी गई कमियों से मेल खाने पर अधिक संतुलित पोषक आपूर्ति।"
+      }
+    }
+  },
+  {
+    "slug": "phosphate-solubilizing-biofertilizer",
+    "treatment_type": "biological",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 51,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Phosphate-Solubilizing Biofertilizer",
+        "short_description": "Suitable phosphate-mobilizing microorganisms help release some bound phosphorus for plant uptake.",
+        "description": "Suitable phosphate-mobilizing microorganisms help release some bound phosphorus for plant uptake.",
+        "benefits": "Supports phosphorus utilization and beneficial microbial activity.",
+        "application_guidance": "Select a quality-assured crop-appropriate biofertilizer as part of an integrated P plan.",
+        "precautions": "Does not supply all required P independently; follow the approved product label and local recommendations.",
+        "expected_improvement": "Potentially improved P uptake and use efficiency."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "फॉस्फेट घुलनशील जीव उर्वरक",
+        "short_description": "उपयुक्त फॉस्फेट उपलब्ध कराने वाले सूक्ष्मजीव बँधे हुए कुछ फॉस्फोरस को पौधों के अवशोषण हेतु उपलब्ध कराने में मदद करते हैं।",
+        "description": "उपयुक्त फॉस्फेट उपलब्ध कराने वाले सूक्ष्मजीव बँधे हुए कुछ फॉस्फोरस को पौधों के अवशोषण हेतु उपलब्ध कराने में मदद करते हैं।",
+        "benefits": "फॉस्फोरस उपयोग और लाभकारी सूक्ष्मजीव सक्रियता में सहायता।",
+        "application_guidance": "समेकित फॉस्फोरस योजना में गुणवत्ता सुनिश्चित फसल अनुकूल जीव उर्वरक चुनें।",
+        "precautions": "यह अपने आप सभी आवश्यक फॉस्फोरस की पूर्ति नहीं करता; अनुमोदित उत्पाद लेबल और स्थानीय अनुशंसा मानें।",
+        "expected_improvement": "फॉस्फोरस अवशोषण और उपयोग दक्षता में संभावित सुधार।"
+      }
+    }
+  },
+  {
+    "slug": "potassium-solubilizing-biofertilizer",
+    "treatment_type": "biological",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 0,
+    "sort_order": 52,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Potassium-Solubilizing Biofertilizer",
+        "short_description": "Suitable K-solubilizing microorganisms can help mobilize some soil potassium.",
+        "description": "Suitable K-solubilizing microorganisms can help mobilize some soil potassium.",
+        "benefits": "Supports biological nutrient mobilization.",
+        "application_guidance": "Choose an approved crop-compatible formulation within the nutrient plan.",
+        "precautions": "Do not substitute it automatically for a confirmed fertilizer requirement.",
+        "expected_improvement": "Potentially improved access to soil K."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "पोटैशियम उपलब्ध कराने वाला जीव उर्वरक",
+        "short_description": "उपयुक्त पोटैशियम घुलनशील सूक्ष्मजीव मिट्टी के कुछ पोटैशियम को उपलब्ध कराने में सहायता करते हैं।",
+        "description": "उपयुक्त पोटैशियम घुलनशील सूक्ष्मजीव मिट्टी के कुछ पोटैशियम को उपलब्ध कराने में सहायता करते हैं।",
+        "benefits": "जैविक पोषक उपलब्धता में सहायता।",
+        "application_guidance": "पोषक योजना में अनुमोदित फसल अनुकूल उत्पाद चुनें।",
+        "precautions": "इसे पुष्ट उर्वरक आवश्यकता का स्वतः विकल्प न बनाएँ।",
+        "expected_improvement": "मृदा पोटैशियम की संभावित बेहतर उपलब्धता।"
+      }
+    }
+  },
+  {
+    "slug": "nitrogen-fixing-biofertilizer",
+    "treatment_type": "biological",
+    "application_timing": "pre_sowing",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 53,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Nitrogen-Fixing Biofertilizer",
+        "short_description": "Compatible nitrogen-fixing biofertilizers support biological nitrogen inputs; the source lists Rhizobium, Azotobacter and Azospirillum.",
+        "description": "Compatible nitrogen-fixing biofertilizers support biological nitrogen inputs; the source lists Rhizobium, Azotobacter and Azospirillum.",
+        "benefits": "Supports N cycling and beneficial biological activity.",
+        "application_guidance": "Select a quality-assured inoculant suited to the host crop and approved local guidance.",
+        "precautions": "Products and host compatibility differ; do not assume a fixed nitrogen contribution.",
+        "expected_improvement": "Improved biological nitrogen contribution under suitable conditions."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "नाइट्रोजन स्थिरीकरण करने वाला जीव उर्वरक",
+        "short_description": "अनुकूल नाइट्रोजन स्थिरीकरण करने वाले जीव उर्वरक जैविक नाइट्रोजन आपूर्ति में सहायता करते हैं; स्रोत राइजोबियम, एजोटोबैक्टर और एजोस्पिरिलम बताता है।",
+        "description": "अनुकूल नाइट्रोजन स्थिरीकरण करने वाले जीव उर्वरक जैविक नाइट्रोजन आपूर्ति में सहायता करते हैं; स्रोत राइजोबियम, एजोटोबैक्टर और एजोस्पिरिलम बताता है।",
+        "benefits": "नाइट्रोजन चक्र और लाभकारी जैविक सक्रियता में सहायता।",
+        "application_guidance": "मेजबान फसल और अनुमोदित स्थानीय अनुशंसा के अनुकूल गुणवत्ता वाला जीव उर्वरक चुनें।",
+        "precautions": "उत्पाद और मेजबान अनुकूलता अलग होती है; नाइट्रोजन का निश्चित योगदान न मानें।",
+        "expected_improvement": "उपयुक्त दशाओं में जैविक नाइट्रोजन योगदान सुधरना।"
+      }
+    }
+  },
+  {
+    "slug": "organic-matter-decomposer",
+    "treatment_type": "biological",
+    "application_timing": "post_harvest",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 0,
+    "sort_order": 54,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Organic Matter Decomposer",
+        "short_description": "Suitable microbial decomposer products can support breakdown of organic residues and manure.",
+        "description": "Suitable microbial decomposer products can support breakdown of organic residues and manure.",
+        "benefits": "Promotes decomposition and formation of humified organic matter.",
+        "application_guidance": "Select a quality-assured agricultural decomposer for the available organic material.",
+        "precautions": "Use approved products and follow product guidance; decomposition alone does not guarantee higher SOC.",
+        "expected_improvement": "Improved residue decomposition where conditions are suitable."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "जैविक पदार्थ अपघटक",
+        "short_description": "उपयुक्त सूक्ष्मजीवी अपघटक उत्पाद जैविक अवशेष और खाद के विघटन में सहायता कर सकते हैं।",
+        "description": "उपयुक्त सूक्ष्मजीवी अपघटक उत्पाद जैविक अवशेष और खाद के विघटन में सहायता कर सकते हैं।",
+        "benefits": "विघटन और ह्यूमस बनने में सहायता।",
+        "application_guidance": "उपलब्ध जैविक सामग्री के लिए गुणवत्ता सुनिश्चित कृषि अपघटक चुनें।",
+        "precautions": "अनुमोदित उत्पाद और उनका निर्देश अपनाएँ; केवल विघटन से जैविक कार्बन बढ़ने की गारंटी नहीं है।",
+        "expected_improvement": "अनुकूल दशाओं में अवशेष विघटन बेहतर होना।"
+      }
+    }
+  },
+  {
+    "slug": "foliar-nutrient-correction",
+    "treatment_type": "nutrient",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 55,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Foliar Nutrient Correction",
+        "short_description": "Crop-appropriate water-soluble nutrients can be supplied through leaves during critical growth stages.",
+        "description": "Crop-appropriate water-soluble nutrients can be supplied through leaves during critical growth stages.",
+        "benefits": "Can relieve crop nutrient deficiency when root supply is restricted.",
+        "application_guidance": "Obtain a crop- and nutrient-specific expert recommendation for a suitable registered foliar product.",
+        "precautions": "Foliar feeding addresses plant symptoms and does not necessarily restore the underlying soil nutrient reserve.",
+        "expected_improvement": "Reduced deficiency symptoms where the crop responds."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "पत्तियों द्वारा पोषक तत्व पूर्ति",
+        "short_description": "महत्त्वपूर्ण वृद्धि अवस्थाओं में फसल के अनुकूल जल घुलनशील पोषक तत्व पत्तियों के माध्यम से दिए जा सकते हैं।",
+        "description": "महत्त्वपूर्ण वृद्धि अवस्थाओं में फसल के अनुकूल जल घुलनशील पोषक तत्व पत्तियों के माध्यम से दिए जा सकते हैं।",
+        "benefits": "जड़ों से आपूर्ति सीमित होने पर फसल की पोषक कमी घट सकती है।",
+        "application_guidance": "उपयुक्त पंजीकृत पर्णीय उत्पाद के लिए फसल और पोषक तत्व आधारित विशेषज्ञ अनुशंसा प्राप्त करें।",
+        "precautions": "पर्णीय पोषण पौधे के लक्षणों को संबोधित करता है; मिट्टी का मूल पोषक भंडार जरूरी नहीं कि सुधरे।",
+        "expected_improvement": "फसल की प्रतिक्रिया होने पर कमी के लक्षण कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "cover-crop-nematode-suppression",
+    "treatment_type": "biological",
+    "application_timing": "between_crops",
+    "application_days": null,
+    "requires_soil_test": 0,
+    "requires_expert_review": 1,
+    "sort_order": 56,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Nematode-Suppressive Cover Crops",
+        "short_description": "The source describes sunn hemp and mustard as cover crops with potential nematode suppression.",
+        "description": "The source describes sunn hemp and mustard as cover crops with potential nematode suppression.",
+        "benefits": "Can reduce pressure from some plant-parasitic nematodes.",
+        "application_guidance": "Have the nematode identified and choose a suitable non-host or suppressive crop with local specialist advice.",
+        "precautions": "Effectiveness depends on nematode species and crop choice; do not assume complete elimination.",
+        "expected_improvement": "Lower nematode pressure in a suitable rotation."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "सूत्रकृमि दमनकारी आवरण फसलें",
+        "short_description": "स्रोत सनई और सरसों को संभावित सूत्रकृमि दमन वाली आवरण फसलें बताता है।",
+        "description": "स्रोत सनई और सरसों को संभावित सूत्रकृमि दमन वाली आवरण फसलें बताता है।",
+        "benefits": "कुछ पादप परजीवी सूत्रकृमियों का दबाव कम हो सकता है।",
+        "application_guidance": "सूत्रकृमि की पहचान कराकर स्थानीय विशेषज्ञ की सलाह से उपयुक्त गैर-मेजबान या दमनकारी फसल चुनें।",
+        "precautions": "प्रभावशीलता सूत्रकृमि प्रजाति और फसल चयन पर निर्भर है; पूर्ण उन्मूलन न मानें।",
+        "expected_improvement": "उपयुक्त फसल चक्र में सूत्रकृमि दबाव कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "phytoremediation",
+    "treatment_type": "remediation",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 57,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Specialist Phytoremediation",
+        "short_description": "Selected plants can take up or immobilize certain soil contaminants as part of a controlled remediation programme.",
+        "description": "Selected plants can take up or immobilize certain soil contaminants as part of a controlled remediation programme.",
+        "benefits": "May reduce contaminant mobility or remove part of the contaminant burden.",
+        "application_guidance": "Refer the contaminated site to a qualified remediation specialist for characterization and a verified plan.",
+        "precautions": "Do not grow food or fodder for consumption on suspected contaminated soil until professionally cleared; contaminated biomass needs authorized handling.",
+        "expected_improvement": "Reduced contaminant availability or burden only if confirmed by follow-up testing."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "विशेषज्ञ पादप-आधारित प्रदूषण उपचार",
+        "short_description": "नियंत्रित प्रदूषण सुधार कार्यक्रम में चुने हुए पौधे कुछ मृदा प्रदूषकों को अवशोषित या स्थिर कर सकते हैं।",
+        "description": "नियंत्रित प्रदूषण सुधार कार्यक्रम में चुने हुए पौधे कुछ मृदा प्रदूषकों को अवशोषित या स्थिर कर सकते हैं।",
+        "benefits": "प्रदूषक की गतिशीलता या उसकी कुल मात्रा कम हो सकती है।",
+        "application_guidance": "दूषित स्थल की पहचान और सत्यापित योजना के लिए योग्य प्रदूषण सुधार विशेषज्ञ से संपर्क करें।",
+        "precautions": "संदिग्ध दूषित मिट्टी में विशेषज्ञ की स्वीकृति से पहले खाने या चारे की फसल न उगाएँ; दूषित जैवभार का अधिकृत प्रबंधन आवश्यक है।",
+        "expected_improvement": "दोबारा परीक्षण से पुष्टि होने पर ही प्रदूषक की उपलब्धता या मात्रा घटना।"
+      }
+    }
+  },
+  {
+    "slug": "bioremediation-organic-contaminants",
+    "treatment_type": "remediation",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 58,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Specialist Bioremediation",
+        "short_description": "Professional bioremediation uses suitable biological processes to degrade certain organic pollutants.",
+        "description": "Professional bioremediation uses suitable biological processes to degrade certain organic pollutants.",
+        "benefits": "Can reduce selected degradable pesticide or petroleum contaminants.",
+        "application_guidance": "Arrange contaminant identification and a professional remediation assessment.",
+        "precautions": "Not all compounds are biodegradable; no release of organisms or handling of polluted soil without professional oversight.",
+        "expected_improvement": "A verified reduction in target contaminant concentration where treatment succeeds."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "विशेषज्ञ जैविक प्रदूषण उपचार",
+        "short_description": "विशेषज्ञ जैविक उपचार कुछ कार्बनिक प्रदूषकों के विघटन के लिए उपयुक्त जैविक प्रक्रियाओं का उपयोग करता है।",
+        "description": "विशेषज्ञ जैविक उपचार कुछ कार्बनिक प्रदूषकों के विघटन के लिए उपयुक्त जैविक प्रक्रियाओं का उपयोग करता है।",
+        "benefits": "चुने हुए विघटनशील कीटनाशी या पेट्रोलियम प्रदूषक कम हो सकते हैं।",
+        "application_guidance": "प्रदूषक पहचान और विशेषज्ञ सुधार आकलन कराएँ।",
+        "precautions": "सभी यौगिक जैविक रूप से विघटित नहीं होते; विशेषज्ञ निगरानी के बिना जीवों को छोड़ना या दूषित मिट्टी संभालना उचित नहीं है।",
+        "expected_improvement": "सफल उपचार में लक्षित प्रदूषक की मात्रा में परीक्षण से पुष्ट कमी।"
+      }
+    }
+  },
+  {
+    "slug": "soil-washing-remediation",
+    "treatment_type": "remediation",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 59,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Specialist Soil Washing",
+        "short_description": "A professional separation process may remove certain contaminants from affected soil fractions.",
+        "description": "A professional separation process may remove certain contaminants from affected soil fractions.",
+        "benefits": "May reduce contamination at suitable heavily affected sites.",
+        "application_guidance": "Refer for feasibility assessment by a qualified contaminated-land remediation provider.",
+        "precautions": "Requires authorized treatment and disposal of contaminated soil fractions and wastewater; not a farm-level DIY method.",
+        "expected_improvement": "Lower residual target contamination if verified by laboratory analysis."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "विशेषज्ञ मृदा धुलाई उपचार",
+        "short_description": "विशेषज्ञ पृथक्करण प्रक्रिया प्रभावित मृदा अंशों से कुछ प्रदूषक हटा सकती है।",
+        "description": "विशेषज्ञ पृथक्करण प्रक्रिया प्रभावित मृदा अंशों से कुछ प्रदूषक हटा सकती है।",
+        "benefits": "उपयुक्त अत्यधिक प्रभावित स्थलों में प्रदूषण कम हो सकता है।",
+        "application_guidance": "योग्य दूषित भूमि सुधार सेवा से व्यवहार्यता का आकलन कराएँ।",
+        "precautions": "दूषित मृदा अंश और अपशिष्ट जल का अधिकृत उपचार एवं निपटान आवश्यक है; यह खेत पर स्वयं करने का उपाय नहीं है।",
+        "expected_improvement": "प्रयोगशाला पुष्टि होने पर शेष लक्षित प्रदूषण कम होना।"
+      }
+    }
+  },
+  {
+    "slug": "electrokinetic-remediation",
+    "treatment_type": "remediation",
+    "application_timing": "condition_based",
+    "application_days": null,
+    "requires_soil_test": 1,
+    "requires_expert_review": 1,
+    "sort_order": 60,
+    "verification_status": "pending",
+    "is_active": 0,
+    "requested_is_active": 0,
+    "setup_status": "draft",
+    "completed_step": 1,
+    "soil_treatment_translations": {
+      "en": {
+        "locale": "en",
+        "name": "Specialist Electrokinetic Remediation",
+        "short_description": "An engineered electrokinetic process can mobilize certain contaminants in low-permeability soil for controlled removal.",
+        "description": "An engineered electrokinetic process can mobilize certain contaminants in low-permeability soil for controlled removal.",
+        "benefits": "Offers an option for some contaminated soils where conventional removal is difficult.",
+        "application_guidance": "Obtain specialist feasibility and environmental approval before any intervention.",
+        "precautions": "Specialist-only process with electrical and contamination hazards; never use improvised equipment.",
+        "expected_improvement": "A tested reduction in the targeted contaminant, subject to site suitability."
+      },
+      "hi": {
+        "locale": "hi",
+        "name": "विशेषज्ञ विद्युत-गतिज मृदा उपचार",
+        "short_description": "तकनीकी विद्युत-गतिज प्रक्रिया कम पारगम्य मिट्टी में कुछ प्रदूषकों को नियंत्रित ढंग से हटाने हेतु गतिशील कर सकती है।",
+        "description": "तकनीकी विद्युत-गतिज प्रक्रिया कम पारगम्य मिट्टी में कुछ प्रदूषकों को नियंत्रित ढंग से हटाने हेतु गतिशील कर सकती है।",
+        "benefits": "कुछ दूषित मिट्टियों में जहाँ सामान्य निकासी कठिन है, एक विकल्प मिलता है।",
+        "application_guidance": "किसी हस्तक्षेप से पहले विशेषज्ञ व्यवहार्यता और पर्यावरणीय स्वीकृति प्राप्त करें।",
+        "precautions": "विद्युत और प्रदूषण जोखिम वाली केवल विशेषज्ञ प्रक्रिया; अस्थायी या स्वयं बनाए उपकरण उपयोग न करें।",
+        "expected_improvement": "स्थल की उपयुक्तता पर निर्भर लक्षित प्रदूषक में परीक्षण से पुष्ट कमी।"
+      }
+    }
+  }
+]

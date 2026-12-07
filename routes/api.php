@@ -36,6 +36,10 @@ use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Controllers\Admin\SeedController;
 use App\Http\Controllers\Admin\SoilAssessmentTypeController;
+use App\Http\Controllers\Admin\SoilProblemController;
+use App\Http\Controllers\Admin\SoilProblemRuleController;
+use App\Http\Controllers\Admin\SoilProblemRulePublicationController;
+use App\Http\Controllers\Admin\SoilTreatmentController;
 use App\Http\Controllers\Admin\SowingMethodController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +60,45 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 ->name('soil-assessment-types.image');
         });
         Route::apiResource('regions', RegionController::class)->middleware('can:manage-regions');
+
+        Route::middleware('can:manage-soil-problems')->group(function (): void {
+            Route::get('soil-problems/options', [SoilProblemController::class, 'options'])->name('soil-problems.options');
+            Route::apiResource('soil-problems', SoilProblemController::class)->parameters(['soil-problems' => 'soilProblem']);
+            Route::patch('soil-problems/{soilProblem}/status', [SoilProblemController::class, 'updateStatus'])->name('soil-problems.status');
+            Route::patch('soil-problems/{soilProblem}/verification-status', [SoilProblemController::class, 'updateVerification'])
+                ->middleware('can:verify-soil-problems')->name('soil-problems.verification-status');
+            Route::post('soil-problems/{soilProblem}/image', [SoilProblemController::class, 'saveImage'])->name('soil-problems.image.store');
+            Route::delete('soil-problems/{soilProblem}/image', [SoilProblemController::class, 'removeImage'])->name('soil-problems.image.destroy');
+        });
+
+        Route::middleware('can:manage-soil-problem-rules')->group(function (): void {
+            Route::get('soil-problem-rules/builder-options', [SoilProblemRuleController::class, 'builderOptions'])->name('soil-problem-rules.builder-options');
+            Route::get('soil-problem-rules/coverage', [SoilProblemRuleController::class, 'coverage'])->name('soil-problem-rules.coverage');
+            Route::post('soil-problem-rules/bulk', [SoilProblemRulePublicationController::class, 'bulk'])
+                ->middleware('can:verify-soil-problem-rules')->name('soil-problem-rules.bulk');
+            Route::apiResource('soil-problem-rules', SoilProblemRuleController::class)->parameters(['soil-problem-rules' => 'soilProblemRule']);
+            Route::post('soil-problem-rules/{soilProblemRule}/verification', [SoilProblemRulePublicationController::class, 'verification'])
+                ->middleware('can:verify-soil-problem-rules')->name('soil-problem-rules.verification');
+            Route::post('soil-problem-rules/{soilProblemRule}/activation', [SoilProblemRulePublicationController::class, 'activation'])
+                ->middleware('can:verify-soil-problem-rules')->name('soil-problem-rules.activation');
+        });
+
+        Route::middleware('can:manage-soil-treatments')->group(function (): void {
+            Route::get('soil-treatments/statistics', [SoilTreatmentController::class, 'statistics'])->name('soil-treatments.statistics');
+            Route::get('soil-treatments/configuration', [SoilTreatmentController::class, 'configuration'])->name('soil-treatments.configuration');
+            Route::get('soil-treatments/fertilizer-options', [SoilTreatmentController::class, 'fertilizerOptions'])->name('soil-treatments.fertilizer-options');
+            Route::post('soil-treatments/step-1', [SoilTreatmentController::class, 'storeBasicDetails'])->name('soil-treatments.step-one.store');
+            Route::apiResource('soil-treatments', SoilTreatmentController::class)->only(['index', 'show', 'destroy'])->parameters(['soil-treatments' => 'soilTreatment']);
+            Route::match(['PUT', 'PATCH'], 'soil-treatments/{soilTreatment}/step-1', [SoilTreatmentController::class, 'updateBasicDetails'])->name('soil-treatments.step-one.update');
+            Route::match(['PUT', 'PATCH'], 'soil-treatments/{soilTreatment}/step-2', [SoilTreatmentController::class, 'updateImages'])->name('soil-treatments.step-two');
+            Route::match(['PUT', 'PATCH'], 'soil-treatments/{soilTreatment}/step-3', [SoilTreatmentController::class, 'updateTranslations'])->name('soil-treatments.step-three');
+            Route::match(['PUT', 'PATCH'], 'soil-treatments/{soilTreatment}/step-4', [SoilTreatmentController::class, 'updateRelations'])->name('soil-treatments.step-four');
+            Route::get('soil-treatments/{soilTreatment}/review', [SoilTreatmentController::class, 'show'])->name('soil-treatments.review');
+            Route::post('soil-treatments/{soilTreatment}/finalize', [SoilTreatmentController::class, 'complete'])->name('soil-treatments.finalize');
+            Route::patch('soil-treatments/{soilTreatment}/status', [SoilTreatmentController::class, 'updateStatus'])->name('soil-treatments.status');
+            Route::patch('soil-treatments/{soilTreatment}/verification-status', [SoilTreatmentController::class, 'updateVerificationStatus'])
+                ->middleware('can:verify-soil-treatments')->name('soil-treatments.verification-status');
+        });
 
         Route::middleware('can:manage-crop-field-layouts')->group(function (): void {
             Route::get('crop-field-layouts/options', [CropFieldLayoutController::class, 'options'])->name('crop-field-layouts.options');
@@ -244,6 +287,13 @@ Route::prefix('account')->name('account.')->group(function (): void {
             Route::get('history', 'history')->name('history.index');
             Route::get('history/{assessment}', 'showAssessment')->whereNumber('assessment')->name('history.show');
             Route::get('history/{assessment}/photos/{photo}', 'assessmentPhoto')->whereNumber('assessment')->whereUuid('photo')->name('history.photos.show');
+            // The Soil Report of one saved assessment: read it, create it when it is missing (idempotent), or
+            // update it from the same answers. Building a report is heavy: both writes share the soil-report limiter.
+            Route::get('history/{assessment}/report', 'report')->whereNumber('assessment')->name('history.report.show');
+            Route::post('history/{assessment}/report', 'generateReport')->whereNumber('assessment')
+                ->middleware('throttle:soil-report')->name('history.report.store');
+            Route::post('history/{assessment}/report/regenerate', 'regenerateReport')->whereNumber('assessment')
+                ->middleware('throttle:soil-report')->name('history.report.regenerate');
         };
         Route::get('crop-activities/{activity}/smart-actions/soil-assessment', [SoilAssessmentSmartActionController::class, 'show'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.soil-assessment');

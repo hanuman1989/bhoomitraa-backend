@@ -117,19 +117,32 @@ test('packaging permits mass and volume units but rejects cross-dimension refere
     $valid ? $response->assertCreated() : $response->assertUnprocessable()->assertJsonValidationErrors('reference_pack_unit_code');
 })->with(['mass' => ['g', 'kg', true], 'volume' => ['l', 'ml', true], 'reverse volume' => ['ml', 'l', true], 'cross dimension' => ['kg', 'l', false]]);
 
-test('meaningful basic edits reopen the same product as a draft while preserving child data', function () {
+test('meaningful basic edits keep a completed product completed but pending and offline while preserving child data', function () {
     $admin = AdminUser::factory()->create();
     $fertilizer = fertilizerReady(['setup_status' => 'completed', 'completed_step' => 5, 'verification_status' => 'verified',
         'is_active' => true, 'requested_is_active' => true]);
     $image = FertilizerImage::factory()->for($fertilizer)->create();
     $nutrientId = $fertilizer->nutrients()->sole()->id;
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->patchJson('/api/admin/fertilizers/'.$fertilizer->id.'/step-1', ['brand_name' => 'Reviewed brand'])
-        ->assertOk()->assertJsonPath('data.id', $fertilizer->id)->assertJsonPath('data.setup_status', 'draft')
-        ->assertJsonPath('data.verification_status', 'pending')->assertJsonPath('data.is_active', false)->assertJsonPath('data.completed_step', 4)
+        ->assertOk()->assertJsonPath('data.id', $fertilizer->id)->assertJsonPath('data.setup_status', 'completed')
+        ->assertJsonPath('data.verification_status', 'pending')->assertJsonPath('data.is_active', false)->assertJsonPath('data.completed_step', 5)
         ->assertJsonPath('data.translations.hi.name', 'यूरिया')->assertJsonPath('data.images.0.id', $image->id);
     expect($fertilizer->nutrients()->sole()->id)->toBe($nutrientId);
     $this->assertDatabaseCount('fertilizers', 1);
 });
+
+test('nutrient and translation edits keep a completed product completed but pending and offline', function (string $step, array $payload) {
+    $admin = AdminUser::factory()->create();
+    $fertilizer = fertilizerReady(['setup_status' => 'completed', 'completed_step' => 5, 'verification_status' => 'verified',
+        'is_active' => true, 'requested_is_active' => true]);
+
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->putJson('/api/admin/fertilizers/'.$fertilizer->id.'/'.$step, $payload)
+        ->assertOk()->assertJsonPath('data.setup_status', 'completed')->assertJsonPath('data.completed_step', 5)
+        ->assertJsonPath('data.verification_status', 'pending')->assertJsonPath('data.is_active', false)->assertJsonPath('data.requested_is_active', true);
+})->with([
+    'nutrients' => ['step-2', ['nutrients' => [fertilizerNutrientRow(['content_value' => '45.5000'])]]],
+    'translations' => ['step-3', ['translations' => ['hi' => ['name' => 'नया यूरिया']]]],
+]);
 
 test('step two synchronizes nutrient rows with stable IDs and preserves unrelated saved content', function () {
     $admin = AdminUser::factory()->create();
@@ -152,7 +165,8 @@ test('nutrient composition accepts different units explicit zeros and non-NPK nu
         fertilizerNutrientRow(['nutrient_code' => $code, 'content_unit_code' => $unit, 'content_value' => $value])]])->assertOk()->assertJsonCount(1, 'data.nutrients');
     $this->assertDatabaseHas('fertilizer_nutrients', ['fertilizer_id' => $fertilizer->id, 'nutrient_code' => $code, 'content_unit_code' => $unit]);
 })->with(['zero' => ['K2O', 'percent_ww', '0'], 'percent boundary' => ['N', 'percent_wv', '100'],
-    'g per litre above percentage range' => ['N', 'g_per_l', '250.1250'], 'zinc' => ['Zn', 'percent_ww', '21'], 'organic carbon' => ['OC', 'percent_ww', '18']]);
+    'g per litre above percentage range' => ['N', 'g_per_l', '250.1250'], 'zinc' => ['Zn', 'percent_ww', '21'], 'organic carbon' => ['OC', 'percent_ww', '18'],
+    'molybdenum' => ['Mo', 'percent_ww', '0.05'], 'chlorine' => ['Cl', 'percent_ww', '47'], 'nickel' => ['Ni', 'g_per_l', '1.5']]);
 
 test('empty composition is allowed only for applicable types without invented nutrient zeros', function (string $type, bool $valid) {
     $admin = AdminUser::factory()->create();
@@ -261,13 +275,102 @@ test('verification requires reviewer authorization and selecting a source never 
     expect($source->fertilizers()->sole()->id)->toBe($fertilizer->id);
 });
 
-test('verified products accept an optional absent source but reject ineligible selected sources', function () {
+test('verified products accept any existing source or none while unknown source IDs are rejected', function () {
     $admin = AdminUser::factory()->superUser()->create();
     $fertilizer = fertilizerReady(['completed_step' => 3]);
-    $source = KnowledgeSource::factory()->create();
-    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->postJson('/api/admin/fertilizers/'.$fertilizer->id.'/step-4',
-        ['verification_status' => 'verified', 'source_id' => $source->id])->assertUnprocessable()->assertJsonValidationErrors('source_id');
-    $this->postJson('/api/admin/fertilizers/'.$fertilizer->id.'/step-4', ['verification_status' => 'verified', 'source_id' => null])->assertOk()->assertJsonPath('data.source_id', null);
+    $source = KnowledgeSource::factory()->create(['is_active' => false]);
+    $url = '/api/admin/fertilizers/'.$fertilizer->id.'/step-4';
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->postJson($url, ['verification_status' => 'verified', 'source_id' => $source->id])
+        ->assertOk()->assertJsonPath('data.verification_status', 'verified')->assertJsonPath('data.source.id', $source->id);
+    $this->postJson($url, ['verification_status' => 'verified', 'source_id' => $source->id + 1000])->assertUnprocessable()->assertJsonValidationErrors('source_id');
+    expect($fertilizer->fresh()->source_id)->toBe($source->id);
+    $this->postJson($url, ['verification_status' => 'verified', 'source_id' => null])->assertOk()->assertJsonPath('data.source_id', null)->assertJsonPath('data.source', null);
+});
+
+test('the source can be added changed kept and cleared while editing without touching other saved content', function () {
+    $admin = AdminUser::factory()->create();
+    $fertilizer = fertilizerReady(['completed_step' => 3]);
+    [$first, $second] = KnowledgeSource::factory()->count(2)->create()->all();
+    $url = '/api/admin/fertilizers/'.$fertilizer->id.'/step-4';
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->postJson($url, ['verification_status' => 'pending'])
+        ->assertOk()->assertJsonPath('data.source_id', null)->assertJsonPath('data.source', null)->assertJsonPath('data.completed_step', 4);
+    $this->postJson($url, ['verification_status' => 'pending', 'source_id' => $first->id])->assertOk()->assertJsonPath('data.source.id', $first->id);
+    $this->postJson($url, ['verification_status' => 'pending'])->assertOk()->assertJsonPath('data.source_id', $first->id);
+    $this->postJson($url, ['verification_status' => 'pending', 'source_id' => $second->id])->assertOk()->assertJsonPath('data.source_id', $second->id);
+    $this->postJson($url, ['verification_status' => 'pending', 'source_id' => null])->assertOk()->assertJsonPath('data.source_id', null)->assertJsonPath('data.source', null);
+    $this->assertDatabaseHas('fertilizers', ['id' => $fertilizer->id, 'source_id' => null, 'completed_step' => 4]);
+    $this->assertDatabaseCount('fertilizer_nutrients', 1);
+    $this->assertDatabaseCount('fertilizer_translations', 2);
+    $this->assertDatabaseCount('knowledge_sources', 2);
+});
+
+test('verification activation and publication need no source and ignore a selected source status', function () {
+    $admin = AdminUser::factory()->superUser()->create();
+    $withoutSource = fertilizerReady(['requested_is_active' => true]);
+    $withInactiveSource = fertilizerReady(['requested_is_active' => true, 'source_id' => KnowledgeSource::factory()->create(['is_active' => false])->id]);
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken);
+    foreach ([$withoutSource, $withInactiveSource] as $fertilizer) {
+        $url = '/api/admin/fertilizers/'.$fertilizer->id;
+        $this->postJson($url.'/step-4', ['verification_status' => 'verified', 'is_active' => true])->assertOk()->assertJsonPath('data.verification_status', 'verified');
+        $this->getJson($url.'/review')->assertOk()->assertJsonPath('data.ready_to_finalize', true);
+        $this->postJson($url.'/finalize')->assertOk()->assertJsonPath('data.is_active', true)->assertJsonPath('data.verification_status', 'verified');
+        $this->patchJson($url.'/status', ['is_active' => false])->assertOk()->assertJsonPath('data.is_active', false);
+        $this->patchJson($url.'/status', ['is_active' => true])->assertOk()->assertJsonPath('data.is_active', true);
+    }
+    expect(Fertilizer::published()->orderBy('id')->pluck('id')->all())->toBe([$withoutSource->id, $withInactiveSource->id]);
+    expect($withoutSource->fresh()->source_id)->toBeNull();
+});
+
+test('all five wizard steps complete a nutrient fertilizer without any knowledge source', function () {
+    $admin = AdminUser::factory()->superUser()->create();
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken);
+    $id = $this->postJson('/api/admin/fertilizers/step-1', fertilizerBasicPayload())->assertCreated()->assertJsonPath('data.source_id', null)->json('data.id');
+    $this->putJson('/api/admin/fertilizers/'.$id.'/step-2', ['nutrients' => [fertilizerNutrientRow(), fertilizerNutrientRow(['nutrient_code' => 'Mo', 'content_value' => '0.0500'])]])
+        ->assertOk()->assertJsonPath('data.completed_step', 2)->assertJsonCount(2, 'data.nutrients');
+    $this->putJson('/api/admin/fertilizers/'.$id.'/step-3', ['translations' => ['hi' => ['name' => 'यूरिया']]])->assertOk()->assertJsonPath('data.completed_step', 3);
+    $this->postJson('/api/admin/fertilizers/'.$id.'/step-4', ['verification_status' => 'verified', 'is_active' => true, 'source_id' => null])
+        ->assertOk()->assertJsonPath('data.completed_step', 4)->assertJsonPath('data.source', null);
+    $this->getJson('/api/admin/fertilizers/'.$id.'/review')->assertOk()->assertJsonPath('data.ready_to_finalize', true)->assertJsonPath('data.readiness_errors', []);
+    $this->postJson('/api/admin/fertilizers/'.$id.'/finalize')->assertOk()->assertJsonPath('data.setup_status', 'completed')->assertJsonPath('data.completed_step', 5)
+        ->assertJsonPath('data.is_active', true)->assertJsonPath('data.verification_status', 'verified')->assertJsonPath('data.source_id', null);
+    expect(Fertilizer::published()->sole()->id)->toBe($id);
+    $this->assertDatabaseHas('fertilizer_nutrients', ['fertilizer_id' => $id, 'nutrient_code' => 'Mo']);
+});
+
+test('deleting a referenced knowledge source clears the fertilizer reference instead of orphaning or blocking it', function () {
+    $admin = AdminUser::factory()->superUser()->create();
+    $source = KnowledgeSource::factory()->create(['is_active' => false]);
+    $fertilizer = fertilizerReady(['source_id' => $source->id]);
+    expect(collect(Schema::getForeignKeys('fertilizers'))->firstWhere('columns', ['source_id'])['on_delete'])->toBe('set null');
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->deleteJson('/api/admin/knowledge-sources/'.$source->id)->assertOk();
+    $this->assertModelMissing($source);
+    $this->assertModelExists($fertilizer);
+    expect($fertilizer->fresh()->source_id)->toBeNull();
+    expect(Fertilizer::query()->whereNotNull('source_id')->whereDoesntHave('knowledgeSource')->exists())->toBeFalse();
+    $this->getJson('/api/admin/fertilizers/'.$fertilizer->id)->assertOk()->assertJsonPath('data.source_id', null)->assertJsonPath('data.source', null);
+});
+
+test('the source key change keeps the database pack quantity constraint on inserts and updates', function () {
+    $fertilizer = Fertilizer::factory()->create();
+    expect(fn () => DB::table('fertilizers')->where('id', $fertilizer->id)->update(['reference_pack_quantity' => '0', 'reference_pack_unit_code' => 'kg']))
+        ->toThrow(QueryException::class);
+    expect(fn () => DB::table('fertilizers')->insert([...Fertilizer::factory()->raw(['slug' => 'negative-pack']), 'reference_pack_quantity' => '-1',
+        'reference_pack_unit_code' => 'kg', 'created_at' => now(), 'updated_at' => now()]))->toThrow(QueryException::class);
+    expect($fertilizer->fresh()->reference_pack_quantity)->toBeNull();
+    $this->assertDatabaseCount('fertilizers', 1);
+});
+
+test('existing fertilizers keep their saved source and published state', function () {
+    $admin = AdminUser::factory()->superUser()->create();
+    $source = KnowledgeSource::factory()->active()->create();
+    $fertilizer = Fertilizer::factory()->completed()->create(['source_id' => $source->id, 'verification_status' => 'verified', 'is_active' => true, 'requested_is_active' => true]);
+    FertilizerNutrient::factory()->for($fertilizer)->create();
+    expect(Fertilizer::published()->sole()->id)->toBe($fertilizer->id);
+    $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->getJson('/api/admin/fertilizers/'.$fertilizer->id)
+        ->assertOk()->assertJsonPath('data.source_id', $source->id)->assertJsonPath('data.source.id', $source->id);
+    $this->postJson('/api/admin/fertilizers/'.$fertilizer->id.'/step-4', ['verification_status' => 'verified'])
+        ->assertOk()->assertJsonPath('data.source_id', $source->id)->assertJsonPath('data.is_active', true);
+    expect(Fertilizer::published()->sole()->id)->toBe($fertilizer->id);
 });
 
 test('finalization preserves ID and rows while duplicate finalization returns 409', function () {
@@ -417,7 +520,7 @@ test('active and historically referenced fertilizers cannot be deleted', functio
     }
 });
 
-test('all five steps finalize and reopen one biofertilizer without inventing nutrient rows', function () {
+test('all five steps finalize and re-verify one biofertilizer without reopening setup or inventing nutrient rows', function () {
     $admin = AdminUser::factory()->superUser()->create();
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken);
     $id = $this->postJson('/api/admin/fertilizers/step-1', fertilizerBasicPayload(['name' => 'Bio product', 'slug' => 'bio-product',
@@ -434,10 +537,13 @@ test('all five steps finalize and reopen one biofertilizer without inventing nut
     expect(Fertilizer::published()->sole()->id)->toBe($id);
 
     $this->patchJson('/api/admin/fertilizers/'.$id.'/step-1', ['brand_name' => 'Updated brand'])->assertOk()
-        ->assertJsonPath('data.setup_status', 'draft')->assertJsonPath('data.verification_status', 'pending');
-    $this->postJson('/api/admin/fertilizers/'.$id.'/finalize')->assertOk()->assertJsonPath('data.id', $id)->assertJsonPath('data.is_active', true);
+        ->assertJsonPath('data.setup_status', 'completed')->assertJsonPath('data.completed_step', 5)
+        ->assertJsonPath('data.verification_status', 'pending')->assertJsonPath('data.is_active', false)->assertJsonPath('data.requested_is_active', true);
     expect(Fertilizer::published()->count())->toBe(0);
-    $this->postJson('/api/admin/fertilizers/'.$id.'/step-4', ['verification_status' => 'verified'])->assertOk();
+    $this->postJson('/api/admin/fertilizers/'.$id.'/finalize')->assertConflict();
+    // Verifying again in step 4 brings the kept activation request back online.
+    $this->postJson('/api/admin/fertilizers/'.$id.'/step-4', ['verification_status' => 'verified'])->assertOk()
+        ->assertJsonPath('data.setup_status', 'completed')->assertJsonPath('data.is_active', true);
     expect(Fertilizer::published()->sole()->id)->toBe($id);
     $this->assertDatabaseCount('fertilizers', 1);
     $this->assertDatabaseCount('fertilizer_nutrients', 0);

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class FarmerSoilAssessment extends Model
 {
@@ -59,6 +60,18 @@ class FarmerSoilAssessment extends Model
     public function results(): HasMany
     {
         return $this->hasMany(FarmerSoilAssessmentResult::class)->orderBy('id');
+    }
+
+    /** The current version of the Soil Report built from this saved assessment, when one exists. */
+    public function report(): HasOne
+    {
+        return $this->hasOne(FarmerSoilReport::class)->current();
+    }
+
+    /** Every version of the Soil Report, oldest first; superseded versions are kept. */
+    public function reportVersions(): HasMany
+    {
+        return $this->hasMany(FarmerSoilReport::class)->orderBy('revision');
     }
 
     public function scopeCompleted(Builder $query): void

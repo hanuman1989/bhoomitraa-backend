@@ -1,0 +1,85 @@
+<?php
+
+return [
+    'messages' => [
+        'retrieved' => 'Soil report retrieved successfully.',
+        'generated' => 'Soil report created successfully.',
+        'existing' => 'This assessment already has a soil report.',
+        'not_found' => 'No soil report has been created for this assessment yet.',
+        'failed' => 'We could not prepare the soil report. Your assessment is saved; please try again.',
+    ],
+    'title' => 'Your soil report',
+    'evidence' => ['reported' => 'Reported by you', 'suspected' => 'Possible', 'lab_supported' => 'Confirmed by soil test'],
+    'priorities' => ['low' => 'Low priority', 'medium' => 'Medium priority', 'high' => 'High priority', 'critical' => 'Critical priority'],
+    'groups' => [
+        'confirmation' => ['label' => 'Confirm first', 'help' => 'Check before treating.'],
+        'primary' => ['label' => 'Main treatment', 'help' => 'Start here.'],
+        'supportive' => ['label' => 'Also helps', 'help' => 'Use together with the main treatment.'],
+        'alternative' => ['label' => 'Or instead', 'help' => 'If the main treatment does not suit you.'],
+        'preventive' => ['label' => 'To prevent it again', 'help' => 'Good practice for later seasons.'],
+    ],
+    'plan' => [
+        'now' => 'Now', 'before_sowing' => 'Before sowing', 'at_sowing' => 'At sowing', 'after_sowing' => 'After sowing',
+        'during_crop' => 'During the crop', 'before_harvest' => 'Before harvest', 'at_harvest' => 'At harvest',
+        'after_harvest' => 'After harvest', 'between_seasons' => 'Between seasons', 'when_needed' => 'When needed',
+    ],
+    'plan_note' => 'Each treatment appears once, even if it helps more than one problem. Nothing is added to your timeline unless you choose to.',
+    'relative' => [
+        'before_sowing' => '{1} :days day before sowing|[2,*] :days days before sowing',
+        'after_sowing' => '{1} :days day after sowing|[2,*] :days days after sowing',
+        'before_harvest' => '{1} :days day before harvest|[2,*] :days days before harvest',
+        'after_harvest' => '{1} :days day after harvest|[2,*] :days days after harvest',
+    ],
+    'dates' => [
+        'around' => 'Around :date',
+        'around_planned' => 'Around :date (planned sowing date)',
+        'between' => 'Between :from and :to',
+    ],
+    'summary' => [
+        'found' => '{0} No problems found|{1} 1 problem found|[2,*] :count problems found',
+        'missing' => 'No report yet',
+    ],
+    'comparison' => [
+        'title' => 'Compared with your assessment on :date',
+        'added' => 'New',
+        'removed' => 'No longer found',
+        'still' => 'Still found',
+    ],
+    'missing_notice' => ':categories: you answered “Don’t Know” or skipped. Answering in your next assessment may find more.',
+    'and' => ' and ',
+    'basis_note' => 'Based on your answers. No soil test was used, so problems are possible or reported by you, not measured.',
+    'no_findings' => [
+        'title' => 'No problems found from your answers',
+        'text' => 'This does not mean your soil is fully healthy. It means nothing you saw points to a known problem.',
+    ],
+    'advisory' => ['information_only' => 'Information only', 'recommended' => 'Recommended'],
+    'warning' => [
+        'information_only' => 'Do not use this without a soil test. This is based on your own observations. Using the wrong product or amount can harm your soil and crop. Get your soil tested or ask an agriculture expert first.',
+    ],
+    'details_title' => 'For information — after a soil test',
+    'fertilizer_title' => 'Possible products after a soil test',
+    'locked_label' => 'Need a soil test first',
+    'expert_review' => 'Ask an expert first',
+    'products_note' => 'Quantity depends on your crop, area and product. Follow the product label or your local expert.',
+    'for_problems' => 'For: :problems',
+    'no_treatments' => 'No verified treatment is available for this problem yet. Ask your local agriculture expert.',
+    'treatments_unavailable' => 'Treatments are not available yet.',
+    'not_checked' => [
+        'title' => 'Not checked in this report',
+        'text' => 'Nitrogen, phosphorus, potassium, pH and organic carbon cannot be judged from what you see. A soil test measures them.',
+    ],
+    'soil_test_cta' => [
+        'text' => 'Get your soil tested and upload the report. Reports based on lab results are coming soon; your report will then be checked against them.',
+    ],
+    'regenerate' => [
+        'button' => 'Update report',
+        'confirm_title' => 'Update this report?',
+        'confirm_text' => 'Your answers stay the same. The report is rebuilt with the latest verified guidance. The current version is kept in our records.',
+        'hint' => 'Uses your same answers with the latest verified guidance.',
+        'updated' => 'Your report has been updated.',
+        'unchanged' => 'Your report is already up to date.',
+        'updated_label' => 'Updated on :date · version :revision',
+    ],
+    'disclaimer' => 'A guide based on your observations and verified farming rules, not a laboratory result. This report is based on your assessment of :date. It changes only when you choose Update report.',
+    'older_report' => 'Older report from your assessment on :date. Your field may have changed since then.',
+];

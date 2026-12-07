@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soil report prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap">
+<style>
+/* VOICE: plain, kind, farmer-first. IDEA: the report hangs off the assessment it came from, like a field card clipped to a form.
+   PICTURE: the working Crop Timeline, summary, history and report screens. COLOUR: Bhoomitraa green on white; amber = possible, violet = reported by you.
+   TYPE: Outfit + Noto Devanagari. LAYOUT: timeline behind, stacked dialogs in front with Back. */
+:root{color-scheme:light;--g:#0B7A3E;--gt:#E7F5EC;--gk:#0B5A2E;--ink:#13251B;--mute:#5B6B63;--line:#E4EAE6;--soft:#F7F9F8;--am:#FFF1DC;--amk:#8A4B08;--vi:#F3EEFF;--vik:#5B21B6;--rd:#FEE4E2;--rdk:#912018}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#DCE3DF;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+.hi{font-family:'Noto Sans Devanagari',Outfit,sans-serif}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #7CC79A;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#13251B;color:#fff;padding:9px max(4vw,14px);font-size:13.5px}
+.demo label{display:flex;gap:6px;align-items:center}
+.wrap{max-width:960px;margin:18px auto;padding:0 max(3vw,12px)}
+.ct{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.cth{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.box{border:1px solid var(--line);border-radius:12px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kv div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.kv small{display:block;font-size:12px;color:var(--mute)}
+.sa{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sab{display:flex;align-items:center;gap:10px;border:1px solid #BFE3CB;background:#EEF9F2;border-radius:12px;padding:10px 12px;text-align:left;min-height:52px}
+.btn{border:1px solid var(--g);background:#fff;color:var(--g);border-radius:10px;padding:9px 15px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:var(--g);color:#fff}.btn.q{border-color:#C9D2CC;color:#334155;font-weight:500}.btn.s{min-height:38px;padding:7px 12px;font-size:14px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;border-radius:10px;padding:3px 9px;white-space:nowrap}
+.pa{background:var(--am);color:var(--amk)}.pv{background:var(--vi);color:var(--vik)}.pg{background:var(--gt);color:var(--gk)}.pn{background:#EEF2F0;color:#475569}.pr{background:var(--rd);color:var(--rdk)}.px{background:#E2E8E4;color:#475569}
+.note{font-size:13px;color:var(--mute)}
+.th{display:inline-block;border-radius:9px;flex:none}
+.rep{border:1.5px solid #BFE3CB;background:linear-gradient(#F4FBF6,#F4FBF6);border-radius:14px;padding:14px 16px}
+</style>
+
+<div class="demo" role="toolbar" aria-label="Prototype controls"><b>Prototype · sample data</b><span style="opacity:.8">Reports are snapshots of each saved assessment.</span><label style="margin-left:auto"><input type="checkbox" id="failNext"> Fail next report</label></div>
+
+<div class="wrap">
+<div class="ct">
+<div class="cth"><span class="th" style="width:36px;height:36px;background:var(--gt)"></span><div style="flex:1"><b style="font-size:19px">Crop Timeline</b><div class="note">Wheat · Karan Vaidehi DBW 370 · Mall 9 Bigha · Rabi Season</div></div></div>
+<div style="padding:18px 20px" id="activity"></div>
+</div>
+<p class="note">Try: open a Soil Assessment tile, the report panel, History (every assessment has View report), or New Assessment. Esc or × closes; Back returns to the previous dialog.</p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(19,37,27,.55);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:5}
+.ov.open{display:flex}
+.dlg{width:min(1040px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.dlg.n{width:min(820px,100%)}
+.dh{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.db{padding:18px 20px;display:flex;flex-direction:column;gap:20px}
+.df{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff;border-radius:0 0 18px 18px}
+.x{width:44px;height:44px;border:0;background:none;border-radius:10px;font-size:22px;color:#334155}
+.back{border:0;background:none;color:var(--g);font-weight:600;min-height:44px;padding:0 6px}
+.ans{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;flex-wrap:wrap}
+.ans select{border:1px solid #C9D2CC;border-radius:10px;padding:8px 10px;font-size:16px;background:#fff;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #D5DDD8;background:#fff;border-radius:999px;padding:6px 11px;font-size:13.5px}
+.chip[aria-pressed=true]{border:2px solid var(--g);background:var(--gt);color:var(--gk);font-weight:600}
+.hs{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hsh{width:100%;display:flex;align-items:center;gap:12px;border:0;background:#fff;padding:12px 14px;text-align:left;flex-wrap:wrap}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:8px 0;border-top:1px solid #EEF2F0;font-size:14px}
+h2{margin:0;font-size:20px;line-height:1.2}h3{margin:0;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border-radius:12px;padding:12px;font-size:13.5px}.tile b{display:block;font-size:26px;line-height:1.1}
+.list a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-top:1px solid #EEF2F0;text-decoration:none;color:inherit;flex-wrap:wrap}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.prob{border:1px solid #DCE5DF;border-radius:16px;overflow:hidden}
+.ph{width:100%;display:flex;align-items:center;gap:14px;border:0;background:#FBFCFB;padding:14px 16px;text-align:left}
+.pb{padding:16px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute)}
+.g2 p,.det p{margin:3px 0 0;font-size:14.5px}
+.warn{background:#FFF6E6;border:1px solid #F3DDB2;border-radius:10px;padding:10px 12px;font-size:14px;color:#5B4310}
+.tc{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:14px}
+.tc.lock{background:#F7F8F7;border-color:#D5DDD8}
+.tc .img{width:112px;height:84px;border-radius:10px}
+.det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;background:#FBFCFB;border-radius:10px;padding:12px;margin-top:8px}
+.lnk{border:0;background:none;color:var(--g);font-weight:600;padding:8px 0;min-height:40px}
+.sk{background:#EEF2F0;border-radius:12px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#13251B;color:#fff;border-radius:10px;padding:11px 16px;font-size:14px;display:none;z-index:9;max-width:92vw}
+@media(max-width:640px){.ov{padding:0}.dlg,.dlg.n{border-radius:0;min-height:100vh}.df{border-radius:0}.g2,.det,.hr{grid-template-columns:minmax(0,1fr)}.tile b{font-size:21px}.tc{flex-direction:column}.tc .img{width:100%;height:120px}}
+</style>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 3200); };
+/* ---------- assessment options (from soil_assessment_types) ---------- */
+const CATS = [
+ {k:'texture', en:'Soil Type', hi:'मिट्टी का प्रकार', c:'#7A5A3A', o:[['Loam','दोमट मिट्टी'],['Silt','गादयुक्त मिट्टी'],['Silty Clay Loam','गादयुक्त चिकनी दोमट मिट्टी'],['Silty Clay','गादयुक्त चिकनी मिट्टी'],['Loamy Sand','दोमट रेत'],['Clay Loam','चिकनी दोमट मिट्टी'],['Clay','चिकनी मिट्टी'],['Sandy Loam','बलुई दोमट मिट्टी'],['Sandy Clay','बलुई चिकनी मिट्टी'],['Sandy Clay Loam','बलुई चिकनी दोमट मिट्टी'],['Silt Loam','गादयुक्त दोमट मिट्टी'],['Sand','रेतीली मिट्टी'],['Other','अन्य'],["Don't Know",'पता नहीं']]},
+ {k:'colour', en:'Soil Colour', hi:'मिट्टी का रंग', c:'#A98458', o:[['Black','काली मिट्टी'],['Dark Brown','गहरी भूरी मिट्टी'],['Brown','भूरी मिट्टी'],['Light Brown','हल्की भूरी मिट्टी'],['Reddish Brown','लाल-भूरी मिट्टी'],['Red','लाल मिट्टी'],['Yellowish Brown','पीली-भूरी मिट्टी'],['Yellow','पीली मिट्टी'],['Gray','धूसर मिट्टी'],['Whitish','सफेद रंग की मिट्टी'],['Other','अन्य'],["Don't Know",'पता नहीं']]},
+ {k:'water', en:'Water Behaviour', hi:'मिट्टी में पानी का व्यवहार', c:'#8A7A62', o:[['Dries Very Quickly','मिट्टी बहुत जल्दी सूख जाती है'],['Dries Quickly','मिट्टी जल्दी सूख जाती है'],['Retains Moisture Normally','मिट्टी सामान्य समय तक नमी रखती है'],['Retains Moisture Longer','मिट्टी लंबे समय तक नमी रखती है'],['Surface Runoff','पानी सतह पर बह जाता है'],['Waterlogging','खेत में पानी जमा रहता है'],["Don't Know",'जानकारी नहीं']]},
+ {k:'crop', en:'Crop Performance', hi:'फसल की बढ़वार', c:'#8FAE5A', o:[['Excellent','बहुत अच्छी'],['Good','अच्छी'],['Average','सामान्य'],['Slow Growth','धीमी बढ़वार'],['Poor','खराब'],['Uneven Growth','असमान बढ़वार'],['Unknown','जानकारी नहीं']]},
+ {k:'moisture', en:'Soil Moisture', hi:'मिट्टी की नमी', c:'#B48D61', o:[['Very Dry','बहुत सूखी मिट्टी'],['Dry','सूखी मिट्टी'],['Slightly Moist','हल्की नम मिट्टी'],['Moderately Moist','सामान्य नम मिट्टी'],['Highly Moist','अधिक नम मिट्टी'],['Wet','गीली मिट्टी'],['Waterlogged','जलभराव वाली मिट्टी'],['Unknown','जानकारी नहीं']]},
+ {k:'problems', en:'Soil Problems', hi:'मिट्टी की समस्याएँ', c:'#9A7B58', multi:true, o:[['Hard Soil','कठोर मिट्टी'],['White Surface Deposits','मिट्टी पर सफेद परत'],['Waterlogging','जलभराव'],['Soil Erosion','मिट्टी का कटाव'],['Excessive Stones / Gravel','अधिक कंकड़-पत्थर'],['Hard Surface Crust','सतह पर कठोर परत'],['Deep Soil Cracks','मिट्टी में गहरी दरारें'],['Excessive Stickiness','अत्यधिक चिपचिपी मिट्टी'],['Large Hard Soil Clods','मिट्टी के बड़े कठोर ढेले'],['Shallow Soil Depth','मिट्टी की कम गहराई'],['Subsoil Hardpan','मिट्टी के नीचे कठोर परत'],['Excessive Dustiness','मिट्टी से अधिक धूल उड़ना'],['Soil Waste / Debris','मिट्टी में कचरा या प्लास्टिक'],['Other','अन्य'],['No Problem','कोई समस्या नहीं'],["Don't Know",'जानकारी नहीं']]}
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.k, c]));
+const SPECIAL = ['Other', "Don't Know", 'Unknown', 'No Problem'];
+const hiOf = (k, en) => (CAT[k].o.find(o => o[0] === en) || [en, en])[1];
+
+/* ---------- admin knowledge (sample, treated as verified + active) ---------- */
+const PROBLEMS = {
+ compaction:{en:'Soil Compaction',hi:'मिट्टी का संघनन',type:'Physical',prio:2,c:'#845F3F',short:'The soil is pressed tight, so roots and water cannot move down easily.',causes:'Heavy machinery, working wet soil, the same tillage depth every year.',impact:'Shallow roots, poor water entry, weaker growth in dry spells.',signs:'Hard surface, water running off, roots turning sideways.',confirm:'A physical soil check (small pit) or an expert visit.'},
+ waterlogging:{en:'Waterlogging',hi:'जलभराव',type:'Water',prio:2,c:'#5F6F73',short:'Water stays on or in the soil for too long after rain or irrigation.',causes:'Low land, poor drainage, a hard layer below.',impact:'Roots lack air; yellowing and slow growth.',signs:'Standing water for days, yellow lower leaves.',confirm:'Note where and how long water stays.'},
+ drainage:{en:'Poor Drainage',hi:'खराब जल निकास',type:'Water',prio:1,c:'#6D7F86',short:'Extra water cannot leave the root zone quickly.',causes:'A hard layer below the surface, flat or low land.',impact:'Wet roots after every irrigation.',signs:'Soil stays wet longer than nearby fields.',confirm:'Check how long water stays after irrigation; look for a hard layer.'},
+ salinity:{en:'Soil Salinity',hi:'मिट्टी में लवणीयता',type:'Chemical',prio:2,c:'#D8D6CF',short:'Too much salt can make it hard for plants to take up water.',causes:'Salty irrigation water, poor drainage, high evaporation.',impact:'Patchy, stunted growth and leaf burn.',signs:'White crust after drying, patches where seeds do not grow.',confirm:'Soil test and irrigation water test.'},
+ crusting:{en:'Surface Crusting',hi:'सतह पर कठोर परत',type:'Physical',prio:1,c:'#A88A66',short:'A thin hard layer forms on top after rain or irrigation.',causes:'Low organic matter, heavy rain on bare soil.',impact:'Seedlings struggle to come up; water runs off.',signs:'Hard skin on top that cracks into plates.',confirm:'Look at the surface a few days after irrigation.'},
+ retention:{en:'Low Water Retention',hi:'कम जल धारण क्षमता',type:'Water',prio:1,c:'#C4A37A',short:'The soil cannot hold water for long.',causes:'Sandy texture, low organic matter.',impact:'Crops wilt quickly between irrigations.',signs:'Soil dries within a day or two of watering.',confirm:'Check soil moisture one and two days after irrigation.'},
+ hardpan:{en:'Subsoil Hardpan',hi:'मिट्टी के नीचे कठोर परत',type:'Physical',prio:2,c:'#845F3F',short:'A hard layer below the topsoil stops roots and water going deeper.',causes:'Ploughing at the same depth for years, heavy machinery.',impact:'Shallow roots; water stays on top after irrigation.',signs:'A hard band when digging; roots bending sideways.',confirm:'Dig a small pit and feel for a hard band below the topsoil.'},
+ clods:{en:'Large Hard Soil Clods',hi:'मिट्टी के बड़े कठोर ढेले',type:'Physical',prio:1,c:'#7A5C42',short:'The soil breaks into big hard lumps instead of a fine seedbed.',causes:'Tilling when too wet or too dry, low organic matter.',impact:'Poor seed contact; uneven germination.',signs:'Large lumps after ploughing that do not break easily.',confirm:'Check the seedbed after tillage at normal moisture.'},
+ sticky:{en:'Excessive Soil Stickiness',hi:'अधिक चिपचिपापन',type:'Physical',prio:0,c:'#6B4A35',short:'Wet soil sticks to tools and feet and is hard to work.',causes:'High clay content, poor structure, working soil when wet.',impact:'Hard to prepare a good seedbed; poor root growth.',signs:'Soil sticks to tools; forms hard clods when dry.',confirm:'A physical soil check or expert visit.'}
+};
+const PRIO = ['Low','Medium','High','Critical'];
+const T = {
+ phys:{en:'Soil Physical Assessment',hi:'मिट्टी की भौतिक जाँच',type:'Testing',when:'now',c:'#7C6A55',photos:2,expert:true,short:'A field check of soil hardness, layers and root depth.',benefits:'Shows whether a hard layer is really present and how deep it is.',how:'Dig a small pit in a few places and look for a hard layer, or ask an expert to inspect the field.',prec:'Fill pits back after checking. Do not dig near pipes or wires.',improve:'A clear answer on whether treatment is needed.'},
+ compact:{en:'Compaction Management',hi:'मृदा संघनन प्रबंधन',type:'Physical',when:'after_harvest',c:'#845F3F',photos:3,expert:true,short:'Loosens the hard layer so roots and water can go deeper.',benefits:'Deeper roots and better water entry.',how:'Break the hard layer when the soil is not wet, using tillage advised by an expert.',prec:'Avoid working wet soil; it makes compaction worse.',improve:'Water soaks in faster and crops root deeper next season.'},
+ om:{en:'Organic Matter Management',hi:'जैविक पदार्थ प्रबंधन',type:'Organic',when:'before_sowing',c:'#5A4A32',photos:4,short:'Adds well-rotted organic material to improve soil structure.',benefits:'Softer soil, better water holding and more soil life.',how:'Spread well-rotted material evenly and mix it into the top soil before sowing.',prec:'Use only fully decomposed material; fresh material can harm seedlings.',improve:'Soil becomes easier to work over one to two seasons.',ferts:[['Farmyard Manure','गोबर की खाद','#6B4A2E'],['Compost','कम्पोस्ट','#5A4A32'],['Vermicompost','केंचुआ खाद','#4E3B2A']]},
+ drain:{en:'Drainage Improvement',hi:'जल निकास सुधार',type:'Drainage',when:'before_sowing',c:'#5F6F73',photos:3,short:'Gives extra water a way to leave the field.',benefits:'Less standing water and healthier roots.',how:'Mark the low spots where water stays and make shallow channels toward a safe outlet.',prec:'Do not send water onto a neighbour’s field or a road.',improve:'Water clears faster after rain or irrigation.'},
+ raised:{en:'Raised Bed Cultivation',hi:'ऊँची क्यारियों में खेती',type:'Drainage',when:'at_sowing',c:'#7F6148',photos:2,short:'Sow on raised beds so roots stay above standing water.',benefits:'Roots stay out of water in wet spells.',how:'Form raised beds with furrows between them before sowing; ask about bed size for your crop.',prec:'Check that your machinery can work raised beds.',improve:'Fewer losses in waterlogged patches.'},
+ salttest:{en:'Salinity and Sodicity Testing',hi:'लवणीयता एवं सोडिकता की जाँच',type:'Testing',when:'now',c:'#B8B3A6',photos:1,short:'A lab test that shows if salt is really the cause.',benefits:'Avoids wrong or costly treatment.',how:'Collect a soil sample as the lab instructs and upload the report here.',prec:'Sample the affected patch and a normal patch separately.',improve:'A confirmed answer before any treatment.'},
+ watertest:{en:'Irrigation Water Testing',hi:'सिंचाई के पानी की जाँच',type:'Testing',when:'now',c:'#6D8A99',photos:1,short:'Checks if irrigation water brings salt to the field.',benefits:'Finds the source of salt, if any.',how:'Take a clean water sample from your usual source to a testing lab.',prec:'Use a clean bottle; label the source and date.',improve:'Knowing whether to change water management.'},
+ saltwm:{en:'Salt-Affected Soil Water Management',hi:'लवण प्रभावित मिट्टी का जल प्रबंधन',type:'Irrigation',when:'condition_based',c:'#8E8A80',photos:2,needsTest:true,expert:true,short:'Water practices to move salt below the root zone.'},
+ mulch:{en:'Organic Mulching',hi:'जैविक मल्चिंग',type:'Organic',when:'after_sowing',days:5,c:'#8B7B4F',photos:2,short:'Covers the soil surface to protect it from crusting and drying.',benefits:'Keeps the surface soft and moist.',how:'Spread crop residue or straw thinly between rows after the crop has come up.',prec:'Keep mulch away from young stems.',improve:'Fewer crusts and less water loss.'},
+ structure:{en:'Soil Structure Improvement',hi:'मिट्टी की संरचना सुधार',type:'Physical',when:'before_sowing',c:'#6F5843',photos:2,short:'Builds a crumbly soil that drains and works more easily.',benefits:'Easier tillage and better root growth.',how:'Combine organic matter with tillage only at the right moisture.',prec:'Do not till when the soil sticks to tools.',improve:'Soil breaks into crumbs instead of clods.'},
+ hardpanmgmt:{en:'Hardpan Management',hi:'कठोर परत का प्रबंधन',type:'Physical',when:'after_harvest',c:'#6F5843',photos:3,expert:true,short:'Breaks the hard layer below the topsoil.',benefits:'Roots and water can go deeper.',how:'Break the layer once with deep tillage advised by an expert, when the soil is not wet.',prec:'Do not repeat every season; avoid wet soil.',improve:'Better water entry and deeper roots next season.'},
+ moistcons:{en:'Soil Moisture Conservation',hi:'मिट्टी की नमी का संरक्षण',type:'Irrigation',when:'during_crop',c:'#7F6148',photos:2,short:'Practices that keep water in the root zone longer.',benefits:'Fewer irrigations needed; less wilting.',how:'Irrigate lightly and more often, cover the soil, and avoid irrigating in the hottest hours.',prec:'Do not over-irrigate sandy soil; water drains past roots.',improve:'Crops stay green longer between irrigations.'}
+};
+const WHEN = [['now','Now','अभी'],['before_sowing','Before sowing','बुवाई से पहले'],['at_sowing','At sowing','बुवाई के समय'],['after_sowing','After sowing','बुवाई के बाद'],['during_crop','During the crop','फसल के दौरान'],['after_harvest','After harvest','कटाई के बाद'],['condition_based','When needed','आवश्यकता होने पर']];
+const whenLabel = t => t.days ? t.days + ' days ' + (t.when === 'after_sowing' ? 'after sowing' : t.when.replace('_', ' ')) : WHEN.find(w => w[0] === t.when)[1];
+/* rules: [problem, root, groups[[match, [[cat, option], ...]]], evidence] */
+const L = (k, o) => [k, o];
+const RULES = [
+ {id:501, v:2, p:'compaction', root:'all', g:[['all',[L('problems','Hard Soil')]],['any',[L('water','Surface Runoff'),L('problems','Subsoil Hardpan')]]], ev:'suspected'},
+ {id:502, v:1, p:'drainage', root:'all', g:[['all',[L('problems','Waterlogging'),L('problems','Subsoil Hardpan')]]], ev:'suspected'},
+ {id:503, v:1, p:'waterlogging', root:'all', g:[['any',[L('problems','Waterlogging'),L('water','Waterlogging'),L('moisture','Waterlogged')]]], ev:'reported'},
+ {id:504, v:1, p:'salinity', root:'all', g:[['all',[L('problems','White Surface Deposits')]]], ev:'suspected'},
+ {id:505, v:1, p:'crusting', root:'all', g:[['all',[L('problems','Hard Surface Crust')]]], ev:'reported'},
+ {id:506, v:1, p:'retention', root:'all', g:[['any',[L('texture','Sand'),L('texture','Loamy Sand')]],['any',[L('water','Dries Very Quickly'),L('water','Dries Quickly')]]], ev:'suspected'},
+ {id:508, v:1, p:'hardpan', root:'all', g:[['all',[L('problems','Subsoil Hardpan')]]], ev:'reported'},
+ {id:509, v:1, p:'clods', root:'all', g:[['all',[L('problems','Large Hard Soil Clods')]]], ev:'reported'},
+ {id:507, v:1, p:'sticky', root:'all', g:[['all',[L('problems','Excessive Stickiness')]]], ev:'reported'}
+];
+/* soil_problem_treatments: [problem, recommendation_type, treatment, allowed_evidence] */
+const MAP = [
+ ['compaction','confirmation','phys',['suspected','reported','lab_supported']],['compaction','primary','compact',['suspected','reported','lab_supported']],['compaction','supportive','om',['suspected','reported','lab_supported']],
+ ['waterlogging','primary','drain',['reported','suspected','lab_supported']],['waterlogging','alternative','raised',['reported','suspected']],
+ ['drainage','confirmation','phys',['suspected','reported']],['drainage','primary','drain',['suspected','reported','lab_supported']],
+ ['salinity','confirmation','salttest',['suspected','reported']],['salinity','confirmation','watertest',['suspected','reported']],['salinity','primary','saltwm',['suspected','lab_supported']],
+ ['crusting','primary','mulch',['reported','suspected']],['crusting','supportive','om',['reported','suspected']],
+ ['retention','primary','moistcons',['suspected','reported']],['retention','supportive','om',['suspected','reported']],
+ ['hardpan','confirmation','phys',['reported','suspected']],['hardpan','primary','hardpanmgmt',['reported','suspected']],
+ ['clods','primary','structure',['reported','suspected']],['clods','supportive','om',['reported','suspected']],
+ ['sticky','confirmation','phys',['reported','suspected']],['sticky','primary','structure',['reported','suspected']],['sticky','supportive','drain',['reported','suspected']]
+];
+const RT = {confirmation:['Confirm first','check before treating'],primary:['Main treatment','start here'],supportive:['Also helps','use together with the main treatment'],alternative:['Or instead','if the main one does not suit you'],preventive:['To prevent it again','good practice for later seasons']};
+const RTO = Object.keys(RT);
+const EV = {reported:['Reported by you','आपने बताया','pv'], suspected:['Possible','संभावित','pa'], lab_supported:['Confirmed by soil test','मिट्टी जांच से पुष्टि','pg']};
+const PRE = ['lab_supported','reported','suspected'];
+
+/* ---------- engine (mirrors SoilProblemRuleEvaluator) ---------- */
+const ALL = xs => xs.some(x => x === 0) ? 0 : xs.every(x => x === 1) ? 1 : null;
+const ANY = xs => xs.some(x => x === 1) ? 1 : xs.every(x => x === 0) ? 0 : null;
+function leafVal(ans, k, o) {
+  const a = ans[k];
+  if (CAT[k].multi) { if (!a || a.mode === 'unknown') return null; if (a.mode === 'none') return 0; return a.list.includes(o) ? 1 : 0; }
+  if (!a || SPECIAL.includes(a)) return null; return a === o ? 1 : 0;
+}
+function buildReport(ans) {
+  const found = {}, missing = new Set();
+  RULES.forEach(r => {
+    const gv = r.g.map(([m, ls]) => (m === 'all' ? ALL : ANY)(ls.map(([k, o]) => leafVal(ans, k, o))));
+    const res = (r.root === 'all' ? ALL : ANY)(gv);
+    if (res === 1) {
+      const f = found[r.p] = found[r.p] || {p:r.p, ev:new Set(), rules:[], why:[]};
+      f.ev.add(r.ev); f.rules.push('#' + r.id + ' v' + r.v);
+      r.g.forEach(([, ls]) => ls.forEach(([k, o]) => { if (leafVal(ans, k, o) === 1 && !f.why.some(w => w[1] === o && w[0] === k)) f.why.push([k, o]); }));
+    } else if (res === null) r.g.forEach(([, ls]) => ls.forEach(([k, o]) => { if (leafVal(ans, k, o) === null) missing.add(k); }));
+  });
+  const findings = Object.values(found).map(f => ({...f, ev:PRE.find(e => f.ev.has(e))}))
+    .sort((a, b) => PROBLEMS[b.p].prio - PROBLEMS[a.p].prio || PRE.indexOf(a.ev) - PRE.indexOf(b.ev));
+  const owner = {}, helps = {};
+  findings.forEach((f, i) => {
+    f.groups = RTO.map(rt => ({rt, items: MAP.filter(m => m[0] === f.p && m[1] === rt && m[3].includes(f.ev)).map(m => m[2])})).filter(g => g.items.length);
+    f.groups.forEach(g => g.items.forEach(t => { if (owner[t] === undefined) owner[t] = i; (helps[t] = helps[t] || []).push(PROBLEMS[f.p].en); }));
+  });
+  const treatments = Object.keys(owner);
+  const notes = [];
+  if (ans.moisture === 'Dry' || ans.moisture === 'Very Dry') findings.forEach(f => { if (f.p === 'waterlogging') f.note = 'You said the soil is dry now. Water may still stand at another time or in another part of the farm.'; });
+  findings.forEach(f => { if (f.p === 'salinity') f.note = 'A white layer alone does not prove salt. Treatments that change soil chemistry stay locked until a soil test confirms it.'; });
+  return {at:new Date(), answers:JSON.parse(JSON.stringify(ans)), findings, owner, helps, treatments, locked:treatments.filter(t => T[t].needsTest).length, missing:[...missing], notes};
+}
+
+
+/* ---------- assessments (farm_soil_assessments) with report snapshots ---------- */
+const fmt = d => d.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+const fmtT = d => d.toLocaleString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+const SCOPE = 'Farm Assessment · Entire farm';
+const H = [
+ {id:4, at:new Date(2026, 11, 4, 9, 40), ans:{texture:'Loam', colour:'Whitish', water:"Don't Know", crop:'Good', moisture:'Moderately Moist', problems:{mode:'list', list:['Large Hard Soil Clods','Subsoil Hardpan']}}},
+ {id:3, at:new Date(2026, 11, 3, 17, 10), ans:{texture:'Loam', colour:'Light Brown', water:'Surface Runoff', crop:'Average', moisture:'Dry', problems:{mode:'list', list:['Hard Soil','White Surface Deposits','Waterlogging','Excessive Stickiness','Subsoil Hardpan']}}},
+ {id:2, at:new Date(2026, 11, 3, 12, 5), ans:{texture:'Loam', colour:'Light Brown', water:'Surface Runoff', crop:'Average', moisture:'Slightly Moist', problems:{mode:'list', list:['Hard Soil','Subsoil Hardpan']}}},
+ {id:1, at:new Date(2026, 11, 3, 9, 30), ans:{texture:'Loam', colour:'Brown', water:'Retains Moisture Normally', crop:'Good', moisture:'Moderately Moist', problems:{mode:'none', list:[]}}, legacy:true}
+];
+const makeReport = h => { const r = buildReport(h.ans); r.at = h.at; r.aid = h.id; return r; };
+H.forEach(h => { h.report = h.legacy ? null : makeReport(h); });
+const S = {stack:[], openP:{}, openT:{}, openH:{4:true}, draft:null};
+const byId = id => H.find(h => h.id === id);
+const latest = () => H[0];
+const prevWithReport = id => { const i = H.findIndex(h => h.id === id); return H.slice(i + 1).find(h => h.report); };
+function changes(h) {
+  const p = prevWithReport(h.id); if (!p || !h.report) return null;
+  const now = h.report.findings.map(f => f.p), was = p.report.findings.map(f => f.p);
+  return {from:p, added:now.filter(x => !was.includes(x)), gone:was.filter(x => !now.includes(x)), same:now.filter(x => was.includes(x))};
+}
+const dot = (c, n = 24) => '<span class="th" style="width:' + n + 'px;height:' + n + 'px;background:' + c + '"></span>';
+const bil = (en, hi) => esc(en) + ' <span class="hi" style="color:var(--mute);font-weight:500">' + esc(hi) + '</span>';
+function ansText(k, a) {
+  if (CAT[k].multi) { if (!a || a.mode === 'unknown') return ["Don't Know", 'जानकारी नहीं']; if (a.mode === 'none') return ['No Problem', 'कोई समस्या नहीं']; return [a.list.join(', '), a.list.map(o => hiOf(k, o)).join(', ')]; }
+  return a ? [a, hiOf(k, a)] : ['Skipped', 'छोड़ा गया'];
+}
+const countText = r => !r ? 'No report yet' : r.findings.length ? r.findings.length + ' problem' + (r.findings.length > 1 ? 's' : '') + ' found' : 'No problems found';
+const countPill = r => '<span class="pill ' + (!r ? 'px' : r.findings.length ? 'pa' : 'pg') + '">' + countText(r) + '</span>';
+const evPill = f => { const e = EV[f.ev]; return '<span class="pill ' + e[2] + '">' + e[0] + '</span>'; };
+
+/* ---------- Crop Timeline activity card ---------- */
+function renderActivity() {
+  const h = latest(), r = h.report, ch = changes(h);
+  const chips = r && r.findings.length ? r.findings.slice(0, 3).map(f => '<span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px">' + dot(PROBLEMS[f.p].c, 22) + '<b style="font-size:14px">' + esc(PROBLEMS[f.p].en) + '</b>' + evPill(f) + '</span>').join('') + (r.findings.length > 3 ? '<span class="note">+' + (r.findings.length - 3) + ' more</span>' : '') : '';
+  const chText = ch ? '<div class="note" style="margin-top:8px">Since ' + fmt(ch.from.at) + ': ' + [ch.added.length ? '<b style="color:var(--amk)">new</b> ' + ch.added.map(p => PROBLEMS[p].en).join(', ') : '', ch.gone.length ? '<b style="color:var(--gk)">no longer found</b> ' + ch.gone.map(p => PROBLEMS[p].en).join(', ') : ''].filter(Boolean).join(' · ') + (ch.added.length || ch.gone.length ? '' : 'no change') + '</div>' : '';
+  $('activity').innerHTML =
+    '<div class="box" style="border:1.5px solid #9BD3AF;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px">' +
+    '<div class="kv"><div><small>Schedule</small><b>Before Sowing</b></div><div><small>Start date</small><b>27 Oct 2026</b></div><div><small>End date</small><b>11 Nov 2026</b></div><div style="background:#FEF3F2;border-color:#F5C2BD;color:#912018"><small style="color:#912018">Window ended</small><b>24 days ago</b></div></div>' +
+    '<div style="background:#EFF7FF;border:1px solid #BFDBF5;border-radius:10px;padding:9px 12px;font-size:14px"><small style="color:#1E5F99;font-weight:600">What to do</small><br>Review current field conditions, record observations, and update the activity when completed.</div>' +
+    '<div class="box"><div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--soft);border-radius:12px 12px 0 0"><b style="flex:1;font-size:14px">⚡ Smart Actions</b><span class="pill pn">2 tools</span></div><div style="padding:12px;display:flex;flex-direction:column;gap:12px">' +
+    '<div class="sa"><button class="sab" data-go="summary">' + dot('#FFF4DF', 34) + '<span style="flex:1"><b style="font-size:14.5px">Soil Assessment</b><br><span class="note" style="color:var(--gk)">Used · ' + fmt(h.at).replace(' 2026', '') + '</span></span><span class="pill pg">✓</span></button>' +
+    '<button class="sab" data-soiltest="1">' + dot('#FDE7DF', 34) + '<span style="flex:1"><b style="font-size:14.5px">Soil Test</b><br><span class="note" style="color:var(--gk)">Used · 3 Dec</span></span><span class="pill pg">✓</span></button></div>' +
+    '<div class="rep" aria-label="Latest soil report"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px"><b style="font-size:16px">Soil report</b> <span class="hi note">मिट्टी की रिपोर्ट</span><br><span class="note">From your assessment on ' + fmt(h.at) + ' · ' + SCOPE.split(' · ')[1] + '</span></span><span class="pill pg">Latest</span>' + countPill(r) + '</div>' +
+    (r ? (chips ? '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center">' + chips + '</div>' : '<p style="margin:8px 0 0;font-size:14px">Nothing you reported points to a known problem.</p>') + chText +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p s" data-report="' + h.id + '">View report</button><button class="btn s" data-go="history">All assessments &amp; reports</button></div>'
+      : '<p style="margin:8px 0 0;font-size:14px">This assessment has no report yet.</p><button class="btn p s" data-create="' + h.id + '" style="margin-top:8px">Create report</button>') + '</div>' +
+    '</div></div>' +
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn s">Reschedule</button><span class="pill pa" style="padding:8px 12px">Status: In progress · since 29 Nov</span></div></div>';
+}
+
+/* ---------- dialog shell + navigation ---------- */
+const SUB = 'For Soil and Field Assessment · Wheat · Mall 9 Bigha 1.36 Acre';
+function shell(title, body, foot, narrow) {
+  const back = S.stack.length > 1 ? '<button class="back" id="back">← Back</button>' : '';
+  $('dlg').className = 'dlg' + (narrow ? ' n' : '');
+  $('dlg').innerHTML = '<div class="dh">' + back + dot('#FFF4DF', 40) + '<div style="flex:1"><div id="dT" style="font-size:18px;font-weight:600">' + title + '</div><div class="note">' + SUB + '</div></div><button class="x" id="close" aria-label="Close">×</button></div><div class="db">' + body + '</div>' + (foot ? '<div class="df">' + foot + '</div>' : '');
+  $('ov').classList.add('open');
+}
+function go(v, opts = {}, replace) { if (replace) S.stack = []; S.stack.push({v, ...opts}); render(); $('ov').scrollTop = 0; }
+function back() { S.stack.pop(); S.stack.length ? render() : closeAll(); }
+function closeAll() { S.stack = []; $('ov').classList.remove('open'); renderActivity(); }
+function render() {
+  const top = S.stack[S.stack.length - 1]; if (!top) return closeAll();
+  ({summary:viewSummary, history:viewHistory, report:viewReport, review:viewReview, preparing:viewPreparing, error:viewError})[top.v](top);
+}
+
+/* ---------- Assessment saved (summary) ---------- */
+function answerRows(ans) {
+  return CATS.map(c => { const [en, hi] = ansText(c.k, ans[c.k]); return '<div class="ans">' + dot(c.c, 40) + '<div style="flex:1 1 180px"><b style="font-size:15px">' + c.en + '</b><div class="hi note">' + c.hi + '</div></div><div style="flex:1 1 220px"><b style="font-size:15px">' + esc(en) + '</b><div class="hi note">' + esc(hi) + '</div></div></div>'; }).join('');
+}
+function viewSummary() {
+  const h = latest(), r = h.report;
+  const banner = '<div class="rep" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 260px"><b>Soil report</b> · ' + countText(r) + (r && r.findings.length ? '<br><span class="note">' + r.findings.map(f => PROBLEMS[f.p].en).join(', ') + '</span>' : '') + '</span>' +
+    (r ? '<button class="btn p s" data-report="' + h.id + '">View report</button>' : '<button class="btn p s" data-create="' + h.id + '">Create report</button>') + '</div>';
+  shell('Soil Assessment', '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1"><h2>Assessment saved</h2><div class="note">Assessed on ' + fmt(h.at) + ' · ' + SCOPE + '</div></div><button class="btn s" data-go="history">All History</button></div>' + banner + answerRows(h.ans),
+    '<button class="btn s" data-go="history">History</button><button class="btn s" data-new="1">New Assessment</button><span style="flex:1"></span>' + (r ? '<button class="btn p s" data-report="' + h.id + '">View report</button>' : '') + '<button class="btn q s" id="close2">Close</button>', true);
+}
+
+/* ---------- History ---------- */
+function viewHistory() {
+  const secs = H.map((h, i) => {
+    const open = !!S.openH[h.id], r = h.report;
+    return '<div class="hs"><button class="hsh" data-th="' + h.id + '" aria-expanded="' + open + '">' + dot('#E7F5EC', 34) + '<span style="flex:1 1 200px"><b style="font-size:16px">Assessed on ' + fmt(h.at) + '</b><br><span class="note">' + SCOPE + '</span></span>' + (i === 0 ? '<span class="pill pg">Latest</span>' : '') + countPill(r) + '<span aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>' +
+      (open ? '<div style="padding:4px 14px 12px">' + CATS.map(c => { const [en, hi] = ansText(c.k, h.ans[c.k]); return '<div class="hr"><span class="note" style="font-size:14px">' + c.en + '<br><span class="hi">' + c.hi + '</span></span><span><b>' + esc(en) + '</b><br><span class="hi note">' + esc(hi) + '</span></span></div>'; }).join('') + '</div>' : '') +
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-top:1px solid #EEF2F0;background:var(--soft)">' +
+      (r ? '<span class="note" style="flex:1 1 220px">' + (r.findings.length ? r.findings.map(f => PROBLEMS[f.p].en).join(', ') : 'Nothing you reported points to a known problem.') + '</span><button class="btn p s" data-report="' + h.id + '">View report</button>'
+        : '<span class="note" style="flex:1 1 220px">Saved before soil reports were available.</span><button class="btn s" data-create="' + h.id + '">Create report</button>') + '</div></div>';
+  }).join('');
+  shell('Soil Assessment History', secs + '<div class="warn">Old moisture and soil problems describe the field on their own dates, not today. Each report stays as it was when created.</div>', '<span style="flex:1"></span><button class="btn s" id="close2">Close</button>', true);
+}
+
+/* ---------- New assessment (stands in for steps 1–7) ---------- */
+function viewReview() {
+  const a = S.draft;
+  const rows = CATS.map(c => {
+    let ctl;
+    if (c.multi) { const m = a.problems; ctl = '<div class="chips" role="group" aria-label="' + c.en + '">' + c.o.map(([en]) => { const on = en === 'No Problem' ? m.mode === 'none' : en === "Don't Know" ? m.mode === 'unknown' : m.mode === 'list' && m.list.includes(en); return '<button class="chip" data-prob="' + esc(en) + '" aria-pressed="' + on + '">' + esc(en) + '</button>'; }).join('') + '</div>'; }
+    else ctl = '<select data-ans="' + c.k + '" aria-label="' + c.en + '"><option value="">Skipped</option>' + c.o.map(([en, hi]) => '<option value="' + esc(en) + '"' + (a[c.k] === en ? ' selected' : '') + '>' + esc(en) + ' — ' + esc(hi) + '</option>').join('') + '</select>';
+    return '<div class="ans">' + dot(c.c, 40) + '<div style="flex:1 1 160px"><b>' + c.en + '</b><div class="hi note">' + c.hi + '</div></div><div style="flex:2 1 320px">' + ctl + '</div></div>';
+  }).join('');
+  shell('Soil Assessment', '<div><h2>Step 7: Review &amp; Save</h2><div class="note">New assessment · Entire farm. In the real wizard steps 1–6 come first; here you change answers directly.</div></div>' + rows,
+    '<button class="btn q s" id="back2">Cancel</button><span style="flex:1"></span><button class="btn p" id="save">Save ✓</button>');
+}
+function viewPreparing() { shell('Soil Report', '<div><h2>Preparing your soil report…</h2><div class="hi note" style="font-size:16px">आपकी मिट्टी की रिपोर्ट तैयार हो रही है…</div></div><span class="pill pg" style="align-self:flex-start;padding:8px 12px;font-size:14px">✓ Your answers are saved.</span><div class="sk" style="height:22px;width:50%"></div><div class="sk" style="height:80px"></div><div class="sk" style="height:80px"></div>'); }
+function viewError(top) { shell('Soil Report', '<div><h2>We could not prepare the report</h2><div class="hi note" style="font-size:16px">रिपोर्ट तैयार नहीं हो सकी</div></div><span class="pill pg" style="align-self:flex-start;padding:8px 12px;font-size:14px">✓ Your assessment is saved. Nothing is lost.</span><p style="margin:0">Try again now, or later from the crop timeline.</p>', '<button class="btn q s" id="close2">Close</button><span style="flex:1"></span><button class="btn p" data-create="' + top.id + '">Try again</button>'); }
+function createReport(id) {
+  go('preparing', {}, false);
+  setTimeout(() => {
+    S.stack.pop();
+    if ($('failNext').checked) { $('failNext').checked = false; go('error', {id}); return; }
+    const h = byId(id); h.report = makeReport(h); go('report', {id}); renderActivity();
+  }, 1100);
+}
+
+/* ---------- Report ---------- */
+function treatCard(t, key, fi, r) {
+  const d = T[t];
+  if (r.owner[t] !== fi) return '<div class="tc" style="padding:10px 12px;align-items:center">' + dot(d.c, 30) + '<span style="flex:1"><b>' + esc(d.en) + '</b> — full details under <a href="#p' + r.owner[t] + '" data-jump="' + r.owner[t] + '">' + esc(PROBLEMS[r.findings[r.owner[t]].p].en) + '</a></span><span class="pill pg">' + whenLabel(d) + '</span></div>';
+  const open = !!S.openT[key];
+  return '<div class="tc' + (d.needsTest ? ' lock' : '') + '"><div><span class="th img" style="background:' + d.c + '"></span><div class="note" style="text-align:center;font-size:12px">' + d.photos + ' photos</div></div><div style="flex:1">' +
+    '<div style="font-size:17px;font-weight:600">' + bil(d.en, d.hi) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"><span class="pill pg">' + whenLabel(d) + '</span><span class="pill pn">' + d.type + '</span>' + (d.expert ? '<span class="pill pa">Ask an expert first</span>' : '') + (d.needsTest ? '<span class="pill px">Needs soil test</span>' : '') + '</div>' +
+    '<p style="margin:0;font-size:14.5px;color:#334155">' + esc(d.short) + '</p>' +
+    (d.needsTest ? '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#EEF2F0;border-radius:10px;padding:10px 12px;font-size:14px"><span style="flex:1 1 240px">How to apply is shown after a soil test confirms this problem.</span><button class="btn p s" data-soiltest="1">Upload soil test report</button></div>'
+      : '<button class="lnk" data-tt="' + key + '" aria-expanded="' + open + '">' + (open ? 'Hide details' : 'How to apply, precautions and products') + '</button>' +
+        (open ? '<div class="det"><div><div class="lbl">Benefits</div><p>' + esc(d.benefits) + '</p></div><div><div class="lbl">How to apply</div><p>' + esc(d.how) + '</p></div><div><div class="lbl" style="color:#B42318">Precautions</div><p>' + esc(d.prec) + '</p></div><div><div class="lbl">Expected improvement</div><p>' + esc(d.improve) + '</p></div>' +
+          (d.ferts ? '<div style="grid-column:1/-1"><div class="lbl">Product options (choose what is available; not all are needed)</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">' + d.ferts.map(f => '<span style="display:inline-flex;gap:7px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px 5px 5px;font-size:14px">' + dot(f[2]) + esc(f[0]) + ' <span class="hi note">' + esc(f[1]) + '</span></span>').join('') + '</div><div class="note" style="margin-top:6px">Quantity depends on your crop, area and product. Follow the product label or your local expert.</div></div>' : '') + '</div>' : '')) + '</div></div>';
+}
+function viewReport(top) {
+  const h = byId(top.id), r = h.report, isLatest = h === latest(), ch = changes(h), id = h.id;
+  let body = (isLatest ? '' : '<div class="warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 260px"><b>Older report</b> from your assessment on ' + fmt(h.at) + '. Your field may have changed since then.</span><button class="btn s" data-report="' + latest().id + '" style="background:#fff">Open latest report</button></div>') +
+    '<div style="display:flex;gap:10px;align-items:center;background:var(--gt);border:1px solid #BFE3CB;border-radius:12px;padding:10px 14px;font-size:14px;color:var(--gk);flex-wrap:wrap"><span style="flex:1 1 240px"><b>Based on assessment of ' + fmtT(h.at) + '</b> · Entire farm</span><button class="lnk" data-showans="' + id + '" style="padding:0">' + (top.ans ? 'Hide answers' : 'View answers') + '</button></div>' +
+    (top.ans ? answerRows(h.ans) : '') +
+    '<div style="display:flex;gap:18px;flex-wrap:wrap"><div style="flex:1 1 360px"><h2 style="font-size:clamp(24px,3.6vw,30px)">Your soil report</h2><div class="hi note" style="font-size:18px">आपकी मिट्टी की रिपोर्ट</div><p style="margin:8px 0 0;color:#334155">Based on your answers. No soil test was used, so problems are <b>possible</b> or <b>reported by you</b>, not measured.</p></div>' +
+    '<div class="tiles" style="flex:0 1 380px"><div class="tile" style="background:#FFF6E6;color:#5B4310"><b style="color:var(--amk)">' + r.findings.length + '</b>Problems found</div><div class="tile" style="background:var(--gt);color:var(--gk)"><b>' + r.treatments.length + '</b>Treatments</div><div class="tile" style="background:#F1F3F2;color:#475569"><b>' + r.locked + '</b>Locked until soil test</div></div></div>';
+  if (ch) body += '<section style="border:1px solid var(--line);border-radius:14px;padding:12px 14px"><b>Compared with your assessment on ' + fmt(ch.from.at) + '</b><div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:14px">' +
+    '<span><span class="pill pa">New</span> ' + (ch.added.map(p => PROBLEMS[p].en).join(', ') || 'none') + '</span><span><span class="pill pg">No longer found</span> ' + (ch.gone.map(p => PROBLEMS[p].en).join(', ') || 'none') + '</span><span><span class="pill pn">Still found</span> ' + (ch.same.map(p => PROBLEMS[p].en).join(', ') || 'none') + '</span></div></section>';
+  if (r.missing.length) body += '<div class="warn"><b>' + r.missing.map(k => CAT[k].en).join(' and ') + ':</b> you answered “Don’t Know” or skipped. Answering it in your next assessment may find more.</div>';
+  if (!r.findings.length) body += '<div><h2>No problems found from your answers</h2><div class="hi note" style="font-size:16px">आपके उत्तरों से कोई समस्या नहीं मिली</div><p style="color:#334155">This does not mean your soil is fully healthy. It means nothing you saw points to a known problem.</p></div>';
+  else {
+    body += '<section><h2 style="margin-bottom:10px">Problems found <span class="hi note" style="font-size:15px">· पाई गई समस्याएँ</span></h2><div class="list" style="border:1px solid var(--line);border-radius:14px;overflow:hidden">' +
+      r.findings.map((f, i) => { const p = PROBLEMS[f.p]; return '<a href="#p' + i + '" data-jump="' + i + '">' + dot(p.c, 34) + '<span style="flex:1 1 200px"><b>' + esc(p.en) + '</b> <span class="hi note">' + esc(p.hi) + '</span></span><span class="pill ' + (p.prio >= 2 ? 'pr' : 'pn') + '">' + PRIO[p.prio] + ' priority</span>' + evPill(f) + '<span class="note">' + f.groups.reduce((n, g) => n + g.items.length, 0) + ' treatments</span></a>'; }).join('') + '</div></section>';
+    const cols = WHEN.map(([k, en, hi]) => ({en, hi, items:r.treatments.filter(t => T[t].when === k && !T[t].needsTest)})).filter(c => c.items.length);
+    body += '<section style="background:var(--soft);border-radius:14px;padding:16px"><h2>Your plan by time <span class="hi note" style="font-size:15px">· समय के अनुसार योजना</span></h2><p class="note" style="margin:4px 0 12px">Each treatment appears once, even if it helps more than one problem. Nothing is added to your timeline unless you choose to.</p><div class="plan">' +
+      cols.map(c => '<div class="pc"><b style="color:var(--gk)">' + c.en + '</b><div class="hi note">' + c.hi + '</div>' + c.items.map(t => '<div style="margin-top:9px;font-size:14px;line-height:1.35"><b>' + esc(T[t].en) + '</b>' + (T[t].days ? ' <span class="note">(' + whenLabel(T[t]) + ')</span>' : '') + '<div class="note" style="font-size:12.5px">For: ' + r.helps[t].join(', ') + '</div></div>').join('') + '</div>').join('') + '</div></section>';
+    body += r.findings.map((f, i) => {
+      const p = PROBLEMS[f.p], e = EV[f.ev], k = id + '-' + i, open = S.openP[k] ?? i === 0;
+      return '<section class="prob" id="p' + i + '"><button class="ph" data-tp="' + k + '" aria-expanded="' + open + '">' + dot(p.c, 52) + '<span style="flex:1"><span style="display:block;font-size:19px;font-weight:600">' + esc(p.en) + '</span><span class="hi note" style="font-size:15px">' + esc(p.hi) + '</span><span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><span class="pill ' + e[2] + '">' + e[0] + ' · <span class="hi">' + e[1] + '</span></span><span class="pill ' + (p.prio >= 2 ? 'pr' : 'pn') + '">' + PRIO[p.prio] + ' priority</span><span class="pill pn">' + p.type + '</span></span></span><span aria-hidden="true" style="font-size:18px">' + (open ? '▴' : '▾') + '</span></button>' +
+        (open ? '<div class="pb"><p style="margin:0;font-size:15.5px">' + esc(p.short) + '</p><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b style="font-size:14px;color:#334155">Why we show this — you told us:</b>' + f.why.map(([ck, o]) => '<span style="display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px;font-size:14px">' + dot(CAT[ck].c) + esc(o) + '</span>').join('') + '</div>' +
+          '<div class="g2"><div><div class="lbl">Possible causes</div><p>' + esc(p.causes) + '</p></div><div><div class="lbl">Effect on your crop</div><p>' + esc(p.impact) + '</p></div><div><div class="lbl">Signs to look for</div><p>' + esc(p.signs) + '</p></div><div><div class="lbl">How to confirm</div><p>' + esc(p.confirm) + '</p></div></div>' +
+          (f.note ? '<div class="warn">' + esc(f.note) + '</div>' : '') + '<h3>Treatments for ' + esc(p.en) + ' <span class="hi note" style="font-size:14px">· उपचार</span></h3>' +
+          (f.groups.length ? f.groups.map(g => '<div><div style="margin-bottom:8px"><b style="color:var(--gk)">' + RT[g.rt][0] + '</b> <span class="note">' + RT[g.rt][1] + '</span></div><div style="display:flex;flex-direction:column;gap:10px">' + g.items.map(t => treatCard(t, k + '-' + t, i, r)).join('') + '</div></div>').join('') : '<p class="note">No verified treatment is available for this problem yet. Ask your local agriculture expert.</p>') +
+          '<p class="note" style="margin:0">Matched rule ' + f.rules.join(', ') + '</p></div>' : '') + '</section>';
+    }).join('');
+  }
+  body += '<section style="border:1px dashed #C9D2CC;border-radius:14px;padding:16px"><h3>Not checked in this report <span class="hi note" style="font-size:14px">· इस रिपोर्ट में जाँच नहीं हुई</span></h3><p style="margin:6px 0 10px;color:#334155">Nitrogen, phosphorus, potassium, pH and organic carbon cannot be judged from what you see. A soil test measures them and unlocks treatments that need it.</p><button class="btn p s" data-soiltest="1">Upload soil test report</button></section>' +
+    '<p class="note" style="margin:0">A guide based on your observations and verified farming rules, not a laboratory result. This report is saved with the assessment of ' + fmt(h.at) + ' and does not change later. Sample content.</p>';
+  shell('Soil Report · ' + fmt(h.at), body, '<button class="btn s" data-go="history">All assessments &amp; reports</button><span style="flex:1"></span><button class="btn p" id="close2">Done</button>');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset, top = S.stack[S.stack.length - 1];
+  if (b.id === 'close' || b.id === 'close2') closeAll();
+  else if (b.id === 'back' || b.id === 'back2') back();
+  else if (d.go) go(d.go, {}, !$('ov').classList.contains('open'));
+  else if (d.report) go('report', {id:+d.report}, !$('ov').classList.contains('open'));
+  else if (d.create) { if (!$('ov').classList.contains('open')) S.stack = []; else if (top && top.v === 'error') S.stack.pop(); createReport(+d.create); }
+  else if (d.new) { S.draft = JSON.parse(JSON.stringify(latest().ans)); go('review'); }
+  else if (b.id === 'save') {
+    const h = {id:Math.max(...H.map(x => x.id)) + 1, at:new Date(), ans:JSON.parse(JSON.stringify(S.draft)), report:null};
+    H.unshift(h); S.openH = {[h.id]:true}; S.stack = []; createReport(h.id); renderActivity();
+  }
+  else if (d.soiltest) toast('Opens the Soil Test Smart Action. The next report then uses lab results.');
+  else if (d.th) { S.openH[d.th] = !S.openH[d.th]; render(); }
+  else if (d.showans) { top.ans = !top.ans; render(); }
+  else if (d.tp) { S.openP[d.tp] = !(S.openP[d.tp] ?? d.tp.endsWith('-0')); render(); const el = $('p' + d.tp.split('-')[1]); el && el.scrollIntoView({block:'start'}); }
+  else if (d.jump !== undefined) { e.preventDefault(); S.openP[top.id + '-' + d.jump] = true; render(); $('p' + d.jump).scrollIntoView({block:'start'}); }
+  else if (d.tt) { S.openT[d.tt] = !S.openT[d.tt]; const y = $('ov').scrollTop; render(); $('ov').scrollTop = y; }
+  else if (d.prob) { const m = S.draft.problems, o = d.prob;
+    if (o === 'No Problem') S.draft.problems = {mode:'none', list:[]}; else if (o === "Don't Know") S.draft.problems = {mode:'unknown', list:[]};
+    else { const l = m.mode === 'list' ? m.list : []; const n = l.includes(o) ? l.filter(x => x !== o) : [...l, o]; S.draft.problems = {mode:n.length ? 'list' : 'unknown', list:n}; }
+    const y = $('ov').scrollTop; render(); $('ov').scrollTop = y; }
+});
+document.addEventListener('change', e => { if (e.target.dataset.ans && S.draft) S.draft[e.target.dataset.ans] = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ov').classList.contains('open')) closeAll(); });
+renderActivity();
+
+}
+</script>
+</body>
+</html>

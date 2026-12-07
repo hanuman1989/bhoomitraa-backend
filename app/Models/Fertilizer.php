@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Query\JoinClause;
@@ -34,6 +35,11 @@ class Fertilizer extends Model
     public function prices(): HasMany
     {
         return $this->hasMany(FertilizerPrice::class);
+    }
+
+    public function soilTreatments(): BelongsToMany
+    {
+        return $this->belongsToMany(SoilTreatment::class, 'soil_treatment_fertilizers')->withTimestamps();
     }
 
     protected $fillable = ['slug', 'fertilizer_code', 'fertilizer_type', 'form', 'brand_name', 'manufacturer_name', 'grade',
@@ -101,12 +107,11 @@ class Fertilizer extends Model
 
     public function scopePublished(Builder $query): void
     {
-        $query->where('fertilizers.setup_status', 'completed')->where('fertilizers.completed_step', 5)
+        // The wizard step counter is not a publication condition.
+        $query->where('fertilizers.setup_status', 'completed')
             ->where('fertilizers.is_active', true)->where('fertilizers.verification_status', 'verified')
             ->whereIn('fertilizers.fertilizer_type', self::TYPES)->whereIn('fertilizers.form', self::FORMS)->whereIn('fertilizers.default_unit_code', self::UNIT_CODES)
-            ->where(fn (Builder $query): Builder => $query->whereIn('fertilizer_type', self::OPTIONAL_COMPOSITION_TYPES)->orWhereHas('nutrients'))
-            ->where(fn (Builder $query): Builder => $query->whereNull('source_id')->orWhereHas('knowledgeSource',
-                fn (Builder $source): Builder => $source->where('is_active', true)->where('verification_status', 'verified')));
+            ->where(fn (Builder $query): Builder => $query->whereIn('fertilizer_type', self::OPTIONAL_COMPOSITION_TYPES)->orWhereHas('nutrients'));
         foreach (self::requiredLocales() as $locale) {
             $query->whereHas('translations', fn (Builder $translation): Builder => $translation->where('locale', $locale)->whereRaw("TRIM(name) <> ''"));
         }
@@ -130,13 +135,14 @@ class Fertilizer extends Model
         return $errors;
     }
 
-    /** Reopen meaningful content edits as drafts while retaining every saved step. */
+    /**
+     * Meaningful content edits need verification again and take the fertilizer offline. The setup
+     * status and saved steps are kept: a completed fertilizer stays completed.
+     */
     public function invalidateVerification(): void
     {
         $this->verification_status = 'pending';
         $this->is_active = false;
-        $this->setup_status = 'draft';
-        $this->completed_step = min($this->completed_step, 4);
     }
 
     public function hasExternalReferences(): bool

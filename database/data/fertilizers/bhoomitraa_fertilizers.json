@@ -1,0 +1,2292 @@
+{
+  "metadata": {
+    "format_version": 1,
+    "purpose": "Bhoomitraa fertilizer catalogue draft seed data; uploaded-source extraction, not a production-approved product catalogue.",
+    "counts": {
+      "fertilizers": 61,
+      "fertilizer_nutrients": 20,
+      "fertilizer_translations": 122,
+      "fertilizers_with_numeric_nutrients": 12,
+      "fertilizers_without_numeric_nutrients": 49
+    },
+    "allowed_fertilizer_type_labels": [
+      "Straight",
+      "Complex",
+      "Mixed",
+      "Water Soluble",
+      "Organic",
+      "Biofertilizer",
+      "Micronutrient",
+      "Soil Amendment",
+      "Other"
+    ],
+    "allowed_form_labels": [
+      "Granular",
+      "Prilled",
+      "Powder",
+      "Crystalline",
+      "Liquid",
+      "Suspension",
+      "Other"
+    ],
+    "import_notes": [
+      "Iterate fertilizers, insert/upsert only master table columns by slug; insert nutrients and translations using the resolved fertilizer_id. Generate IDs and timestamps on the server; do not insert nested arrays into the master table. No image records included.",
+      "fertilizer_type and form deliberately use the exact user-provided dropdown labels. Resolve labels to actual backend stored codes using the existing options API/config before inserting; do not assume display labels are database codes.",
+      "Nutrient codes use readable symbols from the agreed dropdown. Resolve to actual backend nutrient codes (including case and oxide reporting basis). percent_ww is the existing snapshot unit code. Default kg and l are proposed unit codes; confirm against backend configuration. For wet slurry the default l is an assumption. Other is used when no single documented form is established.",
+      "All entries are pending, draft, inactive and source_id null. Source references are in composition_notes. completed_step=1 is conservative; use normal backend finalization after review. No package size, brand, manufacturer or application-method code is fabricated.",
+      "Values explicitly reported as percentages or interpreted from a named grade are stored on a mass-percent basis pending verification. Range, maximum, unclear oxide basis, microbial fixation and missing values are retained in notes or left unknown, never converted to zero. Review labels and composition before recommendations; textbook values are not current legal or label guarantees.",
+      "Some mineral entries without numeric rows may not meet finalization validation: they are draft research records, not ready for active publication. No fixed concentration is claimed for biological inputs.",
+      "Translations are original bilingual summaries, not copied textbook passages. Usage instructions are generic review guidance, not crop-specific application rates.",
+      "Targeted review of fertilizer/organic manure chapters and relevant sections in English reports; not an exhaustive page-by-page audit of all uploaded books. Specialized or potentially hazardous materials are not included as operational product specifications. Source references use 1-based PDF page numbers or named sections."
+    ]
+  },
+  "fertilizers": [
+    {
+      "slug": "urea",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Prilled",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 101–102 (printed pp. 92–93); KrishiVigyan11th.pdf, PDF p. 54. Textbook reports 46% N; prilled form is named in the class 11 text.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 46,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Urea",
+          "description": "Nitrogen fertilizer in the amide group.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "यूरिया",
+          "description": "अमाइड वर्ग का नाइट्रोजन उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "ammonium-sulphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Crystalline",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 104–105; KrishiVigyan11th.pdf, PDF pp. 50, 54. Class 12 reports 20.6% N; class 11 reports 23.7% S. Confirm same commercial specification before combining in calculations.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 20.6,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "S",
+          "content_value": 23.7,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Ammonium Sulphate",
+          "description": "Nitrogen and sulphur source.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "अमोनियम सल्फेट",
+          "description": "नाइट्रोजन और गंधक का स्रोत।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "diammonium-phosphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Complex",
+      "form": "Prilled",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 101, 105; KrishiVigyan11th.pdf, PDF p. 54. Class 12 reports minimum 18% N and 46% total P₂O₅; water-soluble phosphate is separately reported and not added again. Form is the class 11 example.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 18,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "P2O5",
+          "content_value": 46,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Diammonium Phosphate (DAP)",
+          "description": "Combined nitrogen and phosphate fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "डाई अमोनियम फॉस्फेट (डीएपी)",
+          "description": "नाइट्रोजन और फॉस्फेट देने वाला संयुक्त उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "single-super-phosphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Powder",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 105–106; KrishiVigyan11th.pdf, PDF pp. 50, 54; Healing-Soils-in-India.pdf, PDF pp. 84–85. Class 12 specifies 16% water-soluble P₂O₅; class 11 reports 12.5% S. Calcium is named but no fixed concentration is entered.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "P2O5",
+          "content_value": 16,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "S",
+          "content_value": 12.5,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Single Super Phosphate (SSP)",
+          "description": "Phosphate fertilizer that also supplies sulphur and calcium.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "सिंगल सुपर फॉस्फेट (एसएसपी)",
+          "description": "फॉस्फेट उर्वरक जो गंधक और कैल्शियम भी प्रदान करता है।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "triple-super-phosphate-46",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF pp. 84–85 (printed pp. 58–59); KrashiRasayan12th.pdf, PDF p. 101. Healing Soils reports 46% P₂O₅ and up to 15% Ca; maximum Ca is not a fixed composition row. Class 12 lists 40–42% P₂O₅, so this entry represents only the 46% reference, not every TSP grade. Physical form not established.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "P2O5",
+          "content_value": 46,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Triple Super Phosphate (TSP), 46% P₂O₅",
+          "description": "Concentrated phosphate fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "ट्रिपल सुपर फॉस्फेट (टीएसपी), 46% P₂O₅",
+          "description": "अधिक फॉस्फेट सांद्रता वाला उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "monoammonium-phosphate-11-48",
+      "fertilizer_code": null,
+      "fertilizer_type": "Complex",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101 (printed p. 92). Class 12 lists 11% N and 48% P₂O₅. This is a historical textbook composition, not a claim about other MAP grades; physical form unconfirmed.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 11,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "P2O5",
+          "content_value": 48,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Monoammonium Phosphate (MAP), textbook grade",
+          "description": "Combined nitrogen and phosphate source.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "मोनो अमोनियम फॉस्फेट (एमएपी), पाठ्यपुस्तक ग्रेड",
+          "description": "नाइट्रोजन और फॉस्फेट का संयुक्त स्रोत।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "muriate-of-potash",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Crystalline",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 106–107; Healing-Soils-in-India.pdf, PDF p. 84. Textbook specifies minimum 60% K₂O. Crystalline appearance is described.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "K2O",
+          "content_value": 60,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Muriate of Potash (MOP)",
+          "description": "Potassium chloride-based potash fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "म्यूरेट ऑफ पोटाश (एमओपी)",
+          "description": "पोटेशियम क्लोराइड आधारित पोटाश उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "sulphate-of-potash",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 101, 107; KrishiVigyan11th.pdf, PDF p. 50; Healing-Soils-in-India.pdf, PDF p. 84. Class 12 detailed specification lists minimum 48% K₂O; the classification lists 48–52%. Class 11 reports 17.5% S. Verify grade and form for an actual product.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "K2O",
+          "content_value": 48,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "S",
+          "content_value": 17.5,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Sulphate of Potash (SOP)",
+          "description": "Potassium and sulphur fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "सल्फेट ऑफ पोटाश (एसओपी)",
+          "description": "पोटेशियम तथा गंधक देने वाला उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "npk-water-soluble-19-19-19",
+      "fertilizer_code": null,
+      "fertilizer_type": "Water Soluble",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": "19-19-19",
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: AdvancesinAgronomyVolume1.pdf, PDF p. 71 (printed p. 60); KrishiVigyan11th.pdf, PDF p. 56. Source names 19:19:19; nutrient percentages are interpreted using the textbook N–P₂O₅–K₂O grade convention. Form not specified. Confirm label.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 19,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "P2O5",
+          "content_value": 19,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "K2O",
+          "content_value": 19,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Water Soluble NPK 19:19:19",
+          "description": "Water-soluble balanced NPK grade.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "जल में घुलनशील एनपीके 19:19:19",
+          "description": "संतुलित जल में घुलनशील एनपीके ग्रेड।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "ammonium-phosphate-20-20",
+      "fertilizer_code": null,
+      "fertilizer_type": "Complex",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan11th.pdf, PDF p. 54 (printed p. 47). Source lists 20% N and 20% P₂O₅; exact product identity and physical form require confirmation.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 20,
+          "content_unit_code": "percent_ww"
+        },
+        {
+          "nutrient_code": "P2O5",
+          "content_value": 20,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Ammonium Phosphate (20% N, 20% P₂O₅)",
+          "description": "Textbook example of a combined nitrogen and phosphate fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "अमोनियम फॉस्फेट (20% N, 20% P₂O₅)",
+          "description": "नाइट्रोजन और फॉस्फेट वाले संयुक्त उर्वरक का पाठ्यपुस्तक उदाहरण।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "basic-slag",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101; KrishiVigyan11th.pdf, PDF p. 49. Reported P₂O₅ range 13–18%; no single value entered. Form and agricultural quality require confirmation.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Basic Slag",
+          "description": "Phosphate-bearing material with citrate-soluble phosphate.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "बेसिक स्लैग",
+          "description": "साइट्रेट में घुलनशील फॉस्फेट वाला पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "dicalcium-phosphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101. Source reports 34–39% P₂O₅; range not stored as a single value.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Dicalcium Phosphate",
+          "description": "Phosphate-bearing calcium compound listed among citrate-soluble phosphatic fertilizers.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "डाई कैल्शियम फॉस्फेट",
+          "description": "साइट्रेट में घुलनशील फॉस्फेट वाले कैल्शियम यौगिक का उदाहरण।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "rhenania-phosphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101. Textbook reports 23–26% P₂O₅. Product form and exact composition need confirmation.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Rhenania Phosphate",
+          "description": "Phosphate material listed in the citrate-soluble group.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "रेनानिया फॉस्फेट",
+          "description": "साइट्रेट में घुलनशील फॉस्फेट वर्ग का उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "rock-phosphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101; 11_Akhila+M.+S.pdf, PDF p. 5. Textbook reports 20–40% P₂O₅ generally, 30–32% for Udaipur rock phosphate and 16–20% for Mussoorie rock phosphate. Do not treat total P₂O₅ as immediately plant-available.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Rock Phosphate",
+          "description": "Mineral phosphate material with low water solubility.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "रॉक फॉस्फेट",
+          "description": "कम जल विलेयता वाला खनिज फॉस्फेट पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "raw-bone-meal",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Powder",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101. Reported 3–4% N and 20–25% P₂O₅; ranges retained in notes only.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Raw Bone Meal",
+          "description": "Animal-derived organic phosphate material.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "कच्ची हड्डी का चूरा",
+          "description": "पशु स्रोत से प्राप्त जैविक फॉस्फेट पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "steamed-bone-meal",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Powder",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 101. Reported 22–25% P₂O₅; range retained in notes only.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Steamed Bone Meal",
+          "description": "Processed animal-derived phosphate material.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "वाष्पित हड्डी का चूरा",
+          "description": "प्रसंस्कृत हड्डी से प्राप्त फॉस्फेट पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "zinc-sulphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Micronutrient",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan11th.pdf, PDF p. 51; 11_Akhila+M.+S.pdf, PDF p. 5; Healing-Soils-in-India.pdf, PDF p. 84. Zinc source is named, but hydration grade and product-specific zinc concentration are not established in reviewed passages.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Zinc Sulphate",
+          "description": "Zinc-bearing micronutrient fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "जिंक सल्फेट",
+          "description": "जस्ता प्रदान करने वाला सूक्ष्म पोषक उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "ferrous-sulphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Micronutrient",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF p. 84. Report mentions Fe sulphates. Exact formulation, form and concentration need a product specification.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Ferrous Sulphate",
+          "description": "Iron-bearing micronutrient fertilizer (iron sulphate group).",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "फेरस सल्फेट",
+          "description": "लौह सल्फेट वर्ग का सूक्ष्म पोषक उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "magnesium-sulphate",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan11th.pdf, PDF p. 50; AdvancesinAgronomyVolume1.pdf, PDF p. 71. Hydration grade and percentages not established in reviewed passages.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Magnesium Sulphate",
+          "description": "Magnesium and sulphur source.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "मैग्नीशियम सल्फेट",
+          "description": "मैग्नीशियम तथा गंधक का स्रोत।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "gypsum",
+      "fertilizer_code": null,
+      "fertilizer_type": "Soil Amendment",
+      "form": "Powder",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan11th.pdf, PDF pp. 50, 54; 11_Akhila+M.+S.pdf, PDF pp. 5, 10–12. Class 11 reports 18.6% S; purity and Ca content of a particular product need verification.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "S",
+          "content_value": 18.6,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Agricultural Gypsum",
+          "description": "Calcium sulphate-based soil amendment and sulphur source.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "कृषि जिप्सम",
+          "description": "कैल्शियम सल्फेट आधारित मृदा सुधारक और गंधक का स्रोत।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "agricultural-lime",
+      "fertilizer_code": null,
+      "fertilizer_type": "Soil Amendment",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: 11_Akhila+M.+S.pdf, PDF pp. 4–5; Healing-Soils-in-India.pdf, PDF p. 84. Exact calcium content, neutralizing value, purity and form vary by material.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Agricultural Lime",
+          "description": "Liming material for acidic soil management.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "कृषि चूना",
+          "description": "अम्लीय मृदा के सुधार हेतु चूना पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "dolomite",
+      "fertilizer_code": null,
+      "fertilizer_type": "Soil Amendment",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: 11_Akhila+M.+S.pdf, PDF p. 4. No verified Ca or Mg percentage for a product in the reviewed passage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Dolomite",
+          "description": "Liming material named among soil acidity amendments.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "डोलोमाइट",
+          "description": "मृदा अम्लता सुधार के लिए सूचीबद्ध चूना पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "calcite",
+      "fertilizer_code": null,
+      "fertilizer_type": "Soil Amendment",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: 11_Akhila+M.+S.pdf, PDF p. 4. No verified product-specific Ca or purity value.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Calcite",
+          "description": "Calcium-bearing mineral identified as a liming material.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "कैल्साइट",
+          "description": "चूना पदार्थ के रूप में उल्लिखित कैल्शियम युक्त खनिज।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "farmyard-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF pp. 28–29; KrashiRasayan12th.pdf, PDF pp. 153–154; Healing-Soils-in-India.pdf, PDF pp. 85–86. Class 12 agriculture p. 20 gives typical 0.5% N, 0.25% phosphorus and 0.5% potassium; P and K reporting bases are unspecified, and chemistry gives ranges. All figures are descriptive, not product guarantees.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [
+        {
+          "nutrient_code": "N",
+          "content_value": 0.5,
+          "content_unit_code": "percent_ww"
+        }
+      ],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Farmyard Manure (FYM)",
+          "description": "Decomposed farm animal waste and bedding material that contributes organic matter.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "गोबर की सड़ी खाद (एफवाईएम)",
+          "description": "पशु अवशेष और बिछावन से बनी सड़ी खाद जो जैविक पदार्थ बढ़ाती है।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "compost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF pp. 29–31; KrashiRasayan12th.pdf, PDF pp. 154–155; AdvancesinAgronomyVolume1.pdf, PDF p. 117. Feedstock and process determine nutrient composition. No fixed generic value.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Compost",
+          "description": "Decomposed organic residues used to improve soil organic matter.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "कम्पोस्ट खाद",
+          "description": "अपघटित जैविक अवशेषों से बनी खाद जो मृदा में जैविक पदार्थ बढ़ाती है।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "nadep-compost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 30; KrashiRasayan12th.pdf, PDF p. 154. Class 12 agriculture reports 0.5–1.5% N, 0.5–0.9% phosphorus, 1.2–1.4% potassium; P/K basis is unspecified. Ranges are not fixed nutrient rows.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "NADEP Compost",
+          "description": "Compost identified by the NADEP composting method.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "नाडेप कम्पोस्ट",
+          "description": "नाडेप विधि से पहचानी जाने वाली कम्पोस्ट खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "indore-compost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF pp. 29–30; KrashiRasayan12th.pdf, PDF p. 154. No fixed verified analysis for a particular batch.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Indore Compost",
+          "description": "Compost associated with the Indore method.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "इन्दौर कम्पोस्ट",
+          "description": "इन्दौर विधि से संबंधित कम्पोस्ट खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "bangalore-compost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 30; KrashiRasayan12th.pdf, PDF p. 154. No fixed verified analysis for a particular batch.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Bangalore Compost",
+          "description": "Compost associated with the Bangalore method.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "बैंगलोर कम्पोस्ट",
+          "description": "बैंगलोर विधि से संबंधित कम्पोस्ट खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "vermicompost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF pp. 31–32; KrashiRasayan12th.pdf, PDF pp. 155–157. Class 12 agriculture reports 1.2–2.5% N, 1.6–1.8% phosphorus, 1.0–1.5% potassium; P/K basis is unspecified and values vary. No single values entered.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Vermicompost",
+          "description": "Earthworm-processed organic manure.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "वर्मीकम्पोस्ट (केंचुआ खाद)",
+          "description": "केंचुओं की सहायता से तैयार जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "green-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF pp. 32–34; AdvancesinAgronomyVolume1.pdf, chapter 11. Nutrient concentration varies with crop, age and moisture; fixation per hectare is not fertilizer percentage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Green Manure",
+          "description": "Plant biomass used as an organic nutrient and soil fertility resource.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "हरी खाद",
+          "description": "मृदा उर्वरता और जैविक पदार्थ के लिए उपयोग होने वाला हरा पौध जैवभार।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "poultry-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 151; AdvancesinAgronomyVolume1.pdf, chapter 7. No fixed nutrient concentration for a particular batch in reviewed text.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Poultry Manure",
+          "description": "Organic manure derived from poultry waste.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "मुर्गी की खाद",
+          "description": "मुर्गी पालन से प्राप्त जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "sheep-goat-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 27; KrashiRasayan12th.pdf, PDF p. 151. Batch-specific nutrient analysis is not available.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Sheep and Goat Manure",
+          "description": "Organic manure from small ruminants.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "भेड़-बकरी की खाद",
+          "description": "भेड़ और बकरी से प्राप्त जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "oil-cake-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 151; KrishiVigyan12th.pdf, PDF p. 28. Oilseed species and processing affect nutrient composition; no single generic analysis.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Oil Cake Manure",
+          "description": "Concentrated organic manure from oilseed residues.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "खली की खाद",
+          "description": "तिलहन अवशेषों से प्राप्त सान्द्र जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "fish-meal-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 151; KrishiVigyan12th.pdf, PDF pp. 27–28. No product-specific nutrient analysis in reviewed text.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Fish Meal Manure",
+          "description": "Animal-derived organic manure.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "मछली की खाद",
+          "description": "मछली से प्राप्त जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "blood-meal-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 151; KrishiVigyan12th.pdf, PDF p. 28. No product-specific nutrient analysis in reviewed text.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Blood Meal Manure",
+          "description": "Animal-derived concentrated organic manure.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "रक्त की खाद",
+          "description": "पशु स्रोत से प्राप्त सान्द्र जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "city-compost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 29; Healing-Soils-in-India.pdf, section 7.3. Composition and contaminant quality need batch-specific verification.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "City Compost",
+          "description": "Compost prepared from suitable urban organic waste.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "शहरी कम्पोस्ट",
+          "description": "उपयुक्त शहरी जैविक अवशेषों से तैयार कम्पोस्ट।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "enriched-compost",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF pp. 85–86. Enrichment recipe and actual nutrient concentrations vary.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Enriched Compost",
+          "description": "Compost enriched with additional nutrients.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "संवर्धित कम्पोस्ट",
+          "description": "अतिरिक्त पोषक तत्वों से संवर्धित कम्पोस्ट।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "biogas-slurry",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Suspension",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "l",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, section 7.3. Composition and moisture vary. Suspension is a catalogue assumption for wet slurry; verify actual product.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Biogas Slurry",
+          "description": "Organic residue from biogas processing.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "बायोगैस स्लरी",
+          "description": "बायोगैस प्रक्रिया से प्राप्त जैविक अवशेष।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "press-mud",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: 11_Akhila+M.+S.pdf, PDF p. 12. No fixed product composition in the reviewed source.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Press Mud",
+          "description": "Organic amendment identified among materials for soil improvement.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "प्रेस मड",
+          "description": "मृदा सुधार सामग्री के रूप में उल्लिखित जैविक अवशेष।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "biochar",
+      "fertilizer_code": null,
+      "fertilizer_type": "Soil Amendment",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF p. 86; AdvancesinAgronomyVolume1.pdf, PDF p. 68; 56.-Urban-Soil-Contamination-in-India-Challenges-and-Breakthrough-Solutions.pdf, PDF p. 2. Carbon and nutrient percentages vary by feedstock and process; no fixed OC value.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Biochar",
+          "description": "Carbon-rich material discussed for soil structure and nutrient retention.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "बायोचार",
+          "description": "मृदा संरचना और पोषक तत्व धारण क्षमता से संबंधित कार्बन समृद्ध पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "rhizobium",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 158; KrishiVigyan12th.pdf, PDF pp. 35–36; AdvancesinAgronomyVolume1.pdf, PDF p. 68. Biological fixation is not a guaranteed N concentration. Strain, carrier and viable count depend on product.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Rhizobium Biofertilizer",
+          "description": "Microbial inoculant associated with nitrogen fixation in compatible legumes.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "राइजोबियम जैव उर्वरक",
+          "description": "उपयुक्त दलहनी फसलों से संबंधित नाइट्रोजन स्थिरीकरण करने वाला सूक्ष्मजीवी उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "azotobacter",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 158; KrishiVigyan12th.pdf, PDF pp. 35–36. No fixed mineral N percentage; formulation not specified.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Azotobacter Biofertilizer",
+          "description": "Free-living nitrogen-fixing microbial inoculant.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "एजोटोबैक्टर जैव उर्वरक",
+          "description": "स्वतंत्र रूप से नाइट्रोजन स्थिरीकरण करने वाला सूक्ष्मजीवी उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "azospirillum",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 158; KrishiVigyan12th.pdf, PDF pp. 35–36. No fixed nutrient percentage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Azospirillum Biofertilizer",
+          "description": "Root-associated nitrogen-fixing microbial inoculant.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "एजोस्पिरिलम जैव उर्वरक",
+          "description": "जड़ों से संबंधित नाइट्रोजन स्थिरीकरण करने वाला सूक्ष्मजीवी उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "phosphate-solubilizing-bacteria",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF pp. 159–160; KrishiVigyan12th.pdf, PDF p. 38; Healing-Soils-in-India.pdf, PDF p. 85. Mobilization is not a guaranteed P₂O₅ percentage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Phosphate Solubilizing Bacteria (PSB)",
+          "description": "Microbial inoculant that helps mobilize soil phosphate.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "फॉस्फेट घुलनशीलकारी जीवाणु (पीएसबी)",
+          "description": "मृदा के फॉस्फेट को उपलब्ध कराने में सहायक सूक्ष्मजीवी उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "potassium-mobilizing-bacteria",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 36; Healing-Soils-in-India.pdf, PDF p. 85. No guaranteed K₂O percentage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Potassium Mobilizing / Solubilizing Bacteria",
+          "description": "Microbial inoculant associated with potassium mobilization.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "पोटेशियम उपलब्ध कराने वाले जीवाणु",
+          "description": "पोटेशियम की उपलब्धता में सहायक सूक्ष्मजीवी उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "zinc-solubilizing-bacteria",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 36. No guaranteed Zn percentage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Zinc Solubilizing Bacteria",
+          "description": "Microbial inoculant associated with mobilization of soil zinc.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "जस्ता घुलनशीलकारी जीवाणु",
+          "description": "मृदा में जस्ता उपलब्ध कराने में सहायक सूक्ष्मजीवी उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "mycorrhiza",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 160; KrishiVigyan12th.pdf, PDF p. 38; AdvancesinAgronomyVolume1.pdf, PDF p. 68. Species, propagule count and form are product specific.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Mycorrhizal Biofertilizer",
+          "description": "Beneficial root-associated fungi involved in nutrient acquisition.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "माइकोराइजा जैव उर्वरक",
+          "description": "पोषक तत्व ग्रहण में सहायक जड़ों से संबंधित लाभकारी कवक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "blue-green-algae",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 159; KrishiVigyan12th.pdf, PDF p. 37. Nitrogen fixation estimates are not concentration values.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Blue-Green Algae Biofertilizer",
+          "description": "Cyanobacterial biological nutrient input discussed for rice systems.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "नील हरित शैवाल जैव उर्वरक",
+          "description": "धान की खेती के संदर्भ में उल्लिखित नील हरित शैवाल आधारित जैव उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "azolla",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrashiRasayan12th.pdf, PDF p. 159; KrishiVigyan12th.pdf, PDF pp. 37–38. Fresh biomass and nutrient composition vary; no fixed percentage entered.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Azolla Biofertilizer",
+          "description": "Aquatic fern associated with nitrogen-fixing microorganisms.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "एजोला जैव उर्वरक",
+          "description": "नाइट्रोजन स्थिरीकरण करने वाले सूक्ष्मजीवों से संबंधित जलीय फर्न।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "microbial-consortium",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 38; Healing-Soils-in-India.pdf, PDF p. 85. Actual organisms, viable counts and form need product verification.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Mixed Biofertilizer / Microbial Consortium",
+          "description": "Combination of compatible beneficial microbial inoculants.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "मिश्रित जैव उर्वरक",
+          "description": "अनुकूल लाभकारी सूक्ष्मजीवों का संयुक्त जैव उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "organic-matter-decomposer",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF pp. 85–86; KrishiVigyan12th.pdf, PDF p. 35. No fixed nutrient percentage; exact composition depends on product.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Organic Matter Decomposer",
+          "description": "Biological input associated with decomposition of organic residues.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "जैविक पदार्थ अपघटक",
+          "description": "जैविक अवशेषों के अपघटन में सहायक जैविक इनपुट।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "neem-coated-urea",
+      "fertilizer_code": null,
+      "fertilizer_type": "Straight",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: AdvancesinAgronomyVolume1.pdf, PDF p. 163. Source identifies product, but the specific coated-product analysis and physical form are not established by the reviewed passage.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Neem-Coated Urea",
+          "description": "Coated nitrogen fertilizer discussed in nutrient management.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "नीम लेपित यूरिया",
+          "description": "पोषक प्रबंधन में उल्लिखित नीम लेपित नाइट्रोजन उर्वरक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "nano-urea",
+      "fertilizer_code": null,
+      "fertilizer_type": "Other",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF p. 84; AdvancesinAgronomyVolume1.pdf, PDF p. 71. Exact formulation, nutrient concentration and unit require a verified label; do not infer from ordinary urea.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Nano Urea",
+          "description": "Nano-formulated nitrogen product discussed in nutrient management.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "नैनो यूरिया",
+          "description": "पोषक प्रबंधन में उल्लिखित नैनो नाइट्रोजन उत्पाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "nano-dap",
+      "fertilizer_code": null,
+      "fertilizer_type": "Other",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF p. 84. Exact product analysis and form are unverified; do not infer from conventional DAP.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Nano DAP",
+          "description": "Nano-formulated nitrogen and phosphate product.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "नैनो डीएपी",
+          "description": "नैनो रूप में नाइट्रोजन एवं फॉस्फेट उत्पाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "nano-zinc",
+      "fertilizer_code": null,
+      "fertilizer_type": "Micronutrient",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: Healing-Soils-in-India.pdf, PDF p. 84. Exact composition and form need verification.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Nano Zinc",
+          "description": "Nano-formulated zinc product discussed as a specialty fertilizer.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "नैनो जिंक",
+          "description": "विशेष उर्वरक के रूप में उल्लिखित नैनो जस्ता उत्पाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "borax",
+      "fertilizer_code": null,
+      "fertilizer_type": "Micronutrient",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: 11_Akhila+M.+S.pdf, PDF p. 4. Specific agricultural grade and B concentration are not established; not a product specification.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Borax",
+          "description": "Boron-bearing material mentioned in the discussion of boron deficiency.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "बोरेक्स",
+          "description": "बोरॉन की कमी के संदर्भ में उल्लिखित बोरॉन युक्त पदार्थ।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "boric-acid",
+      "fertilizer_code": null,
+      "fertilizer_type": "Micronutrient",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: 11_Akhila+M.+S.pdf, PDF p. 4. Agricultural grade and nutrient concentration not specified; no application guidance provided.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Boric Acid",
+          "description": "Boron-bearing compound named in soil nutrient management.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "बोरिक अम्ल",
+          "description": "मृदा पोषक प्रबंधन में उल्लिखित बोरॉन युक्त यौगिक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "organic-liquid-manure",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Liquid",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "l",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: AdvancesinAgronomyVolume1.pdf, PDF p. 122. Formulation and concentration vary; no guaranteed nutrient analysis.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Organic Liquid Manure",
+          "description": "Liquid organic manure mentioned among organic nutrient resources.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "तरल जैविक खाद",
+          "description": "जैविक पोषक स्रोतों में उल्लिखित तरल खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "guano",
+      "fertilizer_code": null,
+      "fertilizer_type": "Organic",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: AdvancesinAgronomyVolume1.pdf, PDF p. 122. Source does not specify product composition or physical form.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Guano",
+          "description": "Organic manure mentioned among organic farming inputs.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "गुआनो खाद",
+          "description": "जैविक खेती के पोषक स्रोतों में उल्लिखित जैविक खाद।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "phosphate-solubilizing-fungi",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 38. No guaranteed mineral phosphate concentration or formulation.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Phosphate Solubilizing Fungi",
+          "description": "Beneficial fungi discussed as phosphate-mobilizing organisms.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "फॉस्फेट घुलनशीलकारी कवक",
+          "description": "फॉस्फेट उपलब्ध कराने वाले लाभकारी कवक।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    },
+    {
+      "slug": "plant-growth-promoting-rhizobacteria",
+      "fertilizer_code": null,
+      "fertilizer_type": "Biofertilizer",
+      "form": "Other",
+      "brand_name": null,
+      "manufacturer_name": null,
+      "grade": null,
+      "default_unit_code": "kg",
+      "reference_pack_quantity": null,
+      "reference_pack_unit_code": null,
+      "application_method": null,
+      "composition_notes": "Source: KrishiVigyan12th.pdf, PDF p. 36. Strain, formulation and viable count must be verified; no fixed mineral nutrient value.",
+      "source_id": null,
+      "verification_status": "pending",
+      "is_active": 0,
+      "requested_is_active": 0,
+      "setup_status": "draft",
+      "completed_step": 1,
+      "nutrients": [],
+      "translations": [
+        {
+          "locale": "en",
+          "name": "Plant Growth Promoting Rhizobacteria (PGPR)",
+          "description": "Root-associated bacteria discussed for plant growth promotion.",
+          "usage_instructions": "Reference entry only. Confirm the actual agricultural product specification and applicable crop and soil guidance before using it in recommendations."
+        },
+        {
+          "locale": "hi",
+          "name": "पौध वृद्धि संवर्धक राइजोबैक्टीरिया (पीजीपीआर)",
+          "description": "पौध वृद्धि में सहायक जड़ों से संबंधित जीवाणु।",
+          "usage_instructions": "यह केवल संदर्भ प्रविष्टि है। किसान को सलाह देने से पहले वास्तविक कृषि उत्पाद की विशिष्टता तथा फसल और मृदा संबंधी लागू मार्गदर्शन की पुष्टि करें।"
+        }
+      ]
+    }
+  ]
+}
