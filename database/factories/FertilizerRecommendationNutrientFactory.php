@@ -13,7 +13,8 @@ class FertilizerRecommendationNutrientFactory extends Factory
     {
         return [
             'fertilizer_recommendation_id' => FertilizerRecommendation::factory(),
-            'nutrient_code' => 'N', 'recommended_quantity' => '80.0000', 'unit_code' => 'kg', 'area_unit_code' => 'ha',
+            'nutrient_code' => 'N', 'soil_status' => 'general', 'soil_test_standard_code' => null,
+            'recommended_quantity' => '80.0000', 'unit_code' => 'kg', 'area_unit_code' => 'ha',
         ];
     }
 }

@@ -8,23 +8,26 @@
  * parameters"). `units` are the allowed unit codes, the default first; pH is unitless and has no
  * choice. `basis` lists the reporting bases a lab may state (P or P₂O₅, K or K₂O). The card shows
  * an icon (`icon`, a frontend icon key) or a letter badge (`symbol`).
+ * `standard_bases` lists classification reference identifiers separately from report-capture
+ * `basis` options; it does not approve a standard or convert laboratory measurements.
  *
- * The registry only stores what the report says: no ratings, no conversions, no advice.
+ * The parameter registry stores what the report says. Approved classification standards
+ * are maintained in soil_test_standards.php; report capture does not classify results.
  */
 return [
     'parameters' => [
         'soil_ph' => ['group' => 'primary', 'icon' => 'FlaskConicalIcon', 'units' => ['unitless'], 'max' => 14],
         'electrical_conductivity' => ['group' => 'primary', 'icon' => 'DropletsIcon', 'units' => ['ds_m', 'ms_cm', 'us_cm']],
         'organic_carbon' => ['group' => 'primary', 'icon' => 'SproutIcon', 'units' => ['percent', 'g_kg']],
-        'nitrogen' => ['group' => 'primary', 'symbol' => 'N', 'units' => ['kg_ha', 'mg_kg', 'ppm']],
-        'phosphorus' => ['group' => 'primary', 'symbol' => 'P', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'basis' => ['p', 'p2o5']],
-        'potassium' => ['group' => 'primary', 'symbol' => 'K', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'basis' => ['k', 'k2o']],
-        'sulphur' => ['group' => 'more', 'symbol' => 'S', 'units' => ['ppm', 'mg_kg', 'kg_ha']],
-        'zinc' => ['group' => 'more', 'symbol' => 'Zn', 'units' => ['ppm', 'mg_kg']],
-        'iron' => ['group' => 'more', 'symbol' => 'Fe', 'units' => ['ppm', 'mg_kg']],
-        'copper' => ['group' => 'more', 'symbol' => 'Cu', 'units' => ['ppm', 'mg_kg']],
-        'manganese' => ['group' => 'more', 'symbol' => 'Mn', 'units' => ['ppm', 'mg_kg']],
-        'boron' => ['group' => 'more', 'symbol' => 'B', 'units' => ['ppm', 'mg_kg']],
+        'nitrogen' => ['group' => 'primary', 'symbol' => 'N', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'standard_bases' => ['available_n']],
+        'phosphorus' => ['group' => 'primary', 'symbol' => 'P', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'basis' => ['p', 'p2o5'], 'standard_bases' => ['available_p']],
+        'potassium' => ['group' => 'primary', 'symbol' => 'K', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'basis' => ['k', 'k2o'], 'standard_bases' => ['available_k']],
+        'sulphur' => ['group' => 'more', 'symbol' => 'S', 'units' => ['ppm', 'mg_kg', 'kg_ha'], 'standard_bases' => ['extractable_s']],
+        'zinc' => ['group' => 'more', 'symbol' => 'Zn', 'units' => ['ppm', 'mg_kg'], 'standard_bases' => ['extractable_zn']],
+        'iron' => ['group' => 'more', 'symbol' => 'Fe', 'units' => ['ppm', 'mg_kg'], 'standard_bases' => ['extractable_fe']],
+        'copper' => ['group' => 'more', 'symbol' => 'Cu', 'units' => ['ppm', 'mg_kg'], 'standard_bases' => ['extractable_cu']],
+        'manganese' => ['group' => 'more', 'symbol' => 'Mn', 'units' => ['ppm', 'mg_kg'], 'standard_bases' => ['extractable_mn']],
+        'boron' => ['group' => 'more', 'symbol' => 'B', 'units' => ['ppm', 'mg_kg'], 'standard_bases' => ['extractable_b']],
     ],
 
     // Every unit code a result may carry (SRS §15.2); labels in the lang files.

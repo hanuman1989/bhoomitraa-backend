@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\FertilizerRecommendationController;
 use App\Http\Controllers\Admin\KnowledgeSourceAttachmentController;
 use App\Http\Controllers\Admin\KnowledgeSourceController;
 use App\Http\Controllers\Admin\KnowledgeSourceReviewController;
+use App\Http\Controllers\Admin\NutrientController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\SeasonController;
 use App\Http\Controllers\Admin\SeedController;
@@ -49,6 +50,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware(['auth:admin', 'abilities:admin', 'admin.active'])->group(function (): void {
         Route::get('me', [AdminAuthController::class, 'me'])->name('me');
         Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('nutrients/options', [NutrientController::class, 'options'])->name('nutrients.options');
         Route::patch('admin-users/{admin_user}/password', [AdminUserController::class, 'updatePassword'])
             ->middleware('can:manage-admin-users')->name('admin-users.update-password');
         Route::apiResource('admin-users', AdminUserController::class)->parameters(['admin-users' => 'admin_user'])->middleware('can:manage-admin-users');
@@ -155,7 +157,11 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         });
 
         Route::middleware('can:manage-crops')->group(function (): void {
+            Route::get('fertilizer-recommendations/statistics', [FertilizerRecommendationController::class, 'statistics'])->name('fertilizer-recommendations.statistics');
+            Route::get('fertilizer-recommendations/configuration', [FertilizerRecommendationController::class, 'configuration'])->name('fertilizer-recommendations.configuration');
             Route::get('fertilizer-recommendations/options', [FertilizerRecommendationController::class, 'options'])->name('fertilizer-recommendations.options');
+            Route::patch('fertilizer-recommendations/{fertilizerRecommendation}/verification-status', [FertilizerRecommendationController::class, 'updateVerificationStatus'])->name('fertilizer-recommendations.verification-status');
+            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/duplicate', [FertilizerRecommendationController::class, 'duplicate'])->name('fertilizer-recommendations.duplicate');
             Route::apiResource('fertilizer-recommendations', FertilizerRecommendationController::class)->parameters(['fertilizer-recommendations' => 'fertilizerRecommendation']);
             Route::patch('fertilizer-recommendations/{fertilizerRecommendation}/status', [FertilizerRecommendationController::class, 'updateStatus'])->name('fertilizer-recommendations.status');
             Route::apiResource('crop-yield-benchmarks', CropYieldBenchmarkController::class)->parameters(['crop-yield-benchmarks' => 'cropYieldBenchmark']);

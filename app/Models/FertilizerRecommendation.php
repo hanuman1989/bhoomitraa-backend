@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Brick\Math\BigDecimal;
 use Database\Factories\FertilizerRecommendationFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class FertilizerRecommendation extends Model
 {
@@ -20,58 +21,21 @@ class FertilizerRecommendation extends Model
 
     public const REGION_SCOPES = CropStageTimeline::REGION_SCOPES;
 
-    public const RECOMMENDATION_TYPES = ['general'];
+    public const VARIETY_SCOPES = CropStageTimeline::VARIETY_SCOPES;
+
+    public const SEASON_SCOPES = CropStageTimeline::SEASON_SCOPES;
 
     public const IRRIGATION_CONDITIONS = ['irrigated', 'rainfed'];
 
-    /** Soil texture only; these codes do not describe pH, fertility or salinity. */
-    public const SOIL_CONDITIONS = ['sandy', 'loamy', 'clayey'];
+    protected $fillable = ['crop_id', 'variety_scope', 'season_scope', 'region_scope', 'irrigation_condition', 'is_verified', 'is_active'];
 
-    public const APPLICATION_METHODS = Fertilizer::APPLICATION_METHODS;
-
-    protected $fillable = [
-        'crop_id', 'crop_variety_id', 'season_id', 'recommendation_type', 'irrigation_condition', 'soil_condition', 'application_method',
-        'reference_code', 'region_scope', 'source_id', 'reference_year', 'basal_dose_notes', 'top_dressing_notes', 'general_advisory', 'notes', 'is_active',
-    ];
-
-    protected $attributes = ['is_active' => true];
+    protected $attributes = ['variety_scope' => 'all', 'season_scope' => 'all', 'is_verified' => false, 'is_active' => false];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
     protected function casts(): array
     {
-        return [
-            'crop_id' => 'integer', 'crop_variety_id' => 'integer', 'season_id' => 'integer', 'source_id' => 'integer',
-            'reference_year' => 'integer', 'is_active' => 'boolean',
-        ];
-    }
-
-    public function nutrients(): HasMany
-    {
-        return $this->hasMany(FertilizerRecommendationNutrient::class)->orderBy('id');
-    }
-
-    /** @return array<string, list<string>> */
-    public function storedNutrientErrors(): array
-    {
-        $rows = $this->nutrients()->lockForUpdate()->get();
-        if ($rows->isEmpty()) {
-            return ['nutrients' => ['Add at least one nutrient target.']];
-        }
-        $errors = [];
-        foreach ($rows as $index => $row) {
-            foreach (['nutrient_code' => FertilizerRecommendationNutrient::CODES, 'unit_code' => FertilizerRecommendationNutrient::unitCodes(),
-                'area_unit_code' => FertilizerRecommendationNutrient::areaUnitCodes()] as $field => $allowed) {
-                if (! in_array($row->{$field}, $allowed, true)) {
-                    $errors['nutrients.'.$index.'.'.$field] = ['Select a supported '.$field.'.'];
-                }
-            }
-            if (BigDecimal::of($row->recommended_quantity)->isLessThanOrEqualTo('0') || BigDecimal::of($row->recommended_quantity)->isGreaterThan('9999999999.9999')) {
-                $errors['nutrients.'.$index.'.recommended_quantity'] = ['The nutrient quantity must be positive and fit the supported decimal range.'];
-            }
-        }
-
-        return $errors;
+        return ['crop_id' => 'integer', 'is_verified' => 'boolean', 'is_active' => 'boolean'];
     }
 
     public function crop(): BelongsTo
@@ -79,154 +43,216 @@ class FertilizerRecommendation extends Model
         return $this->belongsTo(Crop::class);
     }
 
-    public function cropVariety(): BelongsTo
+    public function varieties(): BelongsToMany
     {
-        return $this->belongsTo(CropVariety::class);
+        return $this->belongsToMany(CropVariety::class, 'fertilizer_recommendation_varieties', 'fertilizer_recommendation_id', 'crop_variety_id');
     }
 
-    public function season(): BelongsTo
+    public function seasons(): BelongsToMany
     {
-        return $this->belongsTo(Season::class);
-    }
-
-    public function knowledgeSource(): BelongsTo
-    {
-        return $this->belongsTo(KnowledgeSource::class, 'source_id');
+        return $this->belongsToMany(Season::class, 'fertilizer_recommendation_seasons', 'fertilizer_recommendation_id', 'season_id');
     }
 
     public function regions(): BelongsToMany
     {
-        return $this->belongsToMany(Region::class, 'fertilizer_recommendation_regions');
+        return $this->belongsToMany(Region::class, 'fertilizer_recommendation_regions', 'fertilizer_recommendation_id', 'region_id');
+    }
+
+    public function nutrients(): HasMany
+    {
+        return $this->hasMany(FertilizerRecommendationNutrient::class)->orderBy('id');
+    }
+
+    /** @return array<string, array<mixed>> */
+    public static function nutrientRules(): array
+    {
+        return [
+            'nutrients' => ['required', 'array', 'list', 'min:1', 'max:'.(count(FertilizerRecommendationNutrient::doseCodes()) * count(FertilizerRecommendationNutrient::SOIL_STATUSES))],
+            'nutrients.*' => ['required', 'array:nutrient_code,soil_status,soil_test_standard_code,recommended_quantity,unit_code,area_unit_code'],
+            'nutrients.*.nutrient_code' => ['required', Rule::in(FertilizerRecommendationNutrient::doseCodes())],
+            'nutrients.*.soil_status' => ['required', Rule::in(FertilizerRecommendationNutrient::SOIL_STATUSES)],
+            'nutrients.*.soil_test_standard_code' => ['present', 'nullable', 'required_unless:nutrients.*.soil_status,general', 'string', 'max:100'],
+            'nutrients.*.recommended_quantity' => ['required', 'numeric', 'decimal:0,4', 'min:0', 'max:9999999999.9999'],
+            'nutrients.*.unit_code' => ['required', Rule::in(FertilizerRecommendationNutrient::unitCodes())],
+            'nutrients.*.area_unit_code' => ['required', Rule::in(FertilizerRecommendationNutrient::areaUnitCodes())],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public static function validationMessages(): array
+    {
+        return __('fertilizer_recommendations.validation');
     }
 
     /**
-     * Omitted district selections survive PATCH; switching to all clears mappings explicitly.
+     * Recheck mutable masters inside the write transaction. Retained inactive
+     * selections may be edited, but cannot be verified or activated.
      *
      * @param  array<string, mixed>  $input
-     * @return list<int>
-     */
-    public function resolveRegionIds(array $input): array
-    {
-        if (array_key_exists('region_ids', $input)) {
-            return array_values(array_map('intval', $input['region_ids']));
-        }
-        if (($input['region_scope'] ?? null) === 'all' || ! $this->exists) {
-            return [];
-        }
-        if (($input['region_scope'] ?? null) === 'specific' && $this->region_scope !== 'specific') {
-            return [];
-        }
-        $this->loadMissing('regions');
-
-        return array_map('intval', $this->regions->modelKeys());
-    }
-
-    /**
-     * Revalidate effective values for partial updates and repeat under locks before persistence.
-     *
-     * @param  list<int>  $regionIds
      * @return array<string, list<string>>
      */
-    public function validationErrors(array $regionIds, bool $lock = false): array
+    public function validationErrors(array $input, bool $lock = false, bool $publication = false): array
     {
         $errors = [];
-        foreach (['recommendation_type' => self::RECOMMENDATION_TYPES, 'irrigation_condition' => self::IRRIGATION_CONDITIONS,
-            'soil_condition' => self::SOIL_CONDITIONS, 'application_method' => self::APPLICATION_METHODS] as $field => $allowed) {
-            if (($field === 'recommendation_type' || $this->{$field} !== null) && ! in_array($this->{$field}, $allowed, true)) {
-                $errors[$field] = ['Select a supported '.$field.'.'];
-            }
-        }
-        if ($this->reference_year !== null && ($this->reference_year < 1000 || $this->reference_year > min(9999, now()->year))) {
-            $errors['reference_year'] = ['The reference year must be a four-digit year no later than the current year.'];
-        }
-
-        $crop = Crop::query()->whereKey($this->crop_id)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first();
-        if ($crop === null || ((! $this->exists || $this->isDirty('crop_id') || $this->is_active)
+        $standards = FertilizerRecommendationNutrient::availableStandards();
+        $crop = Crop::query()->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->find($this->crop_id);
+        if ($crop === null || ((! $this->exists || $this->isDirty('crop_id') || $publication)
             && ! Crop::query()->published()->whereKey($this->crop_id)->exists())) {
-            $errors['crop_id'] = ['Select an available published crop.'];
+            $errors['crop_id'] = [__('fertilizer_recommendations.invalid_crop')];
         }
-        if ($this->crop_variety_id !== null) {
-            $variety = CropVariety::query()->whereKey($this->crop_variety_id)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first();
-            if ($variety === null || $variety->crop_id !== $this->crop_id) {
-                $errors['crop_variety_id'] = ['The selected variety must belong to the selected crop.'];
-            } elseif ((! $this->exists || $this->isDirty('crop_variety_id') || $this->is_active) && ! $variety->is_active) {
-                $errors['crop_variety_id'] = ['Select an active crop variety.'];
+        foreach ([
+            ['variety_scope', 'crop_variety_ids', 'varieties', CropVariety::class],
+            ['season_scope', 'season_ids', 'seasons', Season::class],
+            ['region_scope', 'region_ids', 'regions', Region::class],
+        ] as [$scope, $field, $relation, $model]) {
+            $ids = array_map('intval', $input[$field] ?? []);
+            if (! in_array($this->{$scope}, ['all', 'specific'], true)) {
+                $errors[$scope] = [__('fertilizer_recommendations.invalid_scope')];
+            } elseif (($this->{$scope} === 'specific' && $ids === []) || ($this->{$scope} === 'all' && $ids !== [])) {
+                $errors[$field] = [__('fertilizer_recommendations.scope_selection')];
+            }
+            $retained = $this->exists ? $this->{$relation}()->allRelatedIds()->map(fn (mixed $id): int => (int) $id)->all() : [];
+            $records = $model::query()->whereIn('id', $ids)->orderBy('id')
+                ->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->get()->keyBy('id');
+            foreach ($ids as $index => $id) {
+                $record = $records->get($id);
+                if ($record === null || ($relation === 'regions' && $record->region_type !== 'district')
+                    || ($relation === 'varieties' && $record->crop_id !== $this->crop_id)) {
+                    $errors[$field.'.'.$index] = [__('fertilizer_recommendations.invalid_selection')];
+                } elseif (! $record->is_active && ($publication || ! in_array($id, $retained, true))) {
+                    $errors[$field.'.'.$index] = [__('fertilizer_recommendations.inactive_selection')];
+                }
             }
         }
-        if ($this->season_id !== null) {
-            $season = Season::query()->whereKey($this->season_id)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first();
-            if ($season === null || ((! $this->exists || $this->isDirty('season_id') || $this->is_active) && ! $season->is_active)) {
-                $errors['season_id'] = ['Select an active season.'];
+        if ($this->irrigation_condition !== null && ! in_array($this->irrigation_condition, self::IRRIGATION_CONDITIONS, true)) {
+            $errors['irrigation_condition'] = [__('fertilizer_recommendations.invalid_selection')];
+        }
+        $nutrients = $input['nutrients'] ?? [];
+        $nutrientErrors = Validator::make(['nutrients' => $nutrients], self::nutrientRules(), self::validationMessages())->errors()->messages();
+        $errors = array_replace($errors, $nutrientErrors);
+        if ($nutrientErrors !== []) {
+            return $errors;
+        }
+        $seen = [];
+        $nutrientStandards = [];
+        foreach ($nutrients as $index => $row) {
+            $key = ($row['nutrient_code'] ?? '').':'.($row['soil_status'] ?? '');
+            if (isset($seen[$key])) {
+                $errors['nutrients.'.$index.'.nutrient_code'] = [__('fertilizer_recommendations.duplicate_nutrient')];
             }
-        }
-        $source = KnowledgeSource::query()->whereKey($this->source_id)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first();
-        if ($source === null || ((! $this->exists || $this->isDirty('source_id') || $this->is_active)
-            && (! $source->is_active || $source->verification_status !== 'verified' || ! $source->hasUsableReference()))) {
-            $errors['source_id'] = ['Select an active, verified knowledge source with a usable reference.'];
-        }
-
-        $this->loadMissing('regions');
-        $savedIds = array_map('intval', $this->regions->modelKeys());
-        if (! in_array($this->region_scope, self::REGION_SCOPES, true)) {
-            $errors['region_scope'] = ['The region scope must be all or specific.'];
-        } elseif ($this->region_scope === 'all' && $regionIds !== []) {
-            $errors['region_ids'] = ['All-regions recommendations cannot contain district selections.'];
-        } elseif ($this->region_scope === 'specific' && $regionIds === []) {
-            $errors['region_ids'] = ['Select at least one district.'];
-        }
-        $regions = Region::query()->whereIn('id', $regionIds)->orderBy('id')->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())
-            ->get(['id', 'region_type', 'is_active'])->keyBy('id');
-        foreach ($regionIds as $index => $id) {
-            $region = $regions->get($id);
-            if ($region === null || $region->region_type !== 'district') {
-                $errors['region_ids.'.$index] = ['Select an existing district.'];
-            } elseif (! $region->is_active && ! in_array($id, $savedIds, true)) {
-                $errors['region_ids.'.$index] = ['Inactive districts cannot be newly selected.'];
+            $seen[$key] = true;
+            if ($row['soil_status'] === 'general') {
+                if ($row['soil_test_standard_code'] !== null) {
+                    $errors['nutrients.'.$index.'.soil_test_standard_code'] = [__('fertilizer_recommendations.general_standard_forbidden')];
+                }
+            } else {
+                $standard = $standards[$row['soil_test_standard_code']] ?? null;
+                if ($standard === null || ! in_array($row['nutrient_code'], $standard['compatible_nutrient_codes'], true)
+                    || ! $this->standardApplies($standard['applicability'] ?? [], $input)) {
+                    $errors['nutrients.'.$index.'.soil_test_standard_code'] = [__('fertilizer_recommendations.invalid_standard')];
+                } elseif (! in_array($row['soil_status'], array_column($standard['classification_ranges'], 'status'), true)) {
+                    $errors['nutrients.'.$index.'.soil_status'] = [__('fertilizer_recommendations.unsupported_soil_status')];
+                }
+                if (isset($nutrientStandards[$row['nutrient_code']]) && $nutrientStandards[$row['nutrient_code']] !== $row['soil_test_standard_code']) {
+                    $errors['nutrients.'.$index.'.soil_test_standard_code'] = [__('fertilizer_recommendations.mixed_standards')];
+                }
+                $nutrientStandards[$row['nutrient_code']] = $row['soil_test_standard_code'];
             }
-        }
-        $before = $savedIds;
-        $after = $regionIds;
-        sort($before);
-        sort($after);
-        if ($this->exists && ($this->isDirty(array_diff($this->getFillable(), ['is_active'])) || $before !== $after) && $this->hasExternalReferences()) {
-            $errors['crop_id'] = ['Referenced historical recommendations cannot be rewritten. Deactivate this record and create a new recommendation.'];
         }
 
         return $errors;
     }
 
-    /**
-     * Type, year and source distinguish independent evidence; broader scopes remain valid references.
-     * Call after acquiring the parent crop lock, including for first inserts.
-     *
-     * @param  list<int>  $regionIds
-     */
-    public function overlappingActiveRecommendation(array $regionIds): ?self
+    /** @param array<string, list<int|string>> $restrictions @param array<string, mixed> $input */
+    public function standardApplies(array $restrictions, array $input): bool
     {
-        $query = self::query()->where('is_active', true)->when($this->exists, fn (Builder $query): Builder => $query->whereKeyNot($this->id));
-        foreach (['crop_id', 'crop_variety_id', 'season_id', 'recommendation_type', 'irrigation_condition', 'soil_condition', 'application_method', 'reference_year', 'source_id', 'region_scope'] as $field) {
-            $query->where($field, $this->{$field});
+        if (($restrictions['crop_ids'] ?? []) !== [] && ! in_array($this->crop_id, $restrictions['crop_ids'])) {
+            return false;
         }
-        if ($this->region_scope === 'specific') {
-            $query->whereHas('regions', fn (Builder $regions): Builder => $regions->whereIn('regions.id', $regionIds));
+        if (($restrictions['irrigation_conditions'] ?? []) !== [] && ! in_array($this->irrigation_condition, $restrictions['irrigation_conditions'], true)) {
+            return false;
+        }
+        foreach (['crop_variety_ids' => 'variety_scope', 'season_ids' => 'season_scope', 'region_ids' => 'region_scope'] as $field => $scope) {
+            if (($restrictions[$field] ?? []) !== [] && ($this->{$scope} !== 'specific'
+                || ($input[$field] ?? []) === [] || array_diff($input[$field], $restrictions[$field]) !== [])) {
+                return false;
+            }
         }
 
-        return $query->orderBy('id')->first(['id']);
+        return true;
+    }
+
+    /** The crop lock serializes activation, including the first active row. */
+    public function overlappingActiveRecommendation(): ?self
+    {
+        $query = self::query()->where('crop_id', $this->crop_id)
+            ->where('is_verified', true)->where('is_active', true)->whereKeyNot($this->id);
+        $this->loadMissing(['varieties', 'seasons', 'regions', 'nutrients']);
+        foreach ([['variety_scope', 'varieties', 'crop_varieties'], ['season_scope', 'seasons', 'seasons'], ['region_scope', 'regions', 'regions']] as [$scope, $relation, $table]) {
+            if ($this->{$scope} === 'specific') {
+                $ids = $this->{$relation}()->allRelatedIds()->all();
+                $query->where(fn (Builder $query): Builder => $query->where($scope, 'all')
+                    ->orWhereHas($relation, fn (Builder $related): Builder => $related->whereIn($table.'.id', $ids)));
+            }
+        }
+        if ($this->irrigation_condition !== null) {
+            $query->where(fn (Builder $query): Builder => $query->whereNull('irrigation_condition')->orWhere('irrigation_condition', $this->irrigation_condition));
+        }
+
+        foreach ($query->with(['varieties', 'seasons', 'regions', 'nutrients'])->orderBy('id')->lockForUpdate()->get() as $other) {
+            if ((! $this->isMoreSpecificThan($other) && ! $other->isMoreSpecificThan($this)) || $this->hasSameNutrientPlan($other)) {
+                return $other;
+            }
+        }
+
+        return null;
+    }
+
+    private function hasSameNutrientPlan(self $other): bool
+    {
+        $plan = static fn (self $recommendation): array => $recommendation->nutrients
+            ->keyBy(fn (FertilizerRecommendationNutrient $row): string => $row->nutrient_code.':'.$row->soil_status)
+            ->map(fn (FertilizerRecommendationNutrient $row): array => $row->only($row->getFillable()))->sortKeys()->all();
+
+        return $plan($this) === $plan($other);
+    }
+
+    /** Strict containment across every applicability dimension; no dimension has arbitrary priority. */
+    public function isMoreSpecificThan(self $other): bool
+    {
+        if ($this->crop_id !== $other->crop_id
+            || ($other->irrigation_condition !== null && $this->irrigation_condition !== $other->irrigation_condition)) {
+            return false;
+        }
+        $strict = $other->irrigation_condition === null && $this->irrigation_condition !== null;
+        $this->loadMissing(['varieties', 'seasons', 'regions']);
+        $other->loadMissing(['varieties', 'seasons', 'regions']);
+        foreach (['varieties' => 'variety_scope', 'seasons' => 'season_scope', 'regions' => 'region_scope'] as $relation => $scope) {
+            if ($other->{$scope} === 'all') {
+                $strict = $strict || $this->{$scope} === 'specific';
+            } elseif ($this->{$scope} !== 'specific' || array_diff($this->{$relation}->modelKeys(), $other->{$relation}->modelKeys()) !== []) {
+                return false;
+            } else {
+                $strict = $strict || count($this->{$relation}) < count($other->{$relation});
+            }
+        }
+
+        return $strict;
     }
 
     public function hasExternalReferences(): bool
     {
-        foreach (Schema::getTables() as $table) {
-            if (in_array($table['name'], ['fertilizer_recommendation_nutrients', 'fertilizer_recommendation_regions'], true)) {
+        foreach (Schema::getTables(Schema::getCurrentSchemaName()) as $table) {
+            if (in_array($table['name'], ['fertilizer_recommendation_nutrients', 'fertilizer_recommendation_regions', 'fertilizer_recommendation_varieties', 'fertilizer_recommendation_seasons'], true)) {
                 continue;
             }
             foreach (Schema::getForeignKeys($table['name']) as $foreignKey) {
-                if (($foreignKey['foreign_table'] ?? null) === 'fertilizer_recommendation_nutrients' && ($foreignKey['foreign_columns'] ?? []) === ['id']
-                    && count($foreignKey['columns'] ?? []) === 1 && DB::table($table['name'])->whereIn($foreignKey['columns'][0], $this->nutrients()->select('id'))->exists()) {
-                    return true;
-                }
                 if (($foreignKey['foreign_table'] ?? null) === 'fertilizer_recommendations' && ($foreignKey['foreign_columns'] ?? []) === ['id']
                     && count($foreignKey['columns'] ?? []) === 1 && DB::table($table['name'])->where($foreignKey['columns'][0], $this->id)->exists()) {
+                    return true;
+                }
+                if (($foreignKey['foreign_table'] ?? null) === 'fertilizer_recommendation_nutrients' && ($foreignKey['foreign_columns'] ?? []) === ['id']
+                    && count($foreignKey['columns'] ?? []) === 1 && DB::table($table['name'])->whereIn($foreignKey['columns'][0], $this->nutrients()->select('id'))->exists()) {
                     return true;
                 }
             }

@@ -37,6 +37,31 @@ function fertilizerReady(array $overrides = []): Fertilizer
     return $fertilizer;
 }
 
+test('fertilizer editing receives grouped composition options including organic carbon', function (string $locale, string $carbonLabel, string $organicLabel) {
+    $admin = AdminUser::factory()->create();
+    $fertilizer = fertilizerReady(['setup_status' => 'completed', 'completed_step' => 5]);
+    FertilizerNutrient::factory()->for($fertilizer)->create(['nutrient_code' => 'OC', 'content_value' => '10.0000']);
+    $this->withToken($admin->createToken('edit', ['admin'])->plainTextToken)->withHeader('X-Locale', $locale)
+        ->getJson('/api/admin/fertilizers/'.$fertilizer->id)->assertOk()->assertJsonPath('data.id', $fertilizer->id)
+        ->assertJsonPath('data.nutrients.1.nutrient_code', 'OC');
+
+    $response = $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()->assertJsonPath('pagination', null)
+        ->assertJsonFragment(['value' => 'OC', 'label' => $carbonLabel, 'group' => 'organic', 'group_label' => $organicLabel]);
+    expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
+    expect(array_column($response->json('data.nutrient_groups'), 'value'))->toBe(['primary', 'secondary', 'micronutrient', 'organic']);
+    $expectedGroups = ['N' => 'primary', 'P2O5' => 'primary', 'K2O' => 'primary', 'S' => 'secondary',
+        'Zn' => 'micronutrient', 'Fe' => 'micronutrient', 'Mn' => 'micronutrient', 'Cu' => 'micronutrient',
+        'B' => 'micronutrient', 'Mo' => 'micronutrient', 'Cl' => 'micronutrient', 'Ni' => 'micronutrient',
+        'Ca' => 'secondary', 'Mg' => 'secondary', 'OC' => 'organic'];
+    expect(array_column($response->json('data.nutrient_codes'), 'group', 'value'))->toBe($expectedGroups);
+
+    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk();
+    expect(array_column($configuration->json('data.nutrient_codes'), 'value'))->not->toContain('OC');
+})->with([
+    'English' => ['en', 'Organic carbon (OC)', 'Organic Composition'],
+    'Hindi' => ['hi', 'जैविक कार्बन (OC)', 'जैविक संघटन'],
+]);
+
 test('step one creates one inactive pending draft with primary name stored only in its translation', function () {
     $admin = AdminUser::factory()->create();
     $response = $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->postJson('/api/admin/fertilizers/step-1',

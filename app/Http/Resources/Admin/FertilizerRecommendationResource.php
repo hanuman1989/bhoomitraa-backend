@@ -5,48 +5,69 @@ namespace App\Http\Resources\Admin;
 use App\Models\FertilizerRecommendationNutrient;
 use App\Models\Region;
 use App\Models\Season;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class FertilizerRecommendationResource extends JsonResource
 {
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        return [
-            'id' => $this->id, 'crop_id' => $this->crop_id, 'crop_variety_id' => $this->crop_variety_id,
-            'season_id' => $this->season_id, 'region_scope' => $this->region_scope,
-            'irrigation_condition' => $this->irrigation_condition, 'soil_condition' => $this->soil_condition, 'application_method' => $this->application_method,
-            'reference_code' => $this->reference_code, 'basal_dose_notes' => $this->basal_dose_notes,
-            'top_dressing_notes' => $this->top_dressing_notes, 'general_advisory' => $this->general_advisory,
-            'nutrients' => $this->whenLoaded('nutrients', fn (): array => $this->nutrients->map(fn (FertilizerRecommendationNutrient $row): array => [
-                'id' => $row->id, 'nutrient_code' => $row->nutrient_code, 'recommended_quantity' => $row->recommended_quantity,
-                'unit_code' => $row->unit_code, 'area_unit_code' => $row->area_unit_code,
-                'created_at' => $row->created_at?->toISOString(), 'updated_at' => $row->updated_at?->toISOString(),
-            ])->all()),
-            'recommendation_type' => $this->recommendation_type, 'source_id' => $this->source_id, 'reference_year' => $this->reference_year,
-            'notes' => $this->notes, 'is_active' => $this->is_active,
-            'crop_name' => $this->whenLoaded('crop', fn (): ?string => $this->crop?->translatedName()),
-            'crop_color' => $this->whenLoaded('crop', fn (): ?string => $this->crop?->crop_color),
-            'crop_variety_name' => $this->whenLoaded('cropVariety', fn (): ?string => $this->cropVariety?->translatedName()),
-            'season_name' => $this->whenLoaded('season', fn (): ?string => $this->season?->translatedName()),
-            'crop' => $this->whenLoaded('crop', fn (): ?array => $this->crop === null ? null : ['id' => $this->crop->id, 'name' => $this->crop->translatedName(), 'crop_color' => $this->crop->crop_color]),
-            'crop_variety' => $this->whenLoaded('cropVariety', fn (): ?array => $this->cropVariety === null ? null : ['id' => $this->cropVariety->id, 'name' => $this->cropVariety->translatedName()]),
-            'season' => $this->whenLoaded('season', fn (): ?array => $this->season === null ? null : [
-                ...$this->season->only(['id', 'slug', ...Season::PRESENTATION_FIELDS]), 'name' => $this->season->translatedName(),
-            ]),
-            'source_title' => $this->whenLoaded('knowledgeSource', fn (): ?string => $this->knowledgeSource?->translatedTitle()),
-            'knowledge_source' => $this->whenLoaded('knowledgeSource', fn (): ?array => $this->knowledgeSource === null ? null : [
-                'id' => $this->knowledgeSource->id, 'title' => $this->knowledgeSource->translatedTitle(),
-                'publisher' => $this->knowledgeSource->publisher, 'source_type' => $this->knowledgeSource->source_type,
-                'source_url' => $this->knowledgeSource->source_url, 'reference_identifier' => $this->knowledgeSource->reference_identifier,
-            ]),
-            'region_ids' => $this->whenLoaded('regions', fn (): array => array_map('intval', $this->regions->modelKeys())),
-            'regions' => $this->whenLoaded('regions', fn (): array => $this->regions->map(fn (Region $region): array => [
-                'id' => $region->id, 'parent_id' => $region->parent_id, 'name' => $region->translatedName(),
-                'region_type' => $region->region_type, 'is_active' => $region->is_active,
-            ])->all()),
-            'created_at' => $this->created_at?->toISOString(), 'updated_at' => $this->updated_at?->toISOString(), 'added_at' => $this->created_at?->format('j M Y h:i A'),
-        ];
+        $data = $this->resource->only(['id', 'crop_id', 'variety_scope', 'season_scope', 'region_scope', 'irrigation_condition', 'is_verified', 'is_active']);
+        $data['has_general'] = $this->nutrients->contains(static fn (FertilizerRecommendationNutrient $row): bool => $row->soil_status === 'general');
+        $data['has_soil_test_based'] = $this->nutrients->contains(static fn (FertilizerRecommendationNutrient $row): bool => $row->soil_status !== 'general');
+        $data['irrigation_condition_label'] = __('fertilizer_recommendations.labels.'.($this->irrigation_condition ?? 'unrestricted'));
+        $data['crop_name'] = $this->crop?->translatedName();
+        $data['crop_color'] = $this->crop?->crop_color;
+        $data['crop_image_url'] = $this->crop?->image === null ? null : Storage::disk(config('filesystems.crop_images_disk'))->url($this->crop->image);
+        $data['crop'] = $this->crop === null ? null : ['id' => $this->crop->id, 'name' => $data['crop_name'], 'crop_color' => $data['crop_color'], 'image_url' => $data['crop_image_url']];
+        foreach (['varieties' => 'crop_variety_ids', 'seasons' => 'season_ids', 'regions' => 'region_ids'] as $relation => $field) {
+            $data[$field] = array_map('intval', $this->{$relation}->modelKeys());
+            $data[$relation.'_count'] = $this->{$relation}->count();
+            $data[$relation] = $this->{$relation}->map(static function (Model $record): array {
+                $item = ['id' => $record->id, 'name' => $record->translatedName(), 'is_active' => $record->is_active];
+                if ($record instanceof Season) {
+                    $item = [...$item, ...$record->only(['slug', ...Season::PRESENTATION_FIELDS])];
+                }
+                if ($record instanceof Region) {
+                    $item = [...$item, 'parent_id' => $record->parent_id, 'region_type' => $record->region_type,
+                        'state' => $record->parent === null ? null : ['id' => $record->parent->id, 'name' => $record->parent->translatedName(), 'is_active' => $record->parent->is_active]];
+                }
+
+                return $item;
+            })->all();
+        }
+        $standards = config('soil_test_standards.standards', []);
+        $availableStandards = FertilizerRecommendationNutrient::availableStandards();
+        $recommendation = $this->resource;
+        $data['nutrients'] = $this->nutrients->map(static fn (FertilizerRecommendationNutrient $row): array => [
+            'id' => $row->id, ...$row->only($row->getFillable()),
+            'soil_test_standard_label' => $standards[$row->soil_test_standard_code]['labels'][app()->getLocale()]
+                ?? $standards[$row->soil_test_standard_code]['labels']['en'] ?? (isset($standards[$row->soil_test_standard_code])
+                    ? __('fertilizer_recommendations.standard_label', [
+                        'parameter' => __('soil_test.parameters.'.$standards[$row->soil_test_standard_code]['parameter_code'].'.label'),
+                        'reference' => __('fertilizer_recommendations.references.'.$standards[$row->soil_test_standard_code]['source']),
+                    ]) : $row->soil_test_standard_code),
+            'soil_test_standard_available' => isset($availableStandards[$row->soil_test_standard_code])
+                && in_array($row->nutrient_code, $availableStandards[$row->soil_test_standard_code]['compatible_nutrient_codes'], true)
+                && in_array($row->soil_status, array_column($availableStandards[$row->soil_test_standard_code]['classification_ranges'], 'status'), true)
+                && $recommendation->standardApplies($availableStandards[$row->soil_test_standard_code]['applicability'] ?? [], $data),
+            'nutrient_label' => __('fertilizers.nutrient_codes.'.$row->nutrient_code),
+            'soil_status_label' => __('fertilizer_recommendations.labels.'.$row->soil_status),
+            'unit_label' => __('fertilizer_recommendations.labels.'.$row->unit_code),
+            'area_unit_label' => __('fertilizer_recommendations.labels.'.$row->area_unit_code),
+            'created_at' => $row->created_at?->toISOString(), 'updated_at' => $row->updated_at?->toISOString(),
+        ])->all();
+        $data['nutrient_plan_summary'] = ['nutrients_count' => $this->nutrients->pluck('nutrient_code')->unique()->count(),
+            'soil_statuses_count' => $this->nutrients->pluck('soil_status')->unique()->count(), 'records_count' => $this->nutrients->count()];
+        $data['permissions'] = ['can_manage' => $request->user()?->can('manage-crops') ?? false,
+            'can_activate' => $request->user()?->can('verify-fertilizer-recommendations') ?? false,
+            'can_verify' => $request->user()?->can('verify-fertilizer-recommendations') ?? false];
+        $data['created_at'] = $this->created_at?->toISOString();
+        $data['updated_at'] = $this->updated_at?->toISOString();
+
+        return $data;
     }
 }

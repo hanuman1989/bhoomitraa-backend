@@ -87,9 +87,9 @@ class CropVariety extends Model
         return $this->hasMany(CropYieldBenchmark::class);
     }
 
-    public function fertilizerRecommendations(): HasMany
+    public function fertilizerRecommendations(): BelongsToMany
     {
-        return $this->hasMany(FertilizerRecommendation::class);
+        return $this->belongsToMany(FertilizerRecommendation::class, 'fertilizer_recommendation_varieties', 'crop_variety_id', 'fertilizer_recommendation_id');
     }
 
     public function knowledgeSources(): BelongsToMany
