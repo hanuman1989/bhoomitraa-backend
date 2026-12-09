@@ -5,6 +5,7 @@ namespace App\Http\Resources\Admin;
 use App\Models\FertilizerRecommendationNutrient;
 use App\Models\Region;
 use App\Models\Season;
+use App\Services\SoilTest\SoilTestClassifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -39,27 +40,27 @@ class FertilizerRecommendationResource extends JsonResource
                 return $item;
             })->all();
         }
-        $standards = config('soil_test_standards.standards', []);
-        $availableStandards = FertilizerRecommendationNutrient::availableStandards();
         $recommendation = $this->resource;
-        $data['nutrients'] = $this->nutrients->map(static fn (FertilizerRecommendationNutrient $row): array => [
-            'id' => $row->id, ...$row->only($row->getFillable()),
-            'soil_test_standard_label' => $standards[$row->soil_test_standard_code]['labels'][app()->getLocale()]
-                ?? $standards[$row->soil_test_standard_code]['labels']['en'] ?? (isset($standards[$row->soil_test_standard_code])
-                    ? __('fertilizer_recommendations.standard_label', [
-                        'parameter' => __('soil_test.parameters.'.$standards[$row->soil_test_standard_code]['parameter_code'].'.label'),
-                        'reference' => __('fertilizer_recommendations.references.'.$standards[$row->soil_test_standard_code]['source']),
-                    ]) : $row->soil_test_standard_code),
-            'soil_test_standard_available' => isset($availableStandards[$row->soil_test_standard_code])
-                && in_array($row->nutrient_code, $availableStandards[$row->soil_test_standard_code]['compatible_nutrient_codes'], true)
-                && in_array($row->soil_status, array_column($availableStandards[$row->soil_test_standard_code]['classification_ranges'], 'status'), true)
-                && $recommendation->standardApplies($availableStandards[$row->soil_test_standard_code]['applicability'] ?? [], $data),
-            'nutrient_label' => __('fertilizers.nutrient_codes.'.$row->nutrient_code),
-            'soil_status_label' => __('fertilizer_recommendations.labels.'.$row->soil_status),
-            'unit_label' => __('fertilizer_recommendations.labels.'.$row->unit_code),
-            'area_unit_label' => __('fertilizer_recommendations.labels.'.$row->area_unit_code),
-            'created_at' => $row->created_at?->toISOString(), 'updated_at' => $row->updated_at?->toISOString(),
-        ])->all();
+        $data['nutrients'] = $this->nutrients->map(static function (FertilizerRecommendationNutrient $row) use ($recommendation, $data): array {
+            $code = $row->soil_test_standard_code;
+            // A saved code stays readable: the current standard, else the retired one it named.
+            $standard = $code === null ? null : SoilTestClassifier::standard($code);
+            $retired = $code === null || $standard !== null ? null : SoilTestClassifier::retiredStandard($code);
+            $error = $code === null ? null : FertilizerRecommendationNutrient::standardError($row->nutrient_code, $row->soil_status, $code, $recommendation, $data);
+
+            return ['id' => $row->id, ...$row->only($row->getFillable()),
+                'soil_test_standard_label' => self::standardLabel($code, $standard ?? $retired, $standard !== null ? $code : ($retired['parameter_code'] ?? null)),
+                'soil_test_standard_available' => $code !== null && $error === null,
+                'soil_test_standard_retired' => $retired !== null,
+                'current_soil_test_standard_code' => $row->soil_status === 'general' ? null : FertilizerRecommendationNutrient::standardFor($row->nutrient_code)['code'],
+                'soil_test_standard_unavailable_reason' => $error[1] ?? null,
+                'nutrient_label' => __('fertilizers.nutrient_codes.'.$row->nutrient_code),
+                'soil_status_label' => __('fertilizer_recommendations.labels.'.$row->soil_status),
+                'unit_label' => __('fertilizer_recommendations.labels.'.$row->unit_code),
+                'area_unit_label' => __('fertilizer_recommendations.labels.'.$row->area_unit_code),
+                'created_at' => $row->created_at?->toISOString(), 'updated_at' => $row->updated_at?->toISOString(),
+            ];
+        })->all();
         $data['nutrient_plan_summary'] = ['nutrients_count' => $this->nutrients->pluck('nutrient_code')->unique()->count(),
             'soil_statuses_count' => $this->nutrients->pluck('soil_status')->unique()->count(), 'records_count' => $this->nutrients->count()];
         $data['permissions'] = ['can_manage' => $request->user()?->can('manage-crops') ?? false,
@@ -69,5 +70,22 @@ class FertilizerRecommendationResource extends JsonResource
         $data['updated_at'] = $this->updated_at?->toISOString();
 
         return $data;
+    }
+
+    /**
+     * "Nitrogen (N) — 2011 Manual", or the standard's own label; the bare code when it is unknown.
+     *
+     * @param  array<string, mixed>|null  $standard  the current or retired definition
+     */
+    private static function standardLabel(?string $code, ?array $standard, ?string $parameterCode): ?string
+    {
+        if ($standard === null || $parameterCode === null) {
+            return $code;
+        }
+
+        return $standard['labels'][app()->getLocale()] ?? $standard['labels']['en'] ?? __('fertilizer_recommendations.standard_label', [
+            'parameter' => __('soil_test.parameters.'.$parameterCode.'.label'),
+            'reference' => __('fertilizer_recommendations.references.'.$standard['source']),
+        ]);
     }
 }

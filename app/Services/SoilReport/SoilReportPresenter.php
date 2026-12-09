@@ -4,15 +4,19 @@ namespace App\Services\SoilReport;
 
 use App\Models\FarmerSoilAssessment;
 use App\Models\FarmerSoilReport;
+use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentTypeManager;
+use App\Services\SoilProblemRules\SoilProblemRuleEvaluator;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Display-ready Soil Report payloads. The stored snapshot supplies the content; what depends on the
- * day it is read is added here: image URLs (a flag when a file is gone), plan dates, the comparison
- * with the previous report and whether a newer assessment exists. Every text is {"en", "hi"}.
+ * Display-ready Soil Report payloads. The snapshot supplies the content; what depends on the day it
+ * is read is added here: image URLs (a flag when a file is gone), plan dates, the comparison with
+ * the previous report and whether newer evidence exists. The full report also carries its 8
+ * sections (SoilReportSections) and the "What to do?" summary (SoilReportSummary). Every text is
+ * {"en", "hi"}.
  */
 class SoilReportPresenter
 {
@@ -22,7 +26,7 @@ class SoilReportPresenter
     private array $files = [];
 
     public function __construct(private SoilReportService $reports, private SoilReportTiming $timing,
-        private SoilAssessmentTypeManager $optionImages) {}
+        private SoilAssessmentTypeManager $optionImages, private SoilReportSections $sections, private SoilReportSummary $summary) {}
 
     /**
      * The short summary used by the timeline panel, the saved-assessment banner, history rows and the
@@ -68,37 +72,47 @@ class SoilReportPresenter
     }
 
     /**
-     * The full report.
+     * The full report. A stored report is read in its own assessment's context unless the caller
+     * gives the context it was opened from. A report built on read (`exists` false) has no id,
+     * revision or version history: `version_label` is "live".
      *
      * @return array<string, mixed>
      */
-    public function report(FarmerSoilReport $report): array
+    public function report(FarmerSoilReport $report, ?SoilAssessmentContext $context = null): array
     {
         $report->loadMissing(['assessment', 'cycle']);
+        $context ??= $this->reports->contextFor($report->assessment);
         $snapshot = $report->snapshot;
-        $assessedAt = $report->assessment->assessed_at;
-        $newer = $this->reports->newerComparableAssessment($report->assessment);
-        $previous = $this->reports->previousComparableReport($report);
+        $assessment = $report->assessment;
+        $assessedAt = $assessment?->assessed_at;
+        $newer = $assessment === null ? null : $this->reports->newerComparableAssessment($assessment);
+        $previous = $report->exists ? $this->reports->previousComparableReport($report) : null;
         $treatments = $this->treatments($snapshot, $report);
+        $area = $snapshot['assessment'] ?? $snapshot['context'];
+        $basis = ($snapshot['version'] ?? 1) < SoilReportBuilder::SNAPSHOT_VERSION ? 'assessment_only' : SoilReportBuilder::basis($snapshot);
+        $newerEvidence = $this->reports->newerEvidenceAvailable($report, $context);
 
-        return [
+        $presented = [
             'id' => $report->id,
             'assessment_id' => $report->farmer_soil_assessment_id,
             'basis' => $report->basis,
             'engine_version' => $report->engine_version,
+            'version_label' => $report->exists ? 'saved' : 'live',
             'title' => SoilReportText::lang('soil_report.title'),
             'generated_at' => $report->generated_at->toIso8601String(),
             'generated_at_label' => SoilReportText::date($report->generated_at),
             'revision' => $report->revision,
             'updated_label' => $this->updatedLabel($report),
-            'assessed_at' => $snapshot['assessment']['assessed_at'],
-            'assessed_at_label' => SoilReportText::date($assessedAt),
-            'assessed_at_time_label' => SoilReportText::date($assessedAt, 'j M Y, g:i A'),
-            'area_scope' => $snapshot['assessment']['area_scope'],
-            'area_label' => $snapshot['assessment']['area_label'],
+            'assessed_at' => $snapshot['assessment']['assessed_at'] ?? null,
+            'assessed_at_label' => $assessedAt === null ? null : SoilReportText::date($assessedAt),
+            'assessed_at_time_label' => $assessedAt === null ? null : SoilReportText::date($assessedAt, 'j M Y, g:i A'),
+            'area_scope' => $area['area_scope'],
+            'area_label' => $area['area_label'] ?? SoilReportText::lang("soil_assessment.areas.{$area['area_scope']}"),
             'is_latest' => $newer === null,
             'latest_report' => $newer === null ? null : ['assessment_id' => $newer->id, 'report_id' => $newer->report?->id],
             'older_notice' => $newer === null ? null : SoilReportText::lang('soil_report.older_report', $this->dateReplace($assessedAt)),
+            'newer_evidence_available' => $newerEvidence,
+            'newer_evidence_notice' => $newerEvidence ? SoilReportText::lang('soil_report.newer_evidence') : null,
             // Owner-scoped by the caller; superseded versions are never served, so this is the current one.
             'can_regenerate' => $report->isCurrent(),
             'regenerate_texts' => [
@@ -109,24 +123,37 @@ class SoilReportPresenter
             ],
             'counts' => ['findings' => $report->findings_count, 'treatments' => $report->treatments_count, 'locked' => $report->locked_count],
             'locked_label' => SoilReportText::lang('soil_report.locked_label'),
-            'summary_label' => $this->countLabel($report),
-            'basis_note' => SoilReportText::lang('soil_report.basis_note'),
+            // With nothing to go on, "No problems found" would claim more than the report knows.
+            'summary_label' => $basis === 'limited' ? SoilReportText::lang('soil_report.summary.no_evidence') : $this->countLabel($report),
             'answers' => array_map(fn (array $answer): array => [...Arr::except($answer, 'image'), ...$this->optionImage($answer['image'] ?? null)],
-                $snapshot['assessment']['answers']),
+                $snapshot['assessment']['answers'] ?? []),
             'comparison' => $previous === null ? null : $this->comparison($snapshot, $previous),
             'missing_categories' => $snapshot['missing_categories'],
             'missing_notice' => $this->missingNotice($snapshot['missing_categories']),
-            'no_findings' => $snapshot['findings'] !== [] ? null
+            'no_findings' => $snapshot['findings'] !== [] || $basis === 'limited' ? null
                 : ['title' => SoilReportText::lang('soil_report.no_findings.title'), 'text' => SoilReportText::lang('soil_report.no_findings.text')],
             'findings' => array_map(fn (array $finding, int $index): array => $this->finding($finding, $index, $snapshot, $treatments),
                 $snapshot['findings'], array_keys($snapshot['findings'])),
-            'treatments' => (object) $treatments,
+            'treatments' => $treatments,
             'plan' => $this->plan($treatments),
             'plan_note' => SoilReportText::lang('soil_report.plan_note'),
             'treatments_available' => $snapshot['treatments_available'],
-            'not_checked' => ['title' => SoilReportText::lang('soil_report.not_checked.title'), 'text' => SoilReportText::lang('soil_report.not_checked.text')],
-            'soil_test_cta' => ['text' => SoilReportText::lang('soil_report.soil_test_cta.text')],
-            'disclaimer' => SoilReportText::lang('soil_report.disclaimer', $this->dateReplace($assessedAt)),
+            // What only a soil test can tell, and the optional invitation, while the report has no soil test.
+            'not_checked' => ($snapshot['lab'] ?? null) !== null ? null
+                : ['title' => SoilReportText::lang('soil_report.not_checked.title'), 'text' => SoilReportText::lang('soil_report.not_checked.text')],
+            'soil_test_cta' => ($snapshot['lab'] ?? null) !== null ? null : ['text' => SoilReportText::lang('soil_report.soil_test_cta.text')],
+        ];
+        $sections = $this->sections->build($report, $context, $presented);
+
+        return [
+            ...$presented,
+            'treatments' => (object) $treatments,
+            'basis_note' => $sections['basis']['sentence'],
+            'disclaimer' => SoilReportText::each(fn (string $locale): string => __("soil_report.disclaimer.$basis", [
+                'date' => $presented['assessed_at_label'][$locale] ?? null, 'test_date' => $sections['header']['soil_test_date_label'][$locale],
+            ], $locale).' '.__('soil_report.disclaimer.'.($report->exists ? 'saved' : 'live'), [], $locale)),
+            'summary' => $this->summary->build($sections, $treatments),
+            'sections' => $sections,
         ];
     }
 
@@ -167,12 +194,17 @@ class SoilReportPresenter
             'evidence' => $finding['evidence'],
             'evidence_label' => SoilReportText::lang("soil_report.evidence.{$finding['evidence']}"),
             'evidence_all' => $finding['evidence_all'],
+            'light' => SoilReportSections::problemLight($finding['priority']),
             'matched_rules' => $finding['matched_rules'],
+            'sources' => $finding['sources'] ?? ['assessment'],
             'supporting_options' => array_map(fn (array $option): array => [
                 'id' => $option['id'], 'category' => $option['category'],
                 'category_label' => SoilReportText::lang("soil_assessment.steps.{$option['category']}"),
                 'name' => $option['name'], ...$this->optionImage($option['image'] ?? null),
             ], $finding['supporting_options']),
+            'supporting_lab' => array_map($this->labValue(...), $finding['supporting_lab'] ?? []),
+            'contradicting_lab' => array_map($this->labValue(...), $finding['contradicting_lab'] ?? []),
+            'lab_note' => $this->labNote($finding, $snapshot),
             'content' => $finding['content'],
             ...$this->image($finding['image'], config('soil_problems.images.disk')),
             'treatments_count' => array_sum(array_map(fn (array $group): int => count($group['treatment_ids']), $finding['treatment_groups'])),
@@ -180,6 +212,33 @@ class SoilReportPresenter
             'no_treatments_notice' => $groups !== [] ? null
                 : SoilReportText::lang($snapshot['treatments_available'] ? 'soil_report.no_treatments' : 'soil_report.treatments_unavailable'),
         ];
+    }
+
+    /**
+     * @param  array{parameter_code: string, status: string}  $lab
+     * @return array<string, mixed>
+     */
+    private function labValue(array $lab): array
+    {
+        return [...$lab, 'label' => SoilReportText::lang("soil_test.parameters.{$lab['parameter_code']}.label"),
+            'status_label' => SoilReportText::lang("soil_report.lab_statuses.{$lab['status']}")];
+    }
+
+    /**
+     * What the soil test says about a finding it does not support: it disagrees (confirm before
+     * treating), or it has nothing to confirm or rule it out. Null with lab support or without a test.
+     *
+     * @param  array<string, mixed>  $finding
+     * @param  array<string, mixed>  $snapshot
+     * @return array<string, string>|null
+     */
+    private function labNote(array $finding, array $snapshot): ?array
+    {
+        return match (true) {
+            $finding['evidence'] === SoilProblemRuleEvaluator::REQUIRES_CONFIRMATION => SoilReportText::lang('soil_report.problems.lab_notes.requires_confirmation'),
+            $finding['evidence'] === 'lab_supported', ($snapshot['lab'] ?? null) === null => null,
+            default => SoilReportText::lang('soil_report.problems.lab_notes.inconclusive'),
+        };
     }
 
     /**
@@ -216,6 +275,9 @@ class SoilReportPresenter
                 'expert_review_label' => $treatment['requires_expert_review'] ? SoilReportText::lang('soil_report.expert_review') : null,
                 'advisory' => $advisory,
                 'advisory_label' => SoilReportText::lang("soil_report.advisory.$advisory"),
+                // Kept visible, but not a task: do it only after a soil test confirms the problem.
+                'conditional' => $informationOnly,
+                'conditional_label' => $informationOnly ? SoilReportText::lang('soil_report.treatments.conditional') : null,
                 'warning' => $warning,
                 'details_title' => $informationOnly && ! $detailsUnavailable ? SoilReportText::lang('soil_report.details_title') : null,
                 'details_unavailable' => $detailsUnavailable,
@@ -339,10 +401,10 @@ class SoilReportPresenter
             : SoilReportText::lang('soil_report.summary.found', ['count' => $report->findings_count], $report->findings_count);
     }
 
-    /** @return array<string, string>|null "Updated on 7 Dec 2026 · version 2"; null for the first version */
+    /** @return array<string, string>|null "Updated on 7 Dec 2026 · version 2"; null for the first version and a report built on read */
     private function updatedLabel(FarmerSoilReport $report): ?array
     {
-        if ($report->revision <= 1) {
+        if ($report->revision === null || $report->revision <= 1) {
             return null;
         }
         $dates = SoilReportText::date($report->generated_at);

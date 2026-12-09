@@ -5,6 +5,7 @@ namespace App\Services\SoilProblemRules;
 use App\Models\SoilAssessmentType;
 use App\Models\SoilProblemRule;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
+use App\Services\SoilTest\SoilTestClassifier;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -57,9 +58,11 @@ class RuleConditionValidator
     }
 
     /**
-     * True when some consistent set of farmer answers makes the rule match. Conditions only use AND
-     * and OR, so choosing more options never turns a match off: every multi-select option can be taken
-     * as chosen, and only the single-select choices are tried (at most 4^5 with 20 conditions).
+     * True when some consistent set of farmer answers and lab statuses makes the rule match.
+     * Conditions only use AND and OR, so choosing more options never turns a match off: every
+     * multi-select option can be taken as chosen, and only the single-select choices are tried (at
+     * most 4^5 with 20 conditions). A lab parameter has one status, so it is tried like a
+     * single-select question. With `$labLeaves` false every soil-test condition is false.
      * A relaxed category is treated as if several answers were allowed, to find the one in conflict.
      *
      * @param  array<string, mixed>  $conditions
@@ -74,10 +77,13 @@ class RuleConditionValidator
                 $choices[$category][] = $id;
             }
         }
+        foreach ($labLeaves ? SoilProblemRule::conditionLabLeaves($conditions) : [] as $leaf) {
+            $choices["lab:{$leaf['parameter_code']}"][$leaf['value']] = $leaf['value'];
+        }
         foreach ($this->combinations($choices) as $chosen) {
             $result = $this->evaluator->result($conditions, function (array $leaf) use ($options, $chosen, $labLeaves): bool {
                 if ($leaf['source'] !== 'assessment') {
-                    return $labLeaves;
+                    return $labLeaves && ($chosen["lab:{$leaf['parameter_code']}"] ?? null) === $leaf['value'];
                 }
                 $id = (int) $leaf['soil_assessment_type_id'];
                 $category = $options->get($id)->assessment_type;
@@ -107,9 +113,9 @@ class RuleConditionValidator
             $leaf => ['required', 'array:source,soil_assessment_type_id,parameter_code,operator,value'],
             "$leaf.source" => ['required', 'string', Rule::in(SoilProblemRule::SOURCES)],
             "$leaf.soil_assessment_type_id" => ["required_if:$leaf.source,assessment", "prohibited_unless:$leaf.source,assessment", 'integer', 'min:1'],
-            "$leaf.parameter_code" => ["prohibited_unless:$leaf.source,soil_test"],
-            "$leaf.operator" => ["prohibited_unless:$leaf.source,soil_test"],
-            "$leaf.value" => ["prohibited_unless:$leaf.source,soil_test"],
+            "$leaf.parameter_code" => ["required_if:$leaf.source,soil_test", "prohibited_unless:$leaf.source,soil_test", 'string'],
+            "$leaf.operator" => ["required_if:$leaf.source,soil_test", "prohibited_unless:$leaf.source,soil_test", 'string'],
+            "$leaf.value" => ["required_if:$leaf.source,soil_test", "prohibited_unless:$leaf.source,soil_test", 'string'],
         ], [
             'conditions.required' => __('soil_problem_rules.validation.conditions_shape'),
             'conditions.array' => __('soil_problem_rules.validation.conditions_shape'),
@@ -134,8 +140,8 @@ class RuleConditionValidator
     }
 
     /**
-     * Each option must exist, be active, not be a special answer and appear only once.
-     * Soil test leaves wait for the approved lab interpretation registry.
+     * Each option must exist, be active, not be a special answer and appear only once. A soil-test
+     * condition compares one parameter with a status of its approved standard, also only once.
      *
      * @param  Collection<int, SoilAssessmentType>  $options
      * @return array<string, list<string>>
@@ -144,11 +150,15 @@ class RuleConditionValidator
     {
         $errors = [];
         $seen = [];
+        $statuses = SoilTestClassifier::ruleStatuses();
         foreach ($conditions['groups'] as $groupIndex => $group) {
             foreach ($group['conditions'] as $position => $leaf) {
                 $key = "conditions.groups.$groupIndex.conditions.$position";
                 if ($leaf['source'] === 'soil_test') {
-                    $errors[$key][] = __('soil_problem_rules.validation.soil_test_unavailable');
+                    $message = $this->labLeafError($leaf, $statuses, $seen);
+                    if ($message !== null) {
+                        $errors[$key][] = $message;
+                    }
 
                     continue;
                 }
@@ -170,6 +180,27 @@ class RuleConditionValidator
         }
 
         return $errors;
+    }
+
+    /**
+     * @param  array<string, mixed>  $leaf
+     * @param  array<string, list<string>>  $statuses  rule statuses per parameter (SoilTestClassifier)
+     * @param  array<int|string, bool>  $seen
+     */
+    private function labLeafError(array $leaf, array $statuses, array &$seen): ?string
+    {
+        $parameter = $leaf['parameter_code'];
+        $key = "lab:$parameter:{$leaf['value']}";
+        $message = match (true) {
+            ! isset($statuses[$parameter]) => __('soil_problem_rules.validation.soil_test_parameter', ['parameter' => $parameter]),
+            $leaf['operator'] !== 'equals' => __('soil_problem_rules.validation.soil_test_operator'),
+            ! in_array($leaf['value'], $statuses[$parameter], true) => __('soil_problem_rules.validation.soil_test_status', ['status' => $leaf['value']]),
+            isset($seen[$key]) => __('soil_problem_rules.validation.soil_test_repeated'),
+            default => null,
+        };
+        $seen[$key] = true;
+
+        return $message;
     }
 
     /**
@@ -200,9 +231,13 @@ class RuleConditionValidator
             ->map(fn (int $id): string => $options->get($id)->assessment_type)
             ->reject(fn (string $category): bool => SoilAssessmentOptions::isMultiple($category))->unique()
             ->sortBy(fn (string $category): int => array_search($category, SoilAssessmentType::CATEGORIES, true))->values();
-        $category = $categories->first(fn (string $category): bool => $this->canMatch($conditions, $options, $category)) ?? $categories->first();
+        $category = $categories->first(fn (string $category): bool => $this->canMatch($conditions, $options, $category));
+        if ($category === null && SoilProblemRule::conditionLabLeaves($conditions) !== []) {
+            // No single question causes it: one lab parameter cannot have two statuses at once.
+            return __('soil_problem_rules.validation.never_matches_lab');
+        }
 
-        return __('soil_problem_rules.validation.never_matches', ['category' => __('soil_assessment.steps.'.$category)]);
+        return __('soil_problem_rules.validation.never_matches', ['category' => __('soil_assessment.steps.'.($category ?? $categories->first()))]);
     }
 
     /** @param  Collection<int, SoilAssessmentType>  $options */

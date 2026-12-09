@@ -73,7 +73,7 @@ The supplied *Soil Problem Rules Management* text is sound in structure and shou
 | 5 | “Determine the strongest evidence” | Order not defined. | Precedence lab\_supported > reported > suspected; all matched evidence kept (section 5). |
 | 6 | Special options must not be positive proof | Behaviour of Other, Don't Know, Unknown, No Problem and skipped questions per category not defined. | Exact True/False/Unknown table (section 4). |
 | 7 | Unknown outcome mentioned | Not passed to the report. | Evaluator returns a “not evaluated” list so the report can say which skipped questions would improve it. |
-| 8 | `previous_rule_id` “subject to approval” | Edit policy unclear. | Unverified rules are edited in place; any change to a verified rule creates a new revision (section 10). |
+| 8 | Rule history | Not needed for the testing dataset. | Rules are edited in place and may be deleted in any verification or activation state. |
 | 9 | No duplicate check | Two admins can save the same logic twice. | Backend blocks an equivalent active or pending rule for the same problem. |
 | 10 | No bulk or coverage tools | With 41 problems and 54 treatments, gaps are invisible. | Coverage view, filters, duplicate, bulk publication (section 7). |
 | 11 | Soil Test / Combined UI | Lab registry and standards are not approved. | Keep JSON contract and validation; ship the lab selector later. |
@@ -126,7 +126,7 @@ Evidence tells the farmer how sure the finding is; the backend limits which evid
 **Merging findings**
 
 - One finding per `soil_problem_id`, however many rules match.
-- The finding keeps every matched rule: ID, version, evidence and the True options that caused it.
+- The finding keeps every matched rule: ID, evidence and the True options that caused it.
 - Display evidence = the highest present: lab\_supported, then reported, then suspected.
 - Treatment eligibility checks `allowed_evidence` against all evidence present, not only the displayed one.
 
@@ -134,7 +134,7 @@ Rule verification (pending, verified…) is a different thing from evidence: a v
 
 ## Table and conditions contract
 
-No schema change is proposed: `soil_problem_rules` stays at 13 columns exactly as in SRS v1.1 section 12.
+`soil_problem_rules` stores the current rule only; version and predecessor columns are not needed.
 
 | Column | Type | Null | Default | Rule |
 | --- | --- | --- | --- | --- |
@@ -145,13 +145,11 @@ No schema change is proposed: `soil_problem_rules` stays at 13 columns exactly a
 | evidence\_status | VARCHAR(30) | No | suspected | reported, suspected, lab\_supported (section 5) |
 | source\_id | BIGINT UNSIGNED | Yes | NULL | FK knowledge\_sources.id, RESTRICT; required before verification |
 | source\_reference | VARCHAR(500) | Yes | NULL | Chapter, page or guideline |
-| version | SMALLINT UNSIGNED | No | 1 | Revision number in a lineage |
-| previous\_rule\_id | BIGINT UNSIGNED | Yes | NULL | FK self, RESTRICT, UNIQUE when not null |
 | verification\_status | VARCHAR(20) | No | pending | pending, verified, rejected, outdated |
 | is\_active | BOOLEAN | No | false | Only verified may be true |
 | created\_at / updated\_at | DATETIME(6) | No | — | Application managed |
 
-Indexes: `(soil_problem_id, is_active)`, `(input_type, verification_status, is_active)`, UNIQUE `previous_rule_id`. The live snapshot is MariaDB 10.4, where JSON is LONGTEXT with a validity check; test there and on MySQL 8.4.
+Indexes: `(soil_problem_id, is_active)`, `(input_type, verification_status, is_active)`. Laravel maintains `created_at` and `updated_at`; clients do not need to submit `updated_at`.
 
 **Conditions JSON**
 
@@ -193,7 +191,7 @@ The Soil Problem Rules page has three tabs on one route, so an admin with 41 pro
 
 ### Rules tab
 
-Columns: Problem (thumbnail + EN/HI name), Condition (readable chips with AND/OR and brackets), Input type, Evidence, Version, Verification badge, Active toggle, Updated, Actions (view, edit, duplicate, verify, activate/deactivate, delete when allowed).
+Columns: Problem (thumbnail + EN/HI name), Condition (readable chips with AND/OR and brackets), Input type, Evidence, Verification badge, Active toggle, Updated, Actions (view, edit, duplicate, verify, activate/deactivate, delete).
 
 Filters, all server-side with pagination:
 
@@ -222,7 +220,7 @@ Five panels, each a short list with a one-click fix:
 | Problems without an active rule | Active verified problems that no active rule can ever find | Create rule (dialog opens with the problem chosen) |
 | Findings with no action | Problems with active rules but no active verified treatment mapping | Open treatment mapping |
 | Unused options | Evidentiary assessment options used by no rule | Start rule with this option |
-| Waiting for verification | Pending rules and revisions, oldest first | Review |
+| Waiting for verification | Pending rules, oldest first | Review |
 | Broken references | Rules pointing to inactive or deleted options, inactive problems, invalid sources | Edit rule |
 
 ### Speed tools
@@ -251,7 +249,7 @@ One reusable dialog serves Create, Edit, Duplicate and Create-from-problem. The 
 | 5 | Source | Knowledge source combobox + source reference. Optional to save, required to verify. |
 | 6 | Preview | Live sentence with brackets, e.g. *IF Hard Soil AND (Surface Runoff OR Subsoil Hardpan) THEN Soil Compaction — Suspected*, in English and Hindi. |
 | 7 | Try it | Collapsible Test panel (section 7) bound to this unsaved rule. |
-| 8 | Status | Read-only badges: Pending, Inactive, version. Reviewer-only controls appear for authorised admins after save. |
+| 8 | Status | Read-only badges: Pending, Inactive. Reviewer-only controls appear for authorised admins after save. |
 
 Footer: Cancel (asks to confirm if changed) and **Save Rule** (indigo). A failed save keeps every input and shows field-level errors. After a successful save the selection on the Build tab is cleared and the Rules tab refreshes.
 
@@ -277,26 +275,25 @@ All checks run in the Laravel FormRequest and rule service; the frontend repeats
 
 Satisfiability is checked by brute force over the referenced options: with at most 20 conditions and single-select categories this is small and exact. Category is always read from `soil_assessment_types`, never trusted from the request.
 
-## Verification, activation and revisions
+## Verification and activation
 
-A rule runs for farmers only when it, its problem and its source are all valid; any edit to a verified rule creates a new revision so past reports stay explainable.
+A rule runs for farmers only when it, its problem and its source are all valid. Edits update the same record; Laravel manages its timestamps.
 
 **Runs in analysis only when:** rule verified + active; problem verified + active; every referenced option still exists and is evidentiary; source present and not outdated.
 
 | Current state | Edit behaviour |
 | --- | --- |
-| Pending or rejected (never verified) | Edited in place; stays Pending; version unchanged |
-| Verified (active or inactive) | Save creates a new row: version + 1, `previous_rule_id` = old ID, Pending, Inactive. The old row keeps running. |
-| Outdated | Read-only; Duplicate to start again |
+| Pending, rejected or outdated | Edited in place; returns to Pending and Inactive |
+| Verified (active or inactive) | Edited in place; keeps its verification and activation state |
 
-**Activating a revision** happens in one transaction with a row lock: activate the new row, deactivate its predecessor. Only one row per lineage may be active; a second revision of the same predecessor is blocked by the UNIQUE `previous_rule_id`.
+Admins may delete a rule in any verification or activation state. Edit and delete requests do not require a client timestamp.
 
 | Action | Who (proposed ability) | Notes |
 | --- | --- | --- |
 | Create, edit, duplicate, test | `soil-rules.manage` |  |
 | Verify, reject, mark outdated | `soil-rules.verify` | Reason required for reject and outdated; stored through the existing audit mechanism |
 | Activate, deactivate | `soil-rules.verify` | Activation needs Verified |
-| Delete | `soil-rules.manage` | Only never-verified rules not referenced by any report snapshot; otherwise deactivate |
+| Delete | `soil-rules.manage` | Allowed for any verification or activation state |
 
 Deactivating a problem or option does not edit rules; affected rules appear under *Needs attention* and stop running. Historical reports keep their stored snapshot.
 
@@ -319,7 +316,7 @@ Deactivating a problem or option does not edit rules; affected rules appear unde
       "soil_problem_id": 1,
       "display_evidence": "suspected",
       "evidence": ["suspected"],
-      "matched_rules": [{ "rule_id": 501, "version": 1, "evidence": "suspected" }],
+      "matched_rules": [{ "rule_id": 501, "evidence": "suspected" }],
       "supporting_option_ids": [6, 3, 10]
     }
   ],
@@ -338,18 +335,18 @@ Routes are proposals; align names, envelopes and middleware with the actual `rou
 | Method | Route | Purpose |
 | --- | --- | --- |
 | GET | `/api/admin/soil-problem-rules` | List with filters: q, problem, problem\_type, input\_type, evidence, verification, active, uses\_option\[\], needs\_attention, page |
-| GET | `/api/admin/soil-problem-rules/{id}` | Detail with readable expression, revisions and resolved option cards |
+| GET | `/api/admin/soil-problem-rules/{id}` | Detail with readable expression and resolved option cards |
 | POST | `/api/admin/soil-problem-rules` | Create (Pending, Inactive) |
-| PUT | `/api/admin/soil-problem-rules/{id}` | Edit in place or create revision; response says which, with the new ID |
+| PUT | `/api/admin/soil-problem-rules/{id}` | Edit the existing record in place |
 | POST | `/api/admin/soil-problem-rules/{id}/verification` | `{status, reason}` — verified, rejected, outdated |
-| POST | `/api/admin/soil-problem-rules/{id}/activation` | `{active: true or false}`; replaces predecessor atomically |
-| DELETE | `/api/admin/soil-problem-rules/{id}` | Guarded delete |
+| POST | `/api/admin/soil-problem-rules/{id}/activation` | `{active: true or false}` |
+| DELETE | `/api/admin/soil-problem-rules/{id}` | Delete in any verification or activation state |
 | POST | `/api/admin/soil-problem-rules/bulk` | `{action, ids[]}`; per-ID result list |
 | POST | `/api/admin/soil-problem-rules/test` | `{conditions or rule_ids, answers}` → True/False/Unknown per rule and resulting findings |
 | GET | `/api/admin/soil-problem-rules/builder-options` | Six categories, options, images, EN/HI titles, evidentiary flag, usage counts |
 | GET | `/api/admin/soil-problem-rules/coverage` | The five Coverage panels |
 
-All write routes use transactions, optimistic `updated_at` checks (409 on stale edit) and return field-level 422 errors.
+Write routes return field-level 422 errors for invalid rule payloads; edit and delete do not require a client timestamp.
 
 ## Acceptance criteria
 
@@ -365,8 +362,8 @@ The 30 criteria in the supplied requirement stay in force; these are added.
 | AC-R-06 | Save AND rule as Reported; assessment rule as Lab Supported; combined OR rule as Lab Supported | All rejected with reason |
 | AC-R-07 | Two active rules for Soil Compaction both match | One finding, two matched rules, display evidence by precedence |
 | AC-R-08 | Save a rule logically equal to an existing pending rule (groups in different order) | Blocked with link to existing rule |
-| AC-R-09 | Edit a verified active rule | New Pending row, version + 1, old row still runs until new one is activated |
-| AC-R-10 | Activate revision | Old row inactive in the same transaction; second concurrent revision blocked |
+| AC-R-09 | Edit a verified active rule | Same row updated; it remains verified and active |
+| AC-R-10 | Delete a verified active rule | Row is deleted |
 | AC-R-11 | Deactivate an option used by a rule | Rule stops running and appears in Needs attention and Broken references |
 | AC-R-12 | Coverage tab with a verified problem and no active rule | Problem listed; Create rule opens dialog with it pre-selected |
 | AC-R-13 | Filter Uses option = Hard Soil | Only rules containing Hard Soil, paginated |
@@ -378,7 +375,6 @@ The 30 criteria in the supplied requirement stay in force; these are added.
 
 - [ ] Confirm the live farmer assessment tables and how answers are stored (option IDs or codes), and that `soil_assessment_types` has a stable key per option.
 - [ ] Confirm `soil_assessment_types` can mark evidentiary vs special options (Other, Don't Know, Unknown, No Problem); if no column exists, decide between a fixed key list in config or a minimal migration.
-- [ ] Approve `previous_rule_id` and the revision policy in section 10.
 - [ ] Approve the proposed limits: 5 groups, 10 conditions per group, 20 per rule.
 - [ ] Name the admin abilities and who holds `soil-rules.verify`; decide whether a verifier may verify their own rule.
 - [ ] Choose where reject/outdated reasons are stored (existing audit mechanism or deferred review design).

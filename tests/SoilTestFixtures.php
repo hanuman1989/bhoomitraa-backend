@@ -76,3 +76,47 @@ function soilTestRealPdf(int $pages = 1, string $name = 'report.pdf'): UploadedF
 
     return UploadedFile::fake()->createWithContent($name, "%PDF-1.4\n{$objects}trailer << /Root 1 0 R >>\n%%EOF\n");
 }
+
+/**
+ * A synthetic approved nitrogen standard (low < 10 ≤ medium < 20 ≤ high, kg_ha, available_n,
+ * fixture_method), to be configured under the key `nitrogen`. Test data only; not an agricultural
+ * standard.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function soilStandard(array $overrides = []): array
+{
+    return array_replace([
+        'unit_code' => 'kg_ha', 'reporting_basis' => 'available_n',
+        'compatible_nutrient_codes' => ['N'],
+        'test_method' => 'fixture_method', 'source' => 'fixture', 'source_reference' => 'Synthetic test fixture only; not an agricultural standard.',
+        'labels' => ['en' => 'Fixture nitrogen standard', 'hi' => 'Hindi fixture nitrogen standard'],
+        'is_verified' => true, 'is_active' => true,
+        'classification_ranges' => [
+            ['status' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 10, 'max_operator' => '<'],
+            ['status' => 'medium', 'min_value' => 10, 'min_operator' => '>=', 'max_value' => 20, 'max_operator' => '<'],
+            ['status' => 'high', 'min_value' => 20, 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
+        ],
+    ], $overrides);
+}
+
+/**
+ * Replaces the configured standards, so a test never depends on config/soil_test_standards.php.
+ * Each fixture method joins the method registry (`method_aliases`) without aliases, unless the
+ * test registered it already.
+ *
+ * @param  array<string, array<string, mixed>>  $standards  keyed by parameter code
+ */
+function useSoilStandards(array $standards): void
+{
+    config()->set('soil_test_standards.sources.fixture', ['title' => 'Synthetic test fixture', 'url' => 'https://example.test/classification-fixture']);
+    config()->set('soil_test_standards.standards', $standards);
+    $aliases = config('soil_test_standards.method_aliases', []);
+    foreach ($standards as $standard) {
+        if (is_string($standard['test_method'] ?? null) && ! array_key_exists($standard['test_method'], $aliases)) {
+            $aliases[$standard['test_method']] = [];
+        }
+    }
+    config()->set('soil_test_standards.method_aliases', $aliases);
+}

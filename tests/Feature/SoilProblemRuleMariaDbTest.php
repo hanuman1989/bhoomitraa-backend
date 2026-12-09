@@ -7,7 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-test('the soil problem rules table enforces JSON, revision and foreign key constraints on isolated MariaDB', function () {
+test('the soil problem rules table enforces JSON and foreign key constraints without revision columns on isolated MariaDB', function () {
     expect(app()->environment('testing'))->toBeTrue();
     $database = 'bhoomitraa_soil_rule_test_'.bin2hex(random_bytes(6));
     $pattern = '/^bhoomitraa_soil_rule_test_[a-f0-9]{12}$/D';
@@ -23,10 +23,13 @@ test('the soil problem rules table enforces JSON, revision and foreign key const
         $created = true;
         DB::setDefaultConnection('soil_rule_test');
         foreach (['2026_10_07_071628_create_admin_users_table', '2026_11_01_035933_create_knowledge_sources_table',
-            '2026_12_04_130439_create_soil_problems_tables', '2026_12_05_064249_create_soil_problem_rules_table'] as $migration) {
+            '2026_12_04_130439_create_soil_problems_tables', '2026_12_05_064249_create_soil_problem_rules_table',
+            '2026_12_09_105713_drop_version_columns_from_soil_problem_rules_table'] as $migration) {
             (require database_path("migrations/$migration.php"))->up();
         }
-        expect(Schema::getColumnListing('soil_problem_rules'))->toHaveCount(13);
+        expect(Schema::getColumnListing('soil_problem_rules'))->toHaveCount(11)
+            ->and(Schema::hasColumn('soil_problem_rules', 'version'))->toBeFalse()
+            ->and(Schema::hasColumn('soil_problem_rules', 'previous_rule_id'))->toBeFalse();
 
         $problem = SoilProblem::factory()->create();
         $source = KnowledgeSource::factory()->create();
@@ -37,12 +40,10 @@ test('the soil problem rules table enforces JSON, revision and foreign key const
         expect($rule->fresh()->updated_at->format('u'))->toBe('123456');
 
         expect(fn () => DB::table('soil_problem_rules')->where('id', $rule->id)->update(['conditions' => '{not json']))->toThrow(QueryException::class);
-        SoilProblemRule::factory()->create(['soil_problem_id' => $problem->id, 'conditions' => $conditions, 'previous_rule_id' => $rule->id, 'version' => 2]);
-        expect(fn () => SoilProblemRule::factory()->create(['soil_problem_id' => $problem->id, 'conditions' => $conditions, 'previous_rule_id' => $rule->id, 'version' => 2]))
-            ->toThrow(QueryException::class);
         expect(fn () => $problem->delete())->toThrow(QueryException::class);
         expect(fn () => $source->delete())->toThrow(QueryException::class);
-        expect(fn () => $rule->delete())->toThrow(QueryException::class);
+        $rule->delete();
+        expect(SoilProblemRule::query()->whereKey($rule->id)->exists())->toBeFalse();
     } finally {
         DB::setDefaultConnection($original);
         DB::purge('soil_rule_test');

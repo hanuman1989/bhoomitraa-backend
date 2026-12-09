@@ -8,17 +8,19 @@
  * parameters"). `units` are the allowed unit codes, the default first; pH is unitless and has no
  * choice. `basis` lists the reporting bases a lab may state (P or P₂O₅, K or K₂O). The card shows
  * an icon (`icon`, a frontend icon key) or a letter badge (`symbol`).
- * `standard_bases` lists classification reference identifiers separately from report-capture
- * `basis` options; it does not approve a standard or convert laboratory measurements.
+ * `standard_bases` lists the reporting bases the classification standards use (e.g. available N).
+ * A farmer may also choose one of them, so a report that states it can be compared; together with
+ * `basis` they are the parameter's basis options. Choosing a basis never converts a value: P is not
+ * P₂O₅, K is not K₂O and total is not available.
  *
  * The parameter registry stores what the report says. Approved classification standards
  * are maintained in soil_test_standards.php; report capture does not classify results.
  */
 return [
     'parameters' => [
-        'soil_ph' => ['group' => 'primary', 'icon' => 'FlaskConicalIcon', 'units' => ['unitless'], 'max' => 14],
-        'electrical_conductivity' => ['group' => 'primary', 'icon' => 'DropletsIcon', 'units' => ['ds_m', 'ms_cm', 'us_cm']],
-        'organic_carbon' => ['group' => 'primary', 'icon' => 'SproutIcon', 'units' => ['percent', 'g_kg']],
+        'soil_ph' => ['group' => 'primary', 'icon' => 'FlaskConicalIcon', 'units' => ['unitless'], 'max' => 14, 'standard_bases' => ['water_suspension']],
+        'electrical_conductivity' => ['group' => 'primary', 'icon' => 'DropletsIcon', 'units' => ['ds_m', 'ms_cm', 'us_cm'], 'standard_bases' => ['water_extract_25c', 'water_extract']],
+        'organic_carbon' => ['group' => 'primary', 'icon' => 'SproutIcon', 'units' => ['percent', 'g_kg'], 'standard_bases' => ['organic_carbon']],
         'nitrogen' => ['group' => 'primary', 'symbol' => 'N', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'standard_bases' => ['available_n']],
         'phosphorus' => ['group' => 'primary', 'symbol' => 'P', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'basis' => ['p', 'p2o5'], 'standard_bases' => ['available_p']],
         'potassium' => ['group' => 'primary', 'symbol' => 'K', 'units' => ['kg_ha', 'mg_kg', 'ppm'], 'basis' => ['k', 'k2o'], 'standard_bases' => ['available_k']],

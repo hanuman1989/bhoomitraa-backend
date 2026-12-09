@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 class SoilProblemRuleResource extends JsonResource
 {
     /** Relations every response needs; load them to avoid N+1 queries. */
-    public const RELATIONS = ['soilProblem.translations', 'source', 'nextRevision:id,previous_rule_id'];
+    public const RELATIONS = ['soilProblem.translations', 'source'];
 
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
@@ -27,13 +27,9 @@ class SoilProblemRuleResource extends JsonResource
         $canManage = (bool) $request->user()?->can('manage-soil-problem-rules');
         $canVerify = (bool) $request->user()?->can('verify-soil-problem-rules');
         $status = $this->verification_status;
-        $revisionId = $this->relationLoaded('nextRevision') ? $this->nextRevision?->id : null;
 
         return [
             'id' => $this->id,
-            'version' => $this->version,
-            'previous_rule_id' => $this->previous_rule_id,
-            'next_revision_id' => $revisionId,
             'soil_problem' => self::problemSummary($this->soilProblem),
             'input_type' => $this->input_type,
             'input_type_label' => __('soil_problem_rules.input_types.'.$this->input_type),
@@ -54,19 +50,13 @@ class SoilProblemRuleResource extends JsonResource
             'is_active' => $this->is_active,
             'warnings' => app(RuleReferenceChecker::class)->brokenReferences($this->resource, $options),
             'permissions' => [
-                'can_edit' => $canManage && $status !== 'outdated' && ! ($status === 'verified' && $revisionId !== null),
-                'can_delete' => $canManage && in_array($status, ['pending', 'rejected'], true),
+                'can_edit' => $canManage,
+                'can_delete' => $canManage,
                 'can_verify' => $canVerify && $status === 'pending',
                 'can_activate' => $canVerify && $status === 'verified' && ! $this->is_active,
                 'can_deactivate' => $canVerify && $this->is_active,
                 'can_mark_outdated' => $canVerify && $status === 'verified',
             ],
-            'revisions' => $this->whenLoaded('revisions', fn (): array => $this->revisions->map(fn (SoilProblemRule $revision): array => [
-                'id' => $revision->id, 'version' => $revision->version, 'verification_status' => $revision->verification_status,
-                'verification_label' => __('soil_problem_rules.verification_statuses.'.$revision->verification_status),
-                'is_active' => $revision->is_active, 'is_current' => $revision->id === $this->id,
-                'created_at' => $revision->created_at?->toISOString(), 'updated_at' => $revision->updated_at?->toISOString(),
-            ])->all()),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];
@@ -110,8 +100,8 @@ class SoilProblemRuleResource extends JsonResource
      */
     private function leaf(array $leaf, Collection $options): array
     {
-        if ($leaf['source'] !== 'assessment') {
-            return $leaf;
+        if ($leaf['source'] === 'soil_test') {
+            return [...$leaf, 'name' => RuleExpressionFormatter::labLabel($leaf, 'en'), 'name_hi' => RuleExpressionFormatter::labLabel($leaf, 'hi')];
         }
         $option = $options->get((int) $leaf['soil_assessment_type_id']);
         $summary = $option === null ? ['key' => null, 'category_key' => null, 'category_label' => null, 'name' => null,

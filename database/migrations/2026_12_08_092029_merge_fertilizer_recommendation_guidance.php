@@ -13,7 +13,9 @@ return new class extends Migration
         if (! Schema::hasColumn('fertilizer_recommendations', 'recommendation_type')) {
             return;
         }
-        $configuredStandards = config('soil_test_standards.standards', []);
+        // A versioned code (n_v1) saved before the parameter-keyed standards is judged by its archived
+        // definition, the configuration this migration was written against; a parameter code by the current one.
+        $configuredStandards = [...config('soil_test_standards_archive.standards', []), ...config('soil_test_standards.standards', [])];
         DB::transaction(function () use ($configuredStandards): void {
             $records = DB::table('fertilizer_recommendations')->orderBy('id')->lockForUpdate()->get();
             if ($records->isEmpty()) {

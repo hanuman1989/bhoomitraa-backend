@@ -10,6 +10,7 @@ use App\Http\Controllers\Account\FertilizerPriceController;
 use App\Http\Controllers\Account\FieldLayoutSmartActionController;
 use App\Http\Controllers\Account\IrrigationAssetController;
 use App\Http\Controllers\Account\SoilAssessmentSmartActionController;
+use App\Http\Controllers\Account\SoilHealthReportController;
 use App\Http\Controllers\Account\SoilTestSmartActionController;
 use App\Http\Controllers\Account\SowingMethodSmartActionController;
 use App\Http\Controllers\Account\UserController as AccountUserController;
@@ -305,6 +306,16 @@ Route::prefix('account')->name('account.')->group(function (): void {
             ->whereNumber('activity')->name('crop-activities.smart-actions.soil-assessment');
         Route::prefix('crop-activities/{activity}/smart-actions/soil-assessment')->name('crop-activities.smart-actions.soil-assessment.')
             ->controller(SoilAssessmentSmartActionController::class)->whereNumber('activity')->group($soilAssessment);
+        // The Soil Health Report of a crop or a farm, with or without a soil test. Reading never writes;
+        // "Update report" shares the soil-report limiter.
+        Route::controller(SoilHealthReportController::class)->group(function (): void {
+            Route::get('farm-crops/{id}/soil-health-report', 'showForCrop')->whereNumber('id')->name('farm-crops.soil-health-report.show');
+            Route::post('farm-crops/{id}/soil-health-report', 'updateForCrop')->whereNumber('id')
+                ->middleware('throttle:soil-report')->name('farm-crops.soil-health-report.update');
+            Route::get('farms/{farm}/soil-health-report', 'showForFarm')->whereNumber('farm')->name('farms.soil-health-report.show');
+            Route::post('farms/{farm}/soil-health-report', 'updateForFarm')->whereNumber('farm')
+                ->middleware('throttle:soil-report')->name('farms.soil-health-report.update');
+        });
         Route::get('farms/{farm}/soil-assessment', [SoilAssessmentSmartActionController::class, 'show'])
             ->whereNumber('farm')->name('farms.soil-assessment');
         Route::prefix('farms/{farm}/soil-assessment')->name('farms.soil-assessment.')

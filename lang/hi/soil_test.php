@@ -27,6 +27,25 @@ return [
 
     'basis' => [
         'p' => 'P (तत्व)', 'p2o5' => 'P₂O₅', 'k' => 'K (तत्व)', 'k2o' => 'K₂O',
+        'available_n' => 'उपलब्ध N', 'available_p' => 'उपलब्ध P', 'available_k' => 'उपलब्ध K',
+        'extractable_s' => 'निष्कर्षणीय S', 'extractable_zn' => 'निष्कर्षणीय Zn', 'extractable_fe' => 'निष्कर्षणीय Fe',
+        'extractable_cu' => 'निष्कर्षणीय Cu', 'extractable_mn' => 'निष्कर्षणीय Mn', 'extractable_b' => 'निष्कर्षणीय B',
+        'water_suspension' => 'पानी में', 'water_extract_25c' => '25 °C पर पानी का अर्क', 'water_extract' => 'पानी का अर्क',
+        'organic_carbon' => 'जैविक कार्बन (जैविक पदार्थ नहीं)',
+    ],
+
+    'methods' => [
+        'alkaline_permanganate' => 'क्षारीय परमैंगनेट',
+        'olsen' => 'ओल्सेन (सोडियम बाइकार्बोनेट)',
+        'neutral_ammonium_acetate' => 'उदासीन अमोनियम एसीटेट',
+        'cacl2' => 'कैल्शियम क्लोराइड (CaCl₂)',
+        'dtpa' => 'DTPA',
+        'hot_water' => 'गर्म पानी',
+        'ph_water_1_2' => 'मिट्टी : पानी 1:2',
+        'ec_water_1_2' => 'मिट्टी : पानी 1:2',
+        'walkley_black' => 'वॉकली-ब्लैक (आर्द्र ऑक्सीकरण)',
+        'cacl2_0_15_percent' => '0.15% कैल्शियम क्लोराइड (CaCl₂)',
+        'ec_saturated_paste' => 'संतृप्त पेस्ट का अर्क (ECe)',
     ],
 
     'sources' => [

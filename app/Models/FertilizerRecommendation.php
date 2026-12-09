@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -71,7 +72,8 @@ class FertilizerRecommendation extends Model
             'nutrients.*' => ['required', 'array:nutrient_code,soil_status,soil_test_standard_code,recommended_quantity,unit_code,area_unit_code'],
             'nutrients.*.nutrient_code' => ['required', Rule::in(FertilizerRecommendationNutrient::doseCodes())],
             'nutrients.*.soil_status' => ['required', Rule::in(FertilizerRecommendationNutrient::SOIL_STATUSES)],
-            'nutrients.*.soil_test_standard_code' => ['present', 'nullable', 'required_unless:nutrients.*.soil_status,general', 'string', 'max:100'],
+            // Optional: a soil-test row left without one gets its nutrient's current standard (withResolvedStandards()).
+            'nutrients.*.soil_test_standard_code' => ['sometimes', 'nullable', 'string', 'max:100'],
             'nutrients.*.recommended_quantity' => ['required', 'numeric', 'decimal:0,4', 'min:0', 'max:9999999999.9999'],
             'nutrients.*.unit_code' => ['required', Rule::in(FertilizerRecommendationNutrient::unitCodes())],
             'nutrients.*.area_unit_code' => ['required', Rule::in(FertilizerRecommendationNutrient::areaUnitCodes())],
@@ -94,7 +96,6 @@ class FertilizerRecommendation extends Model
     public function validationErrors(array $input, bool $lock = false, bool $publication = false): array
     {
         $errors = [];
-        $standards = FertilizerRecommendationNutrient::availableStandards();
         $crop = Crop::query()->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->find($this->crop_id);
         if ($crop === null || ((! $this->exists || $this->isDirty('crop_id') || $publication)
             && ! Crop::query()->published()->whereKey($this->crop_id)->exists())) {
@@ -134,33 +135,43 @@ class FertilizerRecommendation extends Model
             return $errors;
         }
         $seen = [];
-        $nutrientStandards = [];
-        foreach ($nutrients as $index => $row) {
-            $key = ($row['nutrient_code'] ?? '').':'.($row['soil_status'] ?? '');
+        foreach ($this->withResolvedStandards($nutrients) as $index => $row) {
+            $key = $row['nutrient_code'].':'.$row['soil_status'];
             if (isset($seen[$key])) {
                 $errors['nutrients.'.$index.'.nutrient_code'] = [__('fertilizer_recommendations.duplicate_nutrient')];
             }
             $seen[$key] = true;
-            if ($row['soil_status'] === 'general') {
-                if ($row['soil_test_standard_code'] !== null) {
-                    $errors['nutrients.'.$index.'.soil_test_standard_code'] = [__('fertilizer_recommendations.general_standard_forbidden')];
-                }
-            } else {
-                $standard = $standards[$row['soil_test_standard_code']] ?? null;
-                if ($standard === null || ! in_array($row['nutrient_code'], $standard['compatible_nutrient_codes'], true)
-                    || ! $this->standardApplies($standard['applicability'] ?? [], $input)) {
-                    $errors['nutrients.'.$index.'.soil_test_standard_code'] = [__('fertilizer_recommendations.invalid_standard')];
-                } elseif (! in_array($row['soil_status'], array_column($standard['classification_ranges'], 'status'), true)) {
-                    $errors['nutrients.'.$index.'.soil_status'] = [__('fertilizer_recommendations.unsupported_soil_status')];
-                }
-                if (isset($nutrientStandards[$row['nutrient_code']]) && $nutrientStandards[$row['nutrient_code']] !== $row['soil_test_standard_code']) {
-                    $errors['nutrients.'.$index.'.soil_test_standard_code'] = [__('fertilizer_recommendations.mixed_standards')];
-                }
-                $nutrientStandards[$row['nutrient_code']] = $row['soil_test_standard_code'];
+            // Every soil-test row of a nutrient must use the same current standard, so rows never mix scientific meanings.
+            $error = FertilizerRecommendationNutrient::standardError($row['nutrient_code'], $row['soil_status'], $row['soil_test_standard_code'], $this, $input);
+            if ($error !== null) {
+                $errors['nutrients.'.$index.'.'.$error[0]] = [$error[1]];
             }
         }
 
         return $errors;
+    }
+
+    /**
+     * Fills the standard of each soil-test row that leaves it out: the code its saved row (same
+     * nutrient and status) already has, so an edit never silently re-points a saved row; otherwise
+     * the nutrient's current standard. A General row has none.
+     *
+     * @param  list<array<string, mixed>>  $nutrients
+     * @return list<array<string, mixed>>
+     */
+    public function withResolvedStandards(array $nutrients): array
+    {
+        $saved = $this->exists ? $this->nutrients()->get()->mapWithKeys(static fn (FertilizerRecommendationNutrient $row): array => [
+            $row->nutrient_code.':'.$row->soil_status => $row->soil_test_standard_code])->all() : [];
+
+        return array_map(static function (array $row) use ($saved): array {
+            $code = $row['soil_test_standard_code'] ?? null;
+            if ($code === null && $row['soil_status'] !== 'general') {
+                $code = $saved[$row['nutrient_code'].':'.$row['soil_status']] ?? FertilizerRecommendationNutrient::standardFor($row['nutrient_code'])['code'];
+            }
+
+            return [...$row, 'soil_test_standard_code' => $code];
+        }, $nutrients);
     }
 
     /** @param array<string, list<int|string>> $restrictions @param array<string, mixed> $input */
@@ -215,6 +226,40 @@ class FertilizerRecommendation extends Model
             ->map(fn (FertilizerRecommendationNutrient $row): array => $row->only($row->getFillable()))->sortKeys()->all();
 
         return $plan($this) === $plan($other);
+    }
+
+    /**
+     * Verified, active recommendations with nutrients for a published crop that fit the crop's
+     * variety, season, irrigation and the farm's regions. A specific variety, season or region
+     * matches only while it is active.
+     *
+     * @param  array{crop_id: ?int, crop_variety_id: ?int, season_id: ?int, irrigation_condition: ?string}  $conditions
+     * @param  list<int>  $regionIds  the farm's region hierarchy
+     */
+    public function scopeApplicableTo(Builder $query, array $conditions, array $regionIds): void
+    {
+        $query->where('crop_id', $conditions['crop_id'])->where('is_verified', true)->where('is_active', true)
+            ->whereHas('crop', fn (Builder $crop): Builder => $crop->published())->whereHas('nutrients');
+        foreach ([['variety_scope', 'varieties', 'crop_variety_id', 'crop_varieties'], ['season_scope', 'seasons', 'season_id', 'seasons']] as [$scope, $relation, $field, $table]) {
+            $query->where(fn (Builder $query): Builder => $query->where($scope, 'all')->orWhere(fn (Builder $specific): Builder => $specific->where($scope, 'specific')
+                ->whereHas($relation, fn (Builder $related): Builder => $related->where($table.'.id', $conditions[$field])->where($table.'.is_active', true))));
+        }
+        $query->where(fn (Builder $query): Builder => $query->whereNull('irrigation_condition')->orWhere('irrigation_condition', $conditions['irrigation_condition']))
+            ->where(fn (Builder $query): Builder => $query->where('region_scope', 'all')->orWhere(fn (Builder $specific): Builder => $specific->where('region_scope', 'specific')
+                ->whereHas('regions', fn (Builder $regions): Builder => $regions->whereIn('regions.id', $regionIds)->where('regions.is_active', true))));
+    }
+
+    /**
+     * The candidates that no other candidate is more specific than. Two that both remain are an
+     * unresolved overlap.
+     *
+     * @param  Collection<int, self>  $candidates
+     * @return Collection<int, self>
+     */
+    public static function mostSpecific(Collection $candidates): Collection
+    {
+        return $candidates->reject(fn (self $candidate): bool => $candidates->contains(
+            fn (self $other): bool => $other->id !== $candidate->id && $other->isMoreSpecificThan($candidate)))->values();
     }
 
     /** Strict containment across every applicability dimension; no dimension has arbitrary priority. */

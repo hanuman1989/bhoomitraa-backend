@@ -42,6 +42,18 @@ class SoilAssessmentService
             ->lazy(25)->first(fn (FarmerSoilAssessment $assessment): bool => $context->isApplicable($assessment));
     }
 
+    /**
+     * The assessment that describes this context's area: this crop's newest applicable one, else
+     * the newest applicable whole-farm or previous-crop one.
+     */
+    public function latestApplicable(SoilAssessmentContext $context): ?FarmerSoilAssessment
+    {
+        $first = fn (Builder $query): ?FarmerSoilAssessment => $query->lazy(25)->first(fn (FarmerSoilAssessment $assessment): bool => $context->isApplicable($assessment));
+
+        return ($context->cycle === null ? null : $first($this->newestFirst($context)->where('farm_crop_cycle_id', $context->cycle->id)))
+            ?? $first($this->newestFirst($context));
+    }
+
     public function find(SoilAssessmentContext $context, int|string $id): FarmerSoilAssessment
     {
         return $this->newestFirst($context)->findOrFail($id);

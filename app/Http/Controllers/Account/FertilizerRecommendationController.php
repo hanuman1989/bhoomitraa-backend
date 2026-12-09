@@ -38,25 +38,13 @@ class FertilizerRecommendationController extends Controller
             $conditions[$field] = $context['cycle'] !== null ? ($context['conditions'][$field] ?? null) : ($filters[$field] ?? $context['conditions'][$field] ?? null);
         }
 
-        $query = FertilizerRecommendation::query()->where('crop_id', $conditions['crop_id'])->where('is_verified', true)->where('is_active', true)
-            ->whereHas('crop', fn (Builder $crop): Builder => $crop->published())->whereHas('nutrients')
+        $query = FertilizerRecommendation::query()->applicableTo($conditions, $context['region_context']['region_ids'])
             ->withExists([
                 'nutrients as has_general' => fn (Builder $nutrients): Builder => $nutrients->where('soil_status', 'general'),
                 'nutrients as has_soil_test_based' => fn (Builder $nutrients): Builder => $nutrients->where('soil_status', '!=', 'general'),
             ])->with(['nutrients' => fn (HasMany $nutrients): HasMany => $nutrients->where('soil_status', 'general'),
                 'varieties', 'seasons', 'regions' => fn (BelongsToMany $regions): BelongsToMany => $regions->withLocalizedName()]);
-        foreach ([['variety_scope', 'varieties', 'crop_variety_id', 'crop_varieties'], ['season_scope', 'seasons', 'season_id', 'seasons']] as [$scope, $relation, $field, $table]) {
-            $query->where(fn (Builder $query): Builder => $query->where($scope, 'all')->orWhere(fn (Builder $specific): Builder => $specific->where($scope, 'specific')
-                ->whereHas($relation, fn (Builder $related): Builder => $related->where($table.'.id', $conditions[$field])->where($table.'.is_active', true))));
-        }
-        $query->where(fn (Builder $query): Builder => $query->whereNull('irrigation_condition')->orWhere('irrigation_condition', $conditions['irrigation_condition']))
-            ->where(fn (Builder $query): Builder => $query->where('region_scope', 'all')->orWhere(fn (Builder $specific): Builder => $specific->where('region_scope', 'specific')
-                ->whereHas('regions', fn (Builder $regions): Builder => $regions->whereIn('regions.id', $context['region_context']['region_ids'])->where('regions.is_active', true))));
-        $candidates = (clone $query)->without('nutrients')->get();
-        $selectedIds = $candidates->reject(fn (FertilizerRecommendation $candidate): bool => $candidates->contains(
-            fn (FertilizerRecommendation $other): bool => $other->id !== $candidate->id && $other->isMoreSpecificThan($candidate)
-        ))->modelKeys();
-        $query->whereKey($selectedIds);
+        $query->whereKey(FertilizerRecommendation::mostSpecific((clone $query)->without('nutrients')->get())->modelKeys());
         $search = trim($filters['search'] ?? '');
         if ($search !== '') {
             $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';

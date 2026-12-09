@@ -277,9 +277,9 @@ test('unified guidance migration stops before mutation when consolidation has sc
         }
         DB::table('fertilizer_recommendation_nutrients')->insert($soil);
         if ($problem === 'inactive standard') {
-            config()->set('soil_test_standards.standards.n_v1.is_active', false);
+            config()->set('soil_test_standards_archive.standards.n_v1.is_active', false);
         } elseif ($problem === 'unverified standard') {
-            config()->set('soil_test_standards.standards.n_v1.is_verified', false);
+            config()->set('soil_test_standards_archive.standards.n_v1.is_verified', false);
         }
         if ($problem === 'parent history') {
             DB::table('farm_crop_fertilizer_plans')->insert(['fertilizer_recommendation_id' => 5]);

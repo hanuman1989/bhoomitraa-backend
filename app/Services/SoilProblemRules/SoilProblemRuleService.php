@@ -2,23 +2,19 @@
 
 namespace App\Services\SoilProblemRules;
 
-use App\Exceptions\SmartActionConflictException;
 use App\Models\SoilProblem;
 use App\Models\SoilProblemRule;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Writes for soil problem rules. A verified rule is never edited in place: its changes wait as a new
- * pending revision while it keeps serving farmers, and activating that revision retires it.
+ * Writes and publication actions for soil problem rules.
  */
-class SoilProblemRuleRevisionService
+class SoilProblemRuleService
 {
     private const EDITABLE = ['soil_problem_id', 'conditions', 'evidence_status', 'source_id', 'source_reference'];
 
@@ -33,54 +29,27 @@ class SoilProblemRuleRevisionService
     {
         return DB::transaction(function () use ($data): SoilProblemRule {
             $rule = new SoilProblemRule;
-            $this->fill($rule, $data, []);
-            $rule->saveVersion();
+            $this->fill($rule, $data, true);
+            $rule->save();
 
             return $rule;
         });
     }
 
-    /**
-     * Pending and rejected rules change in place and return to pending. A verified rule gets a new
-     * pending revision instead. Outdated rules are read-only.
-     *
-     * @param  array<string, mixed>  $data  validated by UpdateSoilProblemRuleRequest
-     * @return array{0: SoilProblemRule, 1: string} the saved rule and "updated" or "revision_created"
-     */
-    public function update(SoilProblemRule $rule, array $data): array
+    /** @param  array<string, mixed>  $data  validated by UpdateSoilProblemRuleRequest */
+    public function update(SoilProblemRule $rule, array $data): SoilProblemRule
     {
-        return DB::transaction(function () use ($rule, $data): array {
+        return DB::transaction(function () use ($rule, $data): SoilProblemRule {
             $current = $this->locked($rule);
-            if (! $this->isVersion($current, $data['updated_at'])) {
-                throw new SmartActionConflictException('stale_revision', __('soil_problem_rules.conflicts.stale'));
-            }
-            if ($current->verification_status === 'outdated') {
-                throw new SmartActionConflictException('read_only', __('soil_problem_rules.conflicts.outdated'));
-            }
             $data = [...$current->only(self::EDITABLE), ...Arr::only($data, self::EDITABLE)];
-            $lineageFixed = $current->verification_status === 'verified' || $current->previous_rule_id !== null;
-            if ($lineageFixed && (int) $data['soil_problem_id'] !== $current->soil_problem_id) {
-                throw ValidationException::withMessages(['soil_problem_id' => [__('soil_problem_rules.validation.problem_fixed')]]);
-            }
+            $this->fill($current, $data, false);
             if ($current->verification_status !== 'verified') {
-                $this->fill($current, $data, array_values(array_filter([$current->id, $current->previous_rule_id])));
                 $current->verification_status = 'pending';
                 $current->is_active = false;
-                $current->saveVersion();
-
-                return [$current, 'updated'];
             }
-            $open = SoilProblemRule::query()->where('previous_rule_id', $current->id)->value('id');
-            if ($open !== null) {
-                throw new SmartActionConflictException('open_revision', __('soil_problem_rules.conflicts.open_revision', ['id' => $open]));
-            }
-            $revision = new SoilProblemRule;
-            $revision->version = $current->version + 1;
-            $revision->previous_rule_id = $current->id;
-            $this->fill($revision, $data, [$current->id]);
-            $revision->saveVersion();
+            $current->save();
 
-            return [$revision, 'revision_created'];
+            return $current;
         });
     }
 
@@ -99,16 +68,7 @@ class SoilProblemRuleRevisionService
                 return $current;
             }
             $current->is_active = true;
-            $current->saveVersion();
-            // One active row per lineage: every verified earlier version is retired.
-            $ancestorId = $current->previous_rule_id;
-            while ($ancestorId !== null) {
-                $ancestor = SoilProblemRule::query()->lockForUpdate()->findOrFail($ancestorId);
-                if ($ancestor->verification_status === 'verified') {
-                    $this->changeStatus($ancestor, 'outdated', __('soil_problem_rules.messages.superseded', ['id' => $current->id]));
-                }
-                $ancestorId = $ancestor->previous_rule_id;
-            }
+            $current->save();
 
             return $current;
         });
@@ -120,7 +80,7 @@ class SoilProblemRuleRevisionService
             $current = $this->locked($rule);
             if ($current->is_active) {
                 $current->is_active = false;
-                $current->saveVersion();
+                $current->save();
             }
 
             return $current;
@@ -148,11 +108,7 @@ class SoilProblemRuleRevisionService
     public function delete(SoilProblemRule $rule): void
     {
         DB::transaction(function () use ($rule): void {
-            $current = $this->locked($rule);
-            if (! in_array($current->verification_status, ['pending', 'rejected'], true)) {
-                throw new SmartActionConflictException('delete_not_allowed', __('soil_problem_rules.conflicts.delete'));
-            }
-            $current->delete();
+            $this->locked($rule)->delete();
         });
     }
 
@@ -189,48 +145,25 @@ class SoilProblemRuleRevisionService
     }
 
     /**
-     * Every version of the rule, oldest first.
-     *
-     * @return Collection<int, SoilProblemRule>
-     */
-    public function lineage(SoilProblemRule $rule): Collection
-    {
-        $columns = ['id', 'version', 'previous_rule_id', 'verification_status', 'is_active', 'created_at', 'updated_at'];
-        $versions = collect([$rule]);
-        $earlierId = $rule->previous_rule_id;
-        while ($earlierId !== null) {
-            $earlier = SoilProblemRule::query()->findOrFail($earlierId, $columns);
-            $versions->prepend($earlier);
-            $earlierId = $earlier->previous_rule_id;
-        }
-        $later = SoilProblemRule::query()->where('previous_rule_id', $rule->id)->first($columns);
-        while ($later !== null) {
-            $versions->push($later);
-            $later = SoilProblemRule::query()->where('previous_rule_id', $later->id)->first($columns);
-        }
-
-        return $versions->values();
-    }
-
-    /**
      * Validated payload to model, with a duplicate check under a lock on the soil problem so two
      * admins cannot save the same rule at once.
      *
      * @param  array<string, mixed>  $data
-     * @param  list<int>  $excludedIds  the rule itself and its predecessor
      */
-    private function fill(SoilProblemRule $rule, array $data, array $excludedIds): void
+    private function fill(SoilProblemRule $rule, array $data, bool $checkDuplicates): void
     {
         $conditions = $this->normalizer->forStorage($data['conditions']);
         SoilProblem::query()->lockForUpdate()->findOrFail($data['soil_problem_id']);
-        $signature = $this->normalizer->signature($conditions);
-        $duplicate = SoilProblemRule::query()->where('soil_problem_id', $data['soil_problem_id'])->whereKeyNot($excludedIds)
-            ->where(fn ($query) => $query->where('verification_status', 'pending')
-                ->orWhere(fn ($query) => $query->where('verification_status', 'verified')->where('is_active', true)))
-            ->orderBy('id')->get(['id', 'conditions'])
-            ->first(fn (SoilProblemRule $other): bool => $this->normalizer->signature($other->conditions) === $signature);
-        if ($duplicate !== null) {
-            throw ValidationException::withMessages(['conditions' => [__('soil_problem_rules.validation.duplicate', ['id' => $duplicate->id])]]);
+        if ($checkDuplicates) {
+            $signature = $this->normalizer->signature($conditions);
+            $duplicate = SoilProblemRule::query()->where('soil_problem_id', $data['soil_problem_id'])
+                ->where(fn ($query) => $query->where('verification_status', 'pending')
+                    ->orWhere(fn ($query) => $query->where('verification_status', 'verified')->where('is_active', true)))
+                ->orderBy('id')->get(['id', 'conditions'])
+                ->first(fn (SoilProblemRule $other): bool => $this->normalizer->signature($other->conditions) === $signature);
+            if ($duplicate !== null) {
+                throw ValidationException::withMessages(['conditions' => [__('soil_problem_rules.validation.duplicate', ['id' => $duplicate->id])]]);
+            }
         }
         $rule->fill(Arr::only($data, ['soil_problem_id', 'evidence_status', 'source_id', 'source_reference']));
         $rule->conditions = $conditions;
@@ -245,20 +178,12 @@ class SoilProblemRuleRevisionService
         if ($status !== 'verified') {
             $rule->is_active = false;
         }
-        $rule->saveVersion();
+        $rule->save();
         DB::afterCommit(fn () => Log::info('Soil problem rule verification changed.', $context));
     }
 
     private function locked(SoilProblemRule $rule): SoilProblemRule
     {
         return SoilProblemRule::query()->lockForUpdate()->with(['soilProblem.translations', 'source'])->findOrFail($rule->id);
-    }
-
-    /** The client sends back the updated_at it loaded; another save in between means it is stale. */
-    private function isVersion(SoilProblemRule $rule, string $loaded): bool
-    {
-        $format = 'Y-m-d H:i:s.u';
-
-        return CarbonImmutable::instance($rule->updated_at)->utc()->format($format) === CarbonImmutable::parse($loaded)->utc()->format($format);
     }
 }

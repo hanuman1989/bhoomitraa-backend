@@ -41,6 +41,19 @@ class RuleExpressionFormatter
         return ['en' => $this->text($tokens, 'en'), 'hi' => $this->text($tokens, 'hi'), 'tokens' => $tokens];
     }
 
+    /**
+     * A soil-test condition in words, e.g. "Nitrogen (N) is Low".
+     *
+     * @param  array{parameter_code: string, value: string}  $leaf
+     */
+    public static function labLabel(array $leaf, string $locale): string
+    {
+        return __('soil_problem_rules.lab_condition', [
+            'parameter' => __("soil_test.parameters.{$leaf['parameter_code']}.label", [], $locale),
+            'status' => __("fertilizer_recommendations.labels.{$leaf['value']}", [], $locale),
+        ], $locale);
+    }
+
     /** @return array{type: string, value: string} */
     private function operator(string $match): array
     {
@@ -54,10 +67,9 @@ class RuleExpressionFormatter
      */
     private function leaf(array $leaf, Collection $options): array
     {
-        if ($leaf['source'] !== 'assessment') {
-            $label = ($leaf['parameter_code'] ?? '').' = '.json_encode($leaf['value'] ?? null);
-
-            return ['type' => 'soil_test', 'label' => $label, 'label_hi' => $label];
+        if ($leaf['source'] === 'soil_test') {
+            return ['type' => 'soil_test', 'parameter_code' => $leaf['parameter_code'], 'value' => $leaf['value'],
+                'label' => self::labLabel($leaf, 'en'), 'label_hi' => self::labLabel($leaf, 'hi')];
         }
         $id = (int) $leaf['soil_assessment_type_id'];
         $option = $options->get($id);

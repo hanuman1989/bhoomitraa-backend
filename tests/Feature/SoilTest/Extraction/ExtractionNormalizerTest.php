@@ -48,6 +48,19 @@ test('answers read one file at a time are merged: equal values once, different v
     expect($candidates['zinc']['source']['file_id'])->toBe('page-2');
 });
 
+test('a printed basis becomes one of the parameter’s basis codes; anything else stays unknown', function (string $code, ?string $printed, ?string $basis) {
+    $reading = app(ExtractionNormalizer::class)->normalize([extractionRead([extractionValue($code, '250', 'kg/ha', ['reporting_basis' => $printed])])]);
+
+    expect($reading['candidates'][0]['reporting_basis'])->toBe($basis);
+})->with([
+    'available N' => ['nitrogen', 'Available N', 'available_n'],
+    'available K' => ['potassium', 'available k', 'available_k'],
+    'P₂O₅' => ['phosphorus', 'P₂O₅', 'p2o5'],
+    'total N is not available N' => ['nitrogen', 'Total N', null],
+    'a nutrient name alone' => ['nitrogen', 'Nitrogen', null],
+    'not printed' => ['potassium', null, null],
+]);
+
 test('printed values are cleaned but never converted, and "not available" is never a value', function () {
     $reading = app(ExtractionNormalizer::class)->normalize([extractionRead([
         extractionValue('organic_carbon', '0.52%%', '%'),
