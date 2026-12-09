@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soil Health Report prototype v5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a kind village helper — short sentences, one job per line. IDEA: a to-do card, not a lab sheet.
+   COLOUR: Bhoomitraa green; red/amber/green lights carry meaning with words beside them, never colour alone.
+   TYPE: Noto Devanagari + Outfit, large (17px base). LAYOUT: phone first; "what to do" first, details last. */
+:root{color-scheme:light;--g:#0B7A3E;--gt:#E7F5EC;--gk:#0B5A2E;--ink:#13251B;--mute:#55655D;--line:#E2E8E4;--soft:#F6F8F7;
+ --r:#C9372C;--rt:#FDECEA;--rk:#8E1F17;--y:#D99A06;--yt:#FFF4D9;--yk:#7A4D00;--gg:#1E9E55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#DCE3DF;color:var(--ink);font:17px/1.55 'Noto Sans Devanagari',Outfit,system-ui,sans-serif;overflow-x:clip}
+body.en{font-family:Outfit,'Noto Sans Devanagari',system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #7CC79A;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.demo{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#13251B;color:#fff;padding:9px max(4vw,14px);font:13.5px/1.4 Outfit,sans-serif}
+.demo .sc{border:1px solid #5B7A68;background:none;color:#fff;border-radius:8px;padding:5px 10px;min-height:34px}
+.demo .sc[aria-pressed=true]{background:#fff;color:#13251B;font-weight:600}
+.demo label{display:flex;gap:6px;align-items:center}
+.wrap{max-width:720px;margin:16px auto;padding:0 12px}
+.card{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden}
+.note{font-size:14px;color:var(--mute)}
+.btn{border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:12px;padding:10px 16px;font-weight:600;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--g);color:#fff}.btn.q{border-color:#C9D2CC;color:#334155;font-weight:500}.btn.s{min-height:42px;padding:7px 13px;font-size:15px}.btn.w{width:100%}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.dot.r{background:var(--r)}.dot.y{background:var(--y)}.dot.g{background:var(--gg)}.dot.n{background:#A3ADA8}
+.status{display:flex;gap:14px;align-items:center;border-radius:16px;padding:16px}
+.status.r{background:var(--rt);color:var(--rk)}.status.y{background:var(--yt);color:var(--yk)}.status.g{background:var(--gt);color:var(--gk)}
+.status .big{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700}
+.status.r .big{background:var(--r)}.status.y .big{background:var(--y)}.status.g .big{background:var(--gg)}.status.n{background:#EEF1EF;color:#334155}.status.n .big{background:#8A968F}
+.status b{font-size:21px;line-height:1.25;display:block}
+h2{margin:0;font-size:20px;line-height:1.3}
+.sec{display:flex;flex-direction:column;gap:10px}
+.act{display:flex;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:14px;align-items:flex-start}
+.num{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-family:Outfit,sans-serif}
+.when{display:inline-block;font-size:14px;font-weight:600;background:var(--gt);color:var(--gk);border-radius:8px;padding:2px 9px}
+.atitle{font-size:19px;font-weight:600;line-height:1.35;margin:4px 0 2px}
+.prow{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 2px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.tag{font-size:13.5px;font-weight:600;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.tag.lab{background:var(--gt);color:var(--gk)}.tag.reported{background:#F1EBFF;color:#5B21B6}.tag.suspected{background:var(--yt);color:var(--yk)}
+.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ht{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.ht b{display:flex;gap:7px;align-items:center;font-size:17px}
+.box{border-radius:16px;padding:14px 16px}
+.box.test{background:#FFF7E8;border:1.5px solid #F2D49B}
+.box.ok{background:var(--gt);border:1px solid #BFE3CB}
+.box.soft{background:var(--soft);border:1px solid var(--line)}
+.qa{display:flex;flex-direction:column;gap:8px;border-top:1px solid #EADBB8;padding:10px 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid #C9D2CC;background:#fff;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--g);background:var(--g);color:#fff}
+.ov{position:fixed;inset:var(--dh,0px) 0 0 0;background:rgba(19,37,27,.55);display:none;align-items:flex-start;justify-content:center;padding:16px 10px;overflow:auto;z-index:5}
+.ov.open{display:flex}
+.dlg{width:min(680px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;border-radius:18px 18px 0 0;z-index:1}
+.db{padding:16px;display:flex;flex-direction:column;gap:22px}
+.x{width:48px;height:48px;border:0;background:none;border-radius:12px;font-size:26px;color:#334155}
+.sheet{position:fixed;inset:var(--dh,0px) 0 0 0;background:rgba(19,37,27,.55);display:none;align-items:flex-end;justify-content:center;z-index:7}
+.sheet.open{display:flex}
+.sh{width:min(620px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 22px;display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.ph{width:92px;height:70px;border-radius:12px;flex:none;background:repeating-linear-gradient(135deg,#E5EDE8 0 10px,#EEF3F0 10px 20px);display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.care{background:var(--rt);color:var(--rk);border-radius:12px;padding:10px 12px;font-size:15.5px}
+.chipx{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+.full{border-top:2px dashed var(--line);padding-top:18px;display:flex;flex-direction:column;gap:16px}
+.fp{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;font-size:15px}
+.lbl{font-size:13.5px;font-weight:600;color:var(--mute)}
+.g2 p{margin:2px 0 0}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.tcard.info{background:#F6F7F6}
+.warn{background:#FFF1DC;border:1px solid #F0C98A;color:#6A3A06;border-radius:10px;padding:9px 11px;font-size:15px}
+.labr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;align-items:center}
+.sk{background:#EEF2F0;border-radius:12px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#13251B;color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;display:none;z-index:9;max-width:92vw}
+.lnk{border:0;background:none;color:var(--g);font-weight:600;padding:6px 0;min-height:44px;text-align:left}
+@media(max-width:560px){.ov{padding:0}.dlg{border-radius:0;min-height:100vh}.dh{border-radius:0}.g2,.labr{grid-template-columns:minmax(0,1fr)}.ph{width:72px;height:56px}}
+
+.sum{background:#F4FBF6;border:2px solid #9BD3AF;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.qh{display:flex;gap:10px;align-items:center;font-size:18px;font-weight:700}
+.qn{width:30px;height:30px;border-radius:50%;background:var(--gk);color:#fff;display:grid;place-items:center;font-size:15px;flex:none;font-family:Outfit,sans-serif}
+.row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.task{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.tt{font-size:18px;font-weight:600;line-height:1.35;margin:3px 0 1px}
+.care{background:var(--yt);color:var(--yk);border-radius:12px;padding:9px 12px;font-size:15.5px}
+.m0{margin:0}
+.sec{border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:80px}
+.sec h2{display:flex;gap:10px;align-items:center}
+h3{margin:4px 0 0;font-size:16px;color:var(--gk)}
+.sn{width:28px;height:28px;border-radius:8px;background:var(--gt);color:var(--gk);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;font-family:Outfit,sans-serif}
+.emp{background:var(--soft);border:1px dashed #C9D2CC;border-radius:12px;padding:12px;color:var(--mute);font-size:15.5px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kv div,.ac{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:15px}
+small{display:block;font-size:12.5px;color:var(--mute)}
+.basis{display:flex;flex-direction:column;gap:6px}
+.badge{align-self:flex-start;background:var(--gk);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ht small{font-size:12.5px}
+.pr{border-top:1px solid var(--line)}
+.prh{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px 0;text-align:left}
+.ok{background:var(--gt);color:var(--gk);border-radius:12px;padding:10px 12px;font-size:15.5px}
+.tg{display:flex;flex-direction:column;gap:8px}
+.trc{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.trc.cond{background:#F6F7F6}
+.fwarn{background:#FFF1DC;border:1.5px solid #F0C98A;color:#6A3A06;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ft{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.ft.gen{background:#FFFBF2}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.2fr);gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}
+.fr:first-child{border-top:0}
+.qty{font-size:20px;font-family:Outfit,sans-serif}
+.prods{display:flex;flex-direction:column;gap:8px}
+.pd{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;flex-wrap:wrap}
+.sw{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.techh{display:flex;gap:10px;align-items:center;border:0;background:none;font-size:20px;font-weight:700;width:100%;text-align:left;min-height:44px}
+.techb{display:flex;flex-direction:column;gap:8px}
+.tt2{font:13px/1.4 ui-monospace,monospace;overflow-x:auto}
+.tt2 div{display:grid;grid-template-columns:1.3fr .7fr 1.6fr 1.6fr;gap:6px;padding:5px 0;border-top:1px solid var(--line);min-width:520px}
+.th2{font-weight:700}
+.guide{white-space:pre-line;background:var(--soft);border-radius:12px;padding:12px;font-size:17px;line-height:1.7}
+.carebox{background:var(--rt);color:var(--rk);border-radius:12px;padding:10px 12px;font-size:15.5px}
+.sh .ph{width:100%;height:90px}
+.tcard{border:1.5px solid #9BD3AF;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.rp{border-radius:14px;background:#F4FBF6;border:1px solid #BFE3CB;padding:12px;display:flex;flex-direction:column;gap:10px}
+.warn{background:#FFF1DC;border:1px solid #F0C98A;color:#6A3A06;border-radius:10px;padding:9px 11px;font-size:15px}
+@media(max-width:560px){.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fr>span:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="demo" role="toolbar" aria-label="Prototype controls"><b>Prototype v5 · Soil Health Report</b>
+<span>Farmer has:</span><button class="sc" data-scn="assess" aria-pressed="true">Assessment only</button><button class="sc" data-scn="lab" aria-pressed="false">Soil test only</button><button class="sc" data-scn="both" aria-pressed="false">Both</button><button class="sc" data-scn="partial" aria-pressed="false">Both — test partly usable</button><button class="sc" data-scn="none" aria-pressed="false">Neither</button>
+<span style="opacity:.5">|</span><span>Language:</span><button class="sc" data-lang="hi" aria-pressed="true">हिंदी</button><button class="sc" data-lang="en" aria-pressed="false">English</button></div>
+<div class="wrap">
+<div class="card"><div style="display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)"><span class="dot" style="width:34px;height:34px;border-radius:10px;background:var(--gt)"></span><div style="flex:1"><b id="tlT">फसल की समय-सारणी</b><div class="note">Wheat · Mall 9 Bigha · Rabi</div></div></div>
+<div style="padding:16px" id="activity"></div></div>
+<p class="note" id="help">Try each farmer type at the top, then “क्या करना है, देखें”. Open “कैसे करें” on a task, expand a problem, and open Technical details at the bottom. Quantities and ranges are sample values, not advice.</p>
+</div>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT" id="dlg"></div></div>
+<div class="sheet" id="sheet"><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sT" id="sh"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 3200); };
+const CATS = [
+ {k:'texture', en:'Soil Type', hi:'मिट्टी का प्रकार', c:'#7A5A3A', o:[['Loam','दोमट मिट्टी'],['Silt','गादयुक्त मिट्टी'],['Silty Clay Loam','गादयुक्त चिकनी दोमट मिट्टी'],['Silty Clay','गादयुक्त चिकनी मिट्टी'],['Loamy Sand','दोमट रेत'],['Clay Loam','चिकनी दोमट मिट्टी'],['Clay','चिकनी मिट्टी'],['Sandy Loam','बलुई दोमट मिट्टी'],['Sandy Clay','बलुई चिकनी मिट्टी'],['Sandy Clay Loam','बलुई चिकनी दोमट मिट्टी'],['Silt Loam','गादयुक्त दोमट मिट्टी'],['Sand','रेतीली मिट्टी'],['Other','अन्य'],["Don't Know",'पता नहीं']]},
+ {k:'colour', en:'Soil Colour', hi:'मिट्टी का रंग', c:'#A98458', o:[['Black','काली मिट्टी'],['Dark Brown','गहरी भूरी मिट्टी'],['Brown','भूरी मिट्टी'],['Light Brown','हल्की भूरी मिट्टी'],['Reddish Brown','लाल-भूरी मिट्टी'],['Red','लाल मिट्टी'],['Yellowish Brown','पीली-भूरी मिट्टी'],['Yellow','पीली मिट्टी'],['Gray','धूसर मिट्टी'],['Whitish','सफेद रंग की मिट्टी'],['Other','अन्य'],["Don't Know",'पता नहीं']]},
+ {k:'water', en:'Water Behaviour', hi:'मिट्टी में पानी का व्यवहार', c:'#8A7A62', o:[['Dries Very Quickly','मिट्टी बहुत जल्दी सूख जाती है'],['Dries Quickly','मिट्टी जल्दी सूख जाती है'],['Retains Moisture Normally','मिट्टी सामान्य समय तक नमी रखती है'],['Retains Moisture Longer','मिट्टी लंबे समय तक नमी रखती है'],['Surface Runoff','पानी सतह पर बह जाता है'],['Waterlogging','खेत में पानी जमा रहता है'],["Don't Know",'जानकारी नहीं']]},
+ {k:'crop', en:'Crop Performance', hi:'फसल की बढ़वार', c:'#8FAE5A', o:[['Excellent','बहुत अच्छी'],['Good','अच्छी'],['Average','सामान्य'],['Slow Growth','धीमी बढ़वार'],['Poor','खराब'],['Uneven Growth','असमान बढ़वार'],['Unknown','जानकारी नहीं']]},
+ {k:'moisture', en:'Soil Moisture', hi:'मिट्टी की नमी', c:'#B48D61', o:[['Very Dry','बहुत सूखी मिट्टी'],['Dry','सूखी मिट्टी'],['Slightly Moist','हल्की नम मिट्टी'],['Moderately Moist','सामान्य नम मिट्टी'],['Highly Moist','अधिक नम मिट्टी'],['Wet','गीली मिट्टी'],['Waterlogged','जलभराव वाली मिट्टी'],['Unknown','जानकारी नहीं']]},
+ {k:'problems', en:'Soil Problems', hi:'मिट्टी की समस्याएँ', c:'#9A7B58', multi:true, o:[['Hard Soil','कठोर मिट्टी'],['White Surface Deposits','मिट्टी पर सफेद परत'],['Waterlogging','जलभराव'],['Soil Erosion','मिट्टी का कटाव'],['Excessive Stones / Gravel','अधिक कंकड़-पत्थर'],['Hard Surface Crust','सतह पर कठोर परत'],['Deep Soil Cracks','मिट्टी में गहरी दरारें'],['Excessive Stickiness','अत्यधिक चिपचिपी मिट्टी'],['Large Hard Soil Clods','मिट्टी के बड़े कठोर ढेले'],['Shallow Soil Depth','मिट्टी की कम गहराई'],['Subsoil Hardpan','मिट्टी के नीचे कठोर परत'],['Excessive Dustiness','मिट्टी से अधिक धूल उड़ना'],['Soil Waste / Debris','मिट्टी में कचरा या प्लास्टिक'],['Other','अन्य'],['No Problem','कोई समस्या नहीं'],["Don't Know",'जानकारी नहीं']]}
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.k, c]));
+const SPECIAL = ['Other', "Don't Know", 'Unknown', 'No Problem'];
+const hiOf = (k, en) => (CAT[k].o.find(o => o[0] === en) || [en, en])[1];
+
+
+/* ===== Admin knowledge (sample data, treated as verified + active) ===== */
+const PROBLEMS = {
+ compaction:{en:'Soil Compaction',hi:'मिट्टी का संघनन',type:'Physical',prio:2,c:'#845F3F',short:'The soil is pressed tight, so roots and water cannot move down easily.',causes:'Heavy machinery, working wet soil, the same tillage depth every year.',impact:'Shallow roots, poor water entry, weaker growth in dry spells.',signs:'Hard surface, water running off, roots turning sideways.',confirm:'A physical soil check (small pit) or an expert visit.'},
+ waterlogging:{en:'Waterlogging',hi:'जलभराव',type:'Water',prio:2,c:'#5F6F73',short:'Water stays on or in the soil for too long after rain or irrigation.',causes:'Low land, poor drainage, a hard layer below.',impact:'Roots lack air; yellowing and slow growth.',signs:'Standing water for days, yellow lower leaves.',confirm:'Note where and how long water stays.'},
+ drainage:{en:'Poor Drainage',hi:'खराब जल निकास',type:'Water',prio:1,c:'#6D7F86',short:'Extra water cannot leave the root zone quickly.',causes:'A hard layer below the surface, flat or low land.',impact:'Wet roots after every irrigation.',signs:'Soil stays wet longer than nearby fields.',confirm:'Check how long water stays after irrigation.'},
+ salinity:{en:'Soil Salinity',hi:'मिट्टी में लवणीयता',type:'Chemical',prio:2,c:'#D8D6CF',short:'Too much salt can make it hard for plants to take up water.',causes:'Salty irrigation water, poor drainage, high evaporation.',impact:'Patchy, stunted growth and leaf burn.',signs:'White crust after drying, patches where seeds do not grow.',confirm:'Soil test (EC) and irrigation water test.'},
+ crusting:{en:'Soil Surface Crusting',hi:'मृदा सतह पर कठोर पपड़ी',type:'Physical',prio:2,c:'#A88A66',short:'A thin hard layer forms on top after rain or irrigation.',causes:'Low organic matter, heavy rain on bare soil.',impact:'Seedlings struggle to come up; water runs off.',signs:'Hard skin on top that cracks into plates.',confirm:'Look at the surface a few days after irrigation.'},
+ hardpan:{en:'Subsurface Hardpan',hi:'अधोमृदा की कठोर परत',type:'Physical',prio:2,c:'#6F5843',short:'A hard layer below the topsoil stops roots and water going deeper.',causes:'Ploughing at the same depth for years, heavy machinery.',impact:'Shallow roots; water stays on top after irrigation.',signs:'A hard band when digging; roots bending sideways.',confirm:'Dig a small pit and feel for a hard band.'},
+ sticky:{en:'Excessive Soil Stickiness',hi:'अधिक चिपचिपापन',type:'Physical',prio:0,c:'#6B4A35',short:'Wet soil sticks to tools and feet and is hard to work.',causes:'High clay content, poor structure, working soil when wet.',impact:'Hard to prepare a good seedbed.',signs:'Soil sticks to tools; forms hard clods when dry.',confirm:'A physical soil check or expert visit.'},
+ altox:{en:'Aluminium Toxicity',hi:'एल्युमिनियम विषाक्तता',type:'Chemical',prio:2,c:'#9C8F7A',short:'Too much soluble aluminium in acid soil damages roots.',causes:'Low soil pH, including strongly acidic soil.',impact:'Restricted root growth and poor nutrient uptake.',signs:'Short, poorly developed roots in strongly acidic soil.',confirm:'Lab test of soil pH and exchangeable or soluble aluminium.'},
+ acidity:{en:'Soil Acidity',hi:'मिट्टी की अम्लता',type:'Chemical',prio:2,c:'#B0784A',short:'The soil pH is lower than most crops like.',causes:'Heavy rainfall, acid-forming fertilizers, low base content.',impact:'Some nutrients become unavailable; roots may be harmed.',signs:'Poor growth despite fertilizer; yellowing.',confirm:'Soil pH test.'},
+ lowoc:{en:'Low Organic Carbon',hi:'कम जैविक कार्बन',type:'Fertility',prio:1,c:'#5A4A32',short:'The soil has little organic matter.',causes:'Residue burning, no manure, continuous cropping.',impact:'Poor structure, low water holding and fewer soil microbes.',signs:'Light-coloured, hard soil that dries fast.',confirm:'Organic carbon in a soil test.'},
+ ndef:{en:'Nitrogen Deficiency',hi:'नाइट्रोजन की कमी',type:'Nutrient',prio:2,c:'#C8B45A',short:'Available nitrogen in the soil is low.',causes:'Low organic matter, leaching, no or late nitrogen application.',impact:'Pale leaves, weak growth and lower yield.',signs:'Older leaves turn yellow first.',confirm:'Available nitrogen in a soil test.'},
+ zndef:{en:'Zinc Deficiency',hi:'जिंक की कमी',type:'Nutrient',prio:1,c:'#8E9AA6',short:'Available zinc is below the level crops need.',causes:'High pH, low organic matter, intensive cropping.',impact:'Stunted plants and poor grain filling.',signs:'Light bands or spots on young leaves.',confirm:'DTPA zinc in a soil test.'},
+ sdef:{en:'Sulphur Deficiency',hi:'सल्फर की कमी',type:'Nutrient',prio:1,c:'#D6C14A',short:'Available sulphur in the soil is low.',causes:'Use of sulphur-free fertilizers, low organic matter.',impact:'Poor protein and oil content, pale young leaves.',signs:'Young leaves pale yellow.',confirm:'Available sulphur in a soil test.'}
+};
+const PRIO = ['Low','Medium','High','Critical'], PRIO_HI = ['कम','मध्यम','उच्च','अति आवश्यक'];
+const F = { lime:['Agricultural Lime','कृषि चूना','#E5E1D6'], dolomite:['Dolomite','डोलोमाइट','#D9D2C2'], calcite:['Calcite','कैल्साइट','#EEE9DD'], gypsum:['Agricultural Gypsum','कृषि जिप्सम','#E8E4DA'],
+  fym:['Farmyard Manure','गोबर की खाद','#6B4A2E'], compost:['Compost','कम्पोस्ट','#5A4A32'], vermi:['Vermicompost','केंचुआ खाद','#4E3B2A'], urea:['Urea','यूरिया','#F2F2F2'], ams:['Ammonium Sulphate','अमोनियम सल्फेट','#ECECEC'],
+  znso4:['Zinc Sulphate','जिंक सल्फेट','#DADFE4'], bens:['Bentonite Sulphur','बेंटोनाइट सल्फर','#E7D97A'] };
+const T = {
+ phys:{en:'Soil Physical Assessment',hi:'मिट्टी की भौतिक जाँच',type:'Testing',when:'now',c:'#7C6A55',photos:2,expert:true,short:'A field check of soil hardness, layers and root depth.',benefits:'Shows whether a hard layer is really present.',how:'Dig a small pit in a few places and look for a hard layer, or ask an expert.',prec:'Fill pits back after checking.',improve:'A clear answer on whether treatment is needed.'},
+ phtest:{en:'Soil pH and Aluminium Test',hi:'मिट्टी का pH और एल्युमिनियम जांच',type:'Testing',when:'now',c:'#8FA3B0',photos:1,short:'A lab test that shows whether the soil is acidic.',benefits:'Confirms the problem before any lime is used.',how:'Collect a soil sample as the lab instructs and upload the report here.',prec:'Sample the affected patch and a normal patch separately.',improve:'A confirmed answer before treatment.'},
+ compact:{en:'Compaction Management',hi:'मृदा संघनन प्रबंधन',type:'Physical',when:'after_harvest',c:'#845F3F',photos:3,expert:true,short:'Loosens the hard layer so roots and water can go deeper.',benefits:'Deeper roots and better water entry.',how:'Break the hard layer when the soil is not wet, using tillage advised by an expert.',prec:'Avoid working wet soil.',improve:'Water soaks in faster next season.'},
+ om:{en:'Organic Matter Management',hi:'जैविक पदार्थ प्रबंधन',type:'Organic',when:'before_sowing',c:'#5A4A32',photos:4,short:'Adds well-rotted organic material to improve the soil.',benefits:'Softer soil, better water holding and more soil life.',how:'Spread well-rotted material evenly and mix it into the top soil before sowing.',prec:'Use only fully decomposed material.',improve:'Soil becomes easier to work over one to two seasons.',ferts:['fym','compost','vermi']},
+ drain:{en:'Drainage Improvement',hi:'जल निकास सुधार',type:'Drainage',when:'before_sowing',c:'#5F6F73',photos:3,short:'Gives extra water a way to leave the field.',benefits:'Less standing water.',how:'Make shallow channels from low spots toward a safe outlet.',prec:'Do not send water onto a neighbour’s field.',improve:'Water clears faster after rain.'},
+ raised:{en:'Raised Bed Cultivation',hi:'ऊँची क्यारियों में खेती',type:'Drainage',when:'at_sowing',c:'#7F6148',photos:2,short:'Sow on raised beds so roots stay above standing water.',benefits:'Roots stay out of water.',how:'Form raised beds with furrows before sowing.',prec:'Check that your machinery can work raised beds.',improve:'Fewer losses in wet patches.'},
+ salttest:{en:'Salinity Testing',hi:'लवणीयता की जाँच',type:'Testing',when:'now',c:'#B8B3A6',photos:1,short:'A lab test that shows if salt is really the cause.',benefits:'Avoids wrong treatment.',how:'Collect a soil sample as the lab instructs and upload the report here.',prec:'Sample the affected patch separately.',improve:'A confirmed answer before treatment.'},
+ saltwm:{en:'Salt-Affected Soil Water Management',hi:'लवण प्रभावित मिट्टी का जल प्रबंधन',type:'Irrigation',when:'when_needed',c:'#8E8A80',photos:2,needsTest:true,expert:true,short:'Water practices to move salt below the root zone.',benefits:'Less salt around roots.',how:'Apply good-quality water to wash salt below the root zone, with working drainage, as an expert advises.',prec:'Never do this without drainage; it can raise the water table.',improve:'Better germination over seasons.'},
+ mulch:{en:'Organic Mulching',hi:'जैविक पलवार बिछाना',type:'Organic',when:'after_sowing',days:5,c:'#8B7B4F',photos:2,short:'Covers the soil surface to protect it from crusting and drying.',benefits:'Keeps the surface soft and moist.',how:'Spread crop residue or straw thinly between rows after the crop has come up.',prec:'Keep mulch away from young stems.',improve:'Fewer crusts and less water loss.'},
+ crustbreak:{en:'Breaking the Surface Crust',hi:'मृदा की सतही पपड़ी तोड़ना',type:'Physical',when:'when_needed',c:'#A88A66',photos:2,short:'Lightly breaks the hard top layer so seedlings can come up.',benefits:'Better seedling emergence.',how:'Lightly rake or hoe the surface when it is just dry enough.',prec:'Do not damage seedlings.',improve:'Even emergence.'},
+ structure:{en:'Soil Structure Improvement',hi:'मिट्टी की संरचना सुधार',type:'Physical',when:'before_sowing',c:'#6F5843',photos:2,short:'Builds a crumbly soil that drains and works more easily.',benefits:'Easier tillage.',how:'Combine organic matter with tillage only at the right moisture.',prec:'Do not till when the soil sticks to tools.',improve:'Soil breaks into crumbs instead of clods.'},
+ hardpanmgmt:{en:'Hardpan Management',hi:'कठोर परत का प्रबंधन',type:'Physical',when:'after_harvest',c:'#6F5843',photos:3,expert:true,short:'Breaks the hard layer below the topsoil.',benefits:'Roots and water can go deeper.',how:'Break the layer once with deep tillage advised by an expert.',prec:'Do not repeat every season.',improve:'Deeper roots next season.'},
+ liming:{en:'Agricultural Liming',hi:'कृषि चूना उपचार',type:'Chemical',when:'before_sowing',c:'#E5E1D6',photos:3,needsTest:true,expert:true,short:'A suitable liming material reduces soil acidity.',benefits:'Raises pH, makes nutrients available and reduces aluminium harm.',how:'Spread the liming material evenly and mix it into the soil a few weeks before sowing; the amount comes from your soil test and expert.',prec:'Too much lime can lock up nutrients. Never apply with urea at the same time.',improve:'Better root growth within one or two seasons.',ferts:['lime','dolomite','calcite']},
+ gypsumal:{en:'Gypsum for Subsoil Aluminium Stress',hi:'अधोमृदा में एल्युमिनियम तनाव हेतु जिप्सम',type:'Chemical',when:'before_sowing',c:'#E8E4DA',photos:2,needsTest:true,expert:true,short:'Gypsum can reduce aluminium stress in deeper soil layers.',benefits:'Deeper rooting in acid subsoil.',how:'Apply gypsum as advised after the test; it works together with liming.',prec:'Only on confirmed subsoil acidity.',improve:'Roots grow deeper over time.',ferts:['gypsum']},
+ nmgmt:{en:'Nitrogen Management',hi:'नाइट्रोजन प्रबंधन',type:'Nutrient',when:'at_sowing',c:'#C8B45A',photos:2,needsTest:true,short:'Supplies nitrogen in split doses as the crop needs it.',benefits:'Green, healthy growth and better yield.',how:'Give a part at sowing and the rest in splits at key stages, as the fertilizer recommendation says.',prec:'Too much nitrogen causes lodging and pollution.',improve:'Greener crop within weeks.',ferts:['urea','ams']},
+ znapp:{en:'Zinc Application',hi:'जिंक का प्रयोग',type:'Nutrient',when:'at_sowing',c:'#8E9AA6',photos:1,needsTest:true,short:'Adds zinc where the soil is deficient.',benefits:'Better growth and grain filling.',how:'Mix with soil at sowing as the fertilizer recommendation says.',prec:'Do not mix with phosphate fertilizer in the same application.',improve:'Fewer deficiency signs this season.',ferts:['znso4']},
+ sapp:{en:'Sulphur Application',hi:'सल्फर का प्रयोग',type:'Nutrient',when:'before_sowing',c:'#D6C14A',photos:1,needsTest:true,short:'Adds sulphur where the soil is low.',benefits:'Better protein and oil content.',how:'Apply a sulphur source before sowing as the fertilizer recommendation says.',prec:'Store sulphur products away from heat.',improve:'Healthier young leaves.',ferts:['gypsum','bens']}
+};
+const WHEN = [['now','Now','अभी'],['before_sowing','Before sowing','बुवाई से पहले'],['at_sowing','At sowing','बुवाई के समय'],['after_sowing','After sowing','बुवाई के बाद'],['during_crop','During the crop','फसल के दौरान'],['after_harvest','After harvest','कटाई के बाद'],['when_needed','When needed','आवश्यकता होने पर']];
+const whenLabel = t => t.days ? t.days + ' days after sowing' : WHEN.find(w => w[0] === t.when)[1];
+
+/* Lab parameters and interpretation ranges (SAMPLE ranges for the prototype; real ones come from the verified registry) */
+const PARAMS = {
+ soil_ph:{en:'Soil pH',hi:'मृदा pH',unit:'pH'}, electrical_conductivity:{en:'EC (salt)',hi:'विद्युत चालकता',unit:'dS/m'}, organic_carbon:{en:'Organic carbon',hi:'जैविक कार्बन',unit:'%'},
+ nitrogen:{en:'Nitrogen (N)',hi:'नाइट्रोजन',unit:'kg/ha'}, phosphorus:{en:'Phosphorus (P)',hi:'फॉस्फोरस',unit:'kg/ha'}, potassium:{en:'Potassium (K)',hi:'पोटाश',unit:'kg/ha'},
+ zinc:{en:'Zinc (Zn)',hi:'जिंक',unit:'mg/kg'}, sulphur:{en:'Sulphur (S)',hi:'सल्फर',unit:'mg/kg'}, boron:{en:'Boron (B)',hi:'बोरॉन',unit:'mg/kg'}
+};
+const REG = {
+ soil_ph:{unit:'pH', cls:[[5.5,'strongly_acidic'],[6.5,'acidic'],[7.5,'neutral'],[8.5,'alkaline'],[99,'strongly_alkaline']]},
+ electrical_conductivity:{unit:'dS/m', cls:[[1,'normal'],[99,'high']]},
+ organic_carbon:{unit:'%', cls:[[0.5,'low'],[0.75,'medium'],[99,'high']]},
+ nitrogen:{unit:'kg/ha', cls:[[280,'low'],[560,'medium'],[9999,'high']]},
+ phosphorus:{unit:'kg/ha', cls:[[10,'low'],[25,'medium'],[9999,'high']]},
+ potassium:{unit:'kg/ha', cls:[[110,'low'],[280,'medium'],[9999,'high']]},
+ zinc:{unit:'mg/kg', cls:[[0.6,'deficient'],[99,'sufficient']]},
+ sulphur:{unit:'mg/kg', cls:[[10,'low'],[999,'sufficient']]},
+ boron:{unit:'mg/kg', cls:[[0.5,'deficient'],[99,'sufficient']]}
+};
+const CLS = {strongly_acidic:['Strongly acidic','अधिक अम्लीय',1],acidic:['Acidic','अम्लीय',1],neutral:['Normal','सामान्य',0],alkaline:['Alkaline','क्षारीय',1],strongly_alkaline:['Strongly alkaline','अधिक क्षारीय',1],
+ normal:['Normal','सामान्य',0],high:['High','अधिक',1],low:['Low','कम',1],medium:['Medium','मध्यम',0],deficient:['Deficient','कमी',1],sufficient:['Sufficient','पर्याप्त',0]};
+const classify = (p, v, u) => { const r = REG[p]; if (!r || r.unit !== u || v === '' || isNaN(+v)) return null; return r.cls.find(([max]) => +v < max)[1]; };
+
+/* Rules: leaves ['a', category, option] for answers, ['l', parameter, class] for lab classes */
+const A = (k, o) => ['a', k, o], LB = (p, c) => ['l', p, c];
+const RULES = [
+ {id:501,v:2,p:'compaction',root:'all',g:[['all',[A('problems','Hard Soil')]],['any',[A('water','Surface Runoff'),A('problems','Subsoil Hardpan')]]],ev:'suspected'},
+ {id:502,v:1,p:'drainage',root:'all',g:[['all',[A('problems','Waterlogging'),A('problems','Subsoil Hardpan')]]],ev:'suspected'},
+ {id:503,v:1,p:'waterlogging',root:'all',g:[['any',[A('problems','Waterlogging'),A('water','Waterlogging'),A('moisture','Waterlogged')]]],ev:'reported'},
+ {id:504,v:1,p:'salinity',root:'all',g:[['all',[A('problems','White Surface Deposits')]]],ev:'suspected'},
+ {id:505,v:1,p:'crusting',root:'all',g:[['all',[A('problems','Hard Surface Crust')]]],ev:'reported'},
+ {id:506,v:1,p:'hardpan',root:'all',g:[['all',[A('problems','Subsoil Hardpan')]]],ev:'reported'},
+ {id:507,v:1,p:'sticky',root:'all',g:[['all',[A('problems','Excessive Stickiness')]]],ev:'reported'},
+ {id:510,v:1,p:'altox',root:'all',g:[['any',[A('crop','Slow Growth'),A('crop','Poor')]],['any',[A('colour','Gray'),A('colour','Whitish')]]],ev:'suspected'},
+ {id:601,v:1,p:'acidity',root:'all',g:[['any',[LB('soil_ph','strongly_acidic'),LB('soil_ph','acidic')]]],ev:'lab_supported'},
+ {id:602,v:1,p:'altox',root:'all',g:[['all',[LB('soil_ph','strongly_acidic')]]],ev:'lab_supported'},
+ {id:603,v:1,p:'salinity',root:'all',g:[['all',[LB('electrical_conductivity','high')]]],ev:'lab_supported'},
+ {id:605,v:1,p:'lowoc',root:'all',g:[['all',[LB('organic_carbon','low')]]],ev:'lab_supported'},
+ {id:606,v:1,p:'ndef',root:'all',g:[['all',[LB('nitrogen','low')]]],ev:'lab_supported'},
+ {id:608,v:1,p:'zndef',root:'all',g:[['all',[LB('zinc','deficient')]]],ev:'lab_supported'},
+ {id:609,v:1,p:'sdef',root:'all',g:[['all',[LB('sulphur','low')]]],ev:'lab_supported'}
+];
+/* soil_problem_treatments: [problem, recommendation_type, treatment, allowed_evidence, needs admin toggle?] */
+const ALLE = ['reported','suspected','lab_supported'];
+const MAP = [
+ ['compaction','confirmation','phys',ALLE],['compaction','primary','compact',ALLE],['compaction','supportive','om',ALLE],
+ ['waterlogging','primary','drain',ALLE],['waterlogging','alternative','raised',ALLE],
+ ['drainage','confirmation','phys',ALLE],['drainage','primary','drain',ALLE],
+ ['salinity','confirmation','salttest',['reported','suspected']],['salinity','primary','saltwm',ALLE],
+ ['crusting','primary','crustbreak',ALLE],['crusting','supportive','mulch',ALLE],
+ ['hardpan','confirmation','phys',ALLE],['hardpan','primary','hardpanmgmt',ALLE],
+ ['sticky','primary','structure',ALLE],['sticky','supportive','drain',ALLE],
+ ['altox','confirmation','phtest',['reported','suspected'],'adminTest'],['altox','supportive','liming',ALLE],['altox','supportive','gypsumal',['lab_supported']],
+ ['acidity','confirmation','phtest',['reported','suspected'],'adminTest'],['acidity','primary','liming',ALLE],['acidity','supportive','om',ALLE],
+ ['lowoc','primary','om',ALLE],
+ ['ndef','primary','nmgmt',ALLE],['ndef','supportive','om',ALLE],
+ ['zndef','primary','znapp',ALLE],
+ ['sdef','primary','sapp',ALLE]
+];
+const RT = {confirmation:['Confirm first','पहले पुष्टि करें','Check before treating.'],primary:['Main treatment','मुख्य उपचार','Start here.'],supportive:['Also helps','यह भी मदद करता है','Use together with the main treatment.'],alternative:['Or instead','या इसके बदले','If the main one does not suit you.'],preventive:['To prevent it again','दोबारा होने से रोकने के लिए','Good practice for later seasons.']};
+const RTO = Object.keys(RT);
+const EV = {lab_supported:['Confirmed by soil test','मिट्टी जांच से पुष्टि','pg'],reported:['Reported by you','आपने बताया','pv'],suspected:['Possible','संभावित','pa']};
+const PRE = ['lab_supported','reported','suspected'];
+
+/* ===== Farmer-friendly words (admin-entered in production; sample text here) ===== */
+/* Problem: [en title, hi title, en meaning, hi meaning] */
+const SP = {
+ compaction:['Soil is pressed hard','मिट्टी दबकर कड़ी हो गई है','Roots and water cannot go deep.','जड़ें और पानी गहराई तक नहीं जा पाते।'],
+ waterlogging:['Water stays in the field','खेत में पानी रुकता है','Roots do not get air and turn yellow.','जड़ों को हवा नहीं मिलती, पौधे पीले पड़ते हैं।'],
+ drainage:['Water drains slowly','पानी देर से निकलता है','Roots stay wet after every irrigation.','हर सिंचाई के बाद जड़ें गीली रहती हैं।'],
+ salinity:['Salt in the soil','मिट्टी में खारापन (नमक)','Plants cannot take water easily; growth is patchy.','पौधे पानी ठीक से नहीं ले पाते, बढ़वार जगह-जगह कम होती है।'],
+ crusting:['Hard crust forms on top','ऊपर कड़ी पपड़ी बनती है','Seedlings struggle to come out.','बीज के अंकुर बाहर नहीं निकल पाते।'],
+ hardpan:['Hard layer below the topsoil','नीचे कड़ी परत है','Roots stop at the hard layer.','जड़ें कड़ी परत पर रुक जाती हैं।'],
+ sticky:['Wet soil is very sticky','गीली मिट्टी बहुत चिपकती है','Hard to plough and prepare the field.','जुताई और खेत की तैयारी मुश्किल होती है।'],
+ altox:['Sour soil is harming roots','खट्टी मिट्टी से जड़ों को नुकसान','Roots stay short and weak.','जड़ें छोटी और कमज़ोर रहती हैं।'],
+ acidity:['Soil is sour (acidic)','मिट्टी खट्टी (अम्लीय) है','Plants cannot use some nutrients.','पौधे कुछ पोषक तत्व नहीं ले पाते।'],
+ lowoc:['Little organic matter','मिट्टी में जैविक खाद कम है','Soil gets hard and holds less water.','मिट्टी कड़ी होती है और पानी कम रोकती है।'],
+ ndef:['Nitrogen is low','नाइट्रोजन कम है','Leaves turn pale and yield falls.','पत्ते पीले पड़ते हैं और पैदावार घटती है।'],
+ zndef:['Zinc is low','जिंक कम है','Plants stay small and grain fills poorly.','पौधे छोटे रहते हैं, दाना कम भरता है।'],
+ sdef:['Sulphur is low','सल्फर कम है','Young leaves turn pale.','नए पत्ते पीले पड़ते हैं।']
+};
+/* Action: [en title, hi title, en steps, hi steps, en care, hi care] — no quantities anywhere */
+const ACT = {
+ phys:['Dig a small pit and look for a hard layer','छोटा गड्ढा खोदकर कड़ी परत देखें',['Dig a pit about knee deep in 3 places.','Push a stick or knife into the side, top to bottom.','If it suddenly gets hard, there is a hard layer.'],['खेत में 3 जगह घुटने जितना गहरा गड्ढा खोदें।','गड्ढे की दीवार में ऊपर से नीचे लकड़ी या चाकू चुभोएं।','जहाँ अचानक कड़ा लगे, वहाँ कड़ी परत है।'],'Fill the pits back after checking.','देखने के बाद गड्ढे भर दें।'],
+ phtest:['Get a soil pH test','मिट्टी की pH जांच कराएं',['Take soil from 8–10 spots in the field.','Mix it and fill about half a kilo in a clean bag.','Give it to the soil testing lab and upload the report here.'],['खेत की 8–10 जगह से मिट्टी लें।','मिलाकर करीब आधा किलो साफ़ थैली में भरें।','मिट्टी जांच लैब में दें और रिपोर्ट यहाँ डालें।'],'Take soil before adding any fertilizer.','खाद डालने से पहले ही मिट्टी लें।'],
+ compact:['Get deep ploughing done after harvest','कटाई के बाद गहरी जुताई कराएं',['Wait until the soil is not wet.','Plough deeper than usual, as advised by an expert.','Avoid heavy tractors on wet soil later.'],['मिट्टी गीली न हो, तब तक रुकें।','सलाहकार के बताए अनुसार सामान्य से गहरी जुताई करें।','आगे गीले खेत में भारी ट्रैक्टर न चलाएं।'],'Do not plough wet soil.','गीली मिट्टी में जुताई न करें।'],
+ om:['Mix in well-rotted manure or compost','सड़ी हुई गोबर खाद या कम्पोस्ट मिलाएं',['Use only fully rotted manure or compost.','Spread it evenly over the whole field.','Mix it into the soil while ploughing.'],['सिर्फ़ पूरी तरह सड़ी खाद या कम्पोस्ट लें।','पूरे खेत में बराबर बिखेरें।','जुताई करते समय मिट्टी में मिला दें।'],'Fresh (unrotted) manure can harm the crop.','कच्ची (बिना सड़ी) खाद फसल को नुकसान कर सकती है।'],
+ drain:['Make a channel to drain extra water','खेत से पानी निकालने की नाली बनाएं',['Find the lowest corner of the field.','Dig a channel from there to a drain or lower land.','Keep the channel clean before rains.'],['खेत का सबसे नीचा कोना देखें।','वहाँ से नाले या नीची ज़मीन तक नाली खोदें।','बारिश से पहले नाली साफ़ रखें।'],'Do not let your water flood a neighbour’s field.','पानी पड़ोसी के खेत में न भरने दें।'],
+ raised:['Sow on raised beds','ऊँची क्यारी (मेड़) पर बुवाई करें',['Make raised beds with furrows between them.','Sow seeds on top of the beds.','Let extra water flow through the furrows.'],['खेत में ऊँची क्यारियाँ और बीच में नालियाँ बनाएं।','बीज क्यारी के ऊपर बोएं।','ज़्यादा पानी नालियों से बहने दें।'],'Ask an expert for bed size for your crop.','अपनी फसल के लिए क्यारी का नाप सलाहकार से पूछें।'],
+ salttest:['Get the soil tested for salt (EC)','मिट्टी में नमक (EC) की जांच कराएं',['Take soil from the white patches and from good patches separately.','Label both bags.','Give them to the soil testing lab and upload the report here.'],['सफ़ेद परत वाली जगह और अच्छी जगह की मिट्टी अलग-अलग लें।','दोनों थैलियों पर नाम लिखें।','मिट्टी जांच लैब में दें और रिपोर्ट यहाँ डालें।'],'Also get your irrigation water tested if you can.','हो सके तो सिंचाई के पानी की भी जांच कराएं।'],
+ saltwm:['Wash salt down with good water','अच्छे पानी से नमक नीचे धोएं',['Level the field so water spreads evenly.','Give heavy irrigation with good-quality water.','Keep the drain open so salty water can leave.'],['खेत समतल करें ताकि पानी बराबर फैले।','अच्छे पानी से भारी सिंचाई करें।','नाली खुली रखें ताकि खारा पानी निकल जाए।'],'Do this only after a soil test confirms salt.','मिट्टी जांच में नमक पक्का होने पर ही करें।'],
+ mulch:['Spread straw or crop residue','पुआल या फसल अवशेष बिछाएं',['Wait until seedlings come out.','Spread dry straw or residue between rows.','Keep it thin so seedlings get light.'],['अंकुर निकलने तक रुकें।','कतारों के बीच सूखा पुआल या अवशेष बिछाएं।','परत पतली रखें ताकि पौधों को रोशनी मिले।'],'Do not cover the young plants.','छोटे पौधों को न ढकें।'],
+ crustbreak:['Break the crust lightly after irrigation','सिंचाई के बाद पपड़ी हल्के से तोड़ें',['Wait 1–2 days after irrigation or rain.','Break the top crust lightly with a hoe or rake.','Do not dig deep near seedlings.'],['सिंचाई या बारिश के 1–2 दिन बाद देखें।','खुरपी या रेक से ऊपर की पपड़ी हल्के से तोड़ें।','पौधों के पास गहरा न खोदें।'],'Be gentle; seedlings break easily.','धीरे करें, अंकुर आसानी से टूटते हैं।'],
+ structure:['Plough only when soil is not wet','मिट्टी गीली न हो तभी जुताई करें',['Check soil: it should not stick to your hand.','Plough at the right moisture.','Add rotted manure every season.'],['मिट्टी हाथ में न चिपके, तब देखें।','सही नमी पर ही जुताई करें।','हर मौसम सड़ी खाद मिलाएं।'],'Working wet clay makes it worse.','गीली चिकनी मिट्टी में काम करने से हालत बिगड़ती है।'],
+ hardpanmgmt:['Break the hard layer after harvest','कटाई के बाद नीचे की कड़ी परत तोड़ें',['Confirm the hard layer with a pit first.','Use a deep plough (chisel/subsoiler) as advised by an expert.','Change ploughing depth every year.'],['पहले गड्ढा खोदकर कड़ी परत पक्की करें।','सलाहकार के बताए अनुसार गहरा हल (चिज़ल/सबसॉयलर) चलवाएं।','हर साल जुताई की गहराई बदलें।'],'Do it only when the soil is dry enough.','मिट्टी काफ़ी सूखी हो तभी करें।'],
+ liming:['Spread lime in the field','खेत में चूना डालें',['Ask the quantity from your soil test card or an agriculture expert.','Spread it evenly over the field a few weeks before sowing.','Mix it into the soil by ploughing.'],['मात्रा मिट्टी जांच कार्ड या कृषि सलाहकार से पूछें।','बुवाई से कुछ हफ्ते पहले पूरे खेत में बराबर बिखेरें।','जुताई करके मिट्टी में मिला दें।'],'Never apply together with urea. Too much lime harms the soil.','यूरिया के साथ कभी न डालें। ज़्यादा चूना मिट्टी को नुकसान करता है।'],
+ gypsumal:['Apply gypsum for deep roots','गहरी जड़ों के लिए जिप्सम डालें',['Ask the quantity from an agriculture expert.','Spread it evenly before sowing.','Mix it into the soil.'],['मात्रा कृषि सलाहकार से पूछें।','बुवाई से पहले बराबर बिखेरें।','मिट्टी में मिला दें।'],'Use only after a soil test and expert advice.','मिट्टी जांच और सलाह के बाद ही डालें।'],
+ nmgmt:['Give nitrogen fertilizer in parts','नाइट्रोजन खाद हिस्सों में दें',['Ask the quantity from your soil test card or an expert.','Give one part at sowing.','Give the rest in parts with irrigation.'],['मात्रा मिट्टी जांच कार्ड या सलाहकार से पूछें।','एक हिस्सा बुवाई के समय दें।','बाकी हिस्से सिंचाई के साथ दें।'],'Do not give all at once; it gets wasted.','एक साथ सारी न डालें, बर्बाद होती है।'],
+ znapp:['Apply zinc fertilizer at sowing','बुवाई के समय जिंक खाद डालें',['Ask the quantity from your soil test card or an expert.','Mix it with soil or sand for even spreading.','Apply at sowing.'],['मात्रा मिट्टी जांच कार्ड या सलाहकार से पूछें।','बराबर फैलाने के लिए मिट्टी या रेत में मिलाएं।','बुवाई के समय डालें।'],'Do not mix zinc with phosphate fertilizer in the same bag.','जिंक को फॉस्फेट खाद के साथ एक थैले में न मिलाएं।'],
+ sapp:['Apply a sulphur fertilizer','सल्फर वाली खाद डालें',['Ask the quantity from your soil test card or an expert.','Spread it evenly over the field.','Mix it into the soil.'],['मात्रा मिट्टी जांच कार्ड या सलाहकार से पूछें।','पूरे खेत में बराबर बिखेरें।','मिट्टी में मिला दें।'],'Use only the product your expert suggests.','सिर्फ़ सलाहकार की बताई खाद ही लें।']
+};
+/* Soil test words: param simple name + class → [light r/y/g, en, hi] */
+const PSN = {soil_ph:['Sourness (pH)','खट्टापन (pH)'],electrical_conductivity:['Salt (EC)','नमक (EC)'],organic_carbon:['Organic matter','जैविक खाद (कार्बन)'],nitrogen:['Nitrogen','नाइट्रोजन'],phosphorus:['Phosphorus','फॉस्फोरस'],potassium:['Potash','पोटाश'],zinc:['Zinc','जिंक'],sulphur:['Sulphur','सल्फर'],boron:['Boron','बोरॉन']};
+const LIGHT = {
+ strongly_acidic:['r','Very sour','बहुत खट्टी'],acidic:['y','Sour','खट्टी'],neutral:['g','Good','ठीक'],alkaline:['y','Alkaline','क्षारीय'],strongly_alkaline:['r','Very alkaline','बहुत क्षारीय'],
+ normal:['g','Good','ठीक'],low:['r','Low','कम'],medium:['y','Okay','ठीक-ठाक'],high:['g','Good','अच्छा'],deficient:['r','Low','कम'],sufficient:['g','Enough','पर्याप्त']
+};
+const LIGHT_OVERRIDE = {electrical_conductivity:{high:['r','Too much salt','नमक ज़्यादा']}};
+const lightOf = (p, c) => (LIGHT_OVERRIDE[p] || {})[c] || LIGHT[c];
+/* Quick check for a soil-test-only farm: 4 questions → Soil Problems options */
+const QUICK = [
+ ['Waterlogging','Does water stand in the field after rain or irrigation?','क्या बारिश या सिंचाई के बाद खेत में पानी रुकता है?'],
+ ['Hard Surface Crust','Does a hard crust form on top after irrigation?','क्या सिंचाई के बाद ऊपर कड़ी पपड़ी बनती है?'],
+ ['Hard Soil','Is the soil very hard to plough?','क्या मिट्टी इतनी कड़ी है कि जुताई मुश्किल होती है?'],
+ ['White Surface Deposits','Do you see a white layer on the soil?','क्या मिट्टी पर सफ़ेद परत दिखती है?']
+];
+
+/* ===== v5 sample data — existing fields only (name, short_description, application_guidance, precautions) ===== */
+/* Treatment short_description in Hindi (English comes from T[t].short) */
+const TSD_HI = {
+ phys:'खेत में गड्ढा खोदकर कड़ी परत की जाँच।', phtest:'लैब जांच जिससे पता चलता है कि मिट्टी खट्टी है या नहीं।',
+ compact:'कड़ी परत को ढीला करता है ताकि जड़ें और पानी गहराई तक जाएँ।', om:'सड़ी हुई जैविक खाद मिलाकर मिट्टी सुधारता है।',
+ drain:'ज़्यादा पानी को खेत से बाहर निकालता है।', raised:'ऊँची क्यारी पर बोने से जड़ें पानी में नहीं डूबतीं।',
+ salttest:'लैब जांच जिससे मिट्टी में नमक का पता चलता है।', saltwm:'अच्छे पानी से नमक को जड़ों से नीचे धोता है।',
+ mulch:'मिट्टी की ऊपरी सतह को पपड़ी और सूखने से बचाता है।', crustbreak:'ऊपर की कड़ी परत हल्के से तोड़ता है ताकि अंकुर निकल सकें।',
+ structure:'मिट्टी को भुरभुरा और काम करने लायक बनाता है।', hardpanmgmt:'नीचे की कड़ी परत तोड़ता है।',
+ liming:'चूना डालकर मिट्टी का खट्टापन कम करता है।', gypsumal:'गहरी मिट्टी में एल्युमिनियम का असर कम करता है।',
+ nmgmt:'फसल को सही समय पर नाइट्रोजन देता है।', znapp:'मिट्टी में जिंक की कमी पूरी करता है।', sapp:'मिट्टी में सल्फर की कमी पूरी करता है।'
+};
+/* application_guidance and precautions as an admin would type them (line breaks kept) — built from the sample steps */
+const AG = t => ({en:ACT[t][2].map((x, i) => (i + 1) + '. ' + x).join('\n'), hi:ACT[t][3].map((x, i) => (i + 1) + '. ' + x).join('\n')});
+const PREC = t => ({en:ACT[t][4], hi:ACT[t][5]});
+
+/* Standards (config/soil_test_standards.php) — SAMPLE ranges for the prototype only */
+const STD = {
+ soil_ph:{code:'ph_v1', unit:'pH', method:'1:2 soil:water', cls:[[5.5,'strongly_acidic'],[6.5,'acidic'],[7.5,'neutral'],[8.5,'alkaline'],[99,'strongly_alkaline']]},
+ electrical_conductivity:{code:'ec_v1', unit:'dS/m', method:'1:2 soil:water', cls:[[1,'normal'],[99,'high']]},
+ organic_carbon:{code:'oc_v1', unit:'%', method:'Walkley-Black', cls:[[0.5,'low'],[0.75,'medium'],[99,'high']]},
+ nitrogen:{code:'n_v1', unit:'kg/ha', method:'Alkaline KMnO4', cls:[[280,'low'],[560,'medium'],[1e9,'high']]},
+ phosphorus:{code:'p_v1', unit:'kg/ha', method:'Olsen', cls:[[10,'low'],[25,'medium'],[1e9,'high']]},
+ potassium:{code:'k_v1', unit:'kg/ha', method:'NH4OAc', cls:[[110,'low'],[280,'medium'],[1e9,'high']]},
+ zinc:{code:'zn_v1', unit:'mg/kg', method:'DTPA', cls:[[0.6,'deficient'],[99,'sufficient']]},
+ sulphur:{code:'s_v1', unit:'mg/kg', method:'CaCl2', cls:[[10,'deficient'],[999,'sufficient']]},
+ boron:{code:'b_v1', unit:'mg/kg', method:'Hot water', cls:[[0.5,'deficient'],[99,'sufficient']]}
+};
+const LAB_ORDER = ['soil_ph','electrical_conductivity','organic_carbon','nitrogen','phosphorus','potassium','zinc','sulphur','boron'];
+/* rules use class keys; map sulphur 'deficient' for rule 609 which expects 'low' */
+const RULE_CLASS_ALIAS = {sulphur:{deficient:'low'}};
+
+/* Fertilizer recommendation 101 — Wheat, all varieties, Rabi, Jaipur district, irrigated. SAMPLE quantities. */
+const REC = {id:101, crop:['Wheat','गेहूं'], scope:['All varieties · Rabi · Jaipur · Irrigated','सभी किस्में · रबी · जयपुर · सिंचित'], rows:[
+ ['N','general',null,120],['N','low','n_v1',150],['N','medium','n_v1',120],['N','high','n_v1',90],
+ ['P','general',null,60],['P','low','p_v1',75],['P','medium','p_v1',60],['P','high','p_v1',40],
+ ['K','general',null,40],['K','low','k_v1',60],['K','medium','k_v1',40],['K','high','k_v1',20],
+ ['Zn','general',null,5],['Zn','deficient','zn_v1',5],['Zn','sufficient','zn_v1',0]
+].map(([n, s, c, q]) => ({nutrient:n, status:s, code:c, qty:q}))};
+const NUT = {N:{p:'nitrogen', en:'Nitrogen (N)', hi:'नाइट्रोजन (N)', unit:'kg N'}, P:{p:'phosphorus', en:'Phosphorus (P₂O₅)', hi:'फॉस्फोरस (P₂O₅)', unit:'kg P₂O₅'},
+ K:{p:'potassium', en:'Potash (K₂O)', hi:'पोटाश (K₂O)', unit:'kg K₂O'}, Zn:{p:'zinc', en:'Zinc (Zn)', hi:'जिंक (Zn)', unit:'kg Zn'}, S:{p:'sulphur', en:'Sulphur (S)', hi:'सल्फर (S)', unit:'kg S'}};
+const NUT_ORDER = ['N','P','K','Zn','S'];
+
+/* ===== Scenarios ===== */
+const SHOT = {texture:'Silty Clay', colour:'Gray', water:'Dries Quickly', crop:'Slow Growth', moisture:'Dry', problems:{mode:'list', list:['Hard Soil','White Surface Deposits','Hard Surface Crust']}};
+const R = (p, v, u, extra = {}) => ({p, v, u, method:STD[p] ? STD[p].method : null, confirmed:true, ...extra});
+const FULL = [R('soil_ph','5.2','pH'),R('electrical_conductivity','0.3','dS/m'),R('organic_carbon','0.32','%'),R('nitrogen','180','kg/ha'),R('phosphorus','12','kg/ha'),R('potassium','310','kg/ha'),R('zinc','0.4','mg/kg'),R('sulphur','8','mg/kg'),R('boron','0.3','ppm')];
+const PART = FULL.map(r => r.p === 'nitrogen' ? {...r, confirmed:false} : r.p === 'potassium' ? {...r, method:null} : r);
+const TEST = rows => ({at:new Date(2026, 11, 3), lab:'Rajasthan State Soil Testing Lab', results:rows});
+const SCN = {
+ assess:{en:'Assessment only', ans:SHOT, test:null},
+ lab:{en:'Soil test only', ans:null, test:TEST(FULL)},
+ both:{en:'Both', ans:SHOT, test:TEST(FULL)},
+ partial:{en:'Both — test partly usable', ans:SHOT, test:TEST(PART)},
+ none:{en:'Neither', ans:null, test:null}
+};
+const S = {scn:'assess', lang:'hi', tech:false, openP:{}, rep:null};
+
+/* ===== Words ===== */
+const L = (en, hi) => S.lang === 'hi' ? hi : en;
+const LL = o => o ? (S.lang === 'hi' ? o.hi : o.en) : '';
+const fmt = d => d.toLocaleDateString(S.lang === 'hi' ? 'hi-IN' : 'en-IN', {day:'numeric', month:'long', year:'numeric'});
+const WHENI = Object.fromEntries(WHEN.map((w, i) => [w[0], i]));
+const whenText = t => T[t].days ? L(T[t].days + ' days after sowing', 'बुवाई के ' + T[t].days + ' दिन बाद') : L(...WHEN[WHENI[T[t].when]].slice(1));
+const pName = p => L(PROBLEMS[p].en, PROBLEMS[p].hi), pShort = p => L(SP[p][2], SP[p][3]);
+const tName = t => L(T[t].en, T[t].hi), tShort = t => L(T[t].short, TSD_HI[t]);
+const CERT = {lab_supported:['lab','Confirmed by soil test','जांच से पक्का'], reported:['reported','You told us','आपने बताया'], suspected:['suspected','Possible','हो सकता है']};
+const STATUS = {r:['!','Needs attention soon','जल्दी ध्यान दें'], y:['!','Needs some care','थोड़ी देखभाल चाहिए'], g:['✓','No problem found','कोई समस्या नहीं मिली'], n:['?','Not known yet','अभी पता नहीं']};
+const WARN = {en:'No soil laboratory test is available. Fertilizer advice is a general crop recommendation, not based on your own soil. Confirm with a soil test or an agriculture expert before use.',
+ hi:'मिट्टी की लैब जांच उपलब्ध नहीं है। खाद की सलाह सामान्य फसल अनुशंसा पर आधारित है, आपकी मिट्टी की जांच पर नहीं। उपयोग से पहले मिट्टी जांच या कृषि विशेषज्ञ से पुष्टि करें।'};
+
+/* ===== Engine ===== */
+const ALL = xs => xs.some(x => x === 0) ? 0 : xs.every(x => x === 1) ? 1 : null;
+const ANY = xs => xs.some(x => x === 1) ? 1 : xs.every(x => x === 0) ? 0 : null;
+function ansVal(ans, k, o) {
+  if (!ans) return null; const a = ans[k];
+  if (CAT[k].multi) { if (!a || a.mode === 'unknown') return null; if (a.mode === 'none') return 0; return a.list.includes(o) ? 1 : 0; }
+  if (!a || SPECIAL.includes(a)) return null; return a === o ? 1 : 0;
+}
+/* classification: config/soil_test_standards.php */
+function labState(test, p) {
+  const r = test && test.results.find(x => x.p === p), st = STD[p];
+  if (!r) return {p, state:'not_tested'};
+  if (!r.confirmed) return {...r, state:'pending', code:st.code};
+  if (r.u !== st.unit) return {...r, state:'unclassified', code:st.code, why:['unit ' + r.u + ' does not match ' + st.unit, 'इकाई ' + r.u + ', मानक ' + st.unit + ' से मेल नहीं']};
+  if (r.method !== st.method) return {...r, state:'unclassified', code:st.code, why:['test method not known', 'जांच का तरीका पता नहीं']};
+  return {...r, state:'classified', code:st.code, cls:st.cls.find(([max]) => +r.v < max)[1]};
+}
+function build() {
+  const sc = SCN[S.scn], ans = sc.ans, test = sc.test;
+  const lab = test ? LAB_ORDER.map(p => labState(test, p)) : [];
+  const ruleCls = p => { const r = lab.find(x => x.p === p); if (!r || r.state !== 'classified') return null; return ((RULE_CLASS_ALIAS[p] || {})[r.cls]) || r.cls; };
+  const leaf = l => l[0] === 'a' ? ansVal(ans, l[1], l[2]) : (ruleCls(l[1]) === null ? null : ruleCls(l[1]) === l[2] ? 1 : 0);
+  const evalR = r => (r.root === 'all' ? ALL : ANY)(r.g.map(([m, ls]) => (m === 'all' ? ALL : ANY)(ls.map(leaf))));
+  const found = {}, res = {};
+  RULES.forEach(r => { if ((res[r.id] = evalR(r)) === 1) { const f = found[r.p] = found[r.p] || {p:r.p, evAll:new Set(), rules:[], why:[]};
+    f.evAll.add(r.ev); f.rules.push('#' + r.id + ' v' + r.v); r.g.forEach(([, ls]) => ls.forEach(l => { if (leaf(l) === 1 && !f.why.some(w => w.join() === l.join())) f.why.push(l); })); } });
+  const notConfirmed = [];
+  const findings = Object.values(found).map(f => ({...f, evAll:[...f.evAll], ev:PRE.find(e => f.evAll.has(e))})).filter(f => {
+    if (f.evAll.includes('lab_supported')) return true;
+    const lr = RULES.filter(r => r.p === f.p && r.g.some(([, ls]) => ls.some(l => l[0] === 'l')));
+    if (lr.length && lr.every(r => res[r.id] === 0)) { notConfirmed.push(f.p); return false; }
+    return true;
+  }).sort((a, b) => PROBLEMS[b.p].prio - PROBLEMS[a.p].prio || PRE.indexOf(a.ev) - PRE.indexOf(b.ev));
+  const owner = {}, helps = {}, labFor = {};
+  findings.forEach((f, i) => {
+    f.groups = RTO.map(rt => ({rt, items:MAP.filter(m => m[0] === f.p && m[1] === rt && m[3].some(e => f.evAll.includes(e)) && !m[4]).map(m => m[2])})).filter(g => g.items.length);
+    f.groups.forEach(g => g.items.forEach(t => { if (owner[t] === undefined) owner[t] = i; (helps[t] = helps[t] || []).push(f.p); if (f.evAll.includes('lab_supported')) labFor[t] = true; }));
+  });
+  const treatments = Object.keys(owner);
+  const conditional = Object.fromEntries(treatments.map(t => [t, !!T[t].needsTest && !labFor[t]]));
+  const tasks = treatments.filter(t => !conditional[t]).sort((a, b) => WHENI[T[a].when] - WHENI[T[b].when] || (T[a].days || 0) - (T[b].days || 0) || owner[a] - owner[b]);
+  /* treatment-related products, de-duplicated */
+  const products = {};
+  treatments.forEach(t => (T[t].ferts || []).forEach(k => { const x = products[k] = products[k] || {k, for:[], conditional:true}; x.for.push(t); if (!conditional[t]) x.conditional = false; }));
+  /* fertilizer recommendation 101, per nutrient */
+  const fert = NUT_ORDER.map(n => {
+    const rows = REC.rows.filter(r => r.nutrient === n), gen = rows.find(r => r.status === 'general'), stat = rows.filter(r => r.code);
+    if (!rows.length) return {n, basis:null, why:['No approved recommendation for this nutrient', 'इस पोषक तत्व की स्वीकृत सलाह उपलब्ध नहीं']};
+    let why;
+    if (!test) why = ['No soil test', 'मिट्टी जांच नहीं'];
+    else if (stat.length) {
+      const ls = labState(test, NUT[n].p);
+      if (ls.state === 'classified') { const m = stat.find(r => r.status === ls.cls); if (m) return {n, basis:'soil_test', row:m, lab:ls};
+        why = ['No recommendation for level "' + ls.cls + '"', '"' + L(...LIGHT[ls.cls].slice(1)) + '" स्तर की सलाह उपलब्ध नहीं']; }
+      else why = {not_tested:['Not tested', 'जांच नहीं हुई'], pending:['Value not confirmed yet', 'मान अभी पक्का नहीं किया'], unclassified:['Could not compare: ' + (ls.why || [''])[0], 'तुलना नहीं हो सकी: ' + (ls.why || ['', ''])[1]]}[ls.state];
+    } else why = ['No soil-test rows for this nutrient', 'इस पोषक तत्व की जांच आधारित सलाह नहीं'];
+    return gen ? {n, basis:'general', row:gen, why} : {n, basis:null, why};
+  });
+  const genUsed = fert.filter(f => f.basis === 'general');
+  const status = !ans && !test ? 'n' : !findings.length ? 'g' : findings.some(f => f.ev === 'lab_supported' && PROBLEMS[f.p].prio >= 2) ? 'r' : 'y';
+  const basis = ans && test ? 'both' : test ? 'lab' : ans ? 'assess' : 'none';
+  return {ans, test, lab, findings, notConfirmed, owner, helps, treatments, conditional, tasks, products:Object.values(products), fert, genUsed, status, basis, at:new Date()};
+}
+
+/* ===== View helpers ===== */
+const dot = l => '<span class="dot ' + (l || 'n') + '" aria-hidden="true"></span>';
+const tag = ev => '<span class="tag ' + CERT[ev][0] + '">' + L(CERT[ev][1], CERT[ev][2]) + '</span>';
+const sec = (n, id, en, hi, body) => '<section class="sec" id="' + id + '"><h2><span class="sn">' + n + '</span>' + L(en, hi) + '</h2>' + body + '</section>';
+const empty = (en, hi) => '<div class="emp">' + L(en, hi) + '</div>';
+function basisSentence(r) {
+  const d = r.test ? fmt(r.test.at) : '';
+  return {both:L('Based on your assessment and your soil test of ' + d + '.', 'आपके आकलन और ' + d + ' की मिट्टी जांच के अनुसार।'),
+    lab:L('Based on your soil test of ' + d + '. Assessment not done.', d + ' की मिट्टी जांच के अनुसार। आकलन नहीं हुआ।'),
+    assess:L('Based on your assessment. No soil lab test — that is okay, the report is complete.', 'आपके आकलन के अनुसार। मिट्टी की लैब जांच नहीं हुई — कोई बात नहीं, रिपोर्ट पूरी है।'),
+    none:L('No assessment and no soil test yet. General crop guidance only.', 'अभी न आकलन हुआ, न मिट्टी जांच। सिर्फ़ सामान्य फसल सलाह।')}[r.basis];
+}
+function takeCare(r) {
+  const out = [];
+  if (r.genUsed.length) out.push(r.test ? L('General advice is used for ' + r.genUsed.map(f => NUT[f.n].en).join(', ') + '. Confirm with an expert before use.', r.genUsed.map(f => NUT[f.n].hi).join(', ') + ' के लिए सामान्य सलाह है। उपयोग से पहले विशेषज्ञ से पुष्टि करें।') : L(WARN.en, WARN.hi));
+  const cond = r.treatments.filter(t => r.conditional[t]);
+  if (cond.length) out.push(L('Do these only after a soil test: ', 'ये काम सिर्फ़ मिट्टी जांच के बाद करें: ') + cond.map(tName).join(', '));
+  const exp = r.treatments.filter(t => T[t].expert && !r.conditional[t]);
+  if (exp.length) out.push(L('Ask an expert first: ', 'पहले विशेषज्ञ से पूछें: ') + exp.map(tName).join(', '));
+  if (!out.length) out.push(L('Keep testing your soil from time to time.', 'समय-समय पर मिट्टी जांच कराते रहें।'));
+  return out;
+}
+
+/* ===== Timeline card ===== */
+function renderActivity() {
+  document.body.classList.toggle('en', S.lang === 'en'); document.documentElement.lang = S.lang;
+  $('tlT').textContent = L('Crop Timeline', 'फसल की समय-सारणी');
+  const r = S.rep, st = STATUS[r.status];
+  $('activity').innerHTML = '<div class="tcard"><b style="font-size:18px">' + L('Soil and Field Assessment', 'मिट्टी और खेत का आकलन') + '</b>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chipx">' + (r.ans ? '✓ ' : '○ ') + L('Soil Assessment', 'मिट्टी आकलन') + '</span><span class="chipx">' + (r.test ? '✓ ' : '○ ') + L('Soil Test (optional)', 'मिट्टी जांच (वैकल्पिक)') + '</span></div>' +
+    '<div class="rp"><b>' + L('Your soil health report', 'आपकी मिट्टी की रिपोर्ट') + '</b><div class="status ' + r.status + '"><span class="big">' + st[0] + '</span><b>' + L(st[1], st[2]) + '</b></div><div class="note">' + basisSentence(r) + '</div>' +
+    '<button class="btn p w" data-open="1">' + L('See what to do', 'क्या करना है, देखें') + ' →</button></div></div>';
+}
+
+/* ===== Report ===== */
+function summary(r) {
+  const st = STATUS[r.status];
+  const q = (n, en, hi, body) => '<div class="q"><div class="qh"><span class="qn">' + n + '</span>' + L(en, hi) + '</div>' + body + '</div>';
+  const probs = r.findings.slice(0, 3), tasks = r.tasks.slice(0, 4);
+  return '<section class="sum" aria-labelledby="sumT"><div style="display:flex;gap:10px;align-items:center"><h2 id="sumT" style="flex:1;font-size:24px">' + L('What to do?', 'क्या करना है?') + '</h2><button class="btn s" data-speak="1">🔊 ' + L('Listen', 'सुनें') + '</button></div>' +
+    q(1, 'How is my soil?', 'मेरी मिट्टी कैसी है?', '<div class="status ' + r.status + '"><span class="big">' + st[0] + '</span><div><b>' + L(st[1], st[2]) + '</b><span style="font-size:15px">' + basisSentence(r) + '</span></div></div>' +
+      (r.status === 'g' ? '<div class="note">' + L('This is not a guarantee that the soil is fully healthy.', 'इसका मतलब यह नहीं कि मिट्टी पूरी तरह स्वस्थ है।') + '</div>' : '')) +
+    q(2, 'What problems were found?', 'मिट्टी में क्या समस्या मिली?', probs.length ? probs.map(f => '<div class="row">' + dot(PROBLEMS[f.p].prio >= 2 ? 'r' : 'y') + '<b style="flex:1">' + pName(f.p) + '</b>' + tag(f.ev) + '</div>').join('') +
+      (r.findings.length > 3 ? '<button class="lnk" data-jump="s4">+ ' + (r.findings.length - 3) + ' ' + L('more', 'और') + '</button>' : '') : '<p class="m0">' + (r.basis === 'none' ? L('We cannot tell yet. Do the soil assessment (2 minutes).', 'अभी पता नहीं चल सकता। मिट्टी का आकलन करें (2 मिनट)।') : L('No problem found from your information.', 'आपकी जानकारी से कोई समस्या नहीं मिली।')) + '</p>') +
+    q(3, 'What should I do, and when?', 'मुझे क्या करना है और कब?', tasks.length ? tasks.map((t, i) => '<div class="task"><span class="num">' + (i + 1) + '</span><div style="flex:1"><span class="when">' + whenText(t) + '</span><div class="tt">' + tName(t) + '</div><div class="note">' + L('For: ', 'किसके लिए: ') + r.helps[t].map(pName).join(', ') + '</div></div><button class="btn s" data-how="' + t + '">▶ ' + L('How', 'कैसे करें') + '</button></div>').join('') +
+      (r.tasks.length > 4 ? '<button class="lnk" data-jump="s5">+ ' + (r.tasks.length - 4) + ' ' + L('more tasks', 'और काम') + '</button>' : '') : '<p class="m0">' + (r.basis === 'none' ? L('First do the soil assessment.', 'पहले मिट्टी का आकलन करें।') : L('No task needed now. See fertilizer guidance below.', 'अभी कोई काम ज़रूरी नहीं। नीचे खाद की सलाह देखें।')) + '</p>') +
+    q(4, 'What should I be careful about?', 'किस बात का ध्यान रखें?', takeCare(r).map(x => '<div class="care">⚠ ' + esc(x) + '</div>').join('')) + '</section>';
+}
+function sections(r) {
+  let b = '';
+  /* 1 Header */
+  b += sec(1, 's1', 'Report header', 'रिपोर्ट की जानकारी', '<div class="kv">' + [
+    [L('Farm', 'खेत'), 'Mall 9 Bigha'], [L('Crop', 'फसल'), L('Wheat · Karan Vaidehi DBW 370', 'गेहूं · करण वैदेही DBW 370')], [L('Season', 'मौसम'), L('Rabi 2026', 'रबी 2026')],
+    [L('District', 'ज़िला'), L('Jaipur', 'जयपुर')], [L('Crop area', 'फसल क्षेत्र'), L('1.36 acre', '1.36 एकड़')], [L('Report made', 'रिपोर्ट बनी'), fmt(r.at)],
+    [L('Assessment date', 'आकलन की तारीख'), r.ans ? fmt(new Date(2026, 11, 6)) : L('Not done', 'नहीं हुआ')], [L('Soil test date', 'जांच की तारीख'), r.test ? fmt(r.test.at) : L('Not available', 'उपलब्ध नहीं')]
+  ].map(([k, v]) => '<div><small>' + k + '</small>' + v + '</div>').join('') + '</div><button class="lnk" data-toast="prev">' + L('View previous report', 'पिछली रिपोर्ट देखें') + '</button>');
+  /* 2 Basis */
+  b += sec(2, 's2', 'Report basis', 'रिपोर्ट का आधार', '<div class="basis"><span class="badge">' + {both:L('Assessment + soil test', 'आकलन + मिट्टी जांच'), lab:L('Soil test only', 'सिर्फ़ मिट्टी जांच'), assess:L('Assessment only', 'सिर्फ़ आकलन'), none:L('Limited information', 'सीमित जानकारी')}[r.basis] + '</span><p class="m0">' + basisSentence(r) + '</p></div>' +
+    (!r.test ? '<p class="note m0">' + L('A soil test is optional. It can make the fertilizer advice match your own soil.', 'मिट्टी जांच वैकल्पिक है। इससे खाद की सलाह आपकी अपनी मिट्टी के हिसाब से हो सकती है।') + '</p>' : ''));
+  /* 3 Soil condition */
+  const answers = r.ans ? '<div class="ans">' + CATS.map(c => { const a = r.ans[c.k]; const v = c.multi ? (a.mode === 'list' ? a.list.map(o => L(o, hiOf(c.k, o))).join(', ') : L('No problem', 'कोई समस्या नहीं')) : L(a, hiOf(c.k, a)); return '<div class="ac"><small>' + L(c.en, c.hi) + '</small><b>' + esc(v) + '</b></div>'; }).join('') + '</div>'
+    : empty('Soil assessment not completed. You can do it any time (2 minutes).', 'मिट्टी का आकलन नहीं हुआ। आप कभी भी कर सकते हैं (2 मिनट)।');
+  const labT = r.test ? '<div class="health">' + r.lab.map(x => { const nm = L(...PSN[x.p]);
+      if (x.state === 'classified') { const li = lightOf(x.p, x.cls); return '<div class="ht"><small>' + nm + '</small><b>' + dot(li[0]) + L(li[1], li[2]) + '</b><small>' + esc(x.v + ' ' + x.u) + '</small></div>'; }
+      const w = {not_tested:L('Not tested', 'जांच नहीं हुई'), pending:L('Waiting for your confirmation', 'आपकी पुष्टि बाकी'), unclassified:L('Cannot be compared', 'तुलना नहीं हो सकी')}[x.state];
+      return '<div class="ht"><small>' + nm + '</small><b>' + dot('n') + '<span style="font-size:15px">' + w + '</span></b><small>' + (x.v ? esc(x.v + ' ' + x.u) : '') + (x.why ? ' · ' + L(...x.why) : '') + '</small></div>'; }).join('') + '</div>'
+    : empty('Lab nutrients (N, P, K, pH…) not tested. They cannot be seen by eye.', 'लैब पोषक तत्व (N, P, K, pH…) की जांच नहीं हुई। ये आँख से नहीं दिखते।');
+  b += sec(3, 's3', 'Soil condition', 'मिट्टी की स्थिति', '<h3>' + L('What you saw in the field', 'आपने खेत में क्या देखा') + '</h3>' + answers + '<h3>' + L('Soil test results', 'मिट्टी जांच के परिणाम') + '</h3>' + labT);
+  /* 4 Problems */
+  b += sec(4, 's4', 'Soil problems', 'मिट्टी की समस्याएँ', (r.findings.length ? r.findings.map(f => { const p = PROBLEMS[f.p], open = !!S.openP[f.p];
+      return '<div class="pr"><button class="prh" data-p="' + f.p + '" aria-expanded="' + open + '">' + dot(p.prio >= 2 ? 'r' : 'y') + '<span style="flex:1"><b>' + pName(f.p) + '</b><span class="note" style="display:block">' + pShort(f.p) + '</span></span>' + tag(f.ev) + '<span aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>' +
+        (open ? '<div class="g2">' + [['Possible causes', 'संभावित कारण', p.causes], ['Effect on crop', 'फसल पर असर', p.impact], ['Signs to look for', 'पहचान के संकेत', p.signs], ['How to confirm', 'पक्का कैसे करें', p.confirm]].map(([e, h, v]) => '<div><small>' + L(e, h) + '</small><p class="m0">' + esc(v) + '</p></div>').join('') + '</div>' + (S.lang === 'hi' ? '<p class="note m0">नमूना विवरण अंग्रेज़ी में है; असली ऐप में admin हिंदी भी भरता है।</p>' : '') : '') + '</div>'; }).join('')
+      : empty(r.basis === 'none' ? 'Do the soil assessment or add a soil test to check for problems.' : 'No problem found from your information. This is not a guarantee of healthy soil.', r.basis === 'none' ? 'समस्या जानने के लिए मिट्टी का आकलन करें या मिट्टी जांच डालें।' : 'आपकी जानकारी से कोई समस्या नहीं मिली। यह स्वस्थ मिट्टी की गारंटी नहीं है।')) +
+    (r.notConfirmed.length ? '<div class="ok">✓ ' + L('You told us about ' + r.notConfirmed.map(pName).join(', ') + ', but the soil test found it normal. No action needed.', 'आपने ' + r.notConfirmed.map(pName).join(', ') + ' बताया था, पर जांच में यह ठीक निकला। कुछ करने की ज़रूरत नहीं।') + '</div>' : ''));
+  /* 5 Treatments */
+  b += sec(5, 's5', 'Soil treatments', 'मिट्टी के उपचार', r.findings.some(f => f.groups.length) ? r.findings.map((f, i) => !f.groups.length ? '' :
+      '<div class="tg"><h3>' + L('For', 'इसके लिए:') + ' ' + pName(f.p) + '</h3>' + f.groups.map(g => g.items.map(t => r.owner[t] !== i ? '<div class="note">• ' + tName(t) + ' — ' + L('see above', 'ऊपर देखें') + '</div>' :
+        '<div class="trc' + (r.conditional[t] ? ' cond' : '') + '">' + (r.conditional[t] ? '<div class="warn">⚠ ' + L('Do this only after a soil test confirms it.', 'यह काम सिर्फ़ मिट्टी जांच से पुष्टि होने के बाद करें।') + '</div>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="font-size:17px;flex:1 1 200px">' + tName(t) + '</b><span class="when">' + whenText(t) + '</span><span class="tag reported">' + L(RT[g.rt][0], RT[g.rt][1]) + '</span>' + (T[t].expert ? '<span class="tag suspected">' + L('Ask an expert first', 'पहले विशेषज्ञ से पूछें') + '</span>' : '') + '</div>' +
+        '<p class="m0">' + tShort(t) + '</p>' + (T[t].ferts ? '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><small class="note">' + L('Related fertilizers:', 'संबंधित खाद:') + '</small>' + T[t].ferts.map(k => '<span class="chipx">' + L(F[k][0], F[k][1]) + '</span>').join('') + '</div>' : '') +
+        '<button class="btn s" data-how="' + t + '" style="align-self:flex-start">▶ ' + L('How to do it', 'कैसे करें') + '</button></div>').join('')).join('') + '</div>').join('')
+    : (r.basis === 'none' ? empty('Do the soil assessment first to see treatments.', 'उपचार देखने के लिए पहले मिट्टी का आकलन करें।') : empty('No treatment to show — no problem was found.', 'दिखाने के लिए कोई उपचार नहीं — कोई समस्या नहीं मिली।')));
+  /* 6 Fertilizer */
+  const soilRows = r.fert.filter(f => f.basis === 'soil_test'), genRows = r.genUsed, na = r.fert.filter(f => !f.basis);
+  const fr = (f, gen) => '<div class="fr"><b>' + L(NUT[f.n].en, NUT[f.n].hi) + '</b><span><b class="qty">' + f.row.qty + '</b> ' + NUT[f.n].unit + ' / ' + L('hectare', 'हेक्टेयर') + (f.row.qty === 0 ? ' <small class="note">(' + L('none needed', 'ज़रूरत नहीं') + ')</small>' : '') + '</span><span>' +
+    (gen ? '<span class="tag suspected">' + L('General', 'सामान्य') + '</span> <small class="note">' + L(...f.why) + '</small>' : '<span class="tag lab">' + L('Soil test', 'जांच आधारित') + '</span> <small class="note">' + L(...LIGHT[f.lab.cls].slice(1)) + ' · ' + f.row.code + '</small>') + '</span></div>';
+  b += sec(6, 's6', 'Fertilizer guidance', 'खाद की सलाह', (genRows.length ? '<div class="fwarn"><b>⚠ ' + L('General advice — use with caution', 'सामान्य सलाह — सावधानी से उपयोग करें') + '</b><p class="m0">' + (r.test ? L('These nutrients use general advice because the soil test could not be used for them: ' + genRows.map(f => NUT[f.n].en).join(', ') + '. Confirm with an expert before use.', 'इन पोषक तत्वों के लिए जांच का उपयोग नहीं हो सका, इसलिए सामान्य सलाह है: ' + genRows.map(f => NUT[f.n].hi).join(', ') + '। उपयोग से पहले विशेषज्ञ से पुष्टि करें।') : L(WARN.en, WARN.hi)) + '</p></div>' : '') +
+    '<p class="note m0">' + L('Recommendation for ', 'अनुशंसा: ') + L(...REC.crop) + ' · ' + L(...REC.scope) + '. ' + L('Sample quantities for the prototype.', 'प्रोटोटाइप की नमूना मात्रा।') + '</p>' +
+    (soilRows.length ? '<h3>' + L('Based on your soil test', 'आपकी मिट्टी जांच के आधार पर') + '</h3><div class="ft">' + soilRows.map(f => fr(f, false)).join('') + '</div>' : '') +
+    (genRows.length ? '<h3>' + L('General advice', 'सामान्य सलाह') + '</h3><div class="ft gen">' + genRows.map(f => fr(f, true)).join('') + '</div>' : '') +
+    (na.length ? '<div class="note">' + L('Not available: ', 'उपलब्ध नहीं: ') + na.map(f => L(NUT[f.n].en, NUT[f.n].hi) + ' (' + L(...f.why) + ')').join('; ') + '</div>' : '') +
+    '<div class="note">' + L('Your crop area is 1.36 acre; a total for your field is shown only when an approved area conversion is set up.', 'आपकी फसल 1.36 एकड़ में है; आपके खेत की कुल मात्रा तभी दिखेगी जब क्षेत्रफल बदलने का स्वीकृत तरीका तय होगा।') + '</div>' +
+    (r.products.length ? '<h3>' + L('Fertilizers related to your treatments', 'आपके उपचार से जुड़ी खाद') + '</h3><div class="prods">' + r.products.map(x => '<div class="pd"><span class="sw" style="background:' + F[x.k][2] + '"></span><div style="flex:1"><b>' + L(F[x.k][0], F[x.k][1]) + '</b><div class="note">' + L('For: ', 'किसके लिए: ') + x.for.map(tName).join(', ') + '</div></div>' + (x.conditional ? '<span class="tag suspected">' + L('Only after a soil test', 'सिर्फ़ जांच के बाद') + '</span>' : '<span class="tag lab">' + L('Can be used', 'उपयोग कर सकते हैं') + '</span>') + '</div>').join('') + '</div>' : '') +
+    '<div class="box soft">💬 ' + L('Product amount and cost: not available yet. Never add general and soil-test amounts together.', 'खाद (product) की मात्रा और खर्च: अभी उपलब्ध नहीं। सामान्य और जांच आधारित मात्रा कभी न जोड़ें।') + '</div>');
+  /* 7 Next actions */
+  b += sec(7, 's7', 'Next actions', 'आगे क्या करें', '<div class="acts">' + (!r.test ? '<button class="btn" data-toast="addtest">⬆ ' + L('Add soil test (optional)', 'मिट्टी जांच जोड़ें (वैकल्पिक)') + '</button>' : '<button class="btn" data-toast="review">' + L('Review soil test', 'मिट्टी जांच देखें') + '</button>') +
+    '<button class="btn" data-toast="assess">' + (r.ans ? L('New assessment', 'नया आकलन') : L('Do soil assessment', 'मिट्टी का आकलन करें')) + '</button><button class="btn" data-toast="update">↻ ' + L('Update report', 'रिपोर्ट अपडेट करें') + '</button></div><p class="note m0">' + L('Not sure? Ask your agriculture expert or KVK.', 'शंका हो तो कृषि सलाहकार या KVK से पूछें।') + '</p>');
+  /* 8 Technical */
+  b += '<section class="sec" id="s8"><button class="techh" data-tech="1" aria-expanded="' + S.tech + '"><span class="sn">8</span>' + L('Technical details', 'तकनीकी जानकारी') + '<span style="margin-left:auto">' + (S.tech ? '▴' : '▾') + '</span></button>' + (S.tech ? tech(r) : '') + '</section>';
+  return b;
+}
+function tech(r) {
+  return '<div class="techb">' + (r.test ? '<h3>' + L('Measurements', 'माप') + '</h3><div class="tt2"><div class="th2"><span>Parameter</span><span>Value</span><span>Unit · method</span><span>Standard · status</span></div>' +
+      r.lab.map(x => '<div><span>' + x.p + '</span><span>' + (x.v || '—') + '</span><span>' + (x.u || '—') + ' · ' + (x.method || 'unknown') + '</span><span>' + (x.code || '—') + ' · ' + (x.cls || x.state) + (x.confirmed === false ? ' (confirmed_at NULL)' : '') + '</span></div>').join('') + '</div>' : '') +
+    '<h3>' + L('Matched rules', 'मिले नियम') + '</h3><p class="m0 note">' + (r.findings.map(f => f.p + ': ' + f.rules.join(', ') + ' (' + f.evAll.join(', ') + ')').join(' · ') || '—') + '</p>' +
+    '<h3>' + L('Fertilizer recommendation', 'खाद अनुशंसा') + '</h3><p class="m0 note">fertilizer_recommendations #' + REC.id + ' · rows used: ' + r.fert.filter(f => f.row).map(f => f.n + '=' + f.row.status + (f.row.code ? '/' + f.row.code : '')).join(', ') + '</p>' +
+    '<p class="m0 note">' + L('Standard ranges in this prototype are samples. Real ranges come from config/soil_test_standards.php.', 'प्रोटोटाइप की ranges नमूना हैं। असली ranges config/soil_test_standards.php से आती हैं।') + ' · ' + L('Generated', 'बनी') + ' ' + fmt(r.at) + '</p></div>';
+}
+function renderReport() {
+  const r = S.rep;
+  $('dlg').innerHTML = '<div class="dh"><div style="flex:1"><div id="dT" style="font-size:19px;font-weight:700">' + L('Soil health report', 'मिट्टी की रिपोर्ट') + '</div><div class="note">' + L('Wheat · Mall 9 Bigha', 'गेहूं · Mall 9 Bigha') + '</div></div><button class="x" id="close" aria-label="Close">×</button></div><div class="db">' + summary(r) + sections(r) + '</div>';
+}
+
+/* ===== How-to sheet ===== */
+function howTo(t) {
+  const r = S.rep, ag = AG(t), pr = PREC(t);
+  $('sh').innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><span class="when">' + whenText(t) + '</span><h2 id="sT" style="margin-top:6px">' + tName(t) + '</h2></div><button class="x" data-sclose="1" aria-label="Close">×</button></div>' +
+    (r.conditional[t] ? '<div class="warn">⚠ ' + L('Do this only after a soil test confirms it.', 'यह काम सिर्फ़ मिट्टी जांच से पुष्टि होने के बाद करें।') + '</div>' : '') +
+    '<p class="m0">' + tShort(t) + '</p><div class="guide">' + esc(LL(ag)) + '</div><div class="ph">' + L('treatment photos', 'उपचार की फ़ोटो') + '</div>' +
+    '<div class="carebox">⚠ <b>' + L('Take care:', 'ध्यान रखें:') + '</b> ' + esc(LL(pr)) + '</div>' +
+    (T[t].ferts ? '<div><small class="note">' + (r.conditional[t] ? L('Possible products after a soil test:', 'जांच के बाद संभावित खाद:') : L('You can use any one of these:', 'इनमें से कोई एक ले सकते हैं:')) + '</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + T[t].ferts.map(k => '<span class="chipx">' + L(F[k][0], F[k][1]) + '</span>').join('') + '</div></div>' : '') +
+    '<div class="note">' + L('Amount: ask your soil test card or an expert.', 'मात्रा: मिट्टी जांच कार्ड या विशेषज्ञ से पूछें।') + '</div>' +
+    '<div style="display:flex;gap:8px"><button class="btn" data-speakt="' + t + '" style="flex:1">🔊 ' + L('Listen', 'सुनें') + '</button><button class="btn p" data-sclose="1" style="flex:1">' + L('OK', 'ठीक है') + '</button></div>';
+  $('sheet').classList.add('open'); $('sh').querySelector('button').focus();
+}
+const closeSheet = () => $('sheet').classList.remove('open');
+function speak(text) {
+  try { if (!('speechSynthesis' in window)) throw 0; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = S.lang === 'hi' ? 'hi-IN' : 'en-IN'; speechSynthesis.speak(u); }
+  catch (e) { toast(L('Voice is not available on this phone.', 'इस फ़ोन पर आवाज़ उपलब्ध नहीं है।')); }
+}
+function listenText() {
+  const r = S.rep, st = STATUS[r.status];
+  return [L(st[1], st[2]) + '.', r.findings.slice(0, 3).map(f => pName(f.p)).join(', '), ...r.tasks.slice(0, 4).map((t, i) => (i + 1) + '. ' + whenText(t) + ': ' + tName(t) + '.'), ...takeCare(r)].join(' ');
+}
+
+/* ===== Events ===== */
+const isOpen = () => $('ov').classList.contains('open');
+function refresh() { S.rep = build(); renderActivity(); if (isOpen()) { const y = $('ov').scrollTop; renderReport(); $('ov').scrollTop = y; } }
+const TOASTS = {prev:['Opens the previous report version.', 'पिछली रिपोर्ट खुलेगी।'], addtest:['Opens the Soil Test Smart Action. Try "Both" at the top.', 'मिट्टी जांच Smart Action खुलेगा। ऊपर "Both" चुनकर देखें।'],
+  review:['Opens your saved soil test.', 'आपकी सहेजी जांच खुलेगी।'], assess:['Opens the Soil Assessment.', 'मिट्टी आकलन खुलेगा।'], update:['Your report is already up to date.', 'आपकी रिपोर्ट पहले से नई है।']};
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.scn) { S.scn = d.scn; S.openP = {}; S.tech = false; document.querySelectorAll('[data-scn]').forEach(x => x.setAttribute('aria-pressed', x === b)); refresh(); if (isOpen()) $('ov').scrollTop = 0; }
+  else if (d.lang) { S.lang = d.lang; document.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x === b)); closeSheet(); refresh(); }
+  else if (d.open) { renderReport(); $('ov').classList.add('open'); $('ov').scrollTop = 0; $('close').focus(); }
+  else if (b.id === 'close') { $('ov').classList.remove('open'); try { speechSynthesis.cancel(); } catch (x) {} }
+  else if (d.how) howTo(d.how);
+  else if (d.sclose) closeSheet();
+  else if (d.p) { S.openP[d.p] = !S.openP[d.p]; refresh(); }
+  else if (d.tech) { S.tech = !S.tech; refresh(); }
+  else if (d.jump) $(d.jump).scrollIntoView({block:'start', behavior:'smooth'});
+  else if (d.toast) toast(L(...TOASTS[d.toast]));
+  else if (d.speak) speak(listenText());
+  else if (d.speakt) speak(tName(d.speakt) + '. ' + LL(AG(d.speakt)).replace(/\n/g, ' ') + ' ' + LL(PREC(d.speakt)));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('sheet').classList.contains('open')) closeSheet(); else $('ov').classList.remove('open'); } });
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+const setDH = () => document.documentElement.style.setProperty('--dh', document.querySelector('.demo').offsetHeight + 'px'); setDH(); addEventListener('resize', setDH);
+refresh();
+}
+</script>
+</body>
+</html>

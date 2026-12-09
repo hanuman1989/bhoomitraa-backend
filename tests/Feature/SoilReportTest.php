@@ -290,11 +290,11 @@ test('findings get treatments by group from any matching evidence and each treat
     $report = $this->getJson($saved['report_url'])->assertOk()->assertJsonPath('message', __('soil_report.messages.retrieved'))
         ->assertJsonPath('pagination', null)->json('data');
 
-    expect(array_keys($report))->toBe(['id', 'assessment_id', 'basis', 'engine_version', 'title', 'generated_at', 'generated_at_label',
+    expect(array_keys($report))->toBe(['id', 'assessment_id', 'basis', 'engine_version', 'version_label', 'title', 'generated_at', 'generated_at_label',
         'revision', 'updated_label', 'assessed_at', 'assessed_at_label', 'assessed_at_time_label', 'area_scope', 'area_label', 'is_latest',
-        'latest_report', 'older_notice', 'can_regenerate', 'regenerate_texts', 'counts', 'locked_label', 'summary_label', 'basis_note', 'answers',
-        'comparison', 'missing_categories', 'missing_notice', 'no_findings', 'findings', 'treatments', 'plan', 'plan_note', 'treatments_available',
-        'not_checked', 'soil_test_cta', 'disclaimer']);
+        'latest_report', 'older_notice', 'newer_evidence_available', 'newer_evidence_notice', 'can_regenerate', 'regenerate_texts', 'counts',
+        'locked_label', 'summary_label', 'answers', 'comparison', 'missing_categories', 'missing_notice', 'no_findings', 'findings', 'treatments',
+        'plan', 'plan_note', 'treatments_available', 'not_checked', 'soil_test_cta', 'basis_note', 'disclaimer', 'summary', 'sections']);
     expect($report)->toMatchArray(['assessment_id' => $saved['assessment_id'], 'revision' => 1, 'updated_label' => null, 'can_regenerate' => true,
         'is_latest' => true, 'latest_report' => null, 'comparison' => null, 'missing_categories' => [], 'missing_notice' => null, 'no_findings' => null,
         'treatments_available' => true, 'counts' => ['findings' => 2, 'treatments' => 4, 'locked' => 1],
@@ -393,7 +393,7 @@ test('no treatment or product in a report or its snapshot carries a quantity', f
 
     foreach ($report['treatments'] as $card) {
         expect(array_keys($card))->toBe(['treatment_id', 'slug', 'name', 'type', 'type_label', 'timing', 'plan_key', 'timing_label', 'timing_date_label',
-            'requires_soil_test', 'requires_expert_review', 'expert_review_label', 'advisory', 'advisory_label', 'warning', 'details_title',
+            'requires_soil_test', 'requires_expert_review', 'expert_review_label', 'advisory', 'advisory_label', 'conditional', 'conditional_label', 'warning', 'details_title',
             'details_unavailable', 'locked', 'locked_notice', 'content', 'image_urls', 'missing_images_count', 'fertilizer_title', 'fertilizer_options',
             'products_note', 'owner_finding_index', 'helps_problem_ids', 'for_problems_label']);
         expect(array_keys($card['timing']))->toBe(['application_timing', 'application_days']);

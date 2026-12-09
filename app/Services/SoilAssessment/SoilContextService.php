@@ -3,7 +3,6 @@
 namespace App\Services\SoilAssessment;
 
 use App\Models\FarmCropCycle;
-use App\Models\FarmerSoilAssessment;
 use App\Models\SoilTestResult;
 use App\Services\SoilTest\SoilTestService;
 use Carbon\CarbonImmutable;
@@ -19,7 +18,8 @@ class SoilContextService
     /** Moisture and problems describe the field on the day it was assessed, not today. */
     public const HISTORICAL_FIELDS = ['soil_moisture', 'soil_problems'];
 
-    public function __construct(private SoilAssessmentContextResolver $contexts, private SoilTestService $soilTests) {}
+    public function __construct(private SoilAssessmentContextResolver $contexts, private SoilAssessmentService $assessments,
+        private SoilTestService $soilTests) {}
 
     /**
      * Priority: this crop's latest applicable assessment, then the farm's or a previous crop's, else null.
@@ -29,11 +29,7 @@ class SoilContextService
     public function forCycle(FarmCropCycle $cycle): ?array
     {
         $context = $this->contexts->forCycle($cycle);
-        $query = FarmerSoilAssessment::query()->completed()->where('user_id', $context->farm->user_id)
-            ->where('farm_id', $context->farm->id)->with('results.option.translations')->orderByDesc('assessed_at')->orderByDesc('id');
-        $assessment = (clone $query)->where('farm_crop_cycle_id', $context->cycle->id)->lazy(25)
-            ->first(fn (FarmerSoilAssessment $assessment): bool => $context->isApplicable($assessment))
-            ?? $query->lazy(25)->first(fn (FarmerSoilAssessment $assessment): bool => $context->isApplicable($assessment));
+        $assessment = $this->assessments->latestApplicable($context);
         if ($assessment === null) {
             return null;
         }

@@ -64,11 +64,6 @@ class KnowledgeSource extends Model
         return $this->hasMany(CropYieldBenchmark::class, 'source_id');
     }
 
-    public function fertilizerRecommendations(): HasMany
-    {
-        return $this->hasMany(FertilizerRecommendation::class, 'source_id');
-    }
-
     public function translations(): HasMany
     {
         return $this->hasMany(KnowledgeSourceTranslation::class);

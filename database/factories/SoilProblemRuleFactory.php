@@ -19,7 +19,6 @@ class SoilProblemRuleFactory extends Factory
             'input_type' => 'assessment',
             'conditions' => fn (): array => self::conditions('all', [['all', [SoilAssessmentType::factory()->withTitles()->create()->id]]]),
             'evidence_status' => 'suspected',
-            'version' => 1,
             'verification_status' => 'pending',
             'is_active' => false,
         ];

@@ -284,15 +284,15 @@ final class ExtractionNormalizer
         return is_string($value) && in_array(mb_strtolower(trim($value)), self::NOT_REPORTED, true);
     }
 
-    /** The printed basis ("P₂O₅", "K2O") as an allowed basis code, else null. */
+    /** The printed basis ("P₂O₅", "K2O", "Available N") as one of the parameter's basis codes, else null. Never guessed. */
     private static function basis(string $code, mixed $printed): ?string
     {
         if (! is_string($printed)) {
             return null;
         }
-        $basis = str_replace([' ', '₂', '₅'], ['', '2', '5'], mb_strtolower($printed));
+        $key = fn (string $text): string => str_replace([' ', '_', '₂', '₅'], ['', '', '2', '5'], mb_strtolower($text));
 
-        return in_array($basis, SoilTestParameters::basisOptions($code), true) ? $basis : null;
+        return collect(SoilTestParameters::basisOptions($code))->first(fn (string $basis): bool => $key($basis) === $key($printed));
     }
 
     private static function text(mixed $value, int $max): ?string

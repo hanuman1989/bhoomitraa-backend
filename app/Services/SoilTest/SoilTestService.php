@@ -103,6 +103,28 @@ class SoilTestService
     }
 
     /**
+     * The soil test the Soil Health Report uses: the newest one that describes this area
+     * (isApplicable), whatever crop or farm it was saved on.
+     */
+    public function latestApplicable(SoilAssessmentContext $context): ?SoilTest
+    {
+        return $this->reports($context)->get()->first(fn (SoilTest $test): bool => self::isApplicable($context, $test));
+    }
+
+    /**
+     * A test saved on this crop with an unknown sample area counts while the crop's recorded area
+     * still matches; any other test only by areaMatch. An unknown-area test of another crop never counts.
+     */
+    public static function isApplicable(SoilAssessmentContext $context, SoilTest $test): bool
+    {
+        if ($test->area_scope === 'unknown' && $context->cycle !== null && $test->farm_crop_cycle_id === $context->cycle->id) {
+            return $context->applicability($context->areaScope, $test->area_snapshot) === 'applicable';
+        }
+
+        return self::areaMatch($context, $test) === 'applicable';
+    }
+
+    /**
      * Whether the sample describes this crop's area: 'applicable', 'area_unknown' or 'different_area'.
      * An unknown sample area is never applicable. Farm and crop-area reports follow Soil Assessment's
      * boundary rules: never by equal size or by farm alone.
@@ -295,20 +317,23 @@ class SoilTestService
     }
 
     /**
-     * Saves each listed result as entered by hand (`entry_source` manual, not confirmed from a
-     * reading). `remove` deletes that parameter's result.
+     * Saves each listed result as entered by hand (`entry_source` manual). `remove` deletes that
+     * parameter's result. Saving is the farmer's confirmation of exactly the submitted values: they
+     * get `confirmed_at`; results not in the request keep their state, and a parameter left out is
+     * not tested (never zero).
      *
      * @param  array<string, array<string, mixed>>  $results
      */
     private function saveResults(SoilTest $test, array $results): void
     {
+        $confirmedAt = now();
         foreach ($results as $code => $result) {
             if (filter_var($result['remove'] ?? false, FILTER_VALIDATE_BOOL)) {
                 $test->results()->where('parameter_code', $code)->delete();
 
                 continue;
             }
-            self::writeResult($test, $code, $result, ['entry_source' => 'manual', 'source_reference' => null, 'confirmed_at' => null]);
+            self::writeResult($test, $code, $result, ['entry_source' => 'manual', 'source_reference' => null, 'confirmed_at' => $confirmedAt]);
         }
     }
 

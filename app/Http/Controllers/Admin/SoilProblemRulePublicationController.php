@@ -8,13 +8,13 @@ use App\Http\Requests\Admin\UpdateSoilProblemRuleActivationRequest;
 use App\Http\Requests\Admin\UpdateSoilProblemRuleVerificationRequest;
 use App\Http\Resources\Admin\SoilProblemRuleResource;
 use App\Models\SoilProblemRule;
-use App\Services\SoilProblemRules\SoilProblemRuleRevisionService;
+use App\Services\SoilProblemRules\SoilProblemRuleService;
 use Illuminate\Http\JsonResponse;
 
 /** Reviewer actions: verification, activation and bulk publication. */
 class SoilProblemRulePublicationController extends Controller
 {
-    public function __construct(private SoilProblemRuleRevisionService $rules) {}
+    public function __construct(private SoilProblemRuleService $rules) {}
 
     public function verification(UpdateSoilProblemRuleVerificationRequest $request, SoilProblemRule $soilProblemRule): JsonResponse
     {

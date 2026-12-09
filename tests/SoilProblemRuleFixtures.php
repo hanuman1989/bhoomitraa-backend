@@ -5,7 +5,8 @@ use App\Models\KnowledgeSource;
 use App\Models\SoilAssessmentType;
 use App\Models\SoilProblem;
 use App\Models\SoilProblemRule;
-use Database\Factories\SoilProblemRuleFactory;
+
+require_once __DIR__.'/SoilTestFixtures.php';
 
 const SOIL_PROBLEM_RULES_URL = '/api/admin/soil-problem-rules';
 
@@ -41,13 +42,25 @@ function ruleOptions(): array
 }
 
 /**
- * @param  list<array{0: string, 1: list<SoilAssessmentType|int>}>  $groups
+ * Groups of conditions: an option (or its id) is an assessment condition, a "parameter=status"
+ * string a soil-test condition, e.g. 'nitrogen=low'.
+ *
+ * @param  list<array{0: string, 1: list<SoilAssessmentType|int|string>}>  $groups
  * @return array<string, mixed>
  */
 function ruleConditions(string $match, array $groups): array
 {
-    return SoilProblemRuleFactory::conditions($match, array_map(fn (array $group): array => [$group[0],
-        array_map(fn (SoilAssessmentType|int $option): int => $option instanceof SoilAssessmentType ? $option->id : $option, $group[1])], $groups));
+    $leaf = static function (SoilAssessmentType|int|string $condition): array {
+        if (is_string($condition)) {
+            [$parameter, $status] = explode('=', $condition, 2);
+
+            return ['source' => 'soil_test', 'parameter_code' => $parameter, 'operator' => 'equals', 'value' => $status];
+        }
+
+        return ['source' => 'assessment', 'soil_assessment_type_id' => $condition instanceof SoilAssessmentType ? $condition->id : $condition];
+    };
+
+    return ['match' => $match, 'groups' => array_map(fn (array $group): array => ['match' => $group[0], 'conditions' => array_map($leaf, $group[1])], $groups)];
 }
 
 function ruleProblem(bool $active = true, string $english = 'Soil Compaction', string $hindi = 'मिट्टी का संघनन'): SoilProblem
@@ -87,6 +100,5 @@ function ruleUpdatePayload(SoilProblemRule $rule, array $changes = []): array
 {
     $rule = $rule->fresh();
 
-    return ['conditions' => $rule->conditions, 'evidence_status' => $rule->evidence_status,
-        'updated_at' => $rule->updated_at->toISOString(), ...$changes];
+    return ['conditions' => $rule->conditions, 'evidence_status' => $rule->evidence_status, ...$changes];
 }

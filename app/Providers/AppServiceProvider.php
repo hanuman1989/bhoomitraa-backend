@@ -65,6 +65,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-crop-ai-diagnosis', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status && $user->is_super_user);
         Gate::define('manage-knowledge-sources', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status);
         Gate::define('review-knowledge-sources', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status && $user->is_super_user);
+        Gate::define('verify-fertilizer-recommendations', fn (Authenticatable $user): bool => $user instanceof AdminUser && $user->status && $user->is_super_user);
 
         Category::observe(CategoryObserver::class);
         Crop::observe(CropObserver::class);

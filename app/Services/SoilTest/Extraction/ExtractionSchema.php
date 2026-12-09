@@ -60,7 +60,7 @@ final class ExtractionSchema
         2. Copy reported_value and reported_unit exactly as printed. Keep decimals, signs (<, >, ≤, ≥, ~) and words such as "Trace", "ND" or "BDL". Do not convert, round or calculate.
         3. Ignore reference ranges (श्रेणी, Normal, Range), ratings (दर-निर्धारण, Low/Medium/High, colour icons, legends), the whole recommendation area (संस्तुति, उर्वरक, crop or fertilizer tables, DAP, Urea, MOP, FYM, Gypsum) and numbers inside labels such as "1:2.5".
         4. "उपलब्ध नहीं है", "NA", "-" or a blank cell means not reported: put the code in not_reported and add no candidate.
-        5. Never guess a unit: use null when no unit is printed. pH has no unit. Keep the reporting basis as printed (P or P2O5, K or K2O); null when not stated.
+        5. Never guess a unit: use null when no unit is printed. pH has no unit. Keep the reporting basis as printed (P or P2O5, K or K2O, Available N); null when not stated. Copy test_method exactly as printed (for example "Alkaline KMnO4"); null when no method is printed. Never infer a method from the parameter or unit.
         6. If a digit is unclear, set reading_status to "ambiguous" or "unreadable". Never guess.
         7. evidence is the short printed text where the value was found (at most 200 characters). file_index is the position of the file in this request, starting at 0; page is the page number in that file, starting at 1.
         8. metadata: the test date, sample collection date, laboratory name, report number, sample number and sample depth in cm, exactly as printed; null when not printed. Do not extract the farmer's name, phone, address, Aadhaar, survey or khasra number, or GPS location.

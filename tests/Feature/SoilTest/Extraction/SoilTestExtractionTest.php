@@ -327,8 +327,8 @@ test('typing results ends an open reading, and changing confirmed values removes
 
     expect($data['report']['extraction'])->toMatchArray(['status' => 'not_requested', 'reason' => 'manual_entry']);
     expect($data['soil_test']['resumable_report_id'])->toBeNull();
-    expect(SoilTestResult::query()->where('soil_test_id', $open['id'])->first()->only(['entry_source', 'confirmed_at']))
-        ->toBe(['entry_source' => 'manual', 'confirmed_at' => null]);
+    $typed = SoilTestResult::query()->where('soil_test_id', $open['id'])->first();
+    expect($typed->entry_source)->toBe('manual')->and($typed->confirmed_at)->not->toBeNull();
 
     $confirmed = soilTestCreate($this, $setup['url'], ['files' => [soilTestRealPdf()]])->json('data.report');
     $saved = soilTestConfirm($this, $setup, $confirmed['id'])->assertOk()->json('data.report');

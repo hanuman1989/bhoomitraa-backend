@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * written in the report ("7.4", "< 0.1", "Trace"); `numeric_value` and `qualifier` are derived from
  * it by the backend (NULL for a qualitative result, never 0). `unit_code` NULL = unit not known.
  * `entry_source` says where the value came from (`manual`, `ocr_extracted`, `ocr_corrected`,
- * `ai_extracted`, `ai_corrected`, `legacy_unknown`); `confirmed_at` is set by the farmer's Verify & Save.
+ * `ai_extracted`, `ai_corrected`, `legacy_unknown`); `confirmed_at` is set when the farmer saves typed values or
+ * uses Verify & Save. Values saved earlier without it wait for the farmer's confirmation.
  */
 class SoilTestResult extends Model
 {

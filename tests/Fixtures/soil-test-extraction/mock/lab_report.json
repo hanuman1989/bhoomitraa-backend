@@ -1,0 +1,54 @@
+{
+  "document_type": "soil_test_report",
+  "readable": true,
+  "multiple_samples_detected": false,
+  "metadata": {
+    "test_date": "20/11/2026",
+    "sample_collected_at": "15/11/2026",
+    "laboratory_name": "District Soil Testing Laboratory",
+    "report_number": "DSTL/2026/0042",
+    "sample_reference": null,
+    "sample_depth_from_cm": 0,
+    "sample_depth_to_cm": 15
+  },
+  "candidates": [
+    {
+      "parameter_code": "nitrogen",
+      "printed_parameter": "Available Nitrogen (N)",
+      "reported_value": "250",
+      "reported_unit": "kg/ha",
+      "reporting_basis": "Available N",
+      "test_method": "Alkaline KMnO4",
+      "reading_status": "clear",
+      "file_index": 0,
+      "page": 1,
+      "evidence": "Available Nitrogen (N) 250 kg/ha Alkaline KMnO4"
+    },
+    {
+      "parameter_code": "phosphorus",
+      "printed_parameter": "Available Phosphorus (P2O5)",
+      "reported_value": "18",
+      "reported_unit": "kg/ha",
+      "reporting_basis": "P2O5",
+      "test_method": "Olsen",
+      "reading_status": "clear",
+      "file_index": 0,
+      "page": 1,
+      "evidence": "Available Phosphorus (P2O5) 18 kg/ha Olsen"
+    },
+    {
+      "parameter_code": "potassium",
+      "printed_parameter": "Potassium (K)",
+      "reported_value": "300",
+      "reported_unit": "kg/ha",
+      "reporting_basis": null,
+      "test_method": "Neutral ammonium acetate",
+      "reading_status": "clear",
+      "file_index": 0,
+      "page": 1,
+      "evidence": "Potassium (K) 300 kg/ha Neutral ammonium acetate"
+    }
+  ],
+  "not_reported": ["zinc", "boron"],
+  "warnings": []
+}

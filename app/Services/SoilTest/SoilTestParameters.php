@@ -5,6 +5,7 @@ namespace App\Services\SoilTest;
 use App\Models\SoilTestResult;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
 use Closure;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Rule;
 
 /**
@@ -43,10 +44,23 @@ final class SoilTestParameters
         return config("soil_test.parameters.$code.units", []);
     }
 
-    /** @return list<string> */
+    /** @return list<string> the bases a lab may state, then the bases the standards use (config/soil_test.php) */
     public static function basisOptions(string $code): array
     {
-        return config("soil_test.parameters.$code.basis", []);
+        return array_values(array_unique([...config("soil_test.parameters.$code.basis", []), ...config("soil_test.parameters.$code.standard_bases", [])]));
+    }
+
+    /**
+     * The test method of the parameter's approved standard, to choose from. A report may still name
+     * another method as free text; it is then compared by its approved aliases only.
+     *
+     * @return list<string>
+     */
+    public static function methodOptions(string $code): array
+    {
+        $standard = SoilTestClassifier::approvedStandards()[$code] ?? null;
+
+        return $standard === null ? [] : [$standard['test_method']];
     }
 
     public static function unitLabel(?string $unit, ?string $locale = null): ?string
@@ -77,6 +91,8 @@ final class SoilTestParameters
             'units' => self::isUnitless($code) ? [] : array_map(fn (string $unit): array => ['code' => $unit, 'label' => self::unitLabel($unit)], self::units($code)),
             'default_unit' => self::isUnitless($code) ? null : self::units($code)[0],
             'basis_options' => array_map(fn (string $basis): array => ['code' => $basis, 'label' => __("soil_test.basis.$basis")], self::basisOptions($code)),
+            'method_options' => array_map(fn (string $method): array => ['code' => $method,
+                'label' => Lang::has("soil_test.methods.$method") ? __("soil_test.methods.$method") : $method], self::methodOptions($code)),
             'max' => self::max($code, null),
             'max_decimals' => (int) config('soil_test.max_decimals'),
         ], self::codes());

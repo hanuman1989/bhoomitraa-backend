@@ -34,6 +34,33 @@ class FertilizerNutrient extends Model
 
     public const CONTENT_UNITS = ['percent_ww', 'percent_wv', 'g_per_l'];
 
+    /**
+     * @param  list<string>|null  $codes
+     * @return array{
+     *     nutrient_codes: list<array<string, string>>,
+     *     nutrient_groups: list<array{value: string, label: string}>,
+     *     nutrients_by_group: array<string, list<array<string, string>>>
+     * }
+     */
+    public static function options(?array $codes = null): array
+    {
+        $groups = array_map(static fn (string $group): array => [
+            'value' => $group, 'label' => __('fertilizers.nutrient_groups.'.$group),
+        ], self::GROUPS);
+        $nutrients = array_map(static fn (string $code): array => [
+            'value' => $code,
+            'label' => __('fertilizers.nutrient_codes.'.$code),
+            'group' => self::CODE_GROUPS[$code],
+            'group_label' => __('fertilizers.nutrient_groups.'.self::CODE_GROUPS[$code]),
+        ], array_values(array_intersect(self::CODES, $codes ?? self::CODES)));
+        $byGroup = array_fill_keys(self::GROUPS, []);
+        foreach ($nutrients as $nutrient) {
+            $byGroup[$nutrient['group']][] = $nutrient;
+        }
+
+        return ['nutrient_codes' => $nutrients, 'nutrient_groups' => $groups, 'nutrients_by_group' => $byGroup];
+    }
+
     protected $fillable = ['nutrient_code', 'content_value', 'content_unit_code'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';

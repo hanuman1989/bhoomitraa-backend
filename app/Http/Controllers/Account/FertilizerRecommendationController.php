@@ -6,8 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Account\RegionalRecordResource;
 use App\Models\FarmCropCycle;
 use App\Models\FertilizerRecommendation;
-use App\Models\Region;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,30 +27,31 @@ class FertilizerRecommendationController extends Controller
 
             'crop_id' => ['required_without:crop_cycle_id', 'integer', 'min:1'],
             'crop_variety_id' => ['sometimes', 'nullable', 'integer', 'min:1'], 'season_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'recommendation_type' => ['sometimes', Rule::in(FertilizerRecommendation::RECOMMENDATION_TYPES)],
             'irrigation_condition' => ['sometimes', Rule::in(FertilizerRecommendation::IRRIGATION_CONDITIONS)],
-            'soil_condition' => ['sometimes', Rule::in(FertilizerRecommendation::SOIL_CONDITIONS)],
-            'application_method' => ['sometimes', Rule::in(FertilizerRecommendation::APPLICATION_METHODS)],
+            'soil_condition' => ['prohibited'],
+            'application_method' => ['prohibited'],
         ]);
         $context = FarmCropCycle::catalogueContext((int) $request->user('user')->id, isset($filters['farm_id']) ? (int) $filters['farm_id'] : null,
             isset($filters['crop_cycle_id']) ? (int) $filters['crop_cycle_id'] : null, isset($filters['region_id']) ? (int) $filters['region_id'] : null);
         $conditions = [];
-        foreach (['crop_id', 'crop_variety_id', 'season_id', 'irrigation_condition', 'soil_condition', 'application_method'] as $field) {
+        foreach (['crop_id', 'crop_variety_id', 'season_id', 'irrigation_condition'] as $field) {
             $conditions[$field] = $context['cycle'] !== null ? ($context['conditions'][$field] ?? null) : ($filters[$field] ?? $context['conditions'][$field] ?? null);
         }
 
-        $query = Region::applyAgriculturalContext(FertilizerRecommendation::query(), $context['region_context']['region_ids'], $conditions)
-            ->whereHas('crop', fn (Builder $crop): Builder => $crop->published());
-        $query->whereIn('recommendation_type', FertilizerRecommendation::RECOMMENDATION_TYPES)->whereHas('nutrients')->with('nutrients');
-        if (isset($filters['recommendation_type'])) {
-            $query->where('recommendation_type', $filters['recommendation_type']);
-        }
+        $query = FertilizerRecommendation::query()->applicableTo($conditions, $context['region_context']['region_ids'])
+            ->withExists([
+                'nutrients as has_general' => fn (Builder $nutrients): Builder => $nutrients->where('soil_status', 'general'),
+                'nutrients as has_soil_test_based' => fn (Builder $nutrients): Builder => $nutrients->where('soil_status', '!=', 'general'),
+            ])->with(['nutrients' => fn (HasMany $nutrients): HasMany => $nutrients->where('soil_status', 'general'),
+                'varieties', 'seasons', 'regions' => fn (BelongsToMany $regions): BelongsToMany => $regions->withLocalizedName()]);
+        $query->whereKey(FertilizerRecommendation::mostSpecific((clone $query)->without('nutrients')->get())->modelKeys());
         $search = trim($filters['search'] ?? '');
         if ($search !== '') {
             $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
             $query->where(function (Builder $query) use ($pattern): void {
-                $query->whereHas('knowledgeSource', fn (Builder $source): Builder => $source->whereRaw("title LIKE ? ESCAPE '!'", [$pattern]));
-                $query->orWhereRaw("notes LIKE ? ESCAPE '!'", [$pattern]);
+                $query->whereHas('crop.translations', fn (Builder $names): Builder => $names->whereIn('locale', array_unique([app()->getLocale(), config('languages.default')]))
+                    ->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
+                $query->orWhereHas('nutrients', fn (Builder $nutrients): Builder => $nutrients->where('soil_status', 'general')->whereRaw("nutrient_code LIKE ? ESCAPE '!'", [$pattern]));
             });
         }
         $items = $query->orderBy($filters['sort_by'] ?? 'id', $filters['sort_direction'] ?? 'asc')->orderBy('id')

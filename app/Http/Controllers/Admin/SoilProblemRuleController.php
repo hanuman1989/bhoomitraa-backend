@@ -12,14 +12,15 @@ use App\Models\SoilProblemRule;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
 use App\Services\SoilProblemRules\RuleReferenceChecker;
 use App\Services\SoilProblemRules\SoilProblemRuleCoverageService;
-use App\Services\SoilProblemRules\SoilProblemRuleRevisionService;
+use App\Services\SoilProblemRules\SoilProblemRuleService;
+use App\Services\SoilTest\SoilTestClassifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SoilProblemRuleController extends Controller
 {
-    public function __construct(private SoilProblemRuleRevisionService $rules) {}
+    public function __construct(private SoilProblemRuleService $rules) {}
 
     public function index(ListSoilProblemRuleRequest $request, RuleReferenceChecker $references): JsonResponse
     {
@@ -57,9 +58,10 @@ class SoilProblemRuleController extends Controller
     {
         $catalog = SoilAssessmentOptions::catalog();
         $usage = $coverage->optionUsage();
-        $labels = static fn (array $values, string $group): array => array_map(static fn (string $value): array => [
-            'value' => $value, 'label' => __("soil_problem_rules.$group.$value"), 'label_hi' => __("soil_problem_rules.$group.$value", [], 'hi'),
+        $labels = static fn (array $values, string $group, string $file = 'soil_problem_rules'): array => array_map(static fn (string $value): array => [
+            'value' => $value, 'label' => __("$file.$group.$value"), 'label_hi' => __("$file.$group.$value", [], 'hi'),
         ], $values);
+        $labStatuses = SoilTestClassifier::ruleStatuses();
 
         return response()->json([
             'status' => true,
@@ -80,9 +82,17 @@ class SoilProblemRuleController extends Controller
                     'operator' => $match === 'all' ? 'AND' : 'OR'], SoilProblemRule::MATCHES),
                 'condition_sources' => [
                     ['value' => 'assessment', 'label' => __('soil_problem_rules.input_types.assessment'), 'available' => true, 'message' => null],
-                    ['value' => 'soil_test', 'label' => __('soil_problem_rules.input_types.soil_test'), 'available' => false,
-                        'message' => __('soil_problem_rules.validation.soil_test_unavailable')],
+                    ['value' => 'soil_test', 'label' => __('soil_problem_rules.input_types.soil_test'), 'available' => $labStatuses !== [],
+                        'message' => $labStatuses === [] ? __('soil_problem_rules.validation.soil_test_unavailable') : null],
                 ],
+                // Parameters with an approved standard that has ranges, and the statuses a rule may compare with.
+                'soil_test_parameters' => array_map(fn (string $code): array => [
+                    'code' => $code,
+                    'label' => __("soil_test.parameters.$code.label"),
+                    'label_hi' => __("soil_test.parameters.$code.label", [], 'hi'),
+                    'statuses' => $labels($labStatuses[$code], 'labels', 'fertilizer_recommendations'),
+                ], array_keys($labStatuses)),
+                'soil_test_operators' => $labels(['equals'], 'lab_operators'),
                 'evidence_statuses' => array_map(fn (array $item): array => [...$item, 'help' => __('soil_problem_rules.evidence_help.'.$item['value'])],
                     $labels(SoilProblemRule::EVIDENCE, 'evidence')),
                 'input_types' => $labels(SoilProblemRule::INPUT_TYPES, 'input_types'),
@@ -112,7 +122,6 @@ class SoilProblemRuleController extends Controller
     public function show(SoilProblemRule $soilProblemRule): JsonResponse
     {
         $rule = $soilProblemRule->load(SoilProblemRuleResource::RELATIONS);
-        $rule->setRelation('revisions', $this->rules->lineage($rule));
 
         return response()->json(['status' => true, 'data' => new SoilProblemRuleResource($rule),
             'pagination' => null, 'message' => __('soil_problem_rules.messages.retrieved')]);
@@ -120,11 +129,11 @@ class SoilProblemRuleController extends Controller
 
     public function update(UpdateSoilProblemRuleRequest $request, SoilProblemRule $soilProblemRule): JsonResponse
     {
-        [$rule, $mode] = $this->rules->update($soilProblemRule, $request->validated());
+        $rule = $this->rules->update($soilProblemRule, $request->validated());
 
         return response()->json(['status' => true,
-            'data' => ['mode' => $mode, 'rule' => new SoilProblemRuleResource($rule->load(SoilProblemRuleResource::RELATIONS))],
-            'pagination' => null, 'message' => __('soil_problem_rules.messages.'.$mode)]);
+            'data' => new SoilProblemRuleResource($rule->load(SoilProblemRuleResource::RELATIONS)),
+            'pagination' => null, 'message' => __('soil_problem_rules.messages.updated')]);
     }
 
     public function destroy(SoilProblemRule $soilProblemRule): JsonResponse

@@ -41,9 +41,15 @@ test('the read payload has the header, permissions, the 12 parameters and upload
     expect($parameters['electrical_conductivity']['units'])->toBe([['code' => 'ds_m', 'label' => 'dS/m'], ['code' => 'ms_cm', 'label' => 'mS/cm'], ['code' => 'us_cm', 'label' => 'µS/cm']]);
     expect(array_column($parameters['organic_carbon']['units'], 'code'))->toBe(['percent', 'g_kg']);
     expect($parameters['potassium'])->toMatchArray(['label' => 'Potassium (K)', 'other_label' => 'पोटैशियम', 'symbol' => 'K', 'default_unit' => 'kg_ha',
-        'basis_options' => [['code' => 'k', 'label' => 'K (elemental)'], ['code' => 'k2o', 'label' => 'K₂O']]]);
+        // The bases a lab may print, then the basis the standards use; the method of the approved standard to choose from.
+        'basis_options' => [['code' => 'k', 'label' => 'K (elemental)'], ['code' => 'k2o', 'label' => 'K₂O'], ['code' => 'available_k', 'label' => 'Available K']],
+        'method_options' => [['code' => 'neutral_ammonium_acetate', 'label' => 'Neutral ammonium acetate']]]);
+    expect($parameters['nitrogen'])->toMatchArray(['basis_options' => [['code' => 'available_n', 'label' => 'Available N']],
+        'method_options' => [['code' => 'alkaline_permanganate', 'label' => 'Alkaline permanganate']]]);
     expect($parameters['phosphorus']['other_label'])->toBe('फास्फोरस');
-    expect($parameters['zinc'])->toMatchArray(['group' => 'more', 'default_unit' => 'ppm', 'basis_options' => []]);
+    // No approved standard: no method to choose, the lab's own text is still accepted.
+    expect($parameters['zinc'])->toMatchArray(['group' => 'more', 'default_unit' => 'ppm',
+        'basis_options' => [['code' => 'extractable_zn', 'label' => 'Extractable Zn']], 'method_options' => []]);
     // Reading records nothing.
     $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 

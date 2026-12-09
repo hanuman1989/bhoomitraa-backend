@@ -27,6 +27,26 @@ return [
 
     'basis' => [
         'p' => 'P (elemental)', 'p2o5' => 'P₂O₅', 'k' => 'K (elemental)', 'k2o' => 'K₂O',
+        'available_n' => 'Available N', 'available_p' => 'Available P', 'available_k' => 'Available K',
+        'extractable_s' => 'Extractable S', 'extractable_zn' => 'Extractable Zn', 'extractable_fe' => 'Extractable Fe',
+        'extractable_cu' => 'Extractable Cu', 'extractable_mn' => 'Extractable Mn', 'extractable_b' => 'Extractable B',
+        'water_suspension' => 'In water', 'water_extract_25c' => 'Water extract at 25 °C', 'water_extract' => 'Water extract',
+        'organic_carbon' => 'Organic carbon (not organic matter)',
+    ],
+
+    // Test methods of the configured standards (config/soil_test_standards.php), for the method choice.
+    'methods' => [
+        'alkaline_permanganate' => 'Alkaline permanganate',
+        'olsen' => 'Olsen (sodium bicarbonate)',
+        'neutral_ammonium_acetate' => 'Neutral ammonium acetate',
+        'cacl2' => 'Calcium chloride (CaCl₂)',
+        'dtpa' => 'DTPA',
+        'hot_water' => 'Hot water',
+        'ph_water_1_2' => 'Soil : water 1:2',
+        'ec_water_1_2' => 'Soil : water 1:2',
+        'walkley_black' => 'Walkley-Black (wet oxidation)',
+        'cacl2_0_15_percent' => '0.15% calcium chloride (CaCl₂)',
+        'ec_saturated_paste' => 'Saturated paste extract (ECe)',
     ],
 
     'sources' => [

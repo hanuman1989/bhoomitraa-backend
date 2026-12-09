@@ -156,7 +156,12 @@ test('returns presentation metadata in every existing nested administrative seas
     $season = Season::factory()->withNames()->withPresentation()->create();
     $record = match ($module) {
         'crop-yield-benchmarks' => CropYieldBenchmark::factory()->create(['season_id' => $season->id]),
-        'fertilizer-recommendations' => FertilizerRecommendation::factory()->withNutrients()->create(['season_id' => $season->id]),
+        'fertilizer-recommendations' => (function () use ($season): FertilizerRecommendation {
+            $recommendation = FertilizerRecommendation::factory()->withNutrients()->create(['season_scope' => 'specific']);
+            $recommendation->seasons()->attach($season);
+
+            return $recommendation;
+        })(),
         'crop-stage-timelines' => (function () use ($season): CropStageTimeline {
             $timeline = CropStageTimeline::factory()->create(['season_scope' => 'specific']);
             $timeline->seasons()->attach($season);
@@ -171,7 +176,7 @@ test('returns presentation metadata in every existing nested administrative seas
         })(),
     };
 
-    $seasonPath = in_array($module, ['crop-stage-timelines', 'crop-activity-templates'], true) ? 'seasons.0' : 'season';
+    $seasonPath = in_array($module, ['crop-stage-timelines', 'crop-activity-templates', 'fertilizer-recommendations'], true) ? 'seasons.0' : 'season';
     foreach (['/api/admin/'.$module => 'data.0.'.$seasonPath, '/api/admin/'.$module.'/'.$record->id => 'data.'.$seasonPath] as $url => $path) {
         $this->getJson($url)->assertOk()->assertJsonPath($path.'.start_month', 10)->assertJsonPath($path.'.end_month', 3)->assertJsonPath($path.'.icon', 'sprout');
     }

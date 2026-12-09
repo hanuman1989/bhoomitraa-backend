@@ -2,6 +2,7 @@
 
 use App\Models\AdminUser;
 use App\Models\KnowledgeSource;
+use App\Models\SoilAssessmentType;
 use App\Models\SoilProblemRule;
 use App\Models\User;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
@@ -74,7 +75,6 @@ test('a new rule is pending and inactive, keeps its arrangement and derives its 
     expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message'])
         ->and($response->json('data.verification_status'))->toBe('pending')
         ->and($response->json('data.is_active'))->toBeFalse()
-        ->and($response->json('data.version'))->toBe(1)
         ->and($response->json('data.input_type'))->toBe('assessment')
         ->and($response->json('data.input_type_label'))->toBe('Soil Assessment')
         ->and($response->json('data.conditions'))->toBe($conditions)
@@ -86,7 +86,7 @@ test('a new rule is pending and inactive, keeps its arrangement and derives its 
         ->and($response->json('data.source'))->toMatchArray(['id' => $source->id, 'title' => 'RBSE Class 11 Krishi Vigyan'])
         ->and($response->json('data.evidence_label_hi'))->toBe('संदिग्ध')
         ->and($response->json('data.permissions'))->toMatchArray(['can_edit' => true, 'can_delete' => true, 'can_verify' => false, 'can_activate' => false]);
-    expect(Schema::getColumnListing('soil_problem_rules'))->toHaveCount(13);
+    expect(Schema::getColumnListing('soil_problem_rules'))->toHaveCount(11);
     $this->assertDatabaseHas('soil_problem_rules', ['id' => $response->json('data.id'), 'input_type' => 'assessment', 'source_reference' => 'Soil chapter, pp. 21–36']);
 });
 
@@ -105,17 +105,20 @@ test('the rule shape is validated with field keys pointing at the exact group or
     'unknown leaf key' => [fn (array $o): array => ['match' => 'all', 'groups' => [['match' => 'all', 'conditions' => [['source' => 'assessment', 'soil_assessment_type_id' => $o['hard']->id, 'operator' => 'equals']]]]], 'conditions.groups.0.conditions.0.operator'],
     'invalid match' => [fn (array $o): array => ruleConditions('both', [['all', [$o['hard']]]]), 'conditions.match'],
     'invalid source' => [fn (): array => ['match' => 'all', 'groups' => [['match' => 'all', 'conditions' => [['source' => 'weather']]]]], 'conditions.groups.0.conditions.0.source'],
-    'too many groups' => [fn (array $o): array => ruleConditions('any', array_fill(0, 6, ['all', [$o['hard']]])), 'conditions.groups'],
+    'too many groups' => [fn (array $o): array => ruleConditions('any', array_fill(0, 8, ['all', [$o['hard']]])), 'conditions.groups'],
 ]);
 
 test('rules respect the configured condition limits', function () {
-    $ids = collect(range(1, 21))->map(fn (int $index) => ruleOption('soil_problems', 'Problem '.$index)->id)->all();
+    $ids = collect(range(1, 51))->map(fn (int $index) => ruleOption('soil_problems', 'Problem '.$index)->id)->all();
     $this->withToken(ruleAdminToken());
 
-    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['any', array_slice($ids, 0, 11)]])))
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['any', array_slice($ids, 0, 16)]])))
         ->assertUnprocessable()->assertJsonValidationErrors(['conditions.groups.0.conditions']);
-    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('any', [['any', array_slice($ids, 0, 10)], ['any', array_slice($ids, 10, 10)], ['all', [$ids[20]]]])))
-        ->assertUnprocessable()->assertJsonPath('errors.conditions.0', 'A rule can have at most 20 conditions.');
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('any', [
+        ['any', array_slice($ids, 0, 15)], ['any', array_slice($ids, 15, 15)],
+        ['any', array_slice($ids, 30, 15)], ['all', array_slice($ids, 45, 6)],
+    ])))
+        ->assertUnprocessable()->assertJsonPath('errors.conditions.0', 'A rule can have at most 50 conditions.');
 });
 
 test('options must exist, be active, not be special answers and appear once', function (Closure $leaf, string $message) {
@@ -136,13 +139,98 @@ test('options must exist, be active, not be special answers and appear once', fu
         'Option “Hard Soil” is already used in this rule.'],
 ]);
 
-test('soil test conditions are rejected until the lab registry is approved', function () {
-    $conditions = ['match' => 'all', 'groups' => [['match' => 'all', 'conditions' => [
-        ['source' => 'soil_test', 'parameter_code' => 'ph', 'operator' => 'equals', 'value' => 'acidic'],
-    ]]]];
+test('soil test conditions are unavailable without an approved standard', function () {
+    useSoilStandards([]);
+    $this->withToken(ruleAdminToken());
 
-    $this->withToken(ruleAdminToken())->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), $conditions))
-        ->assertUnprocessable()->assertJsonValidationErrors(['conditions.groups.0.conditions.0' => 'Soil test conditions are not available yet.']);
+    $this->getJson(SOIL_PROBLEM_RULES_URL.'/builder-options')->assertOk()
+        ->assertJsonPath('data.condition_sources.1', ['value' => 'soil_test', 'label' => 'Soil Test', 'available' => false,
+            'message' => 'Soil test conditions are not available yet: no soil test parameter has an approved standard with ranges.'])
+        ->assertJsonPath('data.soil_test_parameters', []);
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['all', ['nitrogen=low']]])))
+        ->assertUnprocessable()->assertJsonValidationErrors(['conditions.groups.0.conditions.0' => 'Soil test parameter “nitrogen” has no approved standard with ranges.']);
+});
+
+test('builder options list the soil test parameters and statuses a rule may use', function () {
+    useSoilStandards(['nitrogen' => soilStandard()]);
+
+    $this->withToken(ruleAdminToken())->getJson(SOIL_PROBLEM_RULES_URL.'/builder-options')->assertOk()
+        ->assertJsonPath('data.condition_sources.1.available', true)
+        ->assertJsonPath('data.soil_test_parameters', [['code' => 'nitrogen', 'label' => 'Nitrogen (N)', 'label_hi' => __('soil_test.parameters.nitrogen.label', [], 'hi'),
+            'statuses' => [['value' => 'low', 'label' => 'Low', 'label_hi' => 'कम'], ['value' => 'medium', 'label' => 'Medium', 'label_hi' => 'मध्यम'],
+                ['value' => 'high', 'label' => 'High', 'label_hi' => 'अधिक']]]])
+        ->assertJsonPath('data.soil_test_operators', [['value' => 'equals', 'label' => 'is', 'label_hi' => 'है']]);
+});
+
+test('a combined rule with a soil test condition is saved with readable labels', function () {
+    useSoilStandards(['nitrogen' => soilStandard()]);
+    $options = ruleOptions();
+    $conditions = ruleConditions('all', [['all', [$options['hard'], 'nitrogen=low']]]);
+
+    $response = $this->withToken(ruleAdminToken())->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), $conditions, ['evidence_status' => 'lab_supported']))
+        ->assertCreated()
+        ->assertJsonPath('data.input_type', 'combined')
+        ->assertJsonPath('data.conditions', $conditions)
+        ->assertJsonPath('data.expression.en', 'Hard Soil AND Nitrogen (N) is Low')
+        ->assertJsonPath('data.groups.0.conditions.1.name', 'Nitrogen (N) is Low')
+        ->assertJsonPath('data.warnings', []);
+
+    useSoilStandards([]);
+    $this->getJson(SOIL_PROBLEM_RULES_URL.'/'.$response->json('data.id'))->assertOk()
+        ->assertJsonPath('data.warnings', ['Soil test condition “Nitrogen (N) is Low” has no approved standard.']);
+});
+
+test('soil test conditions are validated', function (array $groups, string $key, string $message) {
+    useSoilStandards(['nitrogen' => soilStandard()]);
+    $hard = ruleOptions()['hard'];
+    $groups = array_map(fn (array $group): array => [$group[0], array_map(fn (string $leaf): SoilAssessmentType|string => $leaf === 'hard' ? $hard : $leaf, $group[1])], $groups);
+
+    $this->withToken(ruleAdminToken())->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', $groups)))
+        ->assertUnprocessable()->assertJsonValidationErrors([$key => $message]);
+})->with([
+    'parameter without a standard' => [[['all', ['hard', 'zinc=deficient']]], 'conditions.groups.0.conditions.1', 'Soil test parameter “zinc” has no approved standard with ranges.'],
+    'status outside the standard' => [[['all', ['hard', 'nitrogen=deficient']]], 'conditions.groups.0.conditions.1', 'Status “deficient” is not a status of this parameter’s approved standard.'],
+    'repeated condition' => [[['any', ['nitrogen=low', 'nitrogen=low']]], 'conditions.groups.0.conditions.1', 'This soil test condition is already used in this rule.'],
+    'two statuses at once' => [[['all', ['nitrogen=low', 'nitrogen=high']]], 'conditions.groups.0', 'This rule can never match: one soil test parameter cannot have two statuses at the same time.'],
+]);
+
+test('the statuses of every approved scale are offered with their labels, and a rule may use them', function () {
+    $icar = ['acute_deficient', 'deficient', 'latent_deficient', 'marginally_sufficient', 'adequate', 'high'];
+    $bounds = [0, 0.3, 0.6, 0.9, 1.2, 1.8, null];
+    useSoilStandards(['nitrogen' => soilStandard(), 'zinc' => soilStandard(['unit_code' => 'mg_kg', 'reporting_basis' => 'extractable_zn', 'compatible_nutrient_codes' => [],
+        'classification_ranges' => array_map(fn (int $index): array => ['status' => $icar[$index], 'min_value' => $bounds[$index], 'min_operator' => $index === 0 ? '>=' : '>',
+            'max_value' => $bounds[$index + 1], 'max_operator' => $bounds[$index + 1] === null ? null : '<='], array_keys($icar))])]);
+    $this->withToken(ruleAdminToken());
+
+    $zinc = collect($this->getJson(SOIL_PROBLEM_RULES_URL.'/builder-options')->assertOk()->json('data.soil_test_parameters'))->firstWhere('code', 'zinc');
+    expect(array_column($zinc['statuses'], 'value'))->toBe($icar)
+        ->and(array_column($zinc['statuses'], 'label'))->toBe(['Acute deficient', 'Deficient', 'Latent deficient', 'Marginally sufficient', 'Adequate', 'High'])
+        ->and(array_column($zinc['statuses'], 'label_hi'))->each->not->toStartWith('fertilizer_recommendations.');
+
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['all', ['zinc=latent_deficient']]]), ['evidence_status' => 'lab_supported']))
+        ->assertCreated()->assertJsonPath('data.expression.en', 'Zinc (Zn) is Latent deficient');
+});
+
+test('a soil test condition can only compare with equals', function () {
+    useSoilStandards(['nitrogen' => soilStandard()]);
+    $conditions = ruleConditions('all', [['all', ['nitrogen=low']]]);
+    $conditions['groups'][0]['conditions'][0]['operator'] = 'below';
+
+    $this->withToken(ruleAdminToken())->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), $conditions, ['evidence_status' => 'lab_supported']))
+        ->assertUnprocessable()->assertJsonValidationErrors(['conditions.groups.0.conditions.0' => 'A soil test condition can only check that the status equals a value.']);
+});
+
+test('lab supported needs a true soil test condition on every way the rule can match', function () {
+    useSoilStandards(['nitrogen' => soilStandard()]);
+    $options = ruleOptions();
+    $this->withToken(ruleAdminToken());
+
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['any', [$options['hard'], 'nitrogen=low']]]), ['evidence_status' => 'lab_supported']))
+        ->assertUnprocessable()->assertJsonPath('errors.evidence_status.0', 'Lab Supported needs a soil test condition on every way the rule can match.');
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['all', ['nitrogen=low']]]), ['evidence_status' => 'suspected']))
+        ->assertUnprocessable()->assertJsonPath('errors.evidence_status.0', 'Suspected needs at least one Soil Assessment condition.');
+    $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload(ruleProblem(), ruleConditions('all', [['all', ['nitrogen=low']]]), ['evidence_status' => 'lab_supported']))
+        ->assertCreated()->assertJsonPath('data.input_type', 'soil_test');
 });
 
 test('a rule that can never match is rejected and alternatives are accepted', function () {
@@ -203,60 +291,88 @@ test('the same logic in another arrangement is a duplicate for the same problem 
     $this->postJson(SOIL_PROBLEM_RULES_URL, rulePayload($problem, ruleConditions('all', [['all', [$options['hard'], $options['hardpan']]]])))->assertCreated();
 });
 
-// Revisions
+test('editing an existing rule skips duplicate rule validation', function () {
+    $options = ruleOptions();
+    $problem = ruleProblem();
+    $rule = ruleRecord($problem, ruleConditions('all', [['all', [$options['hard']]]]));
+    $otherRule = ruleRecord($problem, ruleConditions('all', [['all', [$options['hardpan']]]]));
+    $duplicateConditions = $otherRule->conditions;
+    $this->withToken(ruleAdminToken());
 
-test('pending and rejected rules are edited in place and return to pending', function (string $status) {
+    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule, ['conditions' => $duplicateConditions]))
+        ->assertOk()->assertJsonPath('data.conditions', $duplicateConditions);
+
+    expect($rule->fresh()->conditions)->toBe($duplicateConditions);
+    $this->assertDatabaseCount('soil_problem_rules', 2);
+});
+
+// Updates
+
+test('unverified and outdated rules can be edited in place and return to pending', function (string $status) {
     $options = ruleOptions();
     $rule = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hard']]]]), ['verification_status' => $status]);
     $changed = ruleConditions('all', [['all', [$options['hard'], $options['hardpan']]]]);
 
     $response = $this->withToken(ruleAdminToken())->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule, ['conditions' => $changed]))
-        ->assertOk()->assertJsonPath('data.mode', 'updated')->assertJsonPath('data.rule.id', $rule->id);
+        ->assertOk()->assertJsonPath('data.id', $rule->id);
 
-    expect($response->json('data.rule.verification_status'))->toBe('pending')
+    expect($response->json('data.verification_status'))->toBe('pending')
         ->and($rule->fresh()->conditions)->toBe($changed);
     $this->assertDatabaseCount('soil_problem_rules', 1);
-})->with(['pending', 'rejected']);
+})->with(['pending', 'rejected', 'outdated']);
 
-test('editing a verified rule creates a pending revision while the original stays active', function () {
+test('a verified rule is edited in place and stays verified', function () {
     $options = ruleOptions();
     $rule = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hard']]]]), ['verification_status' => 'verified', 'is_active' => true]);
+    $newProblem = ruleProblem(true, 'Updated Soil Problem');
     $this->withToken(ruleAdminToken());
 
-    $response = $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule, ['evidence_status' => 'reported']))
-        ->assertOk()->assertJsonPath('data.mode', 'revision_created');
+    $response = $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule, [
+        'soil_problem_id' => $newProblem->id,
+        'evidence_status' => 'reported',
+    ]))->assertOk()->assertJsonPath('data.id', $rule->id)
+        ->assertJsonPath('data.soil_problem.id', $newProblem->id);
 
-    expect($response->json('data.rule'))->toMatchArray(['version' => 2, 'previous_rule_id' => $rule->id,
-        'verification_status' => 'pending', 'is_active' => false, 'evidence_status' => 'reported'])
-        ->and($rule->fresh()->only(['verification_status', 'is_active', 'evidence_status']))
-        ->toBe(['verification_status' => 'verified', 'is_active' => true, 'evidence_status' => 'suspected']);
+    expect(array_intersect(['version', 'previous_rule_id', 'next_revision_id', 'revisions'], array_keys($response->json('data'))))->toBe([])
+        ->and($response->json('data'))->toMatchArray(['verification_status' => 'verified', 'is_active' => true, 'evidence_status' => 'reported'])
+        ->and($rule->fresh()->only(['soil_problem_id', 'verification_status', 'is_active', 'evidence_status']))
+        ->toBe(['soil_problem_id' => $newProblem->id, 'verification_status' => 'verified', 'is_active' => true, 'evidence_status' => 'reported']);
 
-    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule))->assertConflict()
-        ->assertJsonPath('message', 'A pending revision of this rule already exists: #'.$response->json('data.rule.id').'.')
-        ->assertJsonPath('errors.reload.0', 'open_revision');
-    $this->getJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id)->assertJsonPath('data.permissions.can_edit', false)
-        ->assertJsonPath('data.next_revision_id', $response->json('data.rule.id'));
+    $this->assertDatabaseCount('soil_problem_rules', 1);
+    $this->getJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id)->assertJsonPath('data.permissions.can_edit', true);
 });
 
-test('outdated rules are read-only and stale writes are refused', function () {
+test('outdated rules can be edited and an old updated_at value is ignored', function () {
     $options = ruleOptions();
     $outdated = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hard']]]]), ['verification_status' => 'outdated']);
     $pending = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hardpan']]]]));
+    $previousUpdatedAt = $pending->updated_at;
+    $previousCreatedAt = $pending->created_at;
     $this->withToken(ruleAdminToken());
 
-    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$outdated->id, ruleUpdatePayload($outdated))->assertConflict()
-        ->assertJsonPath('message', 'An outdated rule is read-only.')->assertJsonPath('errors.reload.0', 'read_only');
-    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$pending->id, ruleUpdatePayload($pending, ['updated_at' => '2020-01-01T00:00:00.000000Z']))->assertConflict()
-        ->assertJsonPath('errors.reload.0', 'stale_revision');
-    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$pending->id, ruleUpdatePayload($pending, ['source_reference' => 'p. 4']))->assertOk();
+    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$outdated->id, ruleUpdatePayload($outdated))
+        ->assertOk()->assertJsonPath('data.verification_status', 'pending');
+    $this->travel(1)->seconds();
+    $this->putJson(SOIL_PROBLEM_RULES_URL.'/'.$pending->id, ruleUpdatePayload($pending, [
+        'updated_at' => '2020-01-01T00:00:00.000000Z',
+        'source_reference' => 'p. 4',
+    ]))->assertOk()->assertJsonPath('data.source_reference', 'p. 4');
+
+    expect($pending->fresh()->source_reference)->toBe('p. 4')
+        ->and($pending->fresh()->created_at->equalTo($previousCreatedAt))->toBeTrue()
+        ->and($pending->fresh()->updated_at->greaterThan($previousUpdatedAt))->toBeTrue();
+    $this->travelBack();
 });
 
-test('a revision keeps its soil problem', function () {
+test('an unverified rule can be moved to another soil problem', function () {
     $options = ruleOptions();
-    $rule = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hard']]]]), ['verification_status' => 'verified']);
+    $rule = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hard']]]]));
+    $newProblem = ruleProblem();
 
-    $this->withToken(ruleAdminToken())->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule, ['soil_problem_id' => ruleProblem()->id]))
-        ->assertUnprocessable()->assertJsonValidationErrors(['soil_problem_id']);
+    $this->withToken(ruleAdminToken())->putJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id, ruleUpdatePayload($rule, ['soil_problem_id' => $newProblem->id]))
+        ->assertOk()->assertJsonPath('data.soil_problem.id', $newProblem->id);
+
+    expect($rule->fresh()->soil_problem_id)->toBe($newProblem->id);
 });
 
 // Publication
@@ -291,18 +407,20 @@ test('a rejected rule records the reason in the audit log', function () {
         && $context['reason'] === 'Not supported by the source.' && $context['to'] === 'rejected');
 });
 
-test('activating a revision deactivates and outdates the earlier version in one step', function () {
+test('activating a rule does not change other rules', function () {
     $options = ruleOptions();
-    $v1 = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [$options['hard']]]]), ['verification_status' => 'verified', 'is_active' => true]);
-    $v2 = ruleRecord($v1->soilProblem, ruleConditions('all', [['all', [$options['hard'], $options['hardpan']]]]),
-        ['verification_status' => 'verified', 'version' => 2, 'previous_rule_id' => $v1->id]);
+    $problem = ruleProblem();
+    $active = ruleRecord($problem, ruleConditions('all', [['all', [$options['hard']]]]), ['verification_status' => 'verified', 'is_active' => true]);
+    $inactive = ruleRecord($problem, ruleConditions('all', [['all', [$options['hard'], $options['hardpan']]]]), ['verification_status' => 'verified']);
 
-    $this->withToken(ruleAdminToken(true))->postJson(SOIL_PROBLEM_RULES_URL.'/'.$v2->id.'/activation', ['is_active' => true])->assertOk();
+    $this->withToken(ruleAdminToken(true))->postJson(SOIL_PROBLEM_RULES_URL.'/'.$inactive->id.'/activation', ['is_active' => true])->assertOk();
 
-    expect($v2->fresh()->is_active)->toBeTrue()
-        ->and($v1->fresh()->only(['verification_status', 'is_active']))->toBe(['verification_status' => 'outdated', 'is_active' => false]);
-    $this->getJson(SOIL_PROBLEM_RULES_URL.'/'.$v2->id)->assertJsonPath('data.revisions.0.id', $v1->id)
-        ->assertJsonPath('data.revisions.1.is_current', true)->assertJsonCount(2, 'data.revisions');
+    expect($inactive->fresh()->is_active)->toBeTrue()
+        ->and($active->fresh()->is_active)->toBeTrue();
+    $this->getJson(SOIL_PROBLEM_RULES_URL.'/'.$inactive->id)->assertOk()
+        ->assertJsonMissingPath('data.version')
+        ->assertJsonMissingPath('data.previous_rule_id')
+        ->assertJsonMissingPath('data.revisions');
 });
 
 test('activation is blocked by an inactive problem, option or source', function (Closure $break, string $message) {
@@ -322,16 +440,23 @@ test('activation is blocked by an inactive problem, option or source', function 
 
 // Delete
 
-test('only pending and rejected rules can be deleted', function (string $status, int $code) {
-    $rule = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [ruleOption('soil_problems', 'Hard Soil')]]]), ['verification_status' => $status]);
+test('rules can be deleted regardless of verification or active status', function (string $status, bool $isActive) {
+    $rule = ruleRecord(ruleProblem(), ruleConditions('all', [['all', [ruleOption('soil_problems', 'Hard Soil')]]]),
+        ['verification_status' => $status, 'is_active' => $isActive]);
 
-    $response = $this->withToken(ruleAdminToken())->deleteJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id)->assertStatus($code);
+    $this->withToken(ruleAdminToken());
+    $this->getJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id)->assertOk()
+        ->assertJsonPath('data.permissions.can_delete', true);
+    $this->deleteJson(SOIL_PROBLEM_RULES_URL.'/'.$rule->id)->assertOk();
 
-    expect(SoilProblemRule::query()->whereKey($rule->id)->exists())->toBe($code !== 200);
-    if ($code === 409) {
-        $response->assertJsonPath('errors.reload.0', 'delete_not_allowed');
-    }
-})->with([['pending', 200], ['rejected', 200], ['verified', 409], ['outdated', 409]]);
+    $this->assertDatabaseMissing('soil_problem_rules', ['id' => $rule->id]);
+})->with([
+    'pending' => ['pending', false],
+    'rejected' => ['rejected', false],
+    'verified inactive' => ['verified', false],
+    'verified active' => ['verified', true],
+    'outdated' => ['outdated', false],
+]);
 
 test('a soil problem with rules cannot be deleted', function () {
     $problem = ruleProblem(false);
@@ -426,7 +551,7 @@ test('builder options list the six categories with selection modes, special flag
         ->and(collect($response->json('data.categories.0.options'))->firstWhere('key', 'other')['is_special'])->toBeTrue()
         ->and(collect($response->json('data.categories.5.options'))->firstWhere('id', $options['hard']->id))
         ->toMatchArray(['name' => 'Hard Soil', 'name_hi' => 'कठोर मिट्टी', 'is_special' => false, 'is_active' => true, 'rule_count' => 1])
-        ->and($response->json('data.limits'))->toBe(['max_groups' => 5, 'max_conditions_per_group' => 10, 'max_conditions' => 20])
+        ->and($response->json('data.limits'))->toBe(['max_groups' => 7, 'max_conditions_per_group' => 15, 'max_conditions' => 50])
         ->and($response->json('data.evidence_statuses.0'))->toMatchArray(['value' => 'reported', 'label' => 'Reported', 'label_hi' => 'बताई गई'])
         ->and($response->json('data.can_verify'))->toBeFalse();
 });
