@@ -16,6 +16,7 @@ use App\Http\Resources\Account\SoilTestSmartActionResource;
 use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
+use App\Services\SoilTest\Extraction\SoilTestExtractionService;
 use App\Services\SoilTest\SoilTestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,12 +27,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * Soil Test for a Crop Timeline activity: the farm's lab reports, shown and added from the crop.
  * Lookups are owner-scoped (404 for another farmer) and need the action on the activity's template
  * (422). Reads work for any crop status; writes need an active crop (409). See SoilTestService.
- * Uploaded reports are read automatically; the extraction routes poll, start and confirm a reading
- * (SoilTestExtractionService).
  */
 class SoilTestSmartActionController extends Controller
 {
-    public function __construct(private SoilTestService $soilTests) {}
+    public function __construct(private SoilTestService $soilTests, private SoilTestExtractionService $extractions) {}
 
     public function show(Request $request, string $activity): JsonResponse
     {
@@ -45,6 +44,7 @@ class SoilTestSmartActionController extends Controller
     {
         [$record, $context, $test] = $this->soilTests->create($this->userId($request), $activity, $request->validated(),
             $request->file('files', []), $request->validated('idempotency_key'));
+        $test = $this->extractions->startAfterUpload($this->userId($request), $activity, (string) $test->id);
 
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.created', 201);
     }
@@ -84,36 +84,42 @@ class SoilTestSmartActionController extends Controller
     {
         [$record, $context, $test] = $this->soilTests->addFiles($this->userId($request), $activity, $soilTest, $request->validated(),
             $request->file('files', []), $request->validated('idempotency_key'));
+        $test = $this->extractions->startAfterUpload($this->userId($request), $activity, (string) $test->id);
 
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.files_added');
     }
 
-    /** The reading of a report, for polling. Reading it never starts work or records usage. */
-    public function showExtraction(Request $request, string $activity, string $soilTest): JsonResponse
+    public function extractionStatus(Request $request, string $activity, string $soilTest): JsonResponse
     {
-        [, $context] = $this->soilTests->context($this->userId($request), $activity);
+        [$record, $context] = $this->soilTests->context($this->userId($request), $activity);
         $test = $this->soilTests->find($context, $soilTest);
 
         return response()->json(['status' => true, 'data' => (new SoilTestExtractionResource($test, $context->canWrite()))->resolve($request),
             'pagination' => null, 'message' => __('soil_test_extraction.messages.status_retrieved')]);
     }
 
-    /** Reads a saved report on request, or tries again after a failure (202). A reading in progress is returned as it is. */
-    public function startExtraction(Request $request, string $activity, string $soilTest): JsonResponse
+    public function requestExtraction(Request $request, string $activity, string $soilTest): JsonResponse
     {
-        $test = $this->soilTests->startExtraction($this->userId($request), $activity, $soilTest);
+        $test = $this->extractions->request($this->userId($request), $activity, $soilTest);
 
-        return response()->json(['status' => true, 'data' => ['soil_test_id' => $test->id,
-            'attempt_id' => $test->extraction_result['attempt_id'] ?? null, 'status' => $test->extraction_status],
+        return response()->json(['status' => true, 'data' => (new SoilTestExtractionResource($test, true))->resolve($request),
             'pagination' => null, 'message' => __('soil_test_extraction.messages.started')], 202);
     }
 
-    /** Verify & Save: the checked values become the report's results, confirmed by the farmer. */
     public function confirmExtraction(ConfirmSoilTestExtractionRequest $request, string $activity, string $soilTest): JsonResponse
     {
-        [$record, $context, $test] = $this->soilTests->confirmExtraction($this->userId($request), $activity, $soilTest, $request->validated());
+        [$record, $context, $test] = $this->extractions->confirm(
+            $this->userId($request),
+            $activity,
+            $soilTest,
+            $request->validated(),
+        );
 
-        return $this->saved($request, $record, $context, $test, 'soil_test_extraction.messages.confirmed');
+        return response()->json(['status' => true, 'data' => [
+            'extraction' => (new SoilTestExtractionResource($test, $context->canWrite()))->resolve($request),
+            'report' => (new SoilTestDetailResource($test, $context, $this->soilTests->displayed($context)?->id))->resolve($request),
+            'activity_id' => (string) $record->id,
+        ], 'pagination' => null, 'message' => __('soil_test_extraction.messages.confirmed')]);
     }
 
     /** Streams one report file to its owner: inline, with its stored type, never cached or sniffed. */

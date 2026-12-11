@@ -15,7 +15,7 @@ Two parts, one task:
 
 **Not in this task:** the Seed Calculator, Choose Seed and Seed Record Smart Actions. Only prepare the data and APIs.
 
-**The most important rule: no existing feature may break.** Crop Manager, Add/Edit Crop wizard, Crop Timeline, crop edit drafts, planning snapshots, Smart Actions (Crop Details, Sowing / Planting Method, Field Layout & Spacing, Soil Assessment, Soil Test, soil report extraction), Irrigation Manager, Farm Manager, fertilizer and all admin masters must keep working.
+**The most important rule: no existing feature may break.** Crop Manager, Add/Edit Crop wizard, Crop Timeline, crop edit drafts, planning snapshots, Smart Actions (Crop Details, Sowing / Planting Method, Field Layout & Spacing, Soil Assessment, Soil Test), Irrigation Manager, Farm Manager, fertilizer and all admin masters must keep working.
 
 ## 1. Ground rules (read first)
 
@@ -231,7 +231,7 @@ en/hi keys for all new labels, help texts, warnings and summary templates.
 7. **Field Layout registry:** new keys valid on the right types only; farmer keys rejected in masters; `random_distribution` accepts `{}` and `{units_per_m2}`; old configs valid.
 8. **Calculation:** wheat broadcast (A × units_per_m2); continuous rows × units per metre; rectangular positions × units per position; pole 1 acre 3×3×4 → 449 supports, 1,796 plants; usable 90 % → 404 / 1,616; grow bags 1,000 × 2 → 2,000; density missing → planting_units null + warning; gap filling ceil; calculation_version 2.
 9. **Farmer Field Layout:** editable vs read-only keys; save with usable_area_pct and counts; stale rules unchanged; usage/status unchanged.
-10. **Regression:** run the full suite — Crop Timeline, Crop Details, Sowing Method, Field Layout, Soil Assessment, Soil Test, extraction, Irrigation, Farm and admin master tests must pass. Do not delete or skip unrelated tests.
+10. **Regression:** run the full suite — Crop Timeline, Crop Details, Sowing Method, Field Layout, Soil Assessment, Soil Test, Irrigation, Farm and admin master tests must pass. Do not delete or skip unrelated tests.
 11. `grep` for removed table/column names outside historical migrations: none at runtime.
 
 Run Pest, Pint and static analysis if configured. **Report real results only.**

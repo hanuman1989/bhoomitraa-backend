@@ -1,5 +1,0 @@
-{
-  "candidates": [{"content": {"role": "model", "parts": []}, "finishReason": "SAFETY", "index": 0}],
-  "usageMetadata": {"promptTokenCount": 1830, "candidatesTokenCount": 0, "totalTokenCount": 1830},
-  "modelVersion": "gemini-3.1-flash-lite"
-}

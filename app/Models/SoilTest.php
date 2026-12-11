@@ -10,16 +10,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * One farmer-reported soil test sample: lab and sample details, report files and its results
  * (`soil_test_results`). It belongs to the farm; `farm_crop_cycle_id` records the crop it was
  * saved on and `area_snapshot` that crop's area. `area_scope` is where the sample came from
- * (`farm`, `crop_area` or `unknown`). The review columns are reserved for a future admin review.
- * The `extraction_*` columns hold the automatic reading of its files (SoilTestExtractionService);
- * a farmer's confirmation of the read values is `extraction_result.confirmation`, never a review.
+ * (`farm`, `crop_area` or `unknown`). Farmer confirmation verifies extracted results; admin review
+ * metadata remains separate.
  */
 class SoilTest extends Model
 {
     protected $fillable = ['test_date', 'sample_collected_at', 'laboratory_name', 'report_number', 'notes'];
 
     protected $hidden = ['report_files', 'verification_status', 'reviewed_by', 'reviewed_at', 'review_note',
-        'extraction_result', 'extraction_model', 'extraction_error'];
+        'extraction_status', 'extraction_result', 'extraction_model', 'extraction_error', 'extracted_at', 'extraction_attempts'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
@@ -30,12 +29,11 @@ class SoilTest extends Model
             'sample_collected_at' => 'immutable_date:Y-m-d',
             'area_snapshot' => 'array',
             'report_files' => 'array',
+            'extraction_result' => 'array',
+            'extraction_attempts' => 'integer',
             'sample_depth_from_cm' => 'decimal:2',
             'sample_depth_to_cm' => 'decimal:2',
             'reviewed_at' => 'immutable_datetime',
-            'extraction_result' => 'array',
-            'extracted_at' => 'immutable_datetime',
-            'extraction_attempts' => 'integer',
         ];
     }
 

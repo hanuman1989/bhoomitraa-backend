@@ -7,7 +7,6 @@ use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
-use App\Services\SoilTest\Extraction\SoilTestExtractionService;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -33,14 +32,13 @@ use Throwable;
  *   activity in the same transaction; it never completes the activity.
  * - The farm, crop and area come from the server, never from the request. A new report's sample
  *   area is `unknown`: uploading from a crop does not show where the sample came from (SRS §8.2).
- * - Report files are read automatically when reading is on (SoilTestExtractionService); only the
- *   farmer's Verify & Save turns what was read into results.
+ * - Report files are stored privately; results are entered and confirmed by the farmer.
  */
 class SoilTestService
 {
     public const ACTION = 'soil_test';
 
-    public function __construct(private SoilAssessmentContextResolver $contexts, private SoilTestExtractionService $extractions) {}
+    public function __construct(private SoilAssessmentContextResolver $contexts) {}
 
     /** @return array{0: FarmCropActivity, 1: SoilAssessmentContext} */
     public function context(int $userId, string $activityId, bool $lock = false): array
@@ -169,7 +167,6 @@ class SoilTestService
                         'area_scope' => 'unknown', 'area_snapshot' => $context->areaSnapshot,
                         'report_files' => $this->putFiles($context, $files, $paths) ?: null])->save();
                     $this->saveResults($test, $input['results'] ?? []);
-                    $this->extractions->afterUpload($test, $userId);
                     $this->recordUse($activity);
 
                     return $test->id;
@@ -205,7 +202,6 @@ class SoilTestService
             if ($test->fileRefs() === [] && ! $test->results()->exists()) {
                 throw ValidationException::withMessages(['results' => [__('soil_test.validation.required')]]);
             }
-            $this->extractions->afterManualResults($test);
             $test->touch();
             $this->recordUse($activity);
         });
@@ -236,7 +232,6 @@ class SoilTestService
                         throw ValidationException::withMessages(['files' => [__('soil_test.validation.file_limit', ['max' => $max])]]);
                     }
                     $test->forceFill(['report_files' => [...$test->fileRefs(), ...$this->putFiles($context, $files, $paths)]])->save();
-                    $this->extractions->afterFilesAdded($test, $userId);
                     $this->recordUse($activity);
                 });
             } catch (Throwable $exception) {
@@ -245,43 +240,6 @@ class SoilTestService
             }
 
             return (int) $testId;
-        });
-
-        return $this->saved($userId, $activityId, (int) $testId);
-    }
-
-    /**
-     * Reads a saved report when the farmer asks ("Read values from report", "Try again"). Nothing is
-     * saved yet, so no usage is recorded.
-     */
-    public function startExtraction(int $userId, string $activityId, string $testId): SoilTest
-    {
-        return DB::transaction(function () use ($userId, $activityId, $testId): SoilTest {
-            [, $context] = $this->writableContext($userId, $activityId);
-            $test = $this->lockReport($context, $testId);
-            $this->extractions->requestByFarmer($test, $userId);
-
-            return $test;
-        });
-    }
-
-    /**
-     * Verify & Save of a reading: the checked values become the report's results, confirmed by the
-     * farmer. Like every write it records usage; a repeated confirmation records nothing. A shared
-     * report needs `confirm_shared_correction`, as for a manual correction.
-     *
-     * @param  array<string, mixed>  $input  validated ConfirmSoilTestExtractionRequest data
-     * @return array{0: FarmCropActivity, 1: SoilAssessmentContext, 2: SoilTest}
-     */
-    public function confirmExtraction(int $userId, string $activityId, string $testId, array $input): array
-    {
-        DB::transaction(function () use ($userId, $activityId, $testId, $input): void {
-            [$activity, $context] = $this->writableContext($userId, $activityId);
-            $test = $this->lockReport($context, $testId);
-            $this->ensureConfirmed($context, $test, (bool) ($input['confirm_shared_correction'] ?? false));
-            if ($this->extractions->confirm($test, $userId, $input)) {
-                $this->recordUse($activity);
-            }
         });
 
         return $this->saved($userId, $activityId, (int) $testId);

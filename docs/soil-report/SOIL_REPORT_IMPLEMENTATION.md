@@ -5322,11 +5322,11 @@ Questions for the reviewer:
 
 ## 13. v3 corrections — classification without blockage, evidence and complete fertilizer guidance
 
-No migration, table, column, package or new service. Changes stay in the existing config files, `SoilTestParameters`, `SoilTestClassifier`, `SoilTestService`, `ExtractionNormalizer`/`ExtractionSchema`, `SoilProblemRuleEvaluator`, `SoilFertilizerGuidance`, `SoilReportBuilder`/`Presenter`/`Sections` and `SoilHealthReportController`. The snapshot stays version 3 (v3 was not released before these corrections).
+No migration, table, column, package or new service. Changes stay in the existing config files, `SoilTestParameters`, `SoilTestClassifier`, `SoilTestService`, `SoilProblemRuleEvaluator`, `SoilFertilizerGuidance`, `SoilReportBuilder`/`Presenter`/`Sections` and `SoilHealthReportController`. The snapshot stays version 3 (v3 was not released before these corrections).
 
 ### 13.1 Root cause
 
-Classification compared exact codes, but the farmer could not supply them: nitrogen had no basis option (the field was prohibited), potassium offered only `k`/`k2o` (never `available_k`), the method was free text compared with a code (`alkaline_permanganate`), and extraction mapped only `p`/`p2o5`/`k`/`k2o`. So no typed or read value was ever rated (§12.10). The thresholds and the strict comparison were right; the capture side was missing.
+Classification compared exact codes, but the farmer could not supply them: nitrogen had no basis option (the field was prohibited), potassium offered only `k`/`k2o` (never `available_k`), and the method was free text compared with a code (`alkaline_permanganate`). So no manually entered value was ever rated (§12.10). The thresholds and the strict comparison were right; the capture side was missing.
 
 ### 13.2 Classification integration
 
@@ -5336,8 +5336,6 @@ Classification compared exact codes, but the farmer could not supply them: nitro
 | `config/soil_test_standards.php` | New `method_aliases`: names printed for the same procedure as a standard's `test_method`, from the cited source only (alkaline permanganate / Subbiah & Asija; neutral normal ammonium acetate). |
 | `SoilTestClassifier` | The method matches by code or alias, case- and space-insensitive. Unit and basis still match exactly. Never inferred from the nutrient or unit. |
 | Dialog (`GET …/soil-test`) | Each parameter has `method_options` (methods of its approved standards, with labels from `soil_test.methods.*`) next to `basis_options`. Free text is still accepted. |
-| Extraction | `ExtractionSchema` asks for the basis and method exactly as printed and never inferred. `ExtractionNormalizer` maps a printed basis ("Available N", "K₂O") to a basis code of the parameter; anything else stays null for the farmer to set in review. |
-
 Each confirmed result is rated on its own: `classified`, `pending` (not confirmed), `unclassified` with a reason (`no_standard`, `ambiguous`, `unit_*`, `basis_*`, `method_*`, `no_number`, `approximate`, `crosses_boundary`, `outside_ranges`) or `not_tested`. A failure for one parameter never stops another, and missing data is never Low or Sufficient.
 
 **All 24 standards, reviewed individually** (checked with the approval checks run as if verified):
@@ -5360,7 +5358,7 @@ Each confirmed result is rated on its own: `classified`, `pending` (not confirme
 
 ### 13.3 Confirmation
 
-`SoilTestService::saveResults()` no longer confirms the report's other waiting values: Confirm & Save (create or PATCH results) and Verify & Save confirm exactly the submitted values, inside the existing transaction. Confirmation does not make a value comparable. Newly confirmed values change `newer_evidence_available` on a saved report; saved versions are never modified.
+`SoilTestService::saveResults()` no longer confirms the report's other waiting values: creating a report or PATCHing results confirms exactly the submitted values, inside the existing transaction. Confirmation does not make a value comparable. Newly confirmed values change `newer_evidence_available` on a saved report; saved versions are never modified.
 
 ### 13.4 Problem evidence
 
@@ -5413,8 +5411,8 @@ New, in the snapshot's `fertilizer` and the section:
 
 ### 13.8 Tests
 
-- `tests/Feature/SoilHealthReportFlowTest.php` (new, 23): end to end through the farmer APIs with the configured `n_v1`/`k_v1`: manual Confirm & Save; a mocked extraction (`tests/Fixtures/soil-test-extraction/mock/lab_report.json`, no external call) checked, corrected and saved; every unclassified reason; K₂O/elemental K never compared with available K; an unsupported unit refused; ambiguous standards; a level without a row; a nutrient without rows; explicit zero; confirmation scope; a disagreeing soil test (requires confirmation) beside physical problems; the four report modes with Update report; another farmer's crop; timeline timing and planned fertilizer.
-- `SoilProblemRuleEvaluatorTest`: requires confirmation, the "any" group guard. `SoilTestClassifierTest`: method aliases. `ExtractionNormalizerTest`: printed basis mapping. `SoilTestSmartActionTest`: basis and method options.
+- `tests/Feature/SoilHealthReportFlowTest.php` (22): end to end through the farmer APIs with the configured `n_v1`/`k_v1`: manual soil-test entry; every unclassified reason; K₂O/elemental K never compared with available K; an unsupported unit refused; ambiguous standards; a level without a row; a nutrient without rows; explicit zero; confirmation scope; a disagreeing soil test (requires confirmation) beside physical problems; the four report modes with Update report; another farmer's crop; timeline timing and planned fertilizer.
+- `SoilProblemRuleEvaluatorTest`: requires confirmation, the "any" group guard. `SoilTestClassifierTest`: method aliases. `SoilTestSmartActionTest`: basis and method options.
 - Helpers moved to `tests/SoilHealthReportFixtures.php`; `healthReportSoilTest()` now saves the basis through the API instead of writing it to the database.
 - Results (2026-12-08): the soil suites (flow, report, health report, evaluator, rules controller, smart action, classifier, extraction) pass, 252 tests. Full suite: 260 failed, 26 skipped, 3570 passed. The same suite at HEAD `e0adf2d` gives 260 failed, 26 skipped, 3485 passed, and the failing tests are the same by name: 12 files outside the soil work (CropActivityTemplateController 135, CropImage 32, KnowledgeSourceAttachment 29, FertilizerImage 27, CategoryObserver 16, CropVarietyController 10, ActivityCategoryController 3, CropCategoryPublication 3, CategoryController 2, AdminUserPassword 1, CropStageController 1, FarmerSmartTimelinePreview 1).
 

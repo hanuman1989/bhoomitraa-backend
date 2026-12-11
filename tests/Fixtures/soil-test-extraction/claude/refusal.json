@@ -1,9 +1,0 @@
-{
-  "id": "msg_02",
-  "type": "message",
-  "role": "assistant",
-  "model": "claude-haiku-4-5-20251001",
-  "content": [],
-  "stop_reason": "refusal",
-  "usage": {"input_tokens": 2250, "output_tokens": 0}
-}

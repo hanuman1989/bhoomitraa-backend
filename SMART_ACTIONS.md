@@ -66,7 +66,7 @@ app/
 │   │   ├── SoilAssessmentSmartActionController.php # an action with several endpoints
 │   │   ├── SowingMethodSmartActionController.php   # a read and one write, no service class
 │   │   ├── FieldLayoutSmartActionController.php    # read, preview, save (FieldLayoutService)
-│   │   ├── SoilTestSmartActionController.php       # reports, results, files, history (SoilTestService)
+│   │   ├── SoilTestSmartActionController.php       # reports, results, files, history, extraction
 │   │   └── FarmCropActivityController.php          # status, schedule, notes (pattern for writes)
 │   ├── Requests/Account/                           # one FormRequest per write, e.g. SaveSoilAssessmentStepRequest
 │   └── Resources/Account/
@@ -95,28 +95,27 @@ app/
     │                                               # FieldLayoutCalculator (estimates), FieldLayoutLabels (text)
     ├── SoilAssessment/                             # options registry, context resolver, services, presenter
     ├── SoilReport/                                 # Soil Report: service, recommender, builder, timing, presenter
-    └── SoilTest/                                   # SoilTestService (reports, writes), SoilTestParameters (registry)
-        └── Extraction/                             # report reading: providers, schema, files, normalizer, lifecycle
-app/Jobs/SoilTest/ExtractSoilTestReportJob.php      # reads one attempt on the `soil-extraction` queue
+    └── SoilTest/                                   # SoilTestService, parameters, ExtractionService and local OCR reader
+app/Jobs/ExtractSoilTestReportJob.php               # queued local OCR after an eligible upload
 config/
 ├── crop_activity_templates.php                     # allowed keys
 ├── crop_timeline.php                               # icon, tone, required, sort_order
 ├── soil_assessment.php                             # Soil Assessment questions, options, photo limits
 ├── soil_test.php                                   # Soil Test parameters, units, bases, file limits
-└── soil_test_extraction.php                        # report reading: on/off, provider, limits, provider registry
+├── soil_test_extraction.php                        # local extraction limits and queue-timeout boundary
 lang/{en,hi}/crop_timeline.php                      # card labels and payload labels
 lang/{en,hi}/soil_assessment.php                    # an action with many labels gets its own file
 lang/{en,hi}/soil_report.php                        # Soil Report labels, notices and messages
 lang/{en,hi}/field_layout.php                       # layout field labels, units, estimates, review reasons
 lang/{en,hi}/soil_test.php                          # parameter, unit, source, area and banner labels
-lang/{en,hi}/soil_test_extraction.php               # reading statuses, reasons, warnings, issues, conflicts
+lang/{en,hi}/soil_test_extraction.php               # extraction status, validation, error and candidate issue labels
 routes/api.php                                      # account group: crop-activities/{activity}/smart-actions/...
 tests/Feature/
 ├── FarmCropTimelineTest.php                        # timeline cards and Crop Details
 ├── SoilAssessmentSmartActionTest.php               # Soil Assessment endpoints, usage, soil context
 ├── SoilReportTest.php                              # Soil Report generation, content, comparison, summaries
 ├── SoilTestSmartActionTest.php                     # Soil Test reports, results, files, history, legacy rows
-├── SoilTest/Extraction/                            # report reading: API flow, provider contract, normalizer
+├── SoilTestExtractionTest.php                       # Explicit local OCR, review, confirmation, stale report protection
 ├── SowingMethodSmartActionTest.php                 # Sowing / Planting Method read, save, conflicts
 ├── FieldLayoutSmartActionTest.php                  # Field Layout & Spacing eligibility, estimates, save, review
 └── CropActivityTemplateTimelineBuilderTest.php     # key list, unique sort_order, admin order
@@ -211,9 +210,9 @@ Soil Test routes (prefix `/crop-activities/{activity}/smart-actions/soil-test`; 
 | PATCH | `/reports/{soilTest}/results` | `.reports.results.update` | Add, correct or remove results; `expected_updated_at`, `confirm_shared_correction` |
 | POST | `/reports/{soilTest}/files` | `.reports.files.store` | Add pages (multipart `files[]`); `Idempotency-Key` header |
 | GET | `/reports/{soilTest}/files/{file}` | `.reports.files.show` | Stream one file inline (owner only) |
-| GET | `/reports/{soilTest}/extraction` | `.reports.extraction.show` | Reading state for polling; candidates only in `review_required` (`throttle:60,1`) |
-| POST | `/reports/{soilTest}/extraction` | `.reports.extraction.start` | Read on request or try again; 202 (`throttle:10,1`) |
-| POST | `/reports/{soilTest}/extraction/confirm` | `.reports.extraction.confirm` | Verify & Save; returns the activity mutation plus `soil_test` and `report` |
+| GET | `/reports/{soilTest}/extraction` | `.reports.extraction.show` | Read extraction status and farmer-review candidates |
+| POST | `/reports/{soilTest}/extraction` | `.reports.extraction.store` | Retry a failed attempt (202); eligible report uploads start OCR automatically |
+| POST | `/reports/{soilTest}/extraction/confirm` | `.reports.extraction.confirm` | Validate farmer-reviewed values and save them to the existing results table |
 
 Soil Test rules (`SoilTestService`, `SoilTestParameters`):
 
@@ -224,23 +223,12 @@ Soil Test rules (`SoilTestService`, `SoilTestParameters`):
 - **Shown report:** this crop's newest report, else the newest applicable whole-farm report, else the newest applicable report of another crop with the same area, else none. Newest = known test date first (newest), then undated by saved time. Nothing is copied, and the upload date is never used as the test date.
 - **Shared reports:** a farm report or another crop's report (`is_shared`) can be corrected or given more files only with `confirm_shared_correction: true` (422 otherwise). It keeps its original crop.
 - **Writes:** need an active crop (409 `read_only`). Each records `soil_test` usage (it is required) and may start a pending activity, in the same transaction, and returns the activity mutation plus `soil_test` (the refreshed dialog payload) and `report` (the saved report in full). A report shown automatically records nothing, so the action stays "remaining" until the farmer saves something.
-- **Confirmation:** one Confirm & Save (create, PATCH results or Verify & Save) is the farmer's confirmation of exactly the values it submits: they get `confirmed_at` in the same transaction. Values not in the request keep their state, a parameter left out stays not tested (never zero), and there is no per-parameter confirmation. Older manual values were not backfilled; the Soil Health Report shows them as waiting for confirmation, does not use them and offers **Review soil test**. Confirmation does not make a value comparable: the unit, basis and method must still match a standard.
+- **Confirmation:** creating a report or patching results confirms exactly the submitted values: they get `confirmed_at` in the same transaction. Values not in the request keep their state, a parameter left out stays not tested (never zero), and there is no per-parameter confirmation. Older manual values were not backfilled; the Soil Health Report shows them as waiting for confirmation, does not use them and offers **Review soil test**. Confirmation does not make a value comparable: the unit, basis and method must still match a standard.
 - **Conflicts and repeats:** results are saved with `expected_updated_at` (the report's `updated_at`); a newer change is 409 `stale_revision`. Creating a report and adding files need an `Idempotency-Key` (UUID), kept in the cache for 24 hours: a repeat returns the first result, a different request with the same key is 409 `idempotency`.
 - **Files:** JPG, PNG, WebP or PDF (checked by content), at most 10 MB each and 10 per report, on the private disk under `soil-tests/{farm}/`. Refs are `{id, storage_key, mime_type, size, name}`; the API never returns the storage key. A failed save deletes the files it stored. There is no report or file deletion.
+- **Local OCR:** saving an eligible report with files initializes and queues an attempt after the report transaction commits. The ID-only job reads private files with local Tesseract through Symfony Process and argument arrays. Digital PDFs use the installed PDF text parser; scanned PDFs require Imagick/Ghostscript. OCR text and evidence-backed candidates are stored only as extraction metadata; no `soil_test_results` row is written until the farmer confirms validated values. The workflow never calls an AI or remote OCR provider. Configure `TESSERACT_BINARY`, `TESSERACT_LANGUAGE` and `TESSERACT_TIMEOUT` in `config/laravel-ocr.php` (an absolute binary path is recommended for Windows services), plus `SOIL_TEST_EXTRACTION_ENABLED` and `SOIL_TEST_OCR_TIMEOUT` for the extraction workflow. Each OCR process has an enforced timeout, capped by the extraction timeout; the queue job also has a timeout below the database queue's `retry_after`. If scanned-PDF conversion is unavailable, the attempt fails safely and manual entry remains available.
+- **Extraction safety and recovery:** upload starts are idempotent and only eligible `not_requested` reports are started automatically; adding files fences an older attempt and starts a fresh attempt without replacing saved results. Queue dispatch failures mark extraction failed but do not roll back a successful report upload. The scheduled `soil-test:recover-extractions` command re-dispatches a stale pending attempt once and marks expired processing attempts failed; production must run Laravel's scheduler every minute and a queue worker for the configured connection. Start, status and confirm remain inside the authenticated, owner-scoped Soil Test activity routes. Attempts pin the report files and current result revision; stale results are discarded. Confirmation uses the same parameter registry and result writer as manual entry, records `tesseract_extracted`, `tesseract_corrected` or `manual` provenance with the farmer's confirmation time, and marks the report `verification_status = verified`. Polling is read-only and never starts OCR.
 - **Soil context:** `SoilContextService::soilTestForCycle()` returns the shown report with its results as written, `applicability`, `date_known` and `completeness` (`file_only` or `has_results`). Consumers use values only when applicable and dated.
-
-Soil Test report reading (`app/Services/SoilTest/Extraction/`, `config/soil_test_extraction.php`; providers and operations in [docs/soil-test-extraction-providers.md](docs/soil-test-extraction-providers.md)):
-
-- **Trigger:** saving a report with files reads it automatically when `SOIL_TEST_OCR_ENABLED` is on and the files are eligible: one PDF of up to 2 pages, or up to 2 JPEG/PNG photos. There is no consent field. Otherwise the report is `not_requested` with a reason (`disabled`, `too_many_pages`, `too_many_images`, `file_too_large`, `unsupported_file`, `manual_entry`).
-- **States:** `not_requested → pending → processing → review_required → completed`; `failed` can be retried by the farmer at most `OCR_MAX_MANUAL_RETRIES` times. Opening the dialog never starts a reading. `resumable_report_id` is the crop's newest report while its reading is open.
-- **Only candidates:** the job (`ExtractSoilTestReportJob`) stores candidates in `soil_tests.extraction_result`, never results. Only Verify & Save writes `soil_test_results`, with `entry_source` (`manual`, `ai_extracted`, `ai_corrected`, `ocr_extracted`, `ocr_corrected`, `legacy_unknown`), `source_reference` and `confirmed_at`. `SoilContextService` never reads candidates.
-- **Farmer-confirmed:** Verify & Save sets `extraction_result.confirmation` and the API's `confirmation_label` ("Checked by you"). `verification_status` is left for a future admin review.
-- **Revision:** reading state never changes `soil_tests.updated_at`, the revision manual edits send back. Verify & Save sends `attempt_id` and `report_revision` (that same `updated_at`); stale ones are a 409 (`stale_attempt`, `stale_revision`, `wrong_state`).
-- **Later changes:**
-  - Typing results ends an open reading (`not_requested`, `manual_entry`), and on a confirmed report it removes the confirmation.
-  - Pages added while a reading is open read the whole report again, because the frontend uploads one page per request.
-- **Usage:** recorded by the upload and by Verify & Save only; never by reading, polling, starting or retrying.
-- **Privacy:** the provider, model and keys never reach the API responses. Logs hold ids, provider, status, time, pages and the error code, never report text.
 
 ## Adding a smart action
 

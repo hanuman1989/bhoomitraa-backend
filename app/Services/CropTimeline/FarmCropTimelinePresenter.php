@@ -310,6 +310,7 @@ class FarmCropTimelinePresenter
                 'key' => $key, 'label' => __("crop_timeline.smart_actions.$key.label"),
                 'description' => __("crop_timeline.smart_actions.$key.description"),
                 'icon' => config("crop_timeline.smart_actions.$key.icon"), 'tone' => config("crop_timeline.smart_actions.$key.tone"),
+                'required' => (bool) config("crop_timeline.smart_actions.$key.required"),
                 'used_at_label' => $uses->has($key) ? $this->date($this->local($uses[$key]->used_at), false) : null,
                 ...($key === SoilAssessmentContextResolver::ACTION ? ['soil_report_summary' => $this->soilReportSummary($cycle)] : []),
             ]);

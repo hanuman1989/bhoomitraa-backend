@@ -281,7 +281,8 @@ Route::prefix('account')->name('account.')->group(function (): void {
         Route::put('crop-activities/{activity}/smart-actions/field-layout-spacing', [FieldLayoutSmartActionController::class, 'update'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.field-layout-spacing.update');
         // Soil Assessment: the same endpoints for a Crop Timeline activity and, in the Farm Manager, a whole farm.
-        Route::get('soil-assessment-types', [SoilAssessmentSmartActionController::class, 'masterData'])->name('soil-assessment-types.index');
+        Route::get('soil-assessment-types', [SoilAssessmentSmartActionController::class, 'masterData'])
+            ->name('soil-assessment-types.index');
         $soilAssessment = function (): void {
             Route::post('drafts', 'startDraft')->name('drafts.store');
             Route::put('drafts/{draft}/steps/{step}', 'saveStep')->whereNumber('draft')->where('step', '[1-6]')->name('drafts.steps.update');
@@ -330,12 +331,12 @@ Route::prefix('account')->name('account.')->group(function (): void {
                 Route::patch('reports/{soilTest}/results', 'updateResults')->whereNumber('soilTest')->name('reports.results.update');
                 Route::post('reports/{soilTest}/files', 'storeFiles')->whereNumber('soilTest')->name('reports.files.store');
                 Route::get('reports/{soilTest}/files/{file}', 'showFile')->whereNumber('soilTest')->whereUuid('file')->name('reports.files.show');
-                Route::get('reports/{soilTest}/extraction', 'showExtraction')->whereNumber('soilTest')
+                Route::get('reports/{soilTest}/extraction', 'extractionStatus')->whereNumber('soilTest')
                     ->middleware('throttle:60,1')->name('reports.extraction.show');
-                Route::post('reports/{soilTest}/extraction', 'startExtraction')->whereNumber('soilTest')
-                    ->middleware('throttle:10,1')->name('reports.extraction.start');
+                Route::post('reports/{soilTest}/extraction', 'requestExtraction')->whereNumber('soilTest')
+                    ->middleware('throttle:10,1')->name('reports.extraction.store');
                 Route::post('reports/{soilTest}/extraction/confirm', 'confirmExtraction')->whereNumber('soilTest')
-                    ->name('reports.extraction.confirm');
+                    ->middleware('throttle:10,1')->name('reports.extraction.confirm');
             });
         Route::get('area-units', [AccountUserController::class, 'areaUnits'])->name('area-units');
         Route::get('farms/summary', [AccountFarmController::class, 'summary'])->name('farms.summary');

@@ -9,16 +9,14 @@ use App\Models\SoilTestResult;
 use App\Models\User;
 use App\Services\SoilReport\SoilReportSections;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /*
  * The Soil Health Report end to end through the farmer APIs, with the approved standards configured
- * in config/soil_test_standards.php (nitrogen, potassium): typed values saved with Confirm & Save, or a
- * report read by the mocked provider, checked and saved by the farmer. Lab values are never written
- * to the database directly.
+ * in config/soil_test_standards.php (nitrogen, potassium). Lab values are entered and saved by the
+ * farmer; they are never written to the database directly.
  */
 
 require_once __DIR__.'/../SoilHealthReportFixtures.php';
@@ -163,53 +161,6 @@ test('typed values with the lab’s basis and method are rated by the approved s
         ->and($report['sections']['problems']['findings'])->toBe([])
         // Urea and DAP are still listed: DAP for P₂O₅; urea no longer supplies a needed nutrient.
         ->and(array_column($report['sections']['fertilizer']['nutrient_products'], 'id'))->toBe([$dap->id, $mop->id]);
-});
-
-test('a report read by the mocked provider is used only after the farmer checks, corrects and saves it', function () {
-    // The job runs right after the upload commits, with a fixed provider answer; no external call.
-    config(['soil_test_extraction.enabled' => true, 'soil_test_extraction.provider' => 'mock', 'soil_test_extraction.providers.mock.fixture' => 'lab_report']);
-    $setup = healthReportCrop($this);
-    healthReportKnowledge();
-    flowRecommendation($setup);
-
-    $id = soilTestCreate($this, $setup['test_url'], ['files' => [soilTestRealPdf()]])->assertCreated()->json('data.report.id');
-    $reading = $this->getJson("{$setup['test_url']}/reports/$id/extraction")->assertOk()->json('data');
-    $candidates = collect($reading['candidates'])->keyBy('parameter_code');
-    // The printed basis and method are kept as read; a basis that is not printed stays unknown.
-    expect($reading['status'])->toBe('review_required')
-        ->and(Arr::only($candidates['nitrogen'], ['reported_value', 'unit_code', 'reporting_basis', 'test_method']))
-        ->toBe(['reported_value' => '250', 'unit_code' => 'kg_ha', 'reporting_basis' => 'available_n', 'test_method' => 'Alkaline KMnO4'])
-        ->and($candidates['potassium']['reporting_basis'])->toBeNull()
-        ->and($candidates['phosphorus']['reporting_basis'])->toBe('p2o5');
-
-    // Read values are not results yet: the report is complete, without them.
-    $report = flowReport($this, $setup);
-    expect(SoilTestResult::query()->count())->toBe(0)
-        ->and(array_keys($report['sections']))->toBe(SoilReportSections::ORDER)
-        ->and($report['sections']['basis']['soil_test']['state'])->toBe('pending')
-        ->and(flowCard($report, 'nitrogen')['state'])->toBe('not_tested')
-        ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'not_tested', 'recommended_quantity' => '120'])
-        ->and($report['sections']['fertilizer']['warning']['text'])->toBe(healthReportLang('soil_report.fertilizer.warning'));
-
-    // The farmer adds the potassium basis printed elsewhere on the card, then Verify & Save.
-    $fields = ['reported_value', 'unit_code', 'reporting_basis', 'test_method'];
-    $this->postJson("{$setup['test_url']}/reports/$id/extraction/confirm", ['attempt_id' => $reading['attempt_id'],
-        'report_revision' => $reading['report_revision'], 'confirmed' => true, 'results' => [
-            'nitrogen' => Arr::only($candidates['nitrogen'], $fields),
-            'phosphorus' => Arr::only($candidates['phosphorus'], $fields),
-            'potassium' => [...Arr::only($candidates['potassium'], $fields), 'reporting_basis' => 'available_k'],
-        ]])->assertOk();
-    expect(SoilTestResult::query()->orderBy('parameter_code')->get(['parameter_code', 'entry_source'])->pluck('entry_source', 'parameter_code')->all())
-        ->toBe(['nitrogen' => 'ai_extracted', 'phosphorus' => 'ai_extracted', 'potassium' => 'ai_corrected'])
-        ->and(SoilTestResult::query()->whereNull('confirmed_at')->count())->toBe(0);
-
-    $report = flowReport($this, $setup);
-    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen'])
-        ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'high', 'standard_code' => 'potassium'])
-        ->and(flowCard($report, 'phosphorus'))->toMatchArray(['state' => 'unclassified', 'reason' => 'not_verified'])
-        ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'soil_test', 'recommended_quantity' => '150'])
-        ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'soil_test', 'recommended_quantity' => '30'])
-        ->and(array_column($report['sections']['problems']['findings'], 'evidence'))->toBe(['lab_supported']);
 });
 
 test('a value that cannot be compared stays unclassified with its reason, and only its nutrient falls back to General', function (array $nitrogen, string $reason) {
