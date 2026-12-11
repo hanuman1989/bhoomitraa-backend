@@ -1,8 +1,0 @@
-{
-  "id": "resp_124",
-  "object": "response",
-  "status": "completed",
-  "model": "gpt-5.4-mini",
-  "output": [{"type": "message", "id": "msg_2", "status": "completed", "role": "assistant", "content": [{"type": "refusal", "refusal": "I cannot help with that."}]}],
-  "usage": {"input_tokens": 2104, "output_tokens": 8, "total_tokens": 2112}
-}

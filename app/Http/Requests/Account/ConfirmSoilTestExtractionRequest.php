@@ -7,20 +7,8 @@ use App\Services\SoilTest\SoilTestParameters;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-/**
- * Verify & Save of a report reading. Results are keyed by parameter code and checked with the same
- * rules as manual entry, so errors read `results.soil_ph.reported_value`:
- *
- * `{"attempt_id": "…", "report_revision": "…", "confirmed": true,
- *   "metadata": {"test_date": "2024-04-24", "laboratory_name": "…"},
- *   "results": {"soil_ph": {"reported_value": "8.40", "unit_code": null, "reporting_basis": null}}}`
- *
- * Only filled values are sent; omitted parameters keep what the report has. Where a value came from
- * is decided by the server, never by the request.
- */
 class ConfirmSoilTestExtractionRequest extends FormRequest
 {
-    /** Ownership is enforced by the owner-scoped activity and report lookups (404 for other farmers). */
     public function authorize(): bool
     {
         return $this->user('user') instanceof User;
@@ -45,7 +33,6 @@ class ConfirmSoilTestExtractionRequest extends FormRequest
         ];
     }
 
-    /** A sample is not collected after it was tested. */
     public function after(): array
     {
         return [function (Validator $validator): void {

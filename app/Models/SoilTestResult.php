@@ -9,9 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * One measured parameter of a soil test, as the report states it. `reported_value` is the text
  * written in the report ("7.4", "< 0.1", "Trace"); `numeric_value` and `qualifier` are derived from
  * it by the backend (NULL for a qualitative result, never 0). `unit_code` NULL = unit not known.
- * `entry_source` says where the value came from (`manual`, `ocr_extracted`, `ocr_corrected`,
- * `ai_extracted`, `ai_corrected`, `legacy_unknown`); `confirmed_at` is set when the farmer saves typed values or
- * uses Verify & Save. Values saved earlier without it wait for the farmer's confirmation.
+ * `entry_source` records the source of the value; new entries are manual. `confirmed_at` records
+ * when the farmer saves typed values. Historical source values remain stored without active use.
  */
 class SoilTestResult extends Model
 {

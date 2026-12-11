@@ -33,7 +33,7 @@ A farmer with only a confirmed soil test, or with both, gets the same report lay
    - Soil Report (`app/Services/SoilReport/*`);
    - Soil Problem Rules and the evaluator;
    - Soil Treatments;
-   - Soil Test (results, `confirmed_at`, extraction confirm);
+   - Soil Test (results, `confirmed_at`);
    - Fertilizer Recommendations Manager (5 tables);
    - `config/soil_test_standards.php`, `config/soil_test.php`, `config/soil_assessment.php`.
 2. **Reuse first.** Extend the existing classes, Resources, routes, configuration and lang files.

@@ -15,6 +15,8 @@ class FarmCropTimelineController extends Controller
 {
     public function show(Request $request, string $id): JsonResponse
     {
+        // return response()->json($this->ownedCycle($request, $id));
+
         return $this->respond($request, $this->ownedCycle($request, $id), __('crop_timeline.messages.retrieved'));
     }
 
