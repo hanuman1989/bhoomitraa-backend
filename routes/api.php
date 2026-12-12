@@ -4,11 +4,15 @@ use App\Http\Controllers\Account\AuthController as AccountAuthController;
 use App\Http\Controllers\Account\FarmController as AccountFarmController;
 use App\Http\Controllers\Account\FarmCropActivityController;
 use App\Http\Controllers\Account\FarmCropController;
+use App\Http\Controllers\Account\FarmCropExpenseController;
+use App\Http\Controllers\Account\FarmCropLabourController;
+use App\Http\Controllers\Account\FarmCropPhotoController;
 use App\Http\Controllers\Account\FarmCropSmartActionController;
 use App\Http\Controllers\Account\FarmCropTimelineController;
 use App\Http\Controllers\Account\FertilizerPriceController;
 use App\Http\Controllers\Account\FieldLayoutSmartActionController;
 use App\Http\Controllers\Account\IrrigationAssetController;
+use App\Http\Controllers\Account\LabourContactController;
 use App\Http\Controllers\Account\SoilAssessmentSmartActionController;
 use App\Http\Controllers\Account\SoilHealthReportController;
 use App\Http\Controllers\Account\SoilTestSmartActionController;
@@ -347,6 +351,16 @@ Route::prefix('account')->name('account.')->group(function (): void {
         Route::patch('farms/{farm}/details', [AccountFarmController::class, 'updateAdditionalDetails'])->whereNumber('farm')->name('farms.details');
         Route::patch('farms/{farm}/boundary', [AccountFarmController::class, 'updateBoundary'])->whereNumber('farm')->name('farms.boundary');
         Route::patch('farms/{farm}/status', [AccountFarmController::class, 'updateStatus'])->whereNumber('farm')->name('farms.status');
+        Route::apiResource('farm-crop-photos', FarmCropPhotoController::class)->parameters(['farm-crop-photos' => 'photo'])->whereNumber('photo');
+        Route::get('farm-crop-photos/{photo}/image', [FarmCropPhotoController::class, 'image'])->whereNumber('photo')->name('farm-crop-photos.image');
+        Route::apiResource('labour-contacts', LabourContactController::class)->parameters(['labour-contacts' => 'contact'])->whereNumber('contact');
+        Route::apiResource('farm-crop-labours', FarmCropLabourController::class)->parameters(['farm-crop-labours' => 'labour'])->whereNumber('labour');
+        Route::get('expense-categories', [FarmCropExpenseController::class, 'expenseCategories'])->name('expense-categories.index');
+        Route::apiResource('farm-crop-expenses', FarmCropExpenseController::class)
+            ->parameters(['farm-crop-expenses' => 'expense'])
+            ->whereNumber('expense');
+        Route::get('farm-crop-expenses/{expense}/attachments/{attachment}', [FarmCropExpenseController::class, 'attachment'])
+            ->whereNumber('expense')->whereNumber('attachment')->name('farm-crop-expenses.attachments.show');
         // Static paths are registered before {id}.
         Route::prefix('irrigation-assets')->name('irrigation-assets.')->controller(IrrigationAssetController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');

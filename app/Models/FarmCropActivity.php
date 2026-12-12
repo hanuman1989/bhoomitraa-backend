@@ -48,6 +48,21 @@ class FarmCropActivity extends Model
         return $this->hasMany(FarmCropActivityNote::class);
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(FarmCropPhoto::class, 'activity_id');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(FarmCropExpense::class, 'activity_id');
+    }
+
+    public function labours(): HasMany
+    {
+        return $this->hasMany(FarmCropLabour::class, 'activity_id');
+    }
+
     public function smartActionUses(): HasMany
     {
         return $this->hasMany(FarmCropActivitySmartAction::class);

@@ -2,15 +2,23 @@
 
 namespace App\Services\CropTimeline;
 
+use App\Http\Resources\Account\FarmCropExpenseResource;
+use App\Http\Resources\Account\FarmCropLabourResource;
+use App\Http\Resources\Account\FarmCropPhotoResource;
 use App\Http\Resources\Account\FarmCropSeedResource;
 use App\Models\CropActivityTemplate;
 use App\Models\CropStage;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
+use App\Models\FarmCropExpense;
+use App\Models\FarmCropLabour;
+use App\Models\FarmCropPhoto;
 use App\Models\Season;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
 use App\Services\SoilAssessment\SoilAssessmentService;
 use App\Services\SoilReport\SoilReportPresenter;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -52,6 +60,12 @@ class FarmCropTimelinePresenter
             'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations', 'seed.translations',
             'activities.template.translations', 'activities.template.category.translations', 'activities.smartActionUses',
             'activities.notes' => fn (HasMany $notes): HasMany => $notes->orderByDesc('note_date')->orderByDesc('id'),
+            'activities.expenses' => fn (HasMany $expenses): HasMany => $expenses->with('attachments')
+                ->orderByDesc('expense_date')->orderByDesc('id'),
+            'activities.labours' => fn (HasMany $labours): HasMany => $labours->where('farm_crop_cycle_id', $cycle->id)
+                ->with(['labourContact', 'expense.attachments'])->orderByDesc('work_date')->orderByDesc('id'),
+            'activities.photos' => fn (HasMany $photos): HasMany => $photos->where('farm_crop_cycle_id', $cycle->id)
+                ->orderByDesc('photo_date')->orderByDesc('id'),
         ]);
 
         return $cycle;
@@ -83,7 +97,7 @@ class FarmCropTimelinePresenter
             'can_generate' => ! $generated && $cycle->status === 'active', 'editable' => $cycle->status === 'active',
             'crop' => $this->crop($cycle, $sowingDay),
             'alert' => ['show' => $generated && $cycle->timeline_alert_seen_at === null],
-            'stats' => $this->stats($activities, $sections),
+            'stats' => $this->stats($cycle, $activities, $sections),
             'current_stage_id' => $current['crop_stage_id'] ?? null,
             'sections' => $sections,
         ];
@@ -301,7 +315,7 @@ class FarmCropTimelinePresenter
         $state = $activity->timeState($this->today);
         $tracks = $activity->tracksStatus();
         $flags = collect(self::FLAGS)->mapWithKeys(fn (string $flag): array => [$flag => (bool) $template->{$flag}])->all();
-        $records = ['notes' => $activity->notes->count(), 'expenses' => 0, 'labour' => 0, 'photos' => 0];
+        $records = ['notes' => $activity->notes->count(), 'expenses' => $activity->expenses->count(), 'labour' => $activity->labours->count(), 'photos' => $activity->photos->count()];
         // Usage is recorded only when a required action saves its record (e.g. Soil Assessment finalize).
         $uses = $activity->smartActionUses->keyBy('action');
         $smartActions = collect(CropActivityTemplate::sortSmartActions($template->smart_actions ?? []))
@@ -351,6 +365,15 @@ class FarmCropTimelinePresenter
             'record_types_remaining' => collect(self::RECORD_FLAGS)->filter(fn (string $flag, string $type): bool => $flags[$flag] && $records[$type] === 0)->count(),
             'notes' => $activity->notes->map(fn ($note): array => ['id' => $note->id, 'date' => $note->note_date->toDateString(),
                 'date_label' => $this->date($note->note_date, false), 'text' => $note->note])->values()->all(),
+            'expenses' => $activity->expenses
+                ->map(fn (FarmCropExpense $expense): array => (new FarmCropExpenseResource($expense))->resolve())
+                ->all(),
+            'labours' => $activity->labours
+                ->map(fn (FarmCropLabour $labour): array => (new FarmCropLabourResource($labour))->resolve())
+                ->all(),
+            'photos' => $activity->photos
+                ->map(fn (FarmCropPhoto $photo): array => (new FarmCropPhotoResource($photo))->resolve())
+                ->all(),
             'smart_actions' => $smartActions->all(),
             'tools_remaining' => $remaining,
         ];
@@ -503,8 +526,8 @@ class FarmCropTimelinePresenter
             : $month($season->start_month).' – '.$month($season->end_month);
     }
 
-    /** @param  list<array<string, mixed>>  $sections @return array<string, int> */
-    private function stats(Collection $activities, array $sections): array
+    /** @param  list<array<string, mixed>>  $sections @return array<string, int|string> */
+    private function stats(FarmCropCycle $cycle, Collection $activities, array $sections): array
     {
         $tasks = $activities->filter(fn (FarmCropActivity $activity): bool => $activity->tracksStatus());
 
@@ -515,6 +538,7 @@ class FarmCropTimelinePresenter
             'late' => $tasks->filter(fn (FarmCropActivity $activity): bool => $activity->timeState($this->today) === 'late')->count(),
             'completed' => $tasks->where('status', 'completed')->count(),
             'total_tasks' => $tasks->count(),
+            'total_expenses' => (string) BigDecimal::of($cycle->expenses()->sum('amount'))->toScale(2, RoundingMode::HalfUp),
         ];
     }
 

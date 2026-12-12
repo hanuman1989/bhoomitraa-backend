@@ -11,6 +11,7 @@ use App\Models\CropVariety;
 use App\Models\Farm;
 use App\Models\FarmCropCycle;
 use App\Models\FarmCropEditDraft;
+use App\Models\FarmCropPhoto;
 use App\Models\Fertilizer;
 use App\Models\Season;
 use App\Models\Seed;
@@ -288,7 +289,8 @@ class FarmCropController extends Controller
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        $files = DB::transaction(function () use ($request, $id): array {
+        $photoPaths = [];
+        $files = DB::transaction(function () use ($request, $id, &$photoPaths): array {
             $cycle = $this->lockCycle($request, $id);
             // Completed crops stay as history. Active crops are cancelled; drafts and cancelled crops are deleted.
             abort_if($cycle->status === 'completed', 409, 'Historical crops cannot be deleted.');
@@ -303,11 +305,14 @@ class FarmCropController extends Controller
             // Timeline activities and their notes, soil assessments, fertilizer plans, yield estimates
             // and edit drafts are removed by their cascading foreign keys. Soil test reports belong to
             // the farm and stay; their crop reference becomes NULL.
+            $photoPaths = $cycle->photos()->lockForUpdate()->pluck('image')->all();
+            $cycle->photos()->delete();
             $cycle->delete();
 
             return [];
         }, attempts: 3);
-        DB::afterCommit(function () use ($files): void {
+        DB::afterCommit(function () use ($files, $photoPaths, $request): void {
+            FarmCropPhoto::cleanupImages(Storage::disk(config('filesystems.expense_attachments_disk')), $photoPaths, (int) $request->user('user')->id);
             foreach ($files as $path) {
                 $this->deleteReport($path);
             }
