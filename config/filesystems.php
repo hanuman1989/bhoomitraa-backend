@@ -23,6 +23,7 @@ return [
     'fertilizer_images_disk' => env('FERTILIZER_IMAGES_DISK', 'public'),
 
     'knowledge_sources_disk' => env('KNOWLEDGE_SOURCES_DISK', 'private'),
+    'expense_attachments_disk' => env('EXPENSE_ATTACHMENTS_DISK', 'expense-attachments'),
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -37,6 +38,15 @@ return [
     */
 
     'disks' => [
+
+        'expense-attachments' => [
+            'driver' => 'local',
+            'root' => storage_path('app/expense-attachments'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
 
         'private' => [
             'driver' => 'local',

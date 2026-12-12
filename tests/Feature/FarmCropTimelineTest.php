@@ -9,11 +9,18 @@ use App\Models\CropVariety;
 use App\Models\Farm;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
+use App\Models\FarmCropExpense;
+use App\Models\FarmCropLabour;
+use App\Models\FarmCropPhoto;
 use App\Models\KnowledgeSource;
+use App\Models\LabourContact;
 use App\Models\Season;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 require_once __DIR__.'/../FarmCropFixtures.php';
@@ -138,9 +145,59 @@ test('returns display-ready sections, current stage, labels and placeholder reco
     expect($before['tools_remaining'])->toBe(1);
     $info = collect($data['sections'])->pluck('activities')->flatten(1)->firstWhere('title', 'Good sowing conditions');
     expect($info)->toMatchArray(['status' => null, 'status_label' => null, 'time_state' => 'passed', 'when_tone' => null]);
-    expect($data['stats'])->toBe(['growth_stages' => 1, 'activities' => 4, 'due_now' => 1, 'late' => 1, 'completed' => 0, 'total_tasks' => 3]);
+    expect($data['stats'])->toBe(['growth_stages' => 1, 'activities' => 4, 'due_now' => 1, 'late' => 1, 'completed' => 0, 'total_tasks' => 3, 'total_expenses' => '0.00']);
     expect($data['crop'])->toMatchArray(['sowing_date' => '2026-11-01', 'sowing_date_label' => '1 Nov 2026',
         'expected_harvest_label' => '9 Feb – 1 Mar 2027', 'days' => ['label' => 'Days after sowing', 'value' => 'Day 23']]);
+});
+
+test('returns expenses linked to timeline activities with counts and category details', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activity = cropTimelineActivity($id, $templates['stage']);
+    $cycle = FarmCropCycle::query()->findOrFail($id);
+
+    $expense = FarmCropExpense::query()->create([
+        'farm_crop_cycle_id' => $cycle->id,
+        'activity_id' => $activity->id,
+        'expense_category' => 'machinery_rental',
+        'amount' => '800.00',
+        'expense_date' => '2026-11-23',
+        'notes' => 'Tractor hire',
+    ]);
+    FarmCropExpense::query()->create([
+        'farm_crop_cycle_id' => $cycle->id,
+        'activity_id' => null,
+        'expense_category' => 'seeds',
+        'amount' => '100.00',
+        'expense_date' => '2026-11-23',
+        'notes' => null,
+    ]);
+
+    $data = $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data');
+    $timelineActivity = collect($data['sections'])->pluck('activities')->flatten(1)->firstWhere('id', $activity->id);
+
+    expect($timelineActivity['records'])->toBe(['notes' => 0, 'expenses' => 1, 'labour' => 0, 'photos' => 0])
+        ->and($timelineActivity['records_total'])->toBe(1)
+        ->and($timelineActivity['expenses'])->toHaveCount(1)
+        ->and($timelineActivity['expenses'][0])->toMatchArray([
+            'id' => $expense->id,
+            'farm_crop_cycle_id' => $cycle->id,
+            'activity_id' => $activity->id,
+            'expense_category' => 'machinery_rental',
+            'category' => [
+                'key' => 'machinery_rental',
+                'label' => 'Machinery',
+                'translations' => ['en' => 'Machinery', 'hi' => 'ट्रैक्टर / मशीन'],
+                'icon' => 'tractor',
+                'color' => '#487E42',
+                'sort_order' => 4,
+            ],
+            'amount' => '800.00',
+            'expense_date' => '2026-11-23',
+            'notes' => 'Tractor hire',
+        ]);
 });
 
 test('uses the requested locale for titles and labels', function () {
@@ -491,3 +548,249 @@ test('completed crops stay in history and cannot be deleted', function () {
     $this->deleteJson("/api/account/farm-crops/$id")->assertConflict();
     $this->assertDatabaseHas('farm_crop_cycles', ['id' => $id, 'status' => 'completed']);
 });
+
+test('returns activity labour records and refreshes counts after creation and deletion', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    $templates['stage']->update(['allow_notes' => true, 'allow_expenses' => true, 'allow_labour' => true, 'allow_attachments' => true]);
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activity = cropTimelineActivity($id, $templates['stage']);
+    $empty = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))
+        ->pluck('activities')->flatten(1)->firstWhere('id', $activity->id);
+    expect($empty['labours'])->toBe([])->and($empty['records']['labour'])->toBe(0)
+        ->and($empty['record_types_remaining'])->toBe(4);
+    $this->postJson("/api/account/crop-activities/{$activity->id}/notes", ['note' => 'Harvest', 'note_date' => '2026-11-23'])->assertCreated();
+    $contact = LabourContact::factory()->for($context['user'])->create(['name' => 'Ramesh']);
+    $created = $this->postJson('/api/account/farm-crop-labours', [
+        'farm_crop_cycle_id' => $id, 'activity_id' => $activity->id, 'labour_contact_id' => $contact->id,
+        'work_date' => '2026-11-22', 'amount' => '5000.00', 'payment_date' => '2026-11-23', 'notes' => 'Harvesting completed',
+    ])->assertCreated()->json('data');
+    $data = $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data');
+    $activities = collect($data['sections'])->pluck('activities')->flatten(1);
+    $result = $activities->firstWhere('id', $activity->id);
+    expect($result['records'])->toBe(['notes' => 1, 'expenses' => 1, 'labour' => 1, 'photos' => 0])
+        ->and($result['records_total'])->toBe(3)->and($result['record_types_remaining'])->toBe(1)
+        ->and($result['labours'])->toBe([$created])
+        ->and($result['expenses'][0]['id'])->toBe($created['farm_crop_expense_id'])
+        ->and($result['notes'][0]['text'])->toBe('Harvest');
+    $keys = array_keys($result);
+    expect(array_search('labours', $keys))->toBe(array_search('expenses', $keys) + 1)
+        ->and(array_search('photos', $keys))->toBe(array_search('labours', $keys) + 1)
+        ->and(array_search('smart_actions', $keys))->toBe(array_search('photos', $keys) + 1);
+    foreach ($activities->where('id', '!=', $activity->id) as $other) {
+        expect($other['labours'])->toBe([])->and($other['records']['labour'])->toBe(0);
+    }
+    $this->deleteJson('/api/account/farm-crop-labours/'.$created['id'])->assertOk();
+    $after = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))
+        ->pluck('activities')->flatten(1)->firstWhere('id', $activity->id);
+    expect($after['labours'])->toBe([])->and($after['records']['labour'])->toBe(0)
+        ->and($after['records']['expenses'])->toBe(0)->and($after['records_total'])->toBe(1)
+        ->and($after['record_types_remaining'])->toBe(3)
+        ->and($after['expenses'])->toBe([])
+        ->and($after['status'])->toBe($result['status']);
+    $this->assertDatabaseHas('farm_crop_cycles', ['id' => $id, 'status' => 'active']);
+});
+
+test('loads labour contacts payments and attachments in batches and respects disabled record flags', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    foreach ($templates as $template) {
+        $template->update(['allow_notes' => false, 'allow_expenses' => false, 'allow_labour' => false, 'allow_attachments' => false]);
+    }
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activities = FarmCropActivity::query()->where('farm_crop_cycle_id', $id)->orderBy('id')->get();
+    $contact = LabourContact::factory()->for($context['user'])->create();
+    $first = FarmCropLabour::factory()->create([
+        'farm_crop_cycle_id' => $id, 'activity_id' => $activities[0]->id, 'labour_contact_id' => $contact->id,
+    ]);
+    $first->expense->update(['activity_id' => $activities[0]->id]);
+    $first->expense->attachments()->create(['image' => 'receipt.pdf', 'sort_order' => 0]);
+    DB::enableQueryLog();
+    try {
+        DB::flushQueryLog();
+        $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk();
+        $before = count(DB::getQueryLog());
+        foreach ($activities as $activity) {
+            $labour = FarmCropLabour::factory()->create([
+                'farm_crop_cycle_id' => $id, 'activity_id' => $activity->id, 'labour_contact_id' => $contact->id,
+            ]);
+            $labour->expense->update(['activity_id' => $activity->id]);
+        }
+        DB::flushQueryLog();
+        $response = $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk();
+        expect(count(DB::getQueryLog()))->toBe($before);
+        $results = collect($response->json('data.sections'))->pluck('activities')->flatten(1);
+        foreach ($results as $result) {
+            expect($result['record_types_remaining'])->toBe(0);
+        }
+        $result = $results->firstWhere('id', $activities[0]->id);
+        expect($result['records']['labour'])->toBe(2)->and($result['labours'])->toHaveCount(2)
+            ->and($result['labours'][0]['labour_contact']['id'])->toBe($contact->id);
+        $withAttachment = collect($result['labours'])->firstWhere('id', $first->id);
+        expect($withAttachment['expense']['attachments'])->toHaveCount(1);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+});
+
+test('excludes crop level and mismatched cycle labour records from activities', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activity = cropTimelineActivity($id, $templates['stage']);
+    FarmCropLabour::factory()->create(['farm_crop_cycle_id' => $id]);
+    $otherCycle = FarmCropCycle::factory()->create();
+    FarmCropLabour::factory()->create(['farm_crop_cycle_id' => $otherCycle->id, 'activity_id' => $activity->id]);
+    $results = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))
+        ->pluck('activities')->flatten(1);
+    foreach ($results as $result) {
+        expect($result['labours'])->toBe([])->and($result['records']['labour'])->toBe(0);
+    }
+    $otherToken = User::factory()->create()->createToken('other', ['frontend'])->plainTextToken;
+    app('auth')->forgetGuards();
+    $this->withToken($otherToken)->getJson("/api/account/farm-crops/$id/timeline")->assertNotFound();
+});
+
+test('returns ordered photo resources and refreshes counts after batch upload and individual deletion', function () {
+    Storage::fake('expense-attachments');
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    $templates['stage']->update(['allow_notes' => false, 'allow_expenses' => false, 'allow_labour' => false, 'allow_attachments' => true]);
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activity = cropTimelineActivity($id, $templates['stage']);
+    $empty = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))->pluck('activities')->flatten(1);
+    foreach ($empty as $item) {
+        expect($item['photos'])->toBe([])->and($item['records']['photos'])->toBe(0);
+    }
+    expect($empty->firstWhere('id', $activity->id)['record_types_remaining'])->toBe(1);
+    $created = $this->post('/api/account/farm-crop-photos', [
+        'farm_crop_cycle_id' => $id, 'activity_id' => $activity->id,
+        'photos' => [
+            ['image' => UploadedFile::fake()->image('older.jpg'), 'photo_date' => '2026-11-22'],
+            ['image' => UploadedFile::fake()->image('newer.jpg'), 'photo_date' => '2026-11-23', 'notes' => 'Healthy plants'],
+            ['image' => UploadedFile::fake()->image('latest.jpg'), 'photo_date' => '2026-11-23', 'notes' => 'Growth'],
+        ],
+    ], ['Accept' => 'application/json'])->assertCreated()->json('data');
+    $result = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))->pluck('activities')->flatten(1)->firstWhere('id', $activity->id);
+    expect($result['photos'])->toBe([$created[2], $created[1], $created[0]])
+        ->and($result['records']['photos'])->toBe(3)->and($result['records_total'])->toBe(3)
+        ->and($result['record_types_remaining'])->toBe(0)->and($result['status'])->toBe('pending');
+    $keys = array_keys($result);
+    expect(array_search('photos', $keys))->toBe(array_search('labours', $keys) + 1);
+    $this->deleteJson('/api/account/farm-crop-photos/'.$created[2]['id'])->assertOk();
+    $after = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))->pluck('activities')->flatten(1)->firstWhere('id', $activity->id);
+    expect($after['records']['photos'])->toBe(2)->and($after['records_total'])->toBe(2)->and($after['photos'])->toHaveCount(2);
+    foreach ([$created[0], $created[1]] as $photo) {
+        $this->deleteJson('/api/account/farm-crop-photos/'.$photo['id'])->assertOk();
+    }
+    $last = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))->pluck('activities')->flatten(1)->firstWhere('id', $activity->id);
+    expect($last['photos'])->toBe([])->and($last['records']['photos'])->toBe(0)
+        ->and($last['records_total'])->toBe(0)->and($last['record_types_remaining'])->toBe(1);
+});
+
+test('scopes timeline photos to their cycle and activity and excludes expense attachments', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activity = cropTimelineActivity($id, $templates['stage']);
+    FarmCropPhoto::factory()->create(['farm_crop_cycle_id' => $id]);
+    $otherCycle = FarmCropCycle::factory()->create();
+    FarmCropPhoto::factory()->create(['farm_crop_cycle_id' => $otherCycle->id, 'activity_id' => $activity->id]);
+    $expense = FarmCropExpense::query()->create(['farm_crop_cycle_id' => $id, 'activity_id' => $activity->id, 'expense_category' => 'seeds', 'amount' => 10, 'expense_date' => '2026-11-23']);
+    $expense->attachments()->create(['image' => 'receipt.jpg', 'sort_order' => 0]);
+    $results = collect($this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->json('data.sections'))->pluck('activities')->flatten(1);
+    foreach ($results as $result) {
+        expect($result['photos'])->toBe([])->and($result['records']['photos'])->toBe(0);
+    }
+    $result = $results->firstWhere('id', $activity->id);
+    expect($result['records_total'])->toBe(1)->and($result['expenses'][0]['attachments'])->toHaveCount(1);
+});
+
+test('loads historical photos in one batch without accessing physical images', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    foreach ($templates as $template) {
+        $template->update(['allow_notes' => false, 'allow_expenses' => false, 'allow_labour' => false, 'allow_attachments' => false]);
+    }
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $activities = FarmCropActivity::query()->where('farm_crop_cycle_id', $id)->get();
+    FarmCropPhoto::factory()->create(['farm_crop_cycle_id' => $id, 'activity_id' => $activities[0]->id]);
+    Storage::shouldReceive('disk')->with(config('filesystems.expense_attachments_disk'))->never();
+    DB::enableQueryLog();
+    try {
+        DB::flushQueryLog();
+        $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk();
+        $before = count(DB::getQueryLog());
+        foreach ($activities as $activity) {
+            FarmCropPhoto::factory()->count(3)->create(['farm_crop_cycle_id' => $id, 'activity_id' => $activity->id]);
+        }
+        DB::flushQueryLog();
+        $response = $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk();
+        expect(count(DB::getQueryLog()))->toBe($before);
+        $results = collect($response->json('data.sections'))->pluck('activities')->flatten(1);
+        foreach ($results as $result) {
+            expect($result['photos'])->not->toBeEmpty()->and($result['record_types_remaining'])->toBe(0);
+        }
+        expect($results->firstWhere('id', $activities[0]->id)['records']['photos'])->toBe(4);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+});
+
+test('totals all crop expenses including crop level and linked labour payments once', function () {
+    $context = cropTimelineContext();
+    $templates = cropTimelineStandardTemplates($context);
+    $id = cropTimelineActiveCrop($this, $context);
+    $this->postJson("/api/account/farm-crops/$id/timeline/generate")->assertOk();
+    $pending = cropTimelineActivity($id, $templates['before']);
+    $completed = cropTimelineActivity($id, $templates['stage']);
+    $completed->update(['status' => 'completed']);
+    foreach ([[$pending->id, '1000.10'], [$completed->id, '2000.20'], [null, '999.70']] as [$activityId, $amount]) {
+        FarmCropExpense::query()->create(['farm_crop_cycle_id' => $id, 'activity_id' => $activityId,
+            'expense_category' => 'seeds', 'amount' => $amount, 'expense_date' => '2026-11-23']);
+    }
+    $labourExpense = FarmCropExpense::query()->create(['farm_crop_cycle_id' => $id, 'activity_id' => $completed->id,
+        'expense_category' => 'labour', 'amount' => '500.00', 'expense_date' => '2026-11-23']);
+    FarmCropLabour::factory()->create(['farm_crop_cycle_id' => $id, 'activity_id' => $completed->id,
+        'farm_crop_expense_id' => $labourExpense->id]);
+    $otherCycle = FarmCropCycle::factory()->for($context['farm'])->create();
+    FarmCropExpense::query()->create(['farm_crop_cycle_id' => $otherCycle->id,
+        'expense_category' => 'seeds', 'amount' => '9000.00', 'expense_date' => '2026-11-23']);
+    DB::enableQueryLog();
+    try {
+        DB::flushQueryLog();
+        $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()
+            ->assertJsonPath('data.stats.total_expenses', '4500.00')
+            ->assertJsonPath('data.stats.completed', 1);
+        $aggregates = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains(strtolower($query['query']), 'sum(')
+            && str_contains($query['query'], 'farm_crop_expenses'));
+        expect($aggregates)->toHaveCount(1);
+    } finally {
+        DB::disableQueryLog();
+        DB::flushQueryLog();
+    }
+});
+
+test('serializes crop expense totals with two decimal places before a timeline exists', function (array $amounts, string $expected) {
+    $context = cropTimelineContext();
+    $id = cropTimelineActiveCrop($this, $context);
+    foreach ($amounts as $amount) {
+        FarmCropExpense::query()->create(['farm_crop_cycle_id' => $id,
+            'expense_category' => 'seeds', 'amount' => $amount, 'expense_date' => '2026-11-23']);
+    }
+    $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()
+        ->assertJsonPath('data.stats.total_expenses', $expected)
+        ->assertJsonPath('data.stats.activities', 0);
+})->with([
+    'no expenses' => [[], '0.00'],
+    'fractional amounts' => [['0.10', '0.20'], '0.30'],
+    'large amounts and cents' => [['9999999999.99', '0.01'], '10000000000.00'],
+]);

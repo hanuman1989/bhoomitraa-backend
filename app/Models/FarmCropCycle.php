@@ -107,6 +107,16 @@ class FarmCropCycle extends Model
         return $this->hasMany(FarmCropYieldEstimate::class);
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(FarmCropPhoto::class, 'farm_crop_cycle_id');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(FarmCropExpense::class);
+    }
+
     public function editDraft(): HasOne
     {
         return $this->hasOne(FarmCropEditDraft::class);
