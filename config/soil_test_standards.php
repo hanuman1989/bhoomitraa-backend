@@ -137,7 +137,7 @@ return [
 
         // Selected source profile: s_v3.
         'sulphur' => [
-            'compatible_nutrient_codes' => [],
+            'compatible_nutrient_codes' => ['S'],
             'unit_code' => 'mg_kg',
             'reporting_basis' => 'extractable_s',
             'test_method' => 'cacl2_0_15_percent',
@@ -158,7 +158,7 @@ return [
 
         // Selected source profile: zn_v3.
         'zinc' => [
-            'compatible_nutrient_codes' => [],
+            'compatible_nutrient_codes' => ['Zn'],
             'unit_code' => 'mg_kg',
             'reporting_basis' => 'extractable_zn',
             'test_method' => 'dtpa',
@@ -179,7 +179,7 @@ return [
 
         // Selected source profile: fe_v3.
         'iron' => [
-            'compatible_nutrient_codes' => [],
+            'compatible_nutrient_codes' => ['Fe'],
             'unit_code' => 'mg_kg',
             'reporting_basis' => 'extractable_fe',
             'test_method' => 'dtpa',
@@ -200,7 +200,7 @@ return [
 
         // Selected source profile: cu_v3.
         'copper' => [
-            'compatible_nutrient_codes' => [],
+            'compatible_nutrient_codes' => ['Cu'],
             'unit_code' => 'mg_kg',
             'reporting_basis' => 'extractable_cu',
             'test_method' => 'dtpa',
@@ -221,7 +221,7 @@ return [
 
         // Selected source profile: mn_v3.
         'manganese' => [
-            'compatible_nutrient_codes' => [],
+            'compatible_nutrient_codes' => ['Mn'],
             'unit_code' => 'mg_kg',
             'reporting_basis' => 'extractable_mn',
             'test_method' => 'dtpa',
@@ -242,7 +242,7 @@ return [
 
         // Selected source profile: b_v3.
         'boron' => [
-            'compatible_nutrient_codes' => [],
+            'compatible_nutrient_codes' => ['B'],
             'unit_code' => 'mg_kg',
             'reporting_basis' => 'extractable_b',
             'test_method' => 'hot_water',
