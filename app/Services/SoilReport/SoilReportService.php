@@ -34,13 +34,11 @@ use Throwable;
 class SoilReportService
 {
     /**
-     * Bump when the way reports are built changes. 3: soil test results, soil-test rules and fertilizer
-     * guidance. 2: information-only treatments keep their full content.
+     * Bump when the way reports are built changes. 4: nothing is locked; treatments carry expert alerts.
+     * 3: soil test results, soil-test rules and fertilizer guidance. 2: information-only treatments
+     * keep their full content.
      */
-    public const ENGINE_VERSION = '3';
-
-    /** The stored `basis` column per report basis (SoilReportBuilder::basis); the last two are never stored. */
-    private const COLUMN_BASIS = ['assessment_only' => 'assessment', 'combined' => 'combined', 'lab_only' => 'soil_test', 'limited' => 'none'];
+    public const ENGINE_VERSION = '4';
 
     /** What makes two soil tests the same evidence: the confirmed values as written. */
     private const LAB_EVIDENCE = ['parameter_code', 'reported_value', 'unit_code', 'reporting_basis', 'test_method'];
@@ -266,13 +264,13 @@ class SoilReportService
             'farm_crop_cycle_id' => $assessment === null ? $cycle?->id : $assessment->farm_crop_cycle_id,
             'revision' => 1,
             'current_slot' => FarmerSoilReport::CURRENT,
-            'basis' => self::COLUMN_BASIS[SoilReportBuilder::basis($snapshot)],
+            'basis' => SoilReportBuilder::basis($snapshot),
             'engine_version' => self::ENGINE_VERSION,
             'findings_count' => count($snapshot['findings']),
             'treatments_count' => count($snapshot['treatments']),
-            // Still named "locked": the treatments that need a soil test first.
+            // Still named "locked": the treatments whose alert asks for a soil test first. Nothing is hidden.
             'locked_count' => count(array_filter($snapshot['treatments'],
-                fn (array $treatment): bool => $treatment['advisory'] === SoilTreatmentRecommender::INFORMATION_ONLY)),
+                fn (array $treatment): bool => $treatment['alert'] === SoilTreatmentRecommender::NEEDS_SOIL_TEST)),
             'problem_ids' => $problemIds,
             'snapshot' => $snapshot,
             'content_hash' => $this->builder->canonicalHash($snapshot),

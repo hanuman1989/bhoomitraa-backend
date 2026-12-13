@@ -1,0 +1,47 @@
+{
+  "status": "ready",
+  "basis": "soil_test",
+  "basis_line": {
+    "en": "Made from your soil test report · test: 20 Nov 2026",
+    "hi": "आपकी मिट्टी जांच रिपोर्ट से बनी · जांच: 20 नव. 2026"
+  },
+  "counts": {
+    "problems": 1,
+    "treatments": 1,
+    "fertilizers": 3
+  },
+  "counts_labels": {
+    "problems": {
+      "en": "Problems found",
+      "hi": "समस्याएँ मिलीं"
+    },
+    "treatments": {
+      "en": "Treatments",
+      "hi": "उपचार"
+    },
+    "fertilizers": {
+      "en": "Fertilizers",
+      "hi": "खाद"
+    }
+  },
+  "top_problems": [
+    {
+      "soil_problem_id": 2,
+      "name": {
+        "en": "Nitrogen deficiency",
+        "hi": "नाइट्रोजन की कमी"
+      },
+      "colour": "red",
+      "evidence": "lab_supported"
+    }
+  ],
+  "version_label": "live",
+  "newer_evidence_available": false,
+  "report_route": {
+    "crop_cycle_id": 1,
+    "farm_id": 1
+  },
+  "can_create": false,
+  "assessment_id": null,
+  "report_id": null
+}

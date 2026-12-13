@@ -48,7 +48,7 @@ class SoilAssessmentPresenter
             'questions' => SoilAssessmentOptions::questions(),
             'draft' => $draft === null ? null : $this->draft($context, $draft),
             'saved' => $saved === null ? null : $this->assessment($context, $saved),
-            'latest_report' => $latest === null ? null : $this->reports->summary($latest->loadMissing('report')),
+            'latest_report' => $latest === null ? null : $this->reports->assessmentSummary($latest->loadMissing('report')),
             // A draft keeps the reference it started with; otherwise the latest applicable assessment.
             'previous' => $this->previousReference($context, $draft),
             'history' => ['available' => $historyCount > 0, 'count' => $historyCount],

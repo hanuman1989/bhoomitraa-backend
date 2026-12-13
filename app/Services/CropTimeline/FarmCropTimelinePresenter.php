@@ -15,8 +15,8 @@ use App\Models\FarmCropLabour;
 use App\Models\FarmCropPhoto;
 use App\Models\Season;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
-use App\Services\SoilAssessment\SoilAssessmentService;
 use App\Services\SoilReport\SoilReportPresenter;
+use App\Services\SoilTest\SoilTestService;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -42,11 +42,13 @@ class FarmCropTimelinePresenter
 
     private string $otherLocale;
 
-    /** @var array<int, array<string, mixed>|null> the Soil report panel per crop cycle, built once */
+    /** Smart actions that show the crop's Soil report summary. */
+    private const SOIL_REPORT_ACTIONS = [SoilAssessmentContextResolver::ACTION, SoilTestService::ACTION];
+
+    /** @var array<int, array<string, mixed>> the Soil report summary per crop cycle, built once */
     private array $soilReportSummaries = [];
 
-    public function __construct(private SoilAssessmentContextResolver $soilContexts, private SoilAssessmentService $soilAssessments,
-        private SoilReportPresenter $soilReports)
+    public function __construct(private SoilAssessmentContextResolver $soilContexts, private SoilReportPresenter $soilReports)
     {
         $this->today = CarbonImmutable::now(config('crop_timeline.timezone'))->toDateString();
         $this->locale = app()->getLocale();
@@ -326,7 +328,7 @@ class FarmCropTimelinePresenter
                 'icon' => config("crop_timeline.smart_actions.$key.icon"), 'tone' => config("crop_timeline.smart_actions.$key.tone"),
                 'required' => (bool) config("crop_timeline.smart_actions.$key.required"),
                 'used_at_label' => $uses->has($key) ? $this->date($this->local($uses[$key]->used_at), false) : null,
-                ...($key === SoilAssessmentContextResolver::ACTION ? ['soil_report_summary' => $this->soilReportSummary($cycle)] : []),
+                ...(in_array($key, self::SOIL_REPORT_ACTIONS, true) ? ['soil_report_summary' => $this->soilReportSummary($cycle)] : []),
             ]);
         // Only required (record-saving) actions count as remaining; information-only actions never do.
         $remaining = $smartActions->filter(fn (array $action): bool => (bool) config("crop_timeline.smart_actions.{$action['key']}.required")
@@ -380,20 +382,14 @@ class FarmCropTimelinePresenter
     }
 
     /**
-     * The Soil report panel under Soil Assessment: the summary of this crop's latest saved assessment
-     * with its changes since the previous report, or null before the first assessment.
+     * The crop's Soil report summary under Soil Assessment and Soil Test: the same report the farmer
+     * opens (saved or built now), also without any evidence yet. Built once per crop cycle.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>
      */
-    private function soilReportSummary(FarmCropCycle $cycle): ?array
+    private function soilReportSummary(FarmCropCycle $cycle): array
     {
-        if (! array_key_exists($cycle->id, $this->soilReportSummaries)) {
-            $assessment = $this->soilAssessments->currentSaved($this->soilContexts->forCycle($cycle));
-            $this->soilReportSummaries[$cycle->id] = $assessment === null ? null
-                : $this->soilReports->summary($assessment->load('report'), withChanges: true);
-        }
-
-        return $this->soilReportSummaries[$cycle->id];
+        return $this->soilReportSummaries[$cycle->id] ??= $this->soilReports->contextSummary($this->soilContexts->forCycle($cycle));
     }
 
     /** @return array<string, mixed> */

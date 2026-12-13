@@ -9,9 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * One full Soil Report: its snapshot (findings, treatments, answers, soil test, fertilizer guidance)
- * with read-time image URLs, plan dates, the comparison with the previous report, the 8 sections,
- * the "What to do?" summary and labels in English and Hindi.
+ * One full Soil Report as prototype v7 shows it: what it is made from, the three counts, the soil,
+ * every problem with its treatments, the fertilizer guidance, the next steps and the Listen text,
+ * in English and Hindi (SoilReportPresenter).
  */
 class SoilReportResource extends JsonResource
 {

@@ -16,7 +16,10 @@ use App\Services\SoilProblemRules\SoilProblemRuleEvaluator;
 use App\Services\SoilTest\SoilTestClassifier;
 use App\Services\SoilTest\SoilTestParameters;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Assembles the report snapshot from the evidence (an assessment and/or a soil test), the findings,
@@ -27,21 +30,25 @@ use Illuminate\Support\Collection;
 class SoilReportBuilder
 {
     /**
+     * 4: treatments carry an expert `alert` instead of `advisory`; only the texts the report shows are kept.
      * 3: the evidence context, the soil test, findings' sources and lab evidence, and fertilizer guidance.
      * 2: every treatment has `advisory` and its full content; version 1 stored `locked` and only a summary for it.
      */
-    public const SNAPSHOT_VERSION = 3;
+    public const SNAPSHOT_VERSION = 4;
 
     /** A lab result the farmer has not confirmed yet: shown, never used. */
     public const PENDING = 'pending';
+
+    /** Cache key of the daily check that the configured precaution slugs exist. */
+    public const PRECAUTION_SLUGS_CACHE_KEY = 'soil_report.precaution_slugs_check';
 
     private const PRIORITY_ORDER = ['critical', 'high', 'medium', 'low'];
 
     private const EVIDENCE_ORDER = ['lab_supported', 'reported', 'suspected', SoilProblemRuleEvaluator::REQUIRES_CONFIRMATION];
 
-    private const PROBLEM_CONTENT = ['short_description', 'description', 'possible_causes', 'crop_impact', 'identification_signs', 'confirmation_guidance'];
+    private const PROBLEM_CONTENT = ['short_description', 'possible_causes', 'crop_impact', 'identification_signs', 'confirmation_guidance'];
 
-    private const TREATMENT_CONTENT = ['short_description', 'description', 'benefits', 'application_guidance', 'precautions', 'expected_improvement'];
+    private const TREATMENT_CONTENT = ['short_description', 'application_guidance', 'precautions'];
 
     /**
      * Display order: priority (critical first), then evidence (lab supported, reported, suspected,
@@ -82,6 +89,7 @@ class SoilReportBuilder
         $options = $catalog->keyBy('id');
         $missing = $assessment === null ? [] : array_merge([], ...array_column($evaluation['not_evaluated'], 'missing_categories'));
         $findings = $evaluation['findings'];
+        $this->warnMissingPrecautionSlugs();
 
         return [
             'version' => self::SNAPSHOT_VERSION,
@@ -107,6 +115,37 @@ class SoilReportBuilder
             'treatments_available' => $recommendations['available'],
             'fertilizer' => $fertilizer,
         ];
+    }
+
+    /**
+     * Writes one warning when a urea or lime slug configured for the fertilizer precautions
+     * (config soil_report) is not in the database: the precautions would then miss that product
+     * or treatment. The check runs at most once a day (cached), and the warning is written only
+     * when the check runs. What the farmer sees does not change.
+     */
+    private function warnMissingPrecautionSlugs(): void
+    {
+        Cache::remember(self::PRECAUTION_SLUGS_CACHE_KEY, now()->addDay(), function (): array {
+            $missing = array_filter([
+                'urea_fertilizer_slugs' => $this->missingSlugs(Fertilizer::query(), config('soil_report.urea_fertilizer_slugs')),
+                'lime_treatment_slugs' => $this->missingSlugs(SoilTreatment::query(), config('soil_report.lime_treatment_slugs')),
+            ]);
+            if ($missing !== []) {
+                Log::warning('Soil report precaution slugs are missing from the database.', $missing);
+            }
+
+            return $missing;
+        });
+    }
+
+    /**
+     * @param  Builder<Fertilizer|SoilTreatment>  $query
+     * @param  list<string>  $slugs
+     * @return list<string>
+     */
+    private function missingSlugs(Builder $query, array $slugs): array
+    {
+        return array_values(array_diff($slugs, $query->whereIn('slug', $slugs)->pluck('slug')->all()));
     }
 
     /**
@@ -140,11 +179,11 @@ class SoilReportBuilder
     }
 
     /**
-     * The report basis: what evidence was used. A soil test counts only when at least one of its
-     * confirmed values could be rated.
+     * The report basis, as stored in `farmer_soil_reports.basis`: what evidence was used. A soil test
+     * counts only when at least one of its confirmed values could be rated.
      *
      * @param  array<string, mixed>  $snapshot
-     * @return 'combined'|'assessment_only'|'lab_only'|'limited'
+     * @return 'combined'|'assessment'|'soil_test'|'none'
      */
     public static function basis(array $snapshot): string
     {
@@ -153,9 +192,9 @@ class SoilReportBuilder
 
         return match (true) {
             $assessed && $tested => 'combined',
-            $assessed => 'assessment_only',
-            $tested => 'lab_only',
-            default => 'limited',
+            $assessed => 'assessment',
+            $tested => 'soil_test',
+            default => 'none',
         };
     }
 
@@ -172,7 +211,6 @@ class SoilReportBuilder
                 ? $option->id === $row->soil_assessment_type_id
                 : $option->assessment_type === $category && $option->slug === $row->other_type))
             ->filter()->values();
-        $first = $chosen->first();
 
         return [
             'category' => $category,
@@ -180,8 +218,6 @@ class SoilReportBuilder
             'value' => $chosen->isEmpty() ? SoilReportText::lang('soil_assessment.not_answered')
                 : SoilReportText::join($chosen->map(fn (SoilAssessmentType $option): array => SoilReportText::field($option->translations, 'title'))->all()),
             'option_ids' => $chosen->pluck('id')->all(),
-            'image_key' => $first === null ? null : "{$category}_{$first->slug}",
-            'image' => $first?->image,
         ];
     }
 
@@ -223,13 +259,12 @@ class SoilReportBuilder
             'matched_rules' => $finding['matched_rules'],
             'supporting_options' => collect($finding['supporting_option_ids'])->map(fn (int $id): ?SoilAssessmentType => $options->get($id))->filter()
                 ->map(fn (SoilAssessmentType $option): array => ['id' => $option->id, 'category' => $option->assessment_type,
-                    'name' => SoilReportText::field($option->translations, 'title'), 'image' => $option->image])->values()->all(),
+                    'name' => SoilReportText::field($option->translations, 'title')])->values()->all(),
             'supporting_lab' => $finding['supporting_lab'],
             // Classified values that disagree with every soil-test rule of the problem (evidence `requires_confirmation`).
             'contradicting_lab' => $finding['contradicting_lab'],
             'sources' => $finding['sources'],
             'content' => $this->texts($problem->translations, self::PROBLEM_CONTENT),
-            'image' => $problem->image,
             'treatment_groups' => $groups,
         ];
     }
@@ -259,10 +294,9 @@ class SoilReportBuilder
     }
 
     /**
-     * Full content, images and products for every treatment; an information-only one is told apart
-     * by `advisory` alone.
+     * Full content, images and products for every treatment; one to check first carries its `alert`.
      *
-     * @param  array{treatment: SoilTreatment, advisory: string, owner_finding_index: int, helps_problem_ids: list<int>}  $entry
+     * @param  array{treatment: SoilTreatment, alert: ?string, owner_finding_index: int, helps_problem_ids: list<int>}  $entry
      * @return array<string, mixed>
      */
     private function treatment(array $entry): array
@@ -273,15 +307,14 @@ class SoilReportBuilder
             'id' => $treatment->id,
             'slug' => $treatment->slug,
             'name' => SoilReportText::field($treatment->translations, 'name'),
-            'type' => $treatment->treatment_type,
             'timing' => ['application_timing' => $treatment->application_timing, 'application_days' => $treatment->application_days],
             'requires_soil_test' => $treatment->requires_soil_test,
             'requires_expert_review' => $treatment->requires_expert_review,
-            'advisory' => $entry['advisory'],
+            'alert' => $entry['alert'],
             'content' => $this->texts($treatment->translations, self::TREATMENT_CONTENT),
             'images' => $treatment->images->pluck('image')->values()->all(),
             // Product options only, never quantities.
-            'fertilizer_options' => $treatment->fertilizers->map(fn (Fertilizer $fertilizer): array => ['id' => $fertilizer->id,
+            'fertilizer_options' => $treatment->fertilizers->map(fn (Fertilizer $fertilizer): array => ['id' => $fertilizer->id, 'slug' => $fertilizer->slug,
                 'name' => SoilReportText::field($fertilizer->translations, 'name'), 'image' => $fertilizer->primaryImage?->image_path])->values()->all(),
             'owner_finding_index' => $entry['owner_finding_index'],
             'helps_problem_ids' => $entry['helps_problem_ids'],

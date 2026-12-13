@@ -12,25 +12,26 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Picks the treatments for each finding from the verified, active problem–treatment links of
  * published treatments. A link is used when its allowed evidence contains any evidence the finding
- * has. Each treatment is described once, under the first finding that uses it (its owner), and is
- * either recommended or information only.
+ * has. Each treatment is described once, under the first finding that uses it (its owner). Nothing is
+ * held back: a treatment the farmer should check first carries an expert alert instead.
  */
 class SoilTreatmentRecommender
 {
     /** The order of the groups under a finding. */
     public const GROUP_ORDER = ['confirmation', 'primary', 'supportive', 'alternative', 'preventive'];
 
-    /** Shown with its full information but never recommended: it needs a soil test first. */
-    public const INFORMATION_ONLY = 'information_only';
+    /** The treatment needs a soil test, and no finding that uses it is supported by one. */
+    public const NEEDS_SOIL_TEST = 'needs_soil_test';
 
-    public const RECOMMENDED = 'recommended';
+    /** The treatment needs an expert's review. */
+    public const NEEDS_EXPERT = 'needs_expert';
 
     /**
      * @param  list<array{soil_problem_id: int, evidence_all: list<string>}>  $findings  in display order
      * @return array{
      *     available: bool,
      *     groups: list<list<array{recommendation_type: string, treatment_ids: list<int>}>>,
-     *     treatments: array<int, array{treatment: SoilTreatment, advisory: string, owner_finding_index: int, helps_problem_ids: list<int>}>
+     *     treatments: array<int, array{treatment: SoilTreatment, alert: ?string, owner_finding_index: int, helps_problem_ids: list<int>}>
      * }
      */
     public function recommend(array $findings): array
@@ -63,11 +64,20 @@ class SoilTreatmentRecommender
 
         return ['available' => true, 'groups' => $groups, 'treatments' => array_map(fn (array $entry): array => [
             'treatment' => $entry['treatment'],
-            // A treatment that needs a soil test is information only unless a finding using it has lab evidence.
-            'advisory' => $entry['treatment']->requires_soil_test && ! $entry['lab'] ? self::INFORMATION_ONLY : self::RECOMMENDED,
+            'alert' => self::alert($entry['treatment']->requires_soil_test && ! $entry['lab'], $entry['treatment']->requires_expert_review),
             'owner_finding_index' => $entry['owner_finding_index'],
             'helps_problem_ids' => $entry['helps_problem_ids'],
         ], $treatments)];
+    }
+
+    /** A missing soil test outweighs an expert review: the soil test answers the question first. */
+    public static function alert(bool $needsSoilTest, bool $needsExpert): ?string
+    {
+        return match (true) {
+            $needsSoilTest => self::NEEDS_SOIL_TEST,
+            $needsExpert => self::NEEDS_EXPERT,
+            default => null,
+        };
     }
 
     /**

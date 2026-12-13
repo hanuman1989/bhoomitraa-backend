@@ -1,0 +1,65 @@
+{
+  "status": "ready",
+  "basis": "combined",
+  "basis_line": {
+    "en": "Made from your soil assessment and soil test · test: 20 Nov 2026",
+    "hi": "आपके आकलन और मिट्टी जांच से बनी · जांच: 20 नव. 2026"
+  },
+  "counts": {
+    "problems": 3,
+    "treatments": 3,
+    "fertilizers": 3
+  },
+  "counts_labels": {
+    "problems": {
+      "en": "Problems found",
+      "hi": "समस्याएँ मिलीं"
+    },
+    "treatments": {
+      "en": "Treatments",
+      "hi": "उपचार"
+    },
+    "fertilizers": {
+      "en": "Fertilizers",
+      "hi": "खाद"
+    }
+  },
+  "top_problems": [
+    {
+      "soil_problem_id": 2,
+      "name": {
+        "en": "Nitrogen deficiency",
+        "hi": "नाइट्रोजन की कमी"
+      },
+      "colour": "red",
+      "evidence": "lab_supported"
+    },
+    {
+      "soil_problem_id": 3,
+      "name": {
+        "en": "Waterlogging",
+        "hi": "जलभराव"
+      },
+      "colour": "red",
+      "evidence": "reported"
+    },
+    {
+      "soil_problem_id": 1,
+      "name": {
+        "en": "Soil Compaction",
+        "hi": "मिट्टी का संघनन"
+      },
+      "colour": "amber",
+      "evidence": "reported"
+    }
+  ],
+  "version_label": "saved",
+  "newer_evidence_available": false,
+  "report_route": {
+    "crop_cycle_id": 1,
+    "farm_id": 1
+  },
+  "can_create": false,
+  "assessment_id": 1,
+  "report_id": 1
+}

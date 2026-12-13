@@ -159,14 +159,83 @@ function healthReportLang(string $key, array $replace = []): array
     return ['en' => __($key, $replace, 'en'), 'hi' => __($key, $replace, 'hi')];
 }
 
-/** @param  array<string, mixed>  $report */
-function healthReportAnswer(array $report, string $question): array
+/** @return array<string, mixed>|null the soil tile of a lab parameter */
+function healthReportTile(array $report, string $code): ?array
 {
-    return collect($report['summary']['questions'])->firstWhere('key', $question)['answer'];
+    return collect($report['soil']['lab'])->firstWhere('parameter_code', $code);
 }
 
-/** @param  array<string, mixed>  $report */
-function healthReportAction(array $report, string $key): array
+/** @return array<string, mixed>|null the rated lab value behind a tile (technical details) */
+function healthReportMeasurement(array $report, string $code): ?array
 {
-    return collect($report['sections']['next_actions']['actions'])->firstWhere('key', $key);
+    return collect($report['technical']['measurements'])->firstWhere('parameter_code', $code);
+}
+
+/** @return array<string, mixed>|null the fertilizer row of a nutrient */
+function healthReportNutrient(array $report, string $code): ?array
+{
+    return collect($report['fertilizer']['nutrients'])->firstWhere('nutrient', $code);
+}
+
+/** @return array<string, mixed>|null why a nutrient shows its row (technical details) */
+function healthReportNutrientReason(array $report, string $code): ?array
+{
+    return collect($report['technical']['recommendation']['nutrients'] ?? [])->firstWhere('nutrient_code', $code);
+}
+
+/** @return list<int> the fertilizer ids of the crop products */
+function healthReportCropProductIds(array $report): array
+{
+    return array_values(array_unique(collect($report['fertilizer']['crop_products'])->pluck('items')->flatten(1)->pluck('fertilizer_id')->all()));
+}
+
+/**
+ * A published fertilizer. Give the slug for one the report recognises (config/soil_report.php), e.g. "urea".
+ *
+ * @param  array<string, int|string>  $composition  nutrient code => percent by weight
+ */
+function healthReportProduct(string $english, string $hindi, array $composition, ?string $slug = null): Fertilizer
+{
+    $fertilizer = Fertilizer::factory()->withTranslations($english, $hindi)
+        ->create(['setup_status' => 'completed', 'completed_step' => 5, 'verification_status' => 'verified', 'is_active' => true, ...array_filter(['slug' => $slug])]);
+    foreach ($composition as $code => $percent) {
+        $fertilizer->nutrients()->create(['nutrient_code' => $code, 'content_value' => $percent, 'content_unit_code' => 'percent_ww']);
+    }
+
+    return $fertilizer;
+}
+
+/**
+ * Every array key anywhere in the payload, to prove that no locking field is left.
+ *
+ * @return list<string>
+ */
+function healthReportKeys(array $data): array
+{
+    $keys = [];
+    $walk = function (array $value) use (&$walk, &$keys): void {
+        foreach ($value as $key => $item) {
+            $keys[] = (string) $key;
+            if (is_array($item)) {
+                $walk($item);
+            }
+        }
+    };
+    $walk($data);
+
+    return array_values(array_unique($keys));
+}
+
+/**
+ * The `soil_report_summary` of each smart action of the crop's soil activity on the timeline.
+ *
+ * @return array<string, array<string, mixed>> keyed by smart action
+ */
+function healthReportTimelineSummaries(TestCase $test, array $setup): array
+{
+    $data = $test->getJson("/api/account/farm-crops/{$setup['cycle_id']}/timeline")->assertOk()->json('data');
+    $activity = collect($data['sections'])->pluck('activities')->flatten(1)->firstWhere('id', $setup['activity']->id);
+
+    return collect($activity['smart_actions'])->filter(fn (array $action): bool => array_key_exists('soil_report_summary', $action))
+        ->mapWithKeys(fn (array $action): array => [$action['key'] => $action['soil_report_summary']])->all();
 }
