@@ -1,0 +1,37 @@
+{
+  "status": "none",
+  "basis": "none",
+  "basis_line": {
+    "en": "Not enough information yet",
+    "hi": "अभी पूरी जानकारी नहीं"
+  },
+  "counts": {
+    "problems": 0,
+    "treatments": 0,
+    "fertilizers": 2
+  },
+  "counts_labels": {
+    "problems": {
+      "en": "Problems found",
+      "hi": "समस्याएँ मिलीं"
+    },
+    "treatments": {
+      "en": "Treatments",
+      "hi": "उपचार"
+    },
+    "fertilizers": {
+      "en": "Fertilizers",
+      "hi": "खाद"
+    }
+  },
+  "top_problems": [],
+  "version_label": "live",
+  "newer_evidence_available": false,
+  "report_route": {
+    "crop_cycle_id": 1,
+    "farm_id": 1
+  },
+  "can_create": false,
+  "assessment_id": null,
+  "report_id": null
+}

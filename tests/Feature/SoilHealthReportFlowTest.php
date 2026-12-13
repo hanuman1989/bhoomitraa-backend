@@ -3,11 +3,9 @@
 use App\Models\CropActivityTemplate;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
-use App\Models\Fertilizer;
 use App\Models\FertilizerRecommendation;
 use App\Models\SoilTestResult;
 use App\Models\User;
-use App\Services\SoilReport\SoilReportSections;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -43,18 +41,6 @@ function flowRecommendation(array $setup): FertilizerRecommendation
     ]);
 }
 
-/** @param  array<string, int|string>  $composition  nutrient code => percent by weight */
-function flowProduct(string $english, string $hindi, array $composition): Fertilizer
-{
-    $fertilizer = Fertilizer::factory()->withTranslations($english, $hindi)
-        ->create(['setup_status' => 'completed', 'completed_step' => 5, 'verification_status' => 'verified', 'is_active' => true]);
-    foreach ($composition as $code => $percent) {
-        $fertilizer->nutrients()->create(['nutrient_code' => $code, 'content_value' => $percent, 'content_unit_code' => 'percent_ww']);
-    }
-
-    return $fertilizer;
-}
-
 /** Nitrogen as an Indian lab report prints it, with the basis and method of the nitrogen standard. @param  array<string, ?string>  $changes */
 function flowNitrogen(string $value = '250', array $changes = []): array
 {
@@ -81,28 +67,30 @@ function flowReport(TestCase $test, array $setup): array
     return $test->getJson($setup['report_url'])->assertOk()->json('data');
 }
 
-/** @return array<string, mixed> the soil condition card of a lab parameter */
+/** @return array<string, mixed> the soil tile of a lab parameter with the rating behind it */
 function flowCard(array $report, string $code): array
 {
-    return collect($report['sections']['soil_condition']['lab'])->firstWhere('parameter_code', $code);
+    return [...healthReportTile($report, $code), ...array_intersect_key(healthReportMeasurement($report, $code) ?? [],
+        array_flip(['status', 'standard_code', 'reason', 'confirmed']))];
 }
 
-/** @return array<string, mixed>|null the fertilizer row shown for a nutrient, wherever it is listed */
+/** @return array<string, mixed>|null the nutrient's approved row and why (technical), with the farmer's labels */
 function flowNutrient(array $report, string $code): ?array
 {
-    $fertilizer = $report['sections']['fertilizer'];
+    $reason = healthReportNutrientReason($report, $code);
 
-    return collect([...$fertilizer['soil_test_rows'], ...$fertilizer['general_rows'], ...$fertilizer['unavailable']])->firstWhere('nutrient_code', $code);
+    return $reason === null ? null : [...$reason, ...array_intersect_key(healthReportNutrient($report, $code) ?? [],
+        array_flip(['crop_total', 'crop_total_label', 'not_needed', 'unavailable_label', 'basis_label', 'light']))];
 }
 
 test('typed values with the lab’s basis and method are rated by the approved standards and drive problems and fertilizer', function () {
     $setup = healthReportCrop($this);
     $problems = healthReportKnowledge();
     $recommendation = flowRecommendation($setup);
-    $urea = flowProduct('Urea', 'यूरिया', ['N' => 46]);
-    $dap = flowProduct('DAP', 'डीएपी', ['N' => 18, 'P2O5' => 46]);
-    $mop = flowProduct('MOP', 'एमओपी', ['K2O' => 60]);
-    flowProduct('Zinc sulphate', 'जिंक सल्फेट', ['Zn' => 21]);
+    $urea = healthReportProduct('Urea', 'यूरिया', ['N' => 46], 'urea');
+    $dap = healthReportProduct('DAP', 'डीएपी', ['N' => 18, 'P2O5' => 46]);
+    $mop = healthReportProduct('MOP', 'एमओपी', ['K2O' => 60]);
+    healthReportProduct('Zinc sulphate', 'जिंक सल्फेट', ['Zn' => 21]);
 
     // The dialog offers the bases and the methods of the approved standards, with plain labels.
     $parameters = collect($this->getJson($setup['test_url'])->assertOk()->json('data.parameters'))->keyBy('code');
@@ -121,46 +109,60 @@ test('typed values with the lab’s basis and method are rated by the approved s
     expect($report)->toMatchArray(['version_label' => 'live', 'basis' => 'soil_test']);
 
     // Each parameter is rated on its own; one without an approved standard does not stop the others.
-    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen'])
-        ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'high', 'standard_code' => 'potassium'])
-        ->and(flowCard($report, 'phosphorus'))->toMatchArray(['state' => 'unclassified', 'reason' => 'not_verified'])
-        ->and($report['sections']['basis']['soil_test'])->toMatchArray(['state' => 'used', 'confirmed_count' => 3, 'classified_count' => 2,
-            'pending_count' => 0, 'used_for' => ['soil_condition', 'problems', 'fertilizer']]);
+    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen', 'light' => 'red',
+        'level' => healthReportLang('soil_report.lab_statuses.low'), 'reason' => null])
+        ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'high', 'standard_code' => 'potassium', 'light' => 'green'])
+        ->and(flowCard($report, 'phosphorus'))->toMatchArray(['state' => 'unclassified', 'reason' => 'not_verified', 'light' => 'grey',
+            'level' => healthReportLang('soil_report.soil.ask_expert')])
+        ->and($report['soil']['tip'])->toBeNull();
 
     // The soil-test rule reads the classified status.
-    $findings = $report['sections']['problems']['findings'];
-    expect(array_column($findings, 'soil_problem_id'))->toBe([$problems['deficiency']->id])
-        ->and($findings[0]['evidence'])->toBe('lab_supported')
-        ->and($findings[0]['supporting_lab'][0])->toMatchArray(['parameter_code' => 'nitrogen', 'status' => 'low', 'standard_code' => 'nitrogen']);
+    expect(array_column($report['problems'], 'soil_problem_id'))->toBe([$problems['deficiency']->id])
+        ->and($report['problems'][0])->toMatchArray(['evidence' => 'lab_supported', 'message' => null,
+            'evidence_label' => healthReportLang('soil_report.evidence.lab_supported')])
+        ->and($report['problems'][0]['why'][0]['source'])->toBe('lab')
+        ->and($report['technical']['matched_rules'][0]['supporting_lab'][0])->toMatchArray(['parameter_code' => 'nitrogen', 'status' => 'low', 'standard_code' => 'nitrogen']);
 
-    // One row per nutrient: soil test where rated, General apart with the reason and the warning.
-    $fertilizer = $report['sections']['fertilizer'];
-    expect($fertilizer['recommendation_id'])->toBe($recommendation->id)
+    // One row per nutrient: soil test where rated, General apart, the mixed note naming the General ones.
+    $fertilizer = $report['fertilizer'];
+    expect($report['technical']['recommendation']['id'])->toBe($recommendation->id)
+        ->and($fertilizer['available'])->toBeTrue()
         ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'low', 'standard_code' => 'nitrogen',
-            'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '150', 'crop_total' => '150', 'reason' => null])
+            'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '150', 'crop_total' => '150', 'reason' => null, 'not_needed' => false, 'light' => 'red'])
+        ->and(flowNutrient($report, 'N')['basis_label']['en'])->toBe(__('soil_report.fertilizer.your_soil', ['level' => __('soil_report.lab_statuses.low')]))
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'high', 'recommended_quantity' => '30'])
         ->and(flowNutrient($report, 'P2O5'))->toMatchArray(['basis' => 'general', 'reason' => 'no_soil_test_rows', 'recommended_quantity' => '60',
-            'compared_standard_code' => null])
-        ->and($fertilizer['warning']['text']['en'])->toBe(__('soil_report.fertilizer.warning_partial', ['nutrients' => __('fertilizers.nutrient_codes.P2O5')]));
+            'compared_standard_code' => null, 'light' => null, 'basis_label' => healthReportLang('soil_report.fertilizer.general_advice')])
+        ->and($fertilizer['basis_note']['en'])->toBe(__('soil_report.fertilizer.basis_notes.mixed', ['nutrients' => __('fertilizers.nutrient_codes.P2O5')]))
+        ->and($fertilizer['expert_alert']['text'])->toBe(healthReportLang('soil_report.fertilizer.expert_alert.text'));
 
-    // Products that contain a needed nutrient, by composition; alternatives without any amount.
-    expect(array_column($fertilizer['nutrient_products'], 'id'))->toBe([$urea->id, $dap->id, $mop->id])
-        ->and(array_column($fertilizer['nutrient_products'], 'supplies'))->toBe([['N'], ['N', 'P2O5'], ['K2O']])
-        ->and($fertilizer['nutrient_products'][1]['composition_label']['en'])->toBe('N 18 %, P2O5 46 %')
-        ->and($fertilizer['product_quantity'])->toBe(['state' => 'unavailable', 'reason' => 'no_approved_allocation_rule'])
-        ->and($fertilizer['timing'])->toMatchArray(['state' => 'requires_confirmation', 'activities' => []])
-        ->and($fertilizer['existing_plans']['items'])->toBe([])
-        ->and($fertilizer['states'])->toBe(['approved_quantity_available', 'product_info_only', 'quantity_unavailable', 'timing_unavailable',
-            'lab_confirmation_required', 'expert_review_required']);
+    // Products that give a needed nutrient, by composition, grouped per nutrient as "use any one", never with an amount.
+    expect(array_column($fertilizer['crop_products'], 'nutrient'))->toBe(['N', 'P2O5', 'K2O'])
+        ->and(array_column($fertilizer['crop_products'][0]['items'], 'fertilizer_id'))->toBe([$urea->id, $dap->id])
+        ->and($fertilizer['crop_products'][0]['choice'])->toBe('any_one')
+        ->and($fertilizer['crop_products'][0]['items'][1])->toMatchArray(['gives' => 'N', 'also_gives' => ['P2O5'], 'amount' => null,
+            'amount_label' => healthReportLang('soil_report.fertilizer.amount_label')])
+        ->and(array_column($fertilizer['crop_products'][1]['items'], 'fertilizer_id'))->toBe([$dap->id])
+        ->and(healthReportCropProductIds($report))->toBe([$urea->id, $dap->id, $mop->id])
+        ->and($report['counts']['fertilizers'])->toBe(3)
+        ->and($fertilizer['timing'])->toBe([])
+        ->and($fertilizer['timing_note'])->toBe(healthReportLang('soil_report.fertilizer.timing.requires_confirmation'))
+        // Urea is shown and there is no lime treatment: seed contact and moisture, no lime line.
+        ->and($fertilizer['precautions'])->toBe([healthReportLang('soil_report.fertilizer.precautions.seed_contact'),
+            healthReportLang('soil_report.fertilizer.precautions.urea_moisture')])
+        ->and(healthReportKeys($fertilizer))->not->toContain('existing_plans', 'warning');
 
-    // A high value has an approved explicit zero: none needed, never a missing row.
+    // A high value has an approved explicit zero: not needed, never a missing row.
     $this->patchJson("{$setup['test_url']}/reports/{$saved['id']}/results", ['expected_updated_at' => $saved['updated_at'],
         'results' => ['nitrogen' => flowNitrogen('600')]])->assertOk();
     $report = flowReport($this, $setup);
-    expect(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'high', 'recommended_quantity' => '0', 'none_needed' => true])
-        ->and($report['sections']['problems']['findings'])->toBe([])
-        // Urea and DAP are still listed: DAP for P₂O₅; urea no longer supplies a needed nutrient.
-        ->and(array_column($report['sections']['fertilizer']['nutrient_products'], 'id'))->toBe([$dap->id, $mop->id]);
+    expect(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'high', 'recommended_quantity' => '0', 'not_needed' => true,
+        'crop_total_label' => healthReportLang('soil_report.fertilizer.not_needed')])
+        ->and($report['problems'])->toBe([])
+        // DAP is still listed for P₂O₅; urea no longer gives a needed nutrient.
+        ->and(array_column($report['fertilizer']['crop_products'], 'nutrient'))->toBe(['P2O5', 'K2O'])
+        ->and(healthReportCropProductIds($report))->toBe([$dap->id, $mop->id])
+        ->and($report['counts'])->toBe(['problems' => 0, 'treatments' => 0, 'fertilizers' => 2]);
 });
 
 test('a value that cannot be compared stays unclassified with its reason, and only its nutrient falls back to General', function (array $nitrogen, string $reason) {
@@ -169,15 +171,15 @@ test('a value that cannot be compared stays unclassified with its reason, and on
     flowSaveTest($this, $setup, ['nitrogen' => $nitrogen, 'potassium' => flowPotassium('100')]);
 
     $report = flowReport($this, $setup);
-    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'unclassified', 'reason' => $reason])
+    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'unclassified', 'reason' => $reason, 'light' => 'grey'])
         ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'low'])
         ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'unclassified', 'reason_detail' => $reason,
             'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '120'])
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'low', 'recommended_quantity' => '80'])
-        // The partial warning names every nutrient on General advice.
-        ->and($report['sections']['fertilizer']['warning']['text']['en'])
-        ->toBe(__('soil_report.fertilizer.warning_partial', ['nutrients' => __('fertilizers.nutrient_codes.N').', '.__('fertilizers.nutrient_codes.P2O5')]))
-        ->and($report['sections']['basis']['soil_test']['state'])->toBe('used');
+        // The mixed note names every nutrient on General advice.
+        ->and($report['fertilizer']['basis_note']['en'])
+        ->toBe(__('soil_report.fertilizer.basis_notes.mixed', ['nutrients' => __('fertilizers.nutrient_codes.N').', '.__('fertilizers.nutrient_codes.P2O5')]))
+        ->and($report['basis'])->toBe('soil_test');
 })->with([
     'basis not given' => [flowNitrogen('250', ['reporting_basis' => null]), 'basis_unknown'],
     'method not given' => [flowNitrogen('250', ['test_method' => null]), 'method_unknown'],
@@ -197,9 +199,9 @@ test('K₂O or elemental K is never compared with the available K standard', fun
     $report = flowReport($this, $setup);
     expect(flowCard($report, 'potassium'))->toMatchArray(['state' => 'unclassified', 'reason' => 'basis_mismatch'])
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'general', 'reason_detail' => 'basis_mismatch', 'recommended_quantity' => '60'])
-        // Nothing could be compared, so the full warning is shown.
-        ->and($report['sections']['fertilizer']['warning']['text'])->toBe(healthReportLang('soil_report.fertilizer.warning'))
-        ->and($report['sections']['basis']['soil_test']['state'])->toBe('not_comparable');
+        // Nothing could be compared: everything is General advice, and the soil tip is shown.
+        ->and($report['fertilizer']['basis_note'])->toBe(healthReportLang('soil_report.fertilizer.basis_notes.general'))
+        ->and($report['soil']['tip'])->toBe(healthReportLang('soil_report.soil.tip'));
 })->with(['k2o', 'k']);
 
 test('an unsupported unit is refused before anything is saved, and the report stays available', function () {
@@ -212,7 +214,7 @@ test('an unsupported unit is refused before anything is saved, and the report st
     $report = flowReport($this, $setup);
     expect(DB::table('soil_tests')->count())->toBe(0)
         ->and($report['basis'])->toBe('none')
-        ->and($report['sections']['basis']['soil_test']['state'])->toBe('none')
+        ->and($report['soil']['lab'])->toBe([])
         ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'no_soil_test']);
 });
 
@@ -237,11 +239,11 @@ test('a known level without its own row says so; a tested nutrient without any r
 
     $report = flowReport($this, $setup);
     expect(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'no_status_row', 'reason_detail' => 'low',
-        'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '120', 'none_needed' => false])
+        'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '120', 'not_needed' => false])
         ->and(flowNutrient($report, 'N')['reason_label']['en'])->toBe('Status-specific recommendation unavailable for “Low”')
-        ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'unavailable', 'reason' => 'no_rows', 'recommended_quantity' => null, 'none_needed' => false])
-        ->and($report['sections']['fertilizer']['warning']['text']['en'])
-        ->toBe(__('soil_report.fertilizer.warning_partial', ['nutrients' => __('fertilizers.nutrient_codes.N')]));
+        ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'unavailable', 'reason' => 'no_rows', 'recommended_quantity' => null, 'not_needed' => false,
+            'crop_total_label' => null, 'unavailable_label' => healthReportLang('soil_report.fertilizer.ask_expert')])
+        ->and($report['fertilizer']['basis_note'])->toBe(healthReportLang('soil_report.fertilizer.basis_notes.general'));
 });
 
 test('Confirm & Save confirms only the submitted values', function () {
@@ -256,10 +258,9 @@ test('Confirm & Save confirms only the submitted values', function () {
 
     expect(SoilTestResult::query()->whereNull('confirmed_at')->pluck('parameter_code')->all())->toBe(['potassium']);
     $report = flowReport($this, $setup);
-    expect(flowCard($report, 'potassium')['state'])->toBe('pending')
+    expect(flowCard($report, 'potassium'))->toMatchArray(['state' => 'pending', 'confirmed' => false, 'light' => 'grey'])
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'general', 'reason' => 'pending'])
-        ->and(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'medium'])
-        ->and($report['sections']['basis']['soil_test'])->toMatchArray(['pending_count' => 1, 'confirmed_count' => 1]);
+        ->and(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'medium', 'light' => 'amber']);
 });
 
 test('a soil test that disagrees keeps the assessment problem, which then needs confirmation; physical problems stay', function () {
@@ -281,16 +282,20 @@ test('a soil test that disagrees keeps the assessment problem, which then needs 
         array_replace(soilAssessmentFull(), [6 => ['waterlogging', 'soil_compaction', 'surface_white_crust']])));
 
     $report = flowReport($this, $setup);
-    $findings = collect($report['sections']['problems']['findings'])->keyBy('soil_problem_id');
+    $shown = collect($report['problems'])->keyBy('soil_problem_id');
+    $rules = collect($report['technical']['matched_rules'])->keyBy('soil_problem_id');
     expect($report['basis'])->toBe('combined')
-        ->and($findings->keys()->all())->toBe([$problems['waterlogging']->id, $salinity->id, $problems['compaction']->id])
-        ->and($findings[$salinity->id])->toMatchArray(['evidence' => 'requires_confirmation', 'evidence_all' => ['reported'],
-            'lab_note' => healthReportLang('soil_report.problems.lab_notes.requires_confirmation')])
-        ->and($findings[$salinity->id]['contradicting_lab'][0])->toMatchArray(['parameter_code' => 'electrical_conductivity', 'status' => 'low', 'expected' => ['high']])
-        ->and($findings[$salinity->id]['treatments_count'])->toBe(1)
-        ->and($findings[$problems['waterlogging']->id])->toMatchArray(['evidence' => 'reported',
-            'lab_note' => healthReportLang('soil_report.problems.lab_notes.inconclusive')])
-        ->and($report['sections']['basis']['soil_test']['used_for'])->toBe(['soil_condition', 'problems']);
+        ->and($shown->keys()->all())->toBe([$problems['waterlogging']->id, $salinity->id, $problems['compaction']->id])
+        ->and($shown[$salinity->id])->toMatchArray(['evidence' => 'requires_confirmation',
+            'message' => healthReportLang('soil_report.problems.lab_notes.requires_confirmation')])
+        ->and($rules[$salinity->id]['evidence_all'])->toBe(['reported'])
+        ->and($rules[$salinity->id]['contradicting_lab'][0])->toMatchArray(['parameter_code' => 'electrical_conductivity', 'status' => 'low', 'expected' => ['high']])
+        ->and(array_column($shown[$salinity->id]['treatments'], 'treatment_id'))->toBe([$treatments['ploughing']->id])
+        ->and($shown[$problems['waterlogging']->id])->toMatchArray(['evidence' => 'reported',
+            'message' => healthReportLang('soil_report.problems.lab_notes.inconclusive')])
+        // Not confirmed by the soil test: listed apart, and still shown and counted as a problem.
+        ->and(array_column($report['not_confirmed'], 'soil_problem_id'))->toBe([$salinity->id])
+        ->and($report['counts']['problems'])->toBe(3);
 });
 
 test('the complete report is available in every mode, and Update report answers for a live report', function (bool $assessed, bool $tested, string $basis, string $version) {
@@ -305,18 +310,25 @@ test('the complete report is available in every mode, and Update report answers 
     }
 
     $report = flowReport($this, $setup);
-    expect(array_keys($report['sections']))->toBe(SoilReportSections::ORDER)
-        ->and($report['sections']['basis']['basis'])->toBe($basis)
+    $line = $tested ? __('soil_report.basis_line.with_test_date', ['basis' => __("soil_report.basis_line.$basis"), 'date' => '20 Nov 2026'])
+        : __("soil_report.basis_line.$basis");
+    expect(array_keys($report))->toContain('basis_line', 'counts', 'counts_labels', 'context', 'soil', 'problems', 'not_confirmed', 'treatments',
+        'fertilizer', 'next_steps', 'actions', 'listen_text', 'technical')
+        ->and($report['basis'])->toBe($basis)
+        ->and($report['basis_line']['en'])->toBe($line)
         ->and($report['version_label'])->toBe($version)
-        ->and($report['sections']['fertilizer']['state'])->toBe('available')
-        ->and($report['sections']['technical']['collapsed'])->toBeTrue();
+        ->and($report['snapshot_version'])->toBe(4)
+        ->and($report['update_notice'])->toBeNull()
+        ->and($report['fertilizer']['available'])->toBeTrue()
+        ->and($report['actions']['soil_test'])->toBe($tested ? 'view' : 'add')
+        ->and(healthReportKeys($report))->not->toContain('locked', 'information_only', 'advisory', 'details_unavailable', 'sections', 'plan');
     $this->postJson($setup['report_url'])->assertSuccessful()
         ->assertJsonPath('message', __($version === 'live' ? 'soil_report.regenerate.live' : 'soil_report.regenerate.unchanged'));
 })->with([
-    'assessment only' => [true, false, 'assessment_only', 'saved'],
-    'soil test only' => [false, true, 'lab_only', 'live'],
+    'assessment only' => [true, false, 'assessment', 'saved'],
+    'soil test only' => [false, true, 'soil_test', 'live'],
     'combined' => [true, true, 'combined', 'saved'],
-    'no evidence' => [false, false, 'limited', 'live'],
+    'no evidence' => [false, false, 'none', 'live'],
 ]);
 
 test('another farmer cannot save a soil test on the crop or read its report', function () {
@@ -330,7 +342,7 @@ test('another farmer cannot save a soil test on the crop or read its report', fu
     expect(DB::table('soil_tests')->count())->toBe(1);
 });
 
-test('timing comes only from the crop’s own fertilizer activities, and planned fertilizer is listed but never subtracted', function () {
+test('timing comes only from the crop’s own fertilizer activities, and planned fertilizer is never subtracted', function () {
     $setup = healthReportCrop($this);
     flowRecommendation($setup);
     $template = CropActivityTemplate::factory()->for($setup['crop'], 'crop')->withTitles('Top dressing', 'टॉप ड्रेसिंग')
@@ -341,19 +353,16 @@ test('timing comes only from the crop’s own fertilizer activities, and planned
     FarmCropCycle::query()->findOrFail($setup['cycle_id'])->fertilizerPlans()
         ->create(['custom_name' => 'Farmyard manure', 'quantity_mode' => 'custom', 'planned_quantity' => '500', 'quantity_unit_code' => 'kg']);
 
-    $fertilizer = flowReport($this, $setup)['sections']['fertilizer'];
-    expect($fertilizer['timing'])->toMatchArray(['state' => 'timeline', 'note' => healthReportLang('soil_report.fertilizer.timing.no_split')])
-        ->and($fertilizer['timing']['activities'])->toHaveCount(1)
-        ->and($fertilizer['timing']['activities'][0])->toMatchArray(['title' => ['en' => 'Top dressing', 'hi' => 'टॉप ड्रेसिंग'],
-            'start_date' => '2026-12-03', 'end_date' => '2026-12-08', 'planned_start_date' => '2026-12-01', 'planned_end_date' => '2026-12-06', 'status' => 'pending'])
+    $report = flowReport($this, $setup);
+    $fertilizer = $report['fertilizer'];
+    expect($fertilizer['timing_note'])->toBe(healthReportLang('soil_report.fertilizer.timing.no_split'))
+        ->and($fertilizer['timing'])->toHaveCount(1)
+        ->and($fertilizer['timing'][0])->toMatchArray(['title' => ['en' => 'Top dressing', 'hi' => 'टॉप ड्रेसिंग'],
+            'start_date' => '2026-12-03', 'end_date' => '2026-12-08'])
         // The current window, as the farmer rescheduled it.
-        ->and($fertilizer['timing']['activities'][0]['window_label']['en'])->toBe('3 Dec 2026 – 8 Dec 2026')
-        ->and($fertilizer['states'])->not->toContain('timing_unavailable')
-        // Shown as planned; the General amounts stay exactly as approved.
-        ->and($fertilizer['existing_plans']['items'][0])->toMatchArray(['name' => ['en' => 'Farmyard manure', 'hi' => 'Farmyard manure'],
-            'planned_quantity' => '500', 'quantity_unit_code' => 'kg'])
-        ->and($fertilizer['existing_plans']['note'])->toBe(healthReportLang('soil_report.fertilizer.existing.not_subtracted'))
-        ->and(collect($fertilizer['general_rows'])->firstWhere('nutrient_code', 'N')['recommended_quantity'])->toBe('120');
+        ->and($fertilizer['timing'][0]['window_label']['en'])->toBe('3 Dec 2026 – 8 Dec 2026')
+        // The General amounts stay exactly as approved.
+        ->and(flowNutrient($report, 'N')['recommended_quantity'])->toBe('120');
     // Reading the report never creates or changes a timeline activity.
     expect(FarmCropActivity::query()->where('farm_crop_cycle_id', $setup['cycle_id'])->where('status', '!=', 'pending')->count())->toBe(0);
 });

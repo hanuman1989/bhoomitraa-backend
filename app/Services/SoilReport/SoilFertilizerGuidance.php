@@ -5,7 +5,6 @@ namespace App\Services\SoilReport;
 use App\Helpers\AreaHelper;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
-use App\Models\FarmCropFertilizerPlan;
 use App\Models\Fertilizer;
 use App\Models\FertilizerNutrient;
 use App\Models\FertilizerRecommendation;
@@ -13,7 +12,11 @@ use App\Models\FertilizerRecommendationNutrient;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilTest\SoilTestClassifier;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,13 +25,13 @@ use Illuminate\Support\Collection;
  *
  * - Soil test: the confirmed lab value, rated by the nutrient's current standard, has a row of that
  *   standard for its status.
- * - General: otherwise the nutrient's General row, shown apart, with the reason and a warning.
- * - Unavailable: no row to show, with the reason.
+ * - General: otherwise the nutrient's General row, with the reason.
+ * - Unavailable: no row to show, with the reason ("ask expert").
  *
  * Quantities are copied exactly as approved and never added together; an explicit zero means
- * "none needed", a missing row is not zero. Products are listed by their composition as
- * alternatives, never as a plan: no approved rule turns a nutrient amount into a product amount
- * yet. Timing comes only from the crop's own timeline. Read-only.
+ * "not needed", a missing row is not zero. Products are alternatives ("use any one") listed by
+ * their composition, never with an amount: no approved rule turns a nutrient amount into a product
+ * amount. Timing comes only from the crop's own timeline. Read-only.
  */
 final class SoilFertilizerGuidance
 {
@@ -38,8 +41,20 @@ final class SoilFertilizerGuidance
 
     public const UNAVAILABLE = 'unavailable';
 
-    /** Timeline smart actions that mark a fertilizer activity (config/crop_activity_templates.php). */
+    /** Several products for one need are alternatives: the farmer uses any one of them. */
+    public const ANY_ONE = 'any_one';
+
+    /** Timeline smart actions that mark a fertilizer activity (config/crop_timeline.php). */
     private const FERTILIZER_ACTIONS = ['fertilizer_recommendation', 'fertilizer_record'];
+
+    /** Product-owner precaution lines (lang soil_report.fertilizer.precautions) in display order; no fertilizer stores its own yet. */
+    private const PRECAUTIONS = ['urea_lime', 'seed_contact', 'urea_moisture'];
+
+    /** How many crop products of one nutrient the screen shows before "More options". Nothing is hidden from the response. */
+    public const VISIBLE_PRODUCTS = 3;
+
+    /** Content in this unit is compared first; other units are listed after it (they cannot be compared). */
+    private const RANKED_CONTENT_UNIT = 'percent_ww';
 
     /**
      * @param  array{crop_id?: int, crop_variety_id?: ?int, season_id?: ?int, irrigation_condition?: ?string, region_ids?: list<int>}  $crop  [] for the whole farm
@@ -61,23 +76,347 @@ final class SoilFertilizerGuidance
         $rows = $recommendation->nutrients->groupBy('nutrient_code');
         $codes = array_values(array_intersect(FertilizerRecommendationNutrient::CODES, [...$rows->keys()->all(), ...$this->testedNutrients($labResults)]));
         $nutrients = array_map(fn (string $code): array => $this->nutrient($code, $rows->get($code, collect()), $labResults, $cycle), $codes);
-        $compatibleTest = collect($labResults ?? [])->contains('state', SoilTestClassifier::CLASSIFIED);
 
         return [
             'state' => 'available',
             'recommendation_id' => $recommendation->id,
             'nutrients' => $nutrients,
-            // Full: no soil test value could be compared at all. Partial: the General nutrients are named.
-            'warning' => match (true) {
-                ! in_array(self::GENERAL, array_column($nutrients, 'basis'), true) => null,
-                ! $compatibleTest => 'full',
-                default => 'partial',
-            },
             'crop_area' => ['cultivated_area' => $this->exact($cycle->cultivated_area), 'area_unit' => $cycle->area_unit],
             'products' => $this->products($nutrients),
             'timeline_activities' => $this->timelineActivities($cycle),
-            'existing_plans' => $this->existingPlans($cycle),
         ];
+    }
+
+    /**
+     * The fertilizer ids the farmer is shown, once each: crop products and treatment products.
+     *
+     * @param  array<string, mixed>  $guidance  as stored in the snapshot
+     * @param  list<array<string, mixed>>  $treatments  the snapshot's treatments
+     * @return list<int>
+     */
+    public static function fertilizerIds(array $guidance, array $treatments): array
+    {
+        $crop = $guidance['state'] === 'available' ? array_column($guidance['products'] ?? [], 'id') : [];
+        $treatment = array_merge([], ...array_map(fn (array $entry): array => array_column($entry['fertilizer_options'] ?? [], 'id'), $treatments));
+
+        return array_values(array_unique(array_map('intval', [...$crop, ...$treatment])));
+    }
+
+    /**
+     * The report's "Which fertilizer to use" section. The expert alert is always there; crop advice
+     * only with one applicable recommendation; treatment products always; precautions only for the
+     * products shown.
+     *
+     * @param  array<string, mixed>  $guidance  as stored in the snapshot
+     * @param  array<string, array<string, mixed>>  $standards  the snapshot's lab standard definitions
+     * @param  array<int, array<string, mixed>>  $treatments  presented treatment cards keyed by id
+     * @param  list<array<string, mixed>>  $snapshotTreatments  the snapshot's treatments (slugs of treatments and their products)
+     * @param  Closure(?string): ?string  $imageUrl  a fertilizer image path as a URL, null when the file is gone
+     * @return array<string, mixed>
+     */
+    public function section(array $guidance, array $standards, array $treatments, array $snapshotTreatments, Closure $imageUrl): array
+    {
+        $available = $guidance['state'] === 'available';
+        $nutrients = $available ? $guidance['nutrients'] : [];
+        $activities = $guidance['timeline_activities'] ?? [];
+        $cropProducts = $available ? $this->cropProducts($guidance, $imageUrl) : [];
+        $treatmentProducts = $this->treatmentProducts($treatments);
+
+        return [
+            'available' => $available,
+            'reason' => $available ? null : $this->unavailableReason($guidance['state']),
+            'expert_alert' => ['title' => SoilReportText::lang('soil_report.fertilizer.expert_alert.title'),
+                'text' => SoilReportText::lang('soil_report.fertilizer.expert_alert.text')],
+            'basis_note' => $this->basisNote($nutrients),
+            'nutrients' => array_map(fn (array $nutrient): array => $this->nutrientRow($nutrient, $guidance['crop_area'], $standards), $nutrients),
+            'crop_products' => $cropProducts,
+            'treatment_products' => $treatmentProducts,
+            'timing' => $available ? array_map(fn (array $activity): array => $this->timingItem($activity), $activities) : [],
+            'timing_note' => ! $available ? null
+                : SoilReportText::lang($activities === [] ? 'soil_report.fertilizer.timing.requires_confirmation' : 'soil_report.fertilizer.timing.no_split'),
+            'precautions' => array_map(fn (string $line): array => SoilReportText::lang("soil_report.fertilizer.precautions.$line"),
+                $this->precautionLines($cropProducts !== [] || $treatmentProducts !== [], $this->shownFertilizerSlugs($guidance, $cropProducts, $snapshotTreatments),
+                    array_column($snapshotTreatments, 'slug'))),
+        ];
+    }
+
+    /**
+     * The precautions that apply to what is shown, in display order: seed contact for any product,
+     * the urea lines only with a urea product, and urea with lime only when a lime treatment is in
+     * the report too. Nothing is shown without any product. A snapshot saved before product slugs
+     * were kept ($fertilizerSlugs null) cannot tell urea apart, so it keeps all three lines.
+     *
+     * @param  list<string>|null  $fertilizerSlugs  slugs of the products shown; null when the snapshot has none
+     * @param  list<?string>  $treatmentSlugs  slugs of the report's treatments
+     * @return list<string>
+     */
+    private function precautionLines(bool $anyProduct, ?array $fertilizerSlugs, array $treatmentSlugs): array
+    {
+        if (! $anyProduct) {
+            return [];
+        }
+        if ($fertilizerSlugs === null) {
+            return self::PRECAUTIONS;
+        }
+        $urea = array_intersect($fertilizerSlugs, config('soil_report.urea_fertilizer_slugs')) !== [];
+        $lime = array_intersect($treatmentSlugs, config('soil_report.lime_treatment_slugs')) !== [];
+        $applies = ['urea_lime' => $urea && $lime, 'seed_contact' => $anyProduct, 'urea_moisture' => $urea];
+
+        return array_values(array_filter(self::PRECAUTIONS, fn (string $line): bool => $applies[$line]));
+    }
+
+    /**
+     * Slugs of the shown products: crop products in a group and every treatment product. Null when
+     * a shown product has no slug, as in a snapshot saved before slugs were stored.
+     *
+     * @param  array<string, mixed>  $guidance
+     * @param  list<array<string, mixed>>  $cropProducts
+     * @param  list<array<string, mixed>>  $snapshotTreatments
+     * @return list<string>|null
+     */
+    private function shownFertilizerSlugs(array $guidance, array $cropProducts, array $snapshotTreatments): ?array
+    {
+        $shownIds = array_column(array_merge([], ...array_column($cropProducts, 'items')), 'fertilizer_id');
+        $crop = array_filter($guidance['products'] ?? [], fn (array $product): bool => in_array($product['id'], $shownIds, true));
+        $shown = [...$crop, ...array_merge([], ...array_column($snapshotTreatments, 'fertilizer_options'))];
+        $slugs = array_column($shown, 'slug');
+
+        return count($slugs) === count($shown) ? $slugs : null;
+    }
+
+    /** @return array<string, string> why there is no crop advice */
+    private function unavailableReason(string $state): array
+    {
+        return match ($state) {
+            'no_crop' => SoilReportText::lang('soil_report.fertilizer.select_crop'),
+            'update_needed' => SoilReportText::lang('soil_report.fertilizer.update_needed'),
+            default => SoilReportText::lang("soil_report.fertilizer.unavailable.$state"),
+        };
+    }
+
+    /**
+     * Where the advice comes from: all general, all soil test, or mixed (naming the general nutrients).
+     *
+     * @param  list<array<string, mixed>>  $nutrients
+     * @return array<string, string>|null
+     */
+    private function basisNote(array $nutrients): ?array
+    {
+        $general = array_values(array_filter($nutrients, fn (array $nutrient): bool => $nutrient['basis'] === self::GENERAL));
+        $soilTest = array_filter($nutrients, fn (array $nutrient): bool => $nutrient['basis'] === self::SOIL_TEST);
+
+        return match (true) {
+            $general === [] && $soilTest === [] => null,
+            $soilTest === [] => SoilReportText::lang('soil_report.fertilizer.basis_notes.general'),
+            $general === [] => SoilReportText::lang('soil_report.fertilizer.basis_notes.soil_test'),
+            default => SoilReportText::lang('soil_report.fertilizer.basis_notes.mixed', fn (string $locale): array => ['nutrients' => SoilReportText::join(
+                array_map(fn (array $nutrient): array => SoilReportText::lang("fertilizers.nutrient_codes.{$nutrient['nutrient_code']}"), $general))[$locale]]),
+        };
+    }
+
+    /**
+     * One nutrient as the farmer reads it: the crop-area total, "not needed" for an explicit zero,
+     * or "ask expert" without an approved row.
+     *
+     * @param  array<string, mixed>  $nutrient
+     * @param  array{cultivated_area: ?string, area_unit: ?string}  $cropArea
+     * @param  array<string, array<string, mixed>>  $standards
+     * @return array<string, mixed>
+     */
+    private function nutrientRow(array $nutrient, array $cropArea, array $standards): array
+    {
+        $row = $nutrient['row'];
+        $lab = $nutrient['lab'];
+        $level = $lab === null ? null : SoilReportText::lang("soil_report.lab_statuses.{$lab['status']}");
+        $notNeeded = $row !== null && BigDecimal::of($row['recommended_quantity'])->isZero();
+
+        return [
+            'nutrient' => $nutrient['nutrient_code'],
+            'name' => SoilReportText::lang("fertilizers.nutrient_codes.{$nutrient['nutrient_code']}"),
+            'basis' => $nutrient['basis'],
+            'basis_label' => match ($nutrient['basis']) {
+                self::SOIL_TEST => SoilReportText::lang('soil_report.fertilizer.your_soil', fn (string $locale): array => ['level' => $level[$locale]]),
+                self::GENERAL => SoilReportText::lang('soil_report.fertilizer.general_advice'),
+                default => null,
+            },
+            'level' => $level,
+            'light' => $lab === null ? null : SoilReportPresenter::light($lab['status'], $standards[$lab['standard_code']] ?? null),
+            'crop_total' => $row['crop_total'] ?? null,
+            'crop_total_label' => $row === null ? null : $this->amountLabel($row, $cropArea, $notNeeded),
+            'not_needed' => $notNeeded,
+            'unavailable_label' => $row === null ? SoilReportText::lang('soil_report.fertilizer.ask_expert') : null,
+        ];
+    }
+
+    /**
+     * "82.6 kg for your 1.36 Acre"; the approved rate ("80 kg per hectare") when the crop area is not
+     * known or its unit has no approved conversion; "Not needed" for an explicit zero.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array{cultivated_area: ?string, area_unit: ?string}  $cropArea
+     * @return array<string, string>
+     */
+    private function amountLabel(array $row, array $cropArea, bool $notNeeded): array
+    {
+        $area = SoilReportText::area($cropArea['cultivated_area'], $cropArea['area_unit']);
+        if ($notNeeded) {
+            return SoilReportText::lang('soil_report.fertilizer.not_needed');
+        }
+        if ($row['crop_total'] === null || $area === null) {
+            return SoilReportText::lang('soil_report.fertilizer.quantity', fn (string $locale): array => ['quantity' => $row['recommended_quantity'],
+                'unit' => __("soil_report.fertilizer.units.{$row['unit_code']}", [], $locale),
+                'area_unit' => __("soil_report.fertilizer.area_units.{$row['area_unit_code']}", [], $locale)]);
+        }
+
+        return SoilReportText::lang('soil_report.fertilizer.crop_total', fn (string $locale): array => [
+            'total' => (string) BigDecimal::of($row['crop_total'])->toScale(2, RoundingMode::HALF_UP)->stripTrailingZeros(),
+            'unit' => __("soil_report.fertilizer.units.{$row['unit_code']}", [], $locale), 'area' => $area[$locale]]);
+    }
+
+    /**
+     * Per needed nutrient, the products that give it, as alternatives. A nutrient without any
+     * published product is left out.
+     *
+     * @param  array<string, mixed>  $guidance
+     * @param  Closure(?string): ?string  $imageUrl
+     * @return list<array<string, mixed>>
+     */
+    private function cropProducts(array $guidance, Closure $imageUrl): array
+    {
+        $groups = [];
+        foreach ($this->neededCodes($guidance['nutrients']) as $code) {
+            $products = $this->rankedFor($code, array_filter($guidance['products'], fn (array $product): bool => in_array($code, $product['supplies'], true)));
+            if ($products === []) {
+                continue;
+            }
+            $visible = min(self::VISIBLE_PRODUCTS, count($products));
+            $groups[] = ['nutrient' => $code, 'label' => $this->forLabel(SoilReportText::lang("fertilizers.nutrient_codes.$code")), 'choice' => self::ANY_ONE,
+                'items' => array_map(fn (array $product): array => $this->cropProduct($product, $code, $imageUrl), $products),
+                'visible_count' => $visible, 'more_label' => $this->moreLabel(count($products) - $visible)];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * All the products that give a nutrient, the highest content of it first; equal content keeps
+     * the lower fertilizer id first. Content in another unit than % w/w cannot be compared with it
+     * and comes after.
+     *
+     * @param  array<int, array<string, mixed>>  $products
+     * @return list<array<string, mixed>>
+     */
+    private function rankedFor(string $code, array $products): array
+    {
+        usort($products, function (array $first, array $second) use ($code): int {
+            [$firstUnit, $firstContent] = $this->contentOf($first, $code);
+            [$secondUnit, $secondContent] = $this->contentOf($second, $code);
+
+            return ($firstUnit !== self::RANKED_CONTENT_UNIT) <=> ($secondUnit !== self::RANKED_CONTENT_UNIT)
+                ?: $secondContent->compareTo($firstContent)
+                ?: $first['id'] <=> $second['id'];
+        });
+
+        return $products;
+    }
+
+    /**
+     * @param  array<string, mixed>  $product
+     * @return array{0: ?string, 1: BigDecimal} the unit and content of one nutrient in a product's composition
+     */
+    private function contentOf(array $product, string $code): array
+    {
+        $content = collect($product['composition'])->firstWhere('nutrient_code', $code);
+
+        return [$content['content_unit_code'] ?? null, BigDecimal::of($content['content_value'] ?? '0')];
+    }
+
+    /** @return array<string, string>|null "See 2 more options" for the products after the visible ones */
+    private function moreLabel(int $hidden): ?array
+    {
+        return $hidden <= 0 ? null : SoilReportText::lang('soil_report.fertilizer.more_options', ['count' => $hidden], $hidden);
+    }
+
+    /**
+     * @param  array<string, mixed>  $product
+     * @param  Closure(?string): ?string  $imageUrl
+     * @return array<string, mixed>
+     */
+    private function cropProduct(array $product, string $gives, Closure $imageUrl): array
+    {
+        $alsoGives = array_values(array_diff(array_column(array_filter($product['composition'],
+            fn (array $content): bool => BigDecimal::of($content['content_value'])->isPositive()), 'nutrient_code'), [$gives]));
+
+        return [
+            'fertilizer_id' => $product['id'],
+            'name' => $product['name'],
+            'image_url' => $imageUrl($product['image']),
+            'gives' => $gives,
+            'also_gives' => $alsoGives,
+            'also_gives_label' => $alsoGives === [] ? null : SoilReportText::lang('soil_report.fertilizer.also_gives', fn (string $locale): array => [
+                'nutrients' => SoilReportText::join(array_map(fn (string $code): array => SoilReportText::lang("fertilizers.nutrient_codes.$code"), $alsoGives))[$locale]]),
+            ...$this->noAmount(),
+        ];
+    }
+
+    /**
+     * The fertilizers of each treatment that has some, with the treatment's alert.
+     *
+     * @param  array<int, array<string, mixed>>  $treatments  presented cards keyed by id
+     * @return list<array<string, mixed>>
+     */
+    private function treatmentProducts(array $treatments): array
+    {
+        $groups = [];
+        foreach ($treatments as $card) {
+            if ($card['fertilizers']['items'] === []) {
+                continue;
+            }
+            $groups[] = ['treatment_id' => $card['treatment_id'], 'name' => $card['name'], 'label' => $this->forLabel($card['name']), 'choice' => self::ANY_ONE,
+                'items' => array_map(fn (array $item): array => [...$item, ...$this->noAmount()], $card['fertilizers']['items']),
+                'alert' => $card['alert'], 'alert_text' => $card['alert_text']];
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param  array<string, mixed>  $activity
+     * @return array<string, mixed>
+     */
+    private function timingItem(array $activity): array
+    {
+        return [...Arr::only($activity, ['activity_id', 'title', 'stage', 'start_date', 'end_date']),
+            'window_label' => $activity['start_date'] === null ? null : SoilReportText::lang('soil_report.fertilizer.timing.window', fn (string $locale): array => [
+                'from' => SoilReportText::date(CarbonImmutable::parse($activity['start_date']))[$locale],
+                'to' => SoilReportText::date(CarbonImmutable::parse($activity['end_date'] ?? $activity['start_date']))[$locale]])];
+    }
+
+    /**
+     * @param  array<string, ?string>  $name
+     * @return array<string, string> "For Zinc (Zn)"
+     */
+    private function forLabel(array $name): array
+    {
+        return SoilReportText::lang('soil_report.fertilizer.for', fn (string $locale): array => ['name' => $name[$locale]]);
+    }
+
+    /** @return array{amount: null, amount_label: array<string, string>} product amounts are never calculated */
+    private function noAmount(): array
+    {
+        return ['amount' => null, 'amount_label' => SoilReportText::lang('soil_report.fertilizer.amount_label')];
+    }
+
+    /**
+     * Nutrients the crop needs: an approved, non-zero row is shown.
+     *
+     * @param  list<array<string, mixed>>  $nutrients
+     * @return list<string>
+     */
+    private function neededCodes(array $nutrients): array
+    {
+        return array_values(array_column(array_filter($nutrients, fn (array $nutrient): bool => $nutrient['row'] !== null
+            && ! BigDecimal::of($nutrient['row']['recommended_quantity'])->isZero()), 'nutrient_code'));
     }
 
     /**
@@ -196,8 +535,7 @@ final class SoilFertilizerGuidance
      */
     private function products(array $nutrients): array
     {
-        $needed = array_column(array_filter($nutrients, fn (array $nutrient): bool => $nutrient['row'] !== null
-            && ! BigDecimal::of($nutrient['row']['recommended_quantity'])->isZero()), 'nutrient_code');
+        $needed = $this->neededCodes($nutrients);
         if ($needed === []) {
             return [];
         }
@@ -211,6 +549,7 @@ final class SoilFertilizerGuidance
 
                 return [
                     'id' => $fertilizer->id,
+                    'slug' => $fertilizer->slug,
                     'name' => SoilReportText::field($fertilizer->translations, 'name'),
                     'image' => $fertilizer->primaryImage?->image_path,
                     'composition' => $composition->map(fn (FertilizerNutrient $content): array => ['nutrient_code' => $content->nutrient_code,
@@ -242,24 +581,6 @@ final class SoilFertilizerGuidance
                 'planned_end_date' => $activity->planned_end_date?->toDateString(),
                 'status' => $activity->status,
             ])->values()->all();
-    }
-
-    /**
-     * Fertilizer the farmer already planned for this crop: shown, never subtracted from the advice.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function existingPlans(FarmCropCycle $cycle): array
-    {
-        return $cycle->fertilizerPlans()->with('fertilizer.translations')->orderBy('id')->get()
-            ->map(fn (FarmCropFertilizerPlan $plan): array => [
-                'id' => $plan->id,
-                'fertilizer_id' => $plan->fertilizer_id,
-                'name' => $plan->fertilizer === null ? ['en' => $plan->custom_name, 'hi' => $plan->custom_name]
-                    : SoilReportText::field($plan->fertilizer->translations, 'name'),
-                'planned_quantity' => $this->exact($plan->planned_quantity),
-                'quantity_unit_code' => $plan->quantity_unit_code,
-            ])->all();
     }
 
     /** A stored decimal without its padding zeros ("80.0000" → "80"); the value is unchanged. */

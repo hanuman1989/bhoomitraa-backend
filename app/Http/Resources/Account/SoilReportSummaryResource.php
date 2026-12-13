@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The short Soil Report summary of one saved assessment (or "Create report" when it has none), shared
- * by the timeline panel, the saved-assessment banner, history rows and the finalize response. Only
- * the timeline panel asks for `changes`.
+ * The short Soil Report summary of one saved assessment (or "Create report" when it has none), used
+ * by the saved-assessment banner, history rows and the finalize response. Same shape as the
+ * timeline's `soil_report_summary` (SoilReportPresenter).
  */
 class SoilReportSummaryResource extends JsonResource
 {
-    public function __construct(FarmerSoilAssessment $assessment, private bool $withChanges = false)
+    public function __construct(FarmerSoilAssessment $assessment)
     {
         parent::__construct($assessment);
     }
@@ -22,6 +22,6 @@ class SoilReportSummaryResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        return app(SoilReportPresenter::class)->summary($this->resource, $this->withChanges);
+        return app(SoilReportPresenter::class)->assessmentSummary($this->resource);
     }
 }

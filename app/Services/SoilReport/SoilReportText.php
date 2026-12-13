@@ -2,6 +2,8 @@
 
 namespace App\Services\SoilReport;
 
+use App\Helpers\AreaHelper;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -56,6 +58,24 @@ final class SoilReportText
         $local = CarbonImmutable::instance($moment)->setTimezone(config('crop_timeline.timezone'));
 
         return self::each(fn (string $locale): string => $local->locale($locale)->translatedFormat($format));
+    }
+
+    /**
+     * An area with its unit's own label, e.g. {"en": "1.36 Acre", "hi": "1.36 एकड़"}; null when the
+     * area is not known or its unit is not a supported one (AreaHelper).
+     *
+     * @return array<string, string>|null
+     */
+    public static function area(?string $area, ?string $unit): ?array
+    {
+        $canonical = AreaHelper::canonicalUnit($unit);
+        if ($area === null || $canonical === null) {
+            return null;
+        }
+        $value = (string) BigDecimal::of($area)->stripTrailingZeros();
+        $labels = AreaHelper::units()[$canonical];
+
+        return self::each(fn (string $locale): string => $value.' '.($labels["label_$locale"] ?? $labels['label']));
     }
 
     /**

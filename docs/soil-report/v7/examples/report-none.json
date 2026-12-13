@@ -1,0 +1,327 @@
+{
+  "status": true,
+  "data": {
+    "id": null,
+    "assessment_id": null,
+    "version_label": "live",
+    "engine_version": "4",
+    "snapshot_version": 4,
+    "revision": null,
+    "basis": "none",
+    "title": {
+      "en": "Your soil report",
+      "hi": "आपकी मिट्टी की रिपोर्ट"
+    },
+    "generated_at": "2026-11-24T06:00:00+00:00",
+    "generated_at_label": {
+      "en": "24 Nov 2026",
+      "hi": "24 नव. 2026"
+    },
+    "updated_label": null,
+    "assessed_at": null,
+    "assessed_at_label": null,
+    "area_scope": "crop_area",
+    "area_label": {
+      "en": "Crop area",
+      "hi": "फसल क्षेत्र"
+    },
+    "is_latest": true,
+    "latest_report": null,
+    "older_notice": null,
+    "newer_evidence_available": false,
+    "newer_evidence_notice": null,
+    "can_regenerate": false,
+    "regenerate_texts": {
+      "button": {
+        "en": "Update report",
+        "hi": "रिपोर्ट अपडेट करें"
+      },
+      "confirm_title": {
+        "en": "Update this report?",
+        "hi": "यह रिपोर्ट अपडेट करें?"
+      },
+      "confirm_text": {
+        "en": "Your answers stay the same. The report is rebuilt with the latest verified guidance. The current version is kept in our records.",
+        "hi": "आपके उत्तर वही रहेंगे। रिपोर्ट नवीनतम सत्यापित मार्गदर्शन के साथ फिर से बनाई जाएगी। मौजूदा संस्करण हमारे रिकॉर्ड में सुरक्षित रहेगा।"
+      },
+      "hint": {
+        "en": "Uses your same answers with the latest verified guidance.",
+        "hi": "आपके उन्हीं उत्तरों और नवीनतम सत्यापित मार्गदर्शन का उपयोग करता है।"
+      }
+    },
+    "update_notice": null,
+    "comparison": null,
+    "basis_line": {
+      "en": "Not enough information yet",
+      "hi": "अभी पूरी जानकारी नहीं"
+    },
+    "counts": {
+      "problems": 0,
+      "treatments": 0,
+      "fertilizers": 2
+    },
+    "counts_labels": {
+      "problems": {
+        "en": "Problems found",
+        "hi": "समस्याएँ मिलीं"
+      },
+      "treatments": {
+        "en": "Treatments",
+        "hi": "उपचार"
+      },
+      "fertilizers": {
+        "en": "Fertilizers",
+        "hi": "खाद"
+      }
+    },
+    "context": {
+      "crop": {
+        "id": 1,
+        "name": {
+          "en": "Wheat",
+          "hi": "गेहूं"
+        }
+      },
+      "farm": {
+        "id": 1,
+        "name": "My farm"
+      },
+      "crop_area_label": {
+        "en": "1 Hectare",
+        "hi": "1 हेक्टेयर"
+      }
+    },
+    "soil": {
+      "lab": [],
+      "answers": [],
+      "tip": {
+        "en": "A soil test is not required. If you get one, upload it and the report will show your exact nutrient levels.",
+        "hi": "मिट्टी जांच ज़रूरी नहीं है। अगर करवाएँ तो रिपोर्ट डालें — तब रिपोर्ट आपकी मिट्टी के सही पोषक तत्व बताएगी।"
+      },
+      "old_test_note": null
+    },
+    "problems": [],
+    "not_confirmed": [],
+    "treatments": [],
+    "fertilizer": {
+      "available": true,
+      "reason": null,
+      "expert_alert": {
+        "title": {
+          "en": "Ask an expert before using fertilizer",
+          "hi": "खाद डालने से पहले विशेषज्ञ से पूछें"
+        },
+        "text": {
+          "en": "Before buying or using any fertilizer, ask your agriculture expert or KVK about the right amount for your field.",
+          "hi": "कोई भी खाद खरीदने या डालने से पहले, अपने खेत के लिए सही मात्रा कृषि विशेषज्ञ या KVK से पूछें।"
+        }
+      },
+      "basis_note": {
+        "en": "This advice is general for your crop — it is not from a soil test of your field.",
+        "hi": "यह सलाह आपकी फसल के लिए सामान्य है — आपके खेत की मिट्टी जांच पर आधारित नहीं।"
+      },
+      "nutrients": [
+        {
+          "nutrient": "N",
+          "name": {
+            "en": "Nitrogen (N)",
+            "hi": "नाइट्रोजन (N)"
+          },
+          "basis": "general",
+          "basis_label": {
+            "en": "General advice",
+            "hi": "सामान्य सलाह"
+          },
+          "level": null,
+          "light": null,
+          "crop_total": "80",
+          "crop_total_label": {
+            "en": "80 kg for your 1 Hectare",
+            "hi": "आपके 1 हेक्टेयर के लिए 80 किलो"
+          },
+          "not_needed": false,
+          "unavailable_label": null
+        },
+        {
+          "nutrient": "P2O5",
+          "name": {
+            "en": "Phosphate (P2O5)",
+            "hi": "फॉस्फेट (P2O5)"
+          },
+          "basis": "general",
+          "basis_label": {
+            "en": "General advice",
+            "hi": "सामान्य सलाह"
+          },
+          "level": null,
+          "light": null,
+          "crop_total": "40",
+          "crop_total_label": {
+            "en": "40 kg for your 1 Hectare",
+            "hi": "आपके 1 हेक्टेयर के लिए 40 किलो"
+          },
+          "not_needed": false,
+          "unavailable_label": null
+        }
+      ],
+      "crop_products": [
+        {
+          "nutrient": "N",
+          "label": {
+            "en": "For Nitrogen (N)",
+            "hi": "नाइट्रोजन (N) के लिए"
+          },
+          "choice": "any_one",
+          "items": [
+            {
+              "fertilizer_id": 2,
+              "name": {
+                "en": "Urea",
+                "hi": "यूरिया"
+              },
+              "image_url": null,
+              "gives": "N",
+              "also_gives": [],
+              "also_gives_label": null,
+              "amount": null,
+              "amount_label": {
+                "en": "Amount: ask expert",
+                "hi": "मात्रा: विशेषज्ञ से"
+              }
+            },
+            {
+              "fertilizer_id": 3,
+              "name": {
+                "en": "DAP",
+                "hi": "डीएपी"
+              },
+              "image_url": null,
+              "gives": "N",
+              "also_gives": [
+                "P2O5"
+              ],
+              "also_gives_label": {
+                "en": "Also gives Phosphate (P2O5)",
+                "hi": "साथ में फॉस्फेट (P2O5) भी देता है"
+              },
+              "amount": null,
+              "amount_label": {
+                "en": "Amount: ask expert",
+                "hi": "मात्रा: विशेषज्ञ से"
+              }
+            }
+          ],
+          "visible_count": 2,
+          "more_label": null
+        },
+        {
+          "nutrient": "P2O5",
+          "label": {
+            "en": "For Phosphate (P2O5)",
+            "hi": "फॉस्फेट (P2O5) के लिए"
+          },
+          "choice": "any_one",
+          "items": [
+            {
+              "fertilizer_id": 3,
+              "name": {
+                "en": "DAP",
+                "hi": "डीएपी"
+              },
+              "image_url": null,
+              "gives": "P2O5",
+              "also_gives": [
+                "N"
+              ],
+              "also_gives_label": {
+                "en": "Also gives Nitrogen (N)",
+                "hi": "साथ में नाइट्रोजन (N) भी देता है"
+              },
+              "amount": null,
+              "amount_label": {
+                "en": "Amount: ask expert",
+                "hi": "मात्रा: विशेषज्ञ से"
+              }
+            }
+          ],
+          "visible_count": 1,
+          "more_label": null
+        }
+      ],
+      "treatment_products": [],
+      "timing": [],
+      "timing_note": {
+        "en": "Confirm the timing with your expert.",
+        "hi": "समय अपने विशेषज्ञ से पक्का करें।"
+      },
+      "precautions": [
+        {
+          "en": "Do not let fertilizer touch the seed directly.",
+          "hi": "खाद को बीज से सीधे न छूने दें।"
+        },
+        {
+          "en": "Apply urea when there is moisture in the soil.",
+          "hi": "यूरिया तब डालें जब मिट्टी में नमी हो।"
+        }
+      ]
+    },
+    "next_steps": [],
+    "actions": {
+      "soil_test": "add",
+      "assessment": "do",
+      "update": "refresh"
+    },
+    "listen_text": {
+      "en": "Not enough information yet. No problems found. No treatments. 2 fertilizers. For Nitrogen (N): Urea, DAP. For Phosphate (P2O5): DAP. Before buying or using any fertilizer, ask your agriculture expert or KVK about the right amount for your field.",
+      "hi": "अभी पूरी जानकारी नहीं। कोई समस्या नहीं मिली। कोई उपचार नहीं। 2 खाद। नाइट्रोजन (N) के लिए: यूरिया, डीएपी। फॉस्फेट (P2O5) के लिए: डीएपी। कोई भी खाद खरीदने या डालने से पहले, अपने खेत के लिए सही मात्रा कृषि विशेषज्ञ या KVK से पूछें।"
+    },
+    "technical": {
+      "measurements": [],
+      "standards": [],
+      "matched_rules": [],
+      "recommendation": {
+        "id": 1,
+        "nutrients": [
+          {
+            "nutrient_code": "N",
+            "basis": "general",
+            "row_id": 1,
+            "soil_status": "general",
+            "standard_code": null,
+            "compared_standard_code": null,
+            "recommended_quantity": "80",
+            "unit_code": "kg",
+            "area_unit_code": "ha",
+            "reason": "no_soil_test",
+            "reason_detail": null,
+            "reason_label": {
+              "en": "No soil test",
+              "hi": "मिट्टी जांच नहीं"
+            }
+          },
+          {
+            "nutrient_code": "P2O5",
+            "basis": "general",
+            "row_id": 3,
+            "soil_status": "general",
+            "standard_code": null,
+            "compared_standard_code": null,
+            "recommended_quantity": "40",
+            "unit_code": "kg",
+            "area_unit_code": "ha",
+            "reason": "no_soil_test_rows",
+            "reason_detail": null,
+            "reason_label": {
+              "en": "No soil-test advice for this nutrient",
+              "hi": "इस पोषक तत्व की जांच आधारित सलाह नहीं"
+            }
+          }
+        ]
+      },
+      "engine_version": "4",
+      "snapshot_version": 4
+    }
+  },
+  "pagination": null,
+  "message": "Soil report retrieved successfully."
+}

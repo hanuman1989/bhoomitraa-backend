@@ -200,6 +200,27 @@ function soilReportQueries(callable $callback, string $table): int
     return $count;
 }
 
+/**
+ * Every array key anywhere in the payload.
+ *
+ * @return list<string>
+ */
+function soilReportKeys(array $data): array
+{
+    $keys = [];
+    $walk = function (array $value) use (&$walk, &$keys): void {
+        foreach ($value as $key => $item) {
+            $keys[] = (string) $key;
+            if (is_array($item)) {
+                $walk($item);
+            }
+        }
+    };
+    $walk($data);
+
+    return array_values(array_unique($keys));
+}
+
 test('saving an assessment creates its report and returns the shared summary', function () {
     $setup = soilAssessmentSetup($this);
     $knowledge = soilReportKnowledge();
@@ -212,18 +233,18 @@ test('saving an assessment creates its report and returns the shared summary', f
     expect($data['report'])->toMatchArray(['status' => 'ready', 'id' => $report->id, 'message' => null]);
     expect(array_keys($data['report']))->toBe(['status', 'id', 'message', 'summary']);
     $summary = $data['report']['summary'];
-    expect(array_keys($summary))->toBe(['assessment_id', 'report_id', 'revision', 'status', 'assessed_at', 'assessed_at_label', 'area_scope', 'area_label',
-        'generated_at', 'generated_at_label', 'findings_count', 'treatments_count', 'locked_count', 'locked_label', 'summary_label', 'top_findings',
-        'more_count', 'can_create']);
-    expect($summary)->toMatchArray(['assessment_id' => $draft['id'], 'report_id' => $report->id, 'revision' => 1, 'status' => 'ready', 'area_scope' => 'crop_area',
-        'findings_count' => 2, 'treatments_count' => 0, 'locked_count' => 0, 'locked_label' => soilReportLang('soil_report.locked_label'),
-        'more_count' => 0, 'can_create' => false]);
-    expect($summary['assessed_at_label']['en'])->toBe('24 Nov 2026');
-    expect($summary['summary_label'])->toBe(['en' => '2 problems found', 'hi' => '2 समस्याएँ मिलीं']);
-    expect($summary['top_findings'][0])->toMatchArray(['soil_problem_id' => $knowledge['waterlogging']->id, 'evidence' => 'reported',
-        'evidence_label' => ['en' => 'Reported by you', 'hi' => 'आपके द्वारा बताया गया'], 'image_url' => null, 'image_missing' => true]);
-    expect($summary['top_findings'][1])->toMatchArray(['soil_problem_id' => $knowledge['compaction']->id,
-        'image_url' => Storage::disk('public')->url('soil-problems/compaction.jpg'), 'image_missing' => false]);
+    // The same summary shape as the timeline, the dialog and the history rows.
+    expect(array_keys($summary))->toBe(['status', 'basis', 'basis_line', 'counts', 'counts_labels', 'top_problems', 'version_label',
+        'newer_evidence_available', 'report_route', 'can_create', 'assessment_id', 'report_id']);
+    expect($summary)->toMatchArray(['assessment_id' => $draft['id'], 'report_id' => $report->id, 'status' => 'ready', 'basis' => 'assessment',
+        'counts' => ['problems' => 2, 'treatments' => 0, 'fertilizers' => 0], 'version_label' => 'saved', 'can_create' => false,
+        'basis_line' => ['en' => 'Made from your soil assessment', 'hi' => 'आपके मिट्टी आकलन से बनी'],
+        'report_route' => ['crop_cycle_id' => $setup['cycle_id'], 'farm_id' => $setup['farm']->id]]);
+    expect($summary['counts_labels']['problems'])->toBe(['en' => 'Problems found', 'hi' => 'समस्याएँ मिलीं']);
+    expect($summary['top_problems'])->toBe([
+        ['soil_problem_id' => $knowledge['waterlogging']->id, 'name' => ['en' => 'Waterlogging', 'hi' => 'जलभराव'], 'colour' => 'red', 'evidence' => 'reported'],
+        ['soil_problem_id' => $knowledge['compaction']->id, 'name' => ['en' => 'Soil Compaction', 'hi' => 'मिट्टी का संघनन'], 'colour' => 'amber', 'evidence' => 'reported'],
+    ]);
     expect($report->only(['farmer_soil_assessment_id', 'farm_id', 'farm_crop_cycle_id', 'revision', 'current_slot', 'superseded_at', 'basis', 'engine_version', 'problem_ids']))->toBe([
         'farmer_soil_assessment_id' => $draft['id'], 'farm_id' => $setup['farm']->id, 'farm_crop_cycle_id' => $setup['cycle_id'],
         'revision' => 1, 'current_slot' => FarmerSoilReport::CURRENT, 'superseded_at' => null,
@@ -244,12 +265,12 @@ test('a report that fails to build leaves the assessment saved and can be create
 
     $data = $this->postJson("{$setup['url']}/drafts/{$draft['id']}/finalize", ['revision' => $draft['revision']])->assertOk()->json('data');
     expect($data['report'])->toMatchArray(['status' => 'failed', 'id' => null, 'message' => soilReportLang('soil_report.messages.failed')]);
-    expect($data['report']['summary'])->toMatchArray(['status' => 'missing', 'report_id' => null, 'findings_count' => null,
-        'top_findings' => [], 'can_create' => true, 'summary_label' => soilReportLang('soil_report.summary.missing')]);
+    expect($data['report']['summary'])->toMatchArray(['status' => 'missing', 'report_id' => null, 'assessment_id' => $draft['id'],
+        'counts' => null, 'top_problems' => [], 'can_create' => true]);
     $this->assertDatabaseHas('farmer_soil_assessments', ['id' => $draft['id'], 'setup_status' => 'completed']);
     $this->assertDatabaseCount('farmer_soil_reports', 0);
-    Log::shouldHaveReceived('warning')->once()
-        ->with('Soil report generation failed.', ['farmer_soil_assessment_id' => $draft['id'], 'exception_type' => RuntimeException::class]);
+    Log::shouldHaveReceived('warning')
+        ->with('Soil report generation failed.', ['farmer_soil_assessment_id' => $draft['id'], 'exception_type' => RuntimeException::class])->once();
     Event::forget('eloquent.creating: '.FarmerSoilReport::class);
 
     $url = "{$setup['url']}/history/{$draft['id']}/report";
@@ -257,7 +278,7 @@ test('a report that fails to build leaves the assessment saved and can be create
         ->assertExactJson(['status' => false, 'data' => null, 'pagination' => null, 'message' => __('soil_report.messages.not_found')]);
     $created = $this->postJson($url)->assertCreated()->assertJsonPath('message', __('soil_report.messages.generated'))
         ->assertJsonPath('pagination', null)->json('data');
-    expect($created['counts'])->toBe(['findings' => 2, 'treatments' => 0, 'locked' => 0]);
+    expect($created['counts'])->toBe(['problems' => 2, 'treatments' => 0, 'fertilizers' => 0]);
     $this->postJson($url)->assertOk()->assertJsonPath('data.id', $created['id'])->assertJsonPath('message', __('soil_report.messages.existing'));
     $this->getJson($url)->assertOk()->assertJsonPath('data.id', $created['id']);
     $this->assertDatabaseCount('farmer_soil_reports', 1);
@@ -284,106 +305,98 @@ test('a report created meanwhile by another request is returned instead of a dup
     $this->assertDatabaseCount('farmer_soil_reports', 1);
 });
 
-test('findings get treatments by group from any matching evidence and each treatment is described once', function () {
+test('problems nest their treatments, each described once under its first problem, with expert alerts and nothing locked', function () {
     $saved = soilReportSaved($this);
     $treatments = $saved['treatments'];
     $report = $this->getJson($saved['report_url'])->assertOk()->assertJsonPath('message', __('soil_report.messages.retrieved'))
         ->assertJsonPath('pagination', null)->json('data');
 
-    expect(array_keys($report))->toBe(['id', 'assessment_id', 'basis', 'engine_version', 'version_label', 'title', 'generated_at', 'generated_at_label',
-        'revision', 'updated_label', 'assessed_at', 'assessed_at_label', 'assessed_at_time_label', 'area_scope', 'area_label', 'is_latest',
-        'latest_report', 'older_notice', 'newer_evidence_available', 'newer_evidence_notice', 'can_regenerate', 'regenerate_texts', 'counts',
-        'locked_label', 'summary_label', 'answers', 'comparison', 'missing_categories', 'missing_notice', 'no_findings', 'findings', 'treatments',
-        'plan', 'plan_note', 'treatments_available', 'not_checked', 'soil_test_cta', 'basis_note', 'disclaimer', 'summary', 'sections']);
+    expect(array_keys($report))->toBe(['id', 'assessment_id', 'version_label', 'engine_version', 'snapshot_version', 'revision', 'basis', 'title',
+        'generated_at', 'generated_at_label', 'updated_label', 'assessed_at', 'assessed_at_label', 'area_scope', 'area_label', 'is_latest', 'latest_report',
+        'older_notice', 'newer_evidence_available', 'newer_evidence_notice', 'can_regenerate', 'regenerate_texts', 'update_notice', 'comparison',
+        'basis_line', 'counts', 'counts_labels', 'context', 'soil', 'problems', 'not_confirmed', 'treatments', 'fertilizer', 'next_steps', 'actions',
+        'listen_text', 'technical']);
     expect($report)->toMatchArray(['assessment_id' => $saved['assessment_id'], 'revision' => 1, 'updated_label' => null, 'can_regenerate' => true,
-        'is_latest' => true, 'latest_report' => null, 'comparison' => null, 'missing_categories' => [], 'missing_notice' => null, 'no_findings' => null,
-        'treatments_available' => true, 'counts' => ['findings' => 2, 'treatments' => 4, 'locked' => 1],
-        'locked_label' => ['en' => 'Need a soil test first', 'hi' => 'पहले मिट्टी जांच ज़रूरी'],
+        'is_latest' => true, 'latest_report' => null, 'comparison' => null, 'update_notice' => null, 'not_confirmed' => [],
+        'engine_version' => SoilReportService::ENGINE_VERSION, 'snapshot_version' => SoilReportBuilder::SNAPSHOT_VERSION,
+        'counts' => ['problems' => 2, 'treatments' => 4, 'fertilizers' => 1],
+        'actions' => ['soil_test' => 'add', 'assessment' => 'new', 'update' => 'update'],
         'regenerate_texts' => ['button' => soilReportLang('soil_report.regenerate.button'), 'confirm_title' => ['en' => 'Update this report?', 'hi' => 'यह रिपोर्ट अपडेट करें?'],
-            'confirm_text' => soilReportLang('soil_report.regenerate.confirm_text'), 'hint' => soilReportLang('soil_report.regenerate.hint')],
-        'not_checked' => ['title' => soilReportLang('soil_report.not_checked.title'), 'text' => soilReportLang('soil_report.not_checked.text')],
-        'soil_test_cta' => ['text' => soilReportLang('soil_report.soil_test_cta.text')]]);
-    expect($report['disclaimer']['en'])->toBe('A guide based on your observations and verified farming rules, not a laboratory result. '
-        .'This report is based on your assessment of 24 Nov 2026. It changes only when you choose Update report.');
-    expect(array_column($report['answers'], 'category'))->toBe(SoilAssessmentType::CATEGORIES);
+            'confirm_text' => soilReportLang('soil_report.regenerate.confirm_text'), 'hint' => soilReportLang('soil_report.regenerate.hint')]]);
+    expect(array_column($report['soil']['answers'], 'category'))->toBe(SoilAssessmentType::CATEGORIES)
+        ->and($report['soil']['tip'])->toBe(soilReportLang('soil_report.soil.tip'))
+        ->and($report['context'])->toMatchArray(['farm' => ['id' => $saved['farm']->id, 'name' => $saved['farm']->name],
+            'crop_area_label' => ['en' => '1 Hectare', 'hi' => '1 हेक्टेयर']]);
 
-    [$waterlogging, $compaction] = $report['findings'];
-    expect($waterlogging)->toMatchArray(['index' => 0, 'soil_problem_id' => $saved['waterlogging']->id, 'name' => ['en' => 'Waterlogging', 'hi' => 'जलभराव'],
-        'priority' => 'high', 'evidence' => 'reported', 'evidence_all' => ['reported', 'suspected'], 'treatments_count' => 3, 'no_treatments_notice' => null]);
-    expect(array_column($waterlogging['matched_rules'], 'id'))->toBe([$saved['rules']['waterlogging']->id, $saved['rules']['wet']->id]);
-    expect(array_column($waterlogging['supporting_options'], 'id'))
-        ->toBe([soilReportOption('soil_problems', 'waterlogging')->id, soilReportOption('water_behavior', 'retains_moisture')->id]);
-    expect(array_column($waterlogging['treatment_groups'], 'recommendation_type'))->toBe(['confirmation', 'primary', 'supportive']);
-    expect($waterlogging['treatment_groups'][1]['label'])->toBe(['en' => 'Main treatment', 'hi' => 'मुख्य उपचार']);
-    // Field drainage is allowed for suspected evidence only: the finding is reported, but its suspected rule matched too.
-    expect($waterlogging['treatment_groups'][1]['items'][0])->toMatchArray(['reference' => false, 'treatment_id' => $treatments['drainage']->id]);
+    // No locking field anywhere: every treatment is returned in full.
+    expect(soilReportKeys($report))->not->toContain('locked', 'locked_notice', 'information_only', 'advisory', 'details_unavailable', 'sections', 'plan', 'summary');
 
-    expect($compaction)->toMatchArray(['index' => 1, 'evidence' => 'reported', 'evidence_all' => ['reported'], 'treatments_count' => 2]);
-    expect(array_column($compaction['treatment_groups'], 'recommendation_type'))->toBe(['primary', 'preventive']);
+    [$waterlogging, $compaction] = $report['problems'];
+    expect($waterlogging)->toMatchArray(['number' => 1, 'soil_problem_id' => $saved['waterlogging']->id, 'name' => ['en' => 'Waterlogging', 'hi' => 'जलभराव'],
+        'colour' => 'red', 'evidence' => 'reported', 'evidence_label' => ['en' => 'You told us', 'hi' => 'आपने बताया'], 'message' => null, 'no_treatment_text' => null]);
+    expect($waterlogging['why'])->toBe([['source' => 'assessment', 'label' => ['en' => 'Waterlogging', 'hi' => 'जलभराव']],
+        ['source' => 'assessment', 'label' => ['en' => 'Retains Moisture Longer', 'hi' => 'मिट्टी लंबे समय तक नमी रखती है']]]);
+    expect(array_keys($waterlogging['details']))->toBe(['causes', 'crop_impact', 'signs', 'how_to_confirm']);
+    // Confirm first, then the main treatment (allowed for suspected evidence only: its suspected rule matched too), then also helps.
+    expect($waterlogging['treatments'])->toBe([['treatment_id' => $treatments['gypsum']->id, 'reference' => false],
+        ['treatment_id' => $treatments['drainage']->id, 'reference' => false], ['treatment_id' => $treatments['ploughing']->id, 'reference' => false]]);
     // Deep ploughing is described under Waterlogging (shown first) and only referenced here.
-    expect($compaction['treatment_groups'][0]['items'])->toBe([['reference' => true, 'treatment_id' => $treatments['ploughing']->id,
-        'name' => ['en' => 'Deep ploughing', 'hi' => 'गहरी जुताई'], 'timing_label' => ['en' => 'Between seasons', 'hi' => 'दो मौसमों के बीच'],
-        'owner_index' => 0, 'owner_name' => ['en' => 'Waterlogging', 'hi' => 'जलभराव']]]);
+    expect($compaction)->toMatchArray(['number' => 2, 'colour' => 'amber', 'evidence' => 'reported'])
+        ->and($compaction['treatments'])->toBe([['treatment_id' => $treatments['ploughing']->id, 'reference' => true],
+            ['treatment_id' => $treatments['organic']->id, 'reference' => false]]);
+    expect(array_column($report['technical']['matched_rules'][0]['rules'], 'id'))->toBe([$saved['rules']['waterlogging']->id, $saved['rules']['wet']->id])
+        ->and($report['technical']['matched_rules'][0]['evidence_all'])->toBe(['reported', 'suspected']);
 
     // Inactive, pending, lab-only and unpublished links are never used.
     expect(array_keys($report['treatments']))
         ->toBe([$treatments['gypsum']->id, $treatments['drainage']->id, $treatments['ploughing']->id, $treatments['organic']->id]);
-    expect($report['treatments'][$treatments['ploughing']->id])->toMatchArray(['owner_finding_index' => 0, 'requires_expert_review' => true,
-        'helps_problem_ids' => [$saved['waterlogging']->id, $saved['compaction']->id], 'expert_review_label' => soilReportLang('soil_report.expert_review')]);
-    expect($report['treatments'][$treatments['ploughing']->id]['for_problems_label']['en'])->toBe('For: Waterlogging, Soil Compaction');
+    $compost = ['fertilizer_id' => Fertilizer::query()->whereHas('translations', fn ($query) => $query->where('name', 'Compost'))->value('id'),
+        'name' => ['en' => 'Compost', 'hi' => 'कम्पोस्ट'], 'image_url' => Storage::disk('public')->url('fertilizers/compost.jpg')];
+    // A treatment that needs a soil test keeps its full content, images and products, with the alert.
+    expect($report['treatments'][$treatments['gypsum']->id])->toBe(['treatment_id' => $treatments['gypsum']->id, 'name' => ['en' => 'Gypsum test', 'hi' => 'जिप्सम जांच'],
+        'timing_label' => ['en' => 'Now', 'hi' => 'अभी'], 'short_description' => ['en' => 'Gypsum test summary', 'hi' => 'जिप्सम जांच summary'],
+        'alert' => 'needs_soil_test', 'alert_text' => ['en' => 'Get a soil test or ask an expert before doing this.', 'hi' => 'यह करने से पहले मिट्टी जांच कराएँ या विशेषज्ञ से पूछें।'],
+        'fertilizers' => ['choice' => 'any_one', 'items' => [$compost]],
+        'how_to' => ['guidance' => ['en' => 'Gypsum test guidance', 'hi' => 'जिप्सम जांच guidance'], 'precautions' => ['en' => null, 'hi' => null],
+            'image_urls' => [Storage::disk('public')->url('soil-treatments/drainage.jpg')]]]);
+    expect($report['treatments'][$treatments['ploughing']->id])->toMatchArray(['alert' => 'needs_expert',
+        'alert_text' => ['en' => 'Ask an expert before doing this.', 'hi' => 'यह करने से पहले विशेषज्ञ से पूछें।']])
+        ->and($report['treatments'][$treatments['drainage']->id])->toMatchArray(['alert' => null, 'alert_text' => null])
+        // Only published products are listed.
+        ->and($report['treatments'][$treatments['organic']->id]['fertilizers']['items'])->toBe([$compost]);
+    expect(FarmerSoilReport::query()->sole()->locked_count)->toBe(1);
+
+    // Treatment products in the fertilizer section, each "use any one", never with an amount; Compost counts once.
+    expect(array_column($report['fertilizer']['treatment_products'], 'treatment_id'))->toBe([$treatments['gypsum']->id, $treatments['organic']->id])
+        ->and($report['fertilizer']['treatment_products'][0])->toMatchArray(['label' => ['en' => 'For Gypsum test', 'hi' => 'जिप्सम जांच के लिए'],
+            'choice' => 'any_one', 'alert' => 'needs_soil_test'])
+        ->and($report['fertilizer']['treatment_products'][0]['items'][0])->toMatchArray(['amount' => null,
+            'amount_label' => ['en' => 'Amount: ask expert', 'hi' => 'मात्रा: विशेषज्ञ से']])
+        ->and($report['fertilizer'])->toMatchArray(['available' => false, 'reason' => soilReportLang('soil_report.fertilizer.unavailable.no_recommendation'),
+            'nutrients' => [], 'crop_products' => [], 'timing' => [], 'timing_note' => null]);
 
     $this->getJson($saved['report_url'], ['X-Locale' => 'hi'])->assertOk()
         ->assertJsonPath('message', __('soil_report.messages.retrieved', [], 'hi'))
-        ->assertJsonPath('data.findings.0.evidence_label', ['en' => 'Reported by you', 'hi' => 'आपके द्वारा बताया गया']);
+        ->assertJsonPath('data.problems.0.evidence_label', ['en' => 'You told us', 'hi' => 'आपने बताया']);
 });
 
-test('a treatment that needs a soil test is information only without lab evidence and keeps its full content, images and products', function () {
-    $saved = soilReportSaved($this);
-    $treatments = $saved['treatments'];
-    $report = $this->getJson($saved['report_url'])->assertOk()->json('data');
-    $compost = ['id' => Fertilizer::query()->whereHas('translations', fn ($query) => $query->where('name', 'Compost'))->value('id'),
-        'name' => ['en' => 'Compost', 'hi' => 'कम्पोस्ट'], 'image_url' => Storage::disk('public')->url('fertilizers/compost.jpg'), 'image_missing' => false];
-    $contentKeys = ['short_description', 'description', 'benefits', 'application_guidance', 'precautions', 'expected_improvement'];
-    $warning = soilReportLang('soil_report.warning.information_only');
-    expect($warning['en'])->toBe('Do not use this without a soil test. This is based on your own observations. Using the wrong product or amount '
-        .'can harm your soil and crop. Get your soil tested or ask an agriculture expert first.');
-
-    $gypsum = $report['treatments'][$treatments['gypsum']->id];
-    expect($gypsum)->toMatchArray(['requires_soil_test' => true, 'advisory' => 'information_only',
-        'advisory_label' => ['en' => 'Information only', 'hi' => 'केवल जानकारी के लिए'], 'warning' => $warning,
-        'details_title' => ['en' => 'For information — after a soil test', 'hi' => 'जानकारी के लिए — मिट्टी जांच के बाद'], 'details_unavailable' => false,
-        'locked' => true, 'locked_notice' => $warning,
-        'image_urls' => [Storage::disk('public')->url('soil-treatments/drainage.jpg')], 'missing_images_count' => 0,
-        'fertilizer_title' => ['en' => 'Possible products after a soil test', 'hi' => 'मिट्टी जांच के बाद संभावित उत्पाद'],
-        'fertilizer_options' => [$compost], 'products_note' => soilReportLang('soil_report.products_note')]);
-    expect(array_keys($gypsum['content']))->toBe($contentKeys);
-    expect($gypsum['content']['application_guidance'])->toBe(['en' => 'Gypsum test guidance', 'hi' => 'जिप्सम जांच guidance']);
-    expect(FarmerSoilReport::query()->sole()->locked_count)->toBe(1);
-
-    $drainage = $report['treatments'][$treatments['drainage']->id];
-    expect($drainage)->toMatchArray(['advisory' => 'recommended', 'advisory_label' => ['en' => 'Recommended', 'hi' => 'सुझाया गया'], 'warning' => null,
-        'details_title' => null, 'details_unavailable' => false, 'locked' => false, 'locked_notice' => null, 'fertilizer_title' => null,
-        'expert_review_label' => null]);
-    expect(array_keys($drainage['content']))->toBe($contentKeys);
-    expect($drainage['content']['application_guidance']['en'])->toBe('Field drainage guidance');
-
-    // Only published products are listed; a recommended treatment's products have no extra title.
-    $organic = $report['treatments'][$treatments['organic']->id];
-    expect($organic)->toMatchArray(['advisory' => 'recommended', 'fertilizer_title' => null, 'fertilizer_options' => [$compost],
-        'products_note' => soilReportLang('soil_report.products_note')]);
-});
-
-test('a treatment that needs a soil test is recommended once any finding using it has lab evidence', function () {
+test('the expert alert asks for a soil test only without lab evidence, and a soil test alert wins over an expert one', function () {
     $knowledge = ['waterlogging' => soilReportProblem('Waterlogging', 'जलभराव', 'high'), 'compaction' => soilReportProblem('Soil Compaction', 'मिट्टी का संघनन', 'medium')];
     $treatments = soilReportTreatments($knowledge);
     soilReportLink($knowledge['compaction'], $treatments['gypsum'], 'primary');
-    $advisories = fn (array $compactionEvidence): array => array_map(fn (array $entry): string => $entry['advisory'], app(SoilTreatmentRecommender::class)->recommend([
+    $treatments['gypsum']->forceFill(['requires_expert_review' => true])->save();
+    $alerts = fn (array $compactionEvidence): array => array_map(fn (array $entry): ?string => $entry['alert'], app(SoilTreatmentRecommender::class)->recommend([
         ['soil_problem_id' => $knowledge['waterlogging']->id, 'evidence_all' => ['reported']],
         ['soil_problem_id' => $knowledge['compaction']->id, 'evidence_all' => $compactionEvidence],
     ])['treatments']);
 
-    expect($advisories(['reported', 'suspected']))->toMatchArray([$treatments['gypsum']->id => 'information_only', $treatments['ploughing']->id => 'recommended']);
-    expect($advisories(['lab_supported']))->toMatchArray([$treatments['gypsum']->id => 'recommended', $treatments['ploughing']->id => 'recommended']);
+    expect($alerts(['reported', 'suspected']))->toMatchArray([$treatments['gypsum']->id => 'needs_soil_test', $treatments['ploughing']->id => 'needs_expert',
+        $treatments['organic']->id => null]);
+    // With lab evidence the soil test is done: an expert review is still asked for.
+    expect($alerts(['lab_supported']))->toMatchArray([$treatments['gypsum']->id => 'needs_expert', $treatments['ploughing']->id => 'needs_expert']);
+    expect(SoilTreatmentRecommender::alert(true, true))->toBe('needs_soil_test')
+        ->and(SoilTreatmentRecommender::alert(false, true))->toBe('needs_expert')
+        ->and(SoilTreatmentRecommender::alert(false, false))->toBeNull();
 });
 
 test('no treatment or product in a report or its snapshot carries a quantity', function () {
@@ -392,57 +405,56 @@ test('no treatment or product in a report or its snapshot carries a quantity', f
     $stored = FarmerSoilReport::query()->sole()->snapshot['treatments'];
 
     foreach ($report['treatments'] as $card) {
-        expect(array_keys($card))->toBe(['treatment_id', 'slug', 'name', 'type', 'type_label', 'timing', 'plan_key', 'timing_label', 'timing_date_label',
-            'requires_soil_test', 'requires_expert_review', 'expert_review_label', 'advisory', 'advisory_label', 'conditional', 'conditional_label', 'warning', 'details_title',
-            'details_unavailable', 'locked', 'locked_notice', 'content', 'image_urls', 'missing_images_count', 'fertilizer_title', 'fertilizer_options',
-            'products_note', 'owner_finding_index', 'helps_problem_ids', 'for_problems_label']);
-        expect(array_keys($card['timing']))->toBe(['application_timing', 'application_days']);
-        foreach ($card['fertilizer_options'] as $option) {
-            expect(array_keys($option))->toBe(['id', 'name', 'image_url', 'image_missing']);
+        expect(array_keys($card))->toBe(['treatment_id', 'name', 'timing_label', 'short_description', 'alert', 'alert_text', 'fertilizers', 'how_to']);
+        foreach ($card['fertilizers']['items'] as $option) {
+            expect(array_keys($option))->toBe(['fertilizer_id', 'name', 'image_url']);
         }
     }
     foreach ($stored as $treatment) {
-        expect(array_keys($treatment))->toBe(['id', 'slug', 'name', 'type', 'timing', 'requires_soil_test', 'requires_expert_review', 'advisory', 'content',
-            'images', 'fertilizer_options', 'owner_finding_index', 'helps_problem_ids']);
+        expect(array_keys($treatment))->toBe(['id', 'slug', 'name', 'timing', 'requires_soil_test', 'requires_expert_review', 'alert', 'content',
+            'images', 'fertilizer_options', 'owner_finding_index', 'helps_problem_ids'])
+            ->and(array_keys($treatment['content']))->toBe(['short_description', 'application_guidance', 'precautions']);
         foreach ($treatment['fertilizer_options'] as $option) {
-            expect(array_keys($option))->toBe(['id', 'name', 'image']);
+            expect(array_keys($option))->toBe(['id', 'slug', 'name', 'image']);
         }
     }
     expect(json_encode([$report['treatments'], $stored]))->not->toMatch('/"[a-z_]*(quantit|dose|dosage|per_acre|per_hectare|kg)[a-z_]*":/');
+    foreach ($report['fertilizer']['treatment_products'] as $group) {
+        expect(array_unique(array_column($group['items'], 'amount')))->toBe([null]);
+    }
 });
 
-test('the plan lists recommended treatments in timing order with dates only from the crop own anchors', function () {
+test('next steps list every treatment once in time order, with an ask-expert flag for alerts', function () {
     $saved = soilReportSaved($this);
     $treatments = $saved['treatments'];
-    FarmCropCycle::query()->whereKey($saved['cycle_id'])->update(['expected_harvest_date_min' => '2027-02-09', 'expected_harvest_date_max' => '2027-03-01']);
     $report = $this->getJson($saved['report_url'])->assertOk()->json('data');
 
-    // Gypsum test (now) is information only and waits for a soil test.
-    expect(array_column($report['plan'], 'key'))->toBe(['before_sowing', 'at_harvest', 'between_seasons']);
-    expect($report['plan'][0]['label'])->toBe(['en' => 'Before sowing', 'hi' => 'बुवाई से पहले']);
-    expect($report['plan'][0]['items'][0])->toMatchArray(['treatment_id' => $treatments['drainage']->id,
-        'timing_label' => ['en' => '10 days before sowing', 'hi' => 'बुवाई से 10 दिन पहले']]);
-    expect($report['plan'][0]['items'][0]['timing_date_label']['en'])->toBe('Around 22 Oct 2026');
-    expect($report['plan'][1]['items'][0]['timing_date_label']['en'])->toBe('Between 9 Feb and 1 Mar 2027');
-    expect($report['plan'][2]['items'][0]['timing_date_label'])->toBeNull();
-    expect($report['treatments'][$treatments['gypsum']->id]['timing_date_label'])->toBeNull();
-
-    FarmCropCycle::query()->whereKey($saved['cycle_id'])->update(['sowing_date' => '2026-12-10']);
-    $this->getJson($saved['report_url'])->assertOk()
-        ->assertJsonPath('data.plan.0.items.0.timing_date_label.en', 'Around 30 Nov 2026 (planned sowing date)');
+    expect($report['next_steps'])->toBe([
+        ['treatment_id' => $treatments['gypsum']->id, 'timing_label' => ['en' => 'Now', 'hi' => 'अभी'], 'name' => ['en' => 'Gypsum test', 'hi' => 'जिप्सम जांच'], 'ask_expert' => true],
+        ['treatment_id' => $treatments['drainage']->id, 'timing_label' => ['en' => '10 days before sowing', 'hi' => 'बुवाई से 10 दिन पहले'],
+            'name' => ['en' => 'Field drainage', 'hi' => 'खेत से पानी की निकासी'], 'ask_expert' => false],
+        ['treatment_id' => $treatments['organic']->id, 'timing_label' => ['en' => 'At harvest', 'hi' => 'कटाई के समय'],
+            'name' => ['en' => 'Add organic matter', 'hi' => 'जैविक पदार्थ डालें'], 'ask_expert' => false],
+        ['treatment_id' => $treatments['ploughing']->id, 'timing_label' => ['en' => 'Between seasons', 'hi' => 'दो मौसमों के बीच'],
+            'name' => ['en' => 'Deep ploughing', 'hi' => 'गहरी जुताई'], 'ask_expert' => true],
+    ]);
+    // The three counts agree with the listen text, which ends with the fertilizer expert alert.
+    expect($report['listen_text']['en'])->toBe('Made from your soil assessment. 2 problems found: Waterlogging, Soil Compaction. 4 treatments. 1 fertilizer. '
+        .__('soil_report.fertilizer.expert_alert.text'))
+        ->and($report['listen_text']['hi'])->toBe('आपके मिट्टी आकलन से बनी। 2 समस्याएँ मिलीं: जलभराव, मिट्टी का संघनन। 4 उपचार। 1 खाद। '
+            .__('soil_report.fertilizer.expert_alert.text', [], 'hi'));
 });
 
-test('images that were removed are flagged instead of returned as broken links', function () {
+test('treatment images that were removed are left out instead of returned as broken links', function () {
     $saved = soilReportSaved($this);
     $report = $this->getJson($saved['report_url'])->assertOk()->json('data');
 
-    expect($report['findings'][0])->toMatchArray(['image_url' => null, 'image_missing' => true]);
-    expect($report['findings'][1])->toMatchArray(['image_url' => Storage::disk('public')->url('soil-problems/compaction.jpg'), 'image_missing' => false]);
-    expect($report['treatments'][$saved['treatments']['drainage']->id])->toMatchArray([
-        'image_urls' => [Storage::disk('public')->url('soil-treatments/drainage.jpg')], 'missing_images_count' => 1]);
+    expect($report['treatments'][$saved['treatments']['drainage']->id]['how_to']['image_urls'])
+        ->toBe([Storage::disk('public')->url('soil-treatments/drainage.jpg')]);
 
-    Storage::disk('public')->delete('soil-problems/compaction.jpg');
-    $this->getJson($saved['report_url'])->assertOk()->assertJsonPath('data.findings.1.image_url', null)->assertJsonPath('data.findings.1.image_missing', true);
+    Storage::disk('public')->delete('soil-treatments/drainage.jpg');
+    $this->getJson($saved['report_url'])->assertOk()
+        ->assertJsonPath("data.treatments.{$saved['treatments']['drainage']->id}.how_to.image_urls", []);
 });
 
 test('a saved report does not change when the knowledge base changes later', function () {
@@ -465,9 +477,10 @@ function soilReportAsVersionOne(FarmerSoilReport $report): void
 {
     $snapshot = $report->snapshot;
     $snapshot['version'] = 1;
+    unset($snapshot['context'], $snapshot['lab'], $snapshot['fertilizer'], $snapshot['treatments_available']);
     $snapshot['treatments'] = array_map(function (array $treatment): array {
-        $locked = $treatment['advisory'] === SoilTreatmentRecommender::INFORMATION_ONLY;
-        unset($treatment['advisory']);
+        $locked = $treatment['alert'] === SoilTreatmentRecommender::NEEDS_SOIL_TEST;
+        unset($treatment['alert']);
 
         return [...$treatment, 'locked' => $locked, ...($locked
             ? ['content' => ['short_description' => $treatment['content']['short_description']], 'images' => [], 'fertilizer_options' => []] : [])];
@@ -475,28 +488,63 @@ function soilReportAsVersionOne(FarmerSoilReport $report): void
     $report->forceFill(['engine_version' => '1', 'snapshot' => $snapshot, 'content_hash' => app(SoilReportBuilder::class)->canonicalHash($snapshot)])->save();
 }
 
-test('a version 1 report still renders and offers Update report, which brings back the full content', function () {
+/** Rewrites the stored report as version 3 stored it: `advisory` in place of `alert`. */
+function soilReportAsVersionThree(FarmerSoilReport $report): void
+{
+    $snapshot = $report->snapshot;
+    $snapshot['version'] = 3;
+    $snapshot['treatments'] = array_map(function (array $treatment): array {
+        $advisory = $treatment['alert'] === SoilTreatmentRecommender::NEEDS_SOIL_TEST ? 'information_only' : 'recommended';
+        unset($treatment['alert']);
+
+        return [...$treatment, 'type' => 'physical', 'advisory' => $advisory];
+    }, $snapshot['treatments']);
+    $report->forceFill(['engine_version' => '3', 'snapshot' => $snapshot, 'content_hash' => app(SoilReportBuilder::class)->canonicalHash($snapshot)])->save();
+}
+
+test('a version 1 report still renders with an update notice, and Update report makes an engine 4 version and keeps the old one', function () {
     $saved = soilReportSaved($this);
     $treatments = $saved['treatments'];
-    soilReportAsVersionOne(FarmerSoilReport::query()->sole());
-    $warning = soilReportLang('soil_report.warning.information_only');
+    $first = FarmerSoilReport::query()->sole();
+    soilReportAsVersionOne($first);
+    $writes = soilReportQueries(fn () => $this->getJson($saved['report_url'])->assertOk(), 'insert into');
 
     $report = $this->getJson($saved['report_url'])->assertOk()->json('data');
-    expect($report)->toMatchArray(['engine_version' => '1', 'revision' => 1, 'updated_label' => null, 'can_regenerate' => true]);
+    expect($writes)->toBe(0)
+        ->and($report)->toMatchArray(['engine_version' => '1', 'snapshot_version' => 1, 'revision' => 1, 'updated_label' => null, 'can_regenerate' => true,
+            'update_notice' => soilReportLang('soil_report.update_notice')]);
+    // Nothing is locked even in an old report: the alert comes from the old `locked` flag, the content from what was kept.
     $gypsum = $report['treatments'][$treatments['gypsum']->id];
-    expect($gypsum)->toMatchArray(['advisory' => 'information_only', 'advisory_label' => soilReportLang('soil_report.advisory.information_only'),
-        'warning' => $warning, 'details_title' => null, 'details_unavailable' => true, 'locked' => true, 'locked_notice' => $warning,
-        'image_urls' => [], 'fertilizer_title' => null, 'fertilizer_options' => [], 'products_note' => null]);
-    expect($gypsum['content'])->toBe(['short_description' => ['en' => 'Gypsum test summary', 'hi' => 'जिप्सम जांच summary']]);
-    expect($report['treatments'][$treatments['drainage']->id])->toMatchArray(['advisory' => 'recommended', 'details_unavailable' => false, 'locked' => false]);
-    expect(array_column($report['plan'], 'key'))->toBe(['before_sowing', 'at_harvest', 'between_seasons']);
+    expect($gypsum)->toMatchArray(['alert' => 'needs_soil_test', 'short_description' => ['en' => 'Gypsum test summary', 'hi' => 'जिप्सम जांच summary']])
+        ->and($gypsum['how_to'])->toBe(['guidance' => ['en' => null, 'hi' => null], 'precautions' => ['en' => null, 'hi' => null], 'image_urls' => []])
+        ->and($report['treatments'][$treatments['drainage']->id]['alert'])->toBeNull()
+        ->and($report['fertilizer'])->toMatchArray(['available' => false, 'reason' => soilReportLang('soil_report.fertilizer.update_needed')])
+        ->and($report['counts'])->toBe(['problems' => 2, 'treatments' => 4, 'fertilizers' => 1])
+        ->and(soilReportKeys($report))->not->toContain('locked', 'advisory', 'information_only', 'details_unavailable');
 
     $updated = $this->postJson("{$saved['report_url']}/regenerate")->assertCreated()
         ->assertJsonPath('message', __('soil_report.regenerate.updated'))->json('data');
-    expect($updated)->toMatchArray(['engine_version' => SoilReportService::ENGINE_VERSION, 'revision' => 2, 'can_regenerate' => true]);
-    expect($updated['treatments'][$treatments['gypsum']->id])->toMatchArray(['details_unavailable' => false,
-        'details_title' => soilReportLang('soil_report.details_title'), 'fertilizer_title' => soilReportLang('soil_report.fertilizer_title')]);
-    expect(array_keys($updated['treatments'][$treatments['gypsum']->id]['content']))->toHaveCount(6);
+    expect($updated)->toMatchArray(['engine_version' => SoilReportService::ENGINE_VERSION, 'snapshot_version' => 4, 'revision' => 2,
+        'can_regenerate' => true, 'update_notice' => null])
+        ->and($updated['treatments'][$treatments['gypsum']->id]['how_to']['guidance'])->toBe(['en' => 'Gypsum test guidance', 'hi' => 'जिप्सम जांच guidance']);
+    expect($first->fresh()->only(['engine_version', 'current_slot']))->toBe(['engine_version' => '1', 'current_slot' => null]);
+});
+
+test('a version 3 report reads its advisory as the alert, and an unchanged update after it is a 200', function () {
+    $saved = soilReportSaved($this);
+    $treatments = $saved['treatments'];
+    soilReportAsVersionThree(FarmerSoilReport::query()->sole());
+
+    $report = $this->getJson($saved['report_url'])->assertOk()->json('data');
+    expect($report)->toMatchArray(['engine_version' => '3', 'snapshot_version' => 3, 'update_notice' => soilReportLang('soil_report.update_notice')])
+        ->and($report['treatments'][$treatments['gypsum']->id]['alert'])->toBe('needs_soil_test')
+        // Version 3 had no stored alert for an expert review: it is read from the stored flag.
+        ->and($report['treatments'][$treatments['ploughing']->id]['alert'])->toBe('needs_expert')
+        ->and($report['treatments'][$treatments['gypsum']->id]['how_to']['guidance']['en'])->toBe('Gypsum test guidance');
+
+    $this->postJson("{$saved['report_url']}/regenerate")->assertCreated()->assertJsonPath('data.revision', 2)->assertJsonPath('data.engine_version', '4');
+    $this->postJson("{$saved['report_url']}/regenerate")->assertOk()->assertJsonPath('message', __('soil_report.regenerate.unchanged'))
+        ->assertJsonPath('data.revision', 2);
 });
 
 test('updating a report after the knowledge base changed adds a new current version and keeps the old one', function () {
@@ -510,7 +558,7 @@ test('updating a report after the knowledge base changed adds a new current vers
         ->assertJsonPath('pagination', null)->assertJsonPath('message', __('soil_report.regenerate.updated'))->json('data');
     $second = FarmerSoilReport::query()->current()->sole();
     expect($data)->toMatchArray(['id' => $second->id, 'assessment_id' => $saved['assessment_id'], 'revision' => 2, 'can_regenerate' => true,
-        'counts' => ['findings' => 2, 'treatments' => 5, 'locked' => 1]]);
+        'counts' => ['problems' => 2, 'treatments' => 5, 'fertilizers' => 1], 'engine_version' => SoilReportService::ENGINE_VERSION]);
     expect($data['updated_label'])->toBe(['en' => 'Updated on 26 Nov 2026 · version 2',
         'hi' => __('soil_report.regenerate.updated_label', ['date' => $data['generated_at_label']['hi'], 'revision' => 2], 'hi')]);
     expect($data['treatments'][$saved['treatments']['drainage']->id]['name'])->toBe(['en' => 'Field drainage channels', 'hi' => 'खेत से पानी की निकासी']);
@@ -526,9 +574,9 @@ test('updating a report after the knowledge base changed adds a new current vers
     // Every screen shows the current version; creating returns it without building another.
     $this->getJson($saved['report_url'])->assertOk()->assertJsonPath('data.id', $second->id)->assertJsonPath('data.revision', 2);
     $this->postJson($saved['report_url'])->assertOk()->assertJsonPath('data.id', $second->id)->assertJsonPath('message', __('soil_report.messages.existing'));
-    expect(soilReportTimelineSummary($this, $saved))->toMatchArray(['report_id' => $second->id, 'revision' => 2]);
-    $this->getJson("{$saved['url']}/history")->assertOk()->assertJsonPath('data.0.report.report_id', $second->id)->assertJsonPath('data.0.report.revision', 2);
-    $this->getJson($saved['url'])->assertOk()->assertJsonPath('data.latest_report.report_id', $second->id)->assertJsonPath('data.latest_report.revision', 2);
+    expect(soilReportTimelineSummary($this, $saved))->toMatchArray(['report_id' => $second->id, 'counts' => $data['counts']]);
+    $this->getJson("{$saved['url']}/history")->assertOk()->assertJsonPath('data.0.report.report_id', $second->id)->assertJsonPath('data.0.report.counts', $data['counts']);
+    $this->getJson($saved['url'])->assertOk()->assertJsonPath('data.latest_report.report_id', $second->id)->assertJsonPath('data.latest_report.counts', $data['counts']);
 
     // A later assessment of the same area is compared with the current version only.
     $this->travel(1)->days();
@@ -657,12 +705,10 @@ test('only eligible rules are evaluated and unanswered questions are listed as m
         [1 => 'loamy', 2 => 'unknown', 3 => null, 4 => 'good', 5 => 'moist', 6 => ['no_problem']]));
 
     $report = $this->getJson("{$setup['url']}/history/$id/report")->assertOk()->json('data');
-    expect($report)->toMatchArray(['findings' => [], 'plan' => [], 'treatments' => [], 'counts' => ['findings' => 0, 'treatments' => 0, 'locked' => 0],
-        'missing_categories' => ['soil_color', 'water_behavior'], 'summary_label' => ['en' => 'No problems found', 'hi' => 'कोई समस्या नहीं मिली'],
-        'no_findings' => ['title' => soilReportLang('soil_report.no_findings.title'), 'text' => soilReportLang('soil_report.no_findings.text')]]);
-    expect($report['missing_notice']['en'])
-        ->toBe('Soil Colour and Water Behaviour: you answered “Don’t Know” or skipped. Answering in your next assessment may find more.');
-    expect($report['answers'][2])->toMatchArray(['category' => 'water_behavior', 'value' => soilReportLang('soil_assessment.not_answered'), 'option_ids' => []]);
+    expect($report)->toMatchArray(['problems' => [], 'next_steps' => [], 'treatments' => [], 'counts' => ['problems' => 0, 'treatments' => 0, 'fertilizers' => 0]])
+        ->and($report['listen_text']['en'])->toStartWith('Made from your soil assessment. No problems found. No treatments. No fertilizers.');
+    expect($report['soil']['answers'][2])->toBe(['category' => 'water_behavior', 'label' => ['en' => 'Water Behaviour', 'hi' => 'मिट्टी में पानी का व्यवहार'],
+        'value' => soilReportLang('soil_assessment.not_answered')]);
 
     $other = soilAssessmentFinalize($this, $setup['url'], soilAssessmentAnswer($this, $setup['url'],
         [1 => 'other', 2 => 'unknown', 3 => null, 4 => 'good', 5 => 'moist', 6 => ['no_problem']]));
@@ -680,8 +726,9 @@ test('without the treatment tables reports still list findings and say treatment
     $id = soilAssessmentFinalize($this, $setup['url'], soilAssessmentAnswer($this, $setup['url'], soilAssessmentFull()));
 
     $report = $this->getJson("{$setup['url']}/history/$id/report")->assertOk()->json('data');
-    expect($report)->toMatchArray(['treatments_available' => false, 'treatments' => [], 'plan' => []]);
-    expect($report['findings'][0])->toMatchArray(['treatment_groups' => [], 'no_treatments_notice' => soilReportLang('soil_report.treatments_unavailable')]);
+    expect($report)->toMatchArray(['treatments' => [], 'next_steps' => []])
+        ->and($report['counts'])->toBe(['problems' => 2, 'treatments' => 0, 'fertilizers' => 0]);
+    expect($report['problems'][0])->toMatchArray(['treatments' => [], 'no_treatment_text' => soilReportLang('soil_report.treatments_unavailable')]);
 });
 
 test('a newer report of the same area compares with the previous one and the older one points to it', function () {
@@ -699,7 +746,7 @@ test('a newer report of the same area compares with the previous one and the old
         'removed' => [['soil_problem_id' => $knowledge['waterlogging']->id, 'name' => ['en' => 'Waterlogging', 'hi' => 'जलभराव']]],
         'still' => [['soil_problem_id' => $knowledge['compaction']->id, 'name' => ['en' => 'Soil Compaction', 'hi' => 'मिट्टी का संघनन']]]]);
     expect($newer['comparison']['title']['en'])->toBe('Compared with your assessment on 24 Nov 2026');
-    expect($newer['findings'][0]['no_treatments_notice'])->toBe(soilReportLang('soil_report.no_treatments'));
+    expect($newer['problems'][0]['no_treatment_text'])->toBe(soilReportLang('soil_report.no_treatments'));
 
     $older = $this->getJson("{$farm['url']}/history/$first/report")->assertOk()->json('data');
     expect($older)->toMatchArray(['is_latest' => false, 'comparison' => null,
@@ -729,30 +776,31 @@ test('reports of different or uncertain areas are never compared', function () {
     $this->getJson("{$setup['url']}/history/$first/report")->assertOk()->assertJsonPath('data.latest_report.assessment_id', $again);
 });
 
-test('the timeline shows the latest report summary with its changes and offers to create a missing one', function () {
+test('the timeline shows the latest report summary and offers to create a missing one', function () {
     $setup = soilAssessmentSetup($this);
     $knowledge = soilReportKnowledge();
-    expect(soilReportTimelineSummary($this, $setup))->toBeNull();
+    // Before any evidence the panel is there, with nothing to show.
+    expect(soilReportTimelineSummary($this, $setup))->toMatchArray(['status' => 'none', 'basis' => 'none', 'report_id' => null,
+        'counts' => ['problems' => 0, 'treatments' => 0, 'fertilizers' => 0], 'top_problems' => [], 'version_label' => 'live', 'can_create' => false]);
     $first = soilAssessmentFinalize($this, $setup['url'], soilAssessmentAnswer($this, $setup['url'], soilAssessmentFull()));
-    expect(soilReportTimelineSummary($this, $setup))->toMatchArray(['assessment_id' => $first, 'status' => 'ready', 'changes' => null]);
+    expect(soilReportTimelineSummary($this, $setup))->toMatchArray(['assessment_id' => $first, 'status' => 'ready', 'version_label' => 'saved',
+        'newer_evidence_available' => false]);
 
     $this->travel(1)->days();
     $second = soilAssessmentFinalize($this, $setup['url'], soilAssessmentAnswer($this, $setup['url'],
         array_replace(soilAssessmentFull(), [3 => 'dries_quickly', 6 => ['soil_compaction', 'surface_white_crust']])));
     $summary = soilReportTimelineSummary($this, $setup);
-    expect(array_keys($summary))->toBe(['assessment_id', 'report_id', 'revision', 'status', 'assessed_at', 'assessed_at_label', 'area_scope', 'area_label',
-        'generated_at', 'generated_at_label', 'findings_count', 'treatments_count', 'locked_count', 'locked_label', 'summary_label', 'top_findings',
-        'more_count', 'can_create', 'changes']);
-    expect($summary)->toMatchArray(['assessment_id' => $second, 'findings_count' => 2, 'can_create' => false]);
-    expect(array_column($summary['top_findings'], 'soil_problem_id'))->toBe([$knowledge['salinity']->id, $knowledge['compaction']->id]);
-    expect($summary['changes'])->toMatchArray(['since_label' => ['en' => '24 Nov 2026', 'hi' => $summary['changes']['since_label']['hi']],
-        'added' => [['soil_problem_id' => $knowledge['salinity']->id, 'name' => ['en' => 'Salinity', 'hi' => 'लवणता']]],
-        'removed' => [['soil_problem_id' => $knowledge['waterlogging']->id, 'name' => ['en' => 'Waterlogging', 'hi' => 'जलभराव']]]]);
+    expect(array_keys($summary))->toBe(['status', 'basis', 'basis_line', 'counts', 'counts_labels', 'top_problems', 'version_label',
+        'newer_evidence_available', 'report_route', 'can_create', 'assessment_id', 'report_id']);
+    expect($summary)->toMatchArray(['assessment_id' => $second, 'counts' => ['problems' => 2, 'treatments' => 0, 'fertilizers' => 0], 'can_create' => false,
+        'report_route' => ['crop_cycle_id' => $setup['cycle_id'], 'farm_id' => $setup['farm']->id]]);
+    expect(array_column($summary['top_problems'], 'soil_problem_id'))->toBe([$knowledge['salinity']->id, $knowledge['compaction']->id])
+        ->and(array_column($summary['top_problems'], 'colour'))->toBe(['red', 'amber']);
 
     // An assessment saved before reports existed.
     FarmerSoilReport::query()->where('farmer_soil_assessment_id', $second)->delete();
-    expect(soilReportTimelineSummary($this, $setup))->toMatchArray(['assessment_id' => $second, 'report_id' => null, 'revision' => null, 'status' => 'missing',
-        'findings_count' => null, 'top_findings' => [], 'can_create' => true, 'changes' => null]);
+    expect(soilReportTimelineSummary($this, $setup))->toMatchArray(['assessment_id' => $second, 'report_id' => null, 'status' => 'missing',
+        'counts' => null, 'top_problems' => [], 'can_create' => true]);
 });
 
 test('the timeline summary costs the same queries however many activities offer Soil Assessment', function () {
@@ -781,8 +829,8 @@ test('history rows carry each assessment report summary with one report query', 
         $rows = $this->getJson("{$setup['url']}/history")->assertOk()->json('data');
     }, 'farmer_soil_reports');
     expect($queries)->toBe(1);
-    expect($rows[0]['report'])->toMatchArray(['assessment_id' => $second, 'status' => 'ready', 'findings_count' => 2, 'can_create' => false])
-        ->not->toHaveKey('changes');
+    expect($rows[0]['report'])->toMatchArray(['assessment_id' => $second, 'status' => 'ready', 'counts' => ['problems' => 2, 'treatments' => 0, 'fertilizers' => 0],
+        'can_create' => false]);
     expect($rows[1]['report'])->toMatchArray(['assessment_id' => $first, 'status' => 'missing', 'report_id' => null, 'can_create' => true]);
 });
 
@@ -796,7 +844,7 @@ test('the dialog shows the latest saved report summary also while a new draft is
         ->assertJsonPath('data.latest_report.assessment_id', $id)->assertJsonPath('data.latest_report.status', 'ready');
     $this->postJson("{$setup['url']}/drafts")->assertCreated();
     $this->getJson($setup['url'])->assertOk()->assertJsonPath('data.state', 'draft')
-        ->assertJsonPath('data.latest_report.assessment_id', $id)->assertJsonPath('data.latest_report.findings_count', 2);
+        ->assertJsonPath('data.latest_report.assessment_id', $id)->assertJsonPath('data.latest_report.counts.problems', 2);
 });
 
 test('reports are owner scoped and drafts have none', function () {
@@ -838,7 +886,7 @@ test('read-only crops and inactive farms can read, create and update reports wit
         ->assertJsonPath('data.revision', 1)->assertJsonPath('message', __('soil_report.messages.generated'));
     $knowledge['compaction']->translations()->where('locale', 'en')->update(['name' => 'Hard soil']);
     $this->postJson("{$setup['url']}/history/$id/report/regenerate")->assertCreated()->assertJsonPath('data.revision', 2)
-        ->assertJsonPath('data.findings.1.name.en', 'Hard soil');
+        ->assertJsonPath('data.problems.1.name.en', 'Hard soil');
 
     expect($setup['activity']->fresh()->only(['status', 'updated_at']))->toEqual($activity)
         ->and(FarmerSoilAssessment::query()->findOrFail($id)->only(['setup_status', 'updated_at']))->toEqual($assessment)
