@@ -1,0 +1,1198 @@
+[
+  {
+    "category_slug": "cereals",
+    "slug": "wheat",
+    "scientific_name": "Triticum aestivum L.",
+    "crop_code": "WHEAT001",
+    "crop_color": "#DAA520",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": true,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Wheat",
+        "description": "Bread wheat is a Rabi cereal that grows well in fertile, well-drained loam. Its grain is milled into flour for chapatis and bread, and its straw provides livestock fodder."
+      },
+      {
+        "locale": "hi",
+        "name": "गेहूँ",
+        "description": "गेहूँ रबी की प्रमुख अनाज फसल है जो अच्छी जल निकासी वाली उपजाऊ दोमट मिट्टी में खूब बढ़ती है। इसके आटे से रोटी और ब्रेड बनती हैं और भूसा पशुओं के चारे में काम आता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "cereals",
+    "slug": "maize",
+    "scientific_name": "Zea mays",
+    "crop_code": "MAIZE001",
+    "crop_color": "#E9AE18",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Maize",
+        "description": "Maize is a warm-season cereal grown for grain, fodder and silage. Dry kernels are used to make flour, starch and animal feed."
+      },
+      {
+        "locale": "hi",
+        "name": "मक्का",
+        "description": "मक्का गर्म मौसम की अनाज फसल है जिसे दाने, हरे चारे और साइलेज के लिए उगाया जाता है। सूखे दानों से आटा, स्टार्च और पशु आहार बनता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "cereals",
+    "slug": "barley",
+    "scientific_name": "Hordeum vulgare",
+    "crop_code": "BARLEY001",
+    "crop_color": "#B98C42",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Barley",
+        "description": "Barley is a cool-season cereal grown in India during Rabi. Its grains are used in sattu, flour and animal feed."
+      },
+      {
+        "locale": "hi",
+        "name": "जौ",
+        "description": "जौ ठंडे मौसम की अनाज फसल है जिसकी बुवाई भारत में रबी में होती है। इसके दानों से सत्तू, आटा और पशु आहार बनाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "guava",
+    "scientific_name": "Psidium guajava",
+    "crop_code": "GUAVA001",
+    "crop_color": "#84B34B",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Guava",
+        "description": "Guava is a perennial fruit tree with aromatic white or pink flesh. The fruit is eaten fresh or processed into juice and jelly."
+      },
+      {
+        "locale": "hi",
+        "name": "अमरूद",
+        "description": "अमरूद एक बहुवर्षीय फलदार पेड़ है। इसके सुगंधित फलों का गूदा सफेद या गुलाबी होता है। फल ताजे खाए जाते हैं और इनसे रस व जेली भी बनती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "banana",
+    "scientific_name": "Musa spp.",
+    "crop_code": "BANANA001",
+    "crop_color": "#F4CD36",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Banana",
+        "description": "Banana is a large perennial herb that bears fruit in bunches. Each fruiting stem produces one bunch, and new shoots grow from the base."
+      },
+      {
+        "locale": "hi",
+        "name": "केला",
+        "description": "केला एक बड़ा बहुवर्षीय शाकीय पौधा है। इसका हर फलदार तना एक बार गुच्छा देता है और पौधे के आधार से नए अंकुर निकलते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "papaya",
+    "scientific_name": "Carica papaya",
+    "crop_code": "PAPAYA001",
+    "crop_color": "#F28C28",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Papaya",
+        "description": "Papaya is a fast-growing fruit crop suited to warm areas with good drainage. Ripe fruits are eaten fresh and green fruits are cooked as a vegetable."
+      },
+      {
+        "locale": "hi",
+        "name": "पपीता",
+        "description": "पपीता गर्म क्षेत्रों में अच्छी जल निकासी वाली जमीन पर तेजी से बढ़ता है। पके फल ताजे खाए जाते हैं और कच्चे पपीते की सब्जी बनती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "pomegranate",
+    "scientific_name": "Punica granatum",
+    "crop_code": "POMEGRANATE001",
+    "crop_color": "#BA2946",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Pomegranate",
+        "description": "Pomegranate is a perennial fruit crop suited to warm, dry regions. Its juicy seeds are eaten fresh or processed into juice and dried anardana."
+      },
+      {
+        "locale": "hi",
+        "name": "अनार",
+        "description": "अनार गर्म और शुष्क क्षेत्रों के अनुकूल बहुवर्षीय फल फसल है। इसके रसीले दाने ताजे खाए जाते हैं और इनसे रस व सूखा अनारदाना बनता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "lemon",
+    "scientific_name": "Citrus × limon",
+    "crop_code": "LEMON001",
+    "crop_color": "#D6C625",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Lemon",
+        "description": "Lemon is a citrus fruit valued for its sour juice and fragrant peel. It is used in drinks, pickles and seasoning."
+      },
+      {
+        "locale": "hi",
+        "name": "नींबू",
+        "description": "नींबू खट्टे फलों के समूह की फसल है। इसके खट्टे रस और सुगंधित छिलके का उपयोग पेय, अचार और व्यंजनों में किया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "orange",
+    "scientific_name": "Citrus reticulata",
+    "crop_code": "ORANGE001",
+    "crop_color": "#F47B20",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Orange",
+        "description": "Mandarin orange is a citrus fruit with a loose peel and easily separated segments. The fruit is sold fresh and used for juice."
+      },
+      {
+        "locale": "hi",
+        "name": "संतरा",
+        "description": "संतरा खट्टे फलों के समूह का फल है जिसका छिलका आसानी से उतरता है और फाँकें अलग हो जाती हैं। फल ताजा बेचा जाता है और इसका रस भी निकाला जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "grapes",
+    "scientific_name": "Vitis vinifera",
+    "crop_code": "GRAPES001",
+    "crop_color": "#8049A5",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Grapes",
+        "description": "Grapes grow in bunches on perennial vines trained on supports. Table varieties are eaten fresh, while suitable varieties are dried into raisins."
+      },
+      {
+        "locale": "hi",
+        "name": "अंगूर",
+        "description": "अंगूर की बहुवर्षीय बेलों को सहारे पर फैलाया जाता है। गुच्छों में लगने वाले फल ताजे खाए जाते हैं और उपयुक्त किस्मों से किशमिश बनाई जाती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "indian-gooseberry",
+    "scientific_name": "Phyllanthus emblica",
+    "crop_code": "INDIANGOOSEBERRY001",
+    "crop_color": "#95AA35",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Indian Gooseberry",
+        "description": "Indian gooseberry is a hardy fruit tree that bears firm, sour fruits rich in vitamin C. The fruits are used in preserves, pickles and juice."
+      },
+      {
+        "locale": "hi",
+        "name": "आँवला",
+        "description": "आँवला एक सहनशील फलदार पेड़ है। इसके सख्त और खट्टे फल विटामिन सी से भरपूर होते हैं। इनसे मुरब्बा, अचार और रस बनाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "avocado",
+    "scientific_name": "Persea americana",
+    "crop_code": "AVOCADO001",
+    "crop_color": "#52753B",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Avocado",
+        "description": "Avocado is an evergreen fruit tree that needs well-drained soil. Its fruits soften after harvest and have creamy flesh around a large seed."
+      },
+      {
+        "locale": "hi",
+        "name": "एवोकाडो",
+        "description": "एवोकाडो सदाबहार फलदार पेड़ है जिसके लिए अच्छी जल निकासी जरूरी है। फल तुड़ाई के बाद नरम होते हैं और बड़े बीज के चारों ओर मलाईदार गूदा होता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "plum",
+    "scientific_name": "Prunus spp.",
+    "crop_code": "PLUM001",
+    "crop_color": "#913967",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Plum",
+        "description": "Plums are stone fruits grown on deciduous trees. Varieties differ in their winter chilling needs, fruit colour and sweetness."
+      },
+      {
+        "locale": "hi",
+        "name": "आलूबुखारा",
+        "description": "आलूबुखारा पत्तियाँ झाड़ने वाले पेड़ों पर लगने वाला गुठलीदार फल है। सर्दियों में ठंड की जरूरत, फल का रंग और मिठास किस्म के अनुसार बदलते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "fruits",
+    "slug": "muskmelon",
+    "scientific_name": "Cucumis melo",
+    "crop_code": "MUSKMELON001",
+    "crop_color": "#EFA76A",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Muskmelon",
+        "description": "Muskmelon is a warm-season vine grown for sweet, fragrant fruit. It grows well in sunny fields with loose, well-drained soil."
+      },
+      {
+        "locale": "hi",
+        "name": "खरबूजा",
+        "description": "खरबूजा गर्म मौसम की बेल वाली फसल है जिसके फल मीठे और सुगंधित होते हैं। धूप और अच्छी जल निकासी वाली भुरभुरी मिट्टी इसके लिए उपयुक्त है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "millets",
+    "slug": "pearl-millet",
+    "scientific_name": "Cenchrus americanus",
+    "crop_code": "PEARLMILLET001",
+    "crop_color": "#A58C52",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Pearl Millet",
+        "description": "Pearl millet is a drought-tolerant Kharif cereal suited to hot, low-rainfall areas. The grain is used for rotis and the stalks for fodder."
+      },
+      {
+        "locale": "hi",
+        "name": "बाजरा",
+        "description": "बाजरा खरीफ का सूखा सहन करने वाला अनाज है जो गर्म और कम वर्षा वाले क्षेत्रों के अनुकूल है। इसके दानों से रोटी बनती है और डंठल चारे में काम आते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "millets",
+    "slug": "sorghum",
+    "scientific_name": "Sorghum bicolor",
+    "crop_code": "SORGHUM001",
+    "crop_color": "#B56642",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sorghum",
+        "description": "Sorghum is a warm-season millet grown for grain and fodder. Depending on the region, farmers grow it in the Kharif or Rabi season."
+      },
+      {
+        "locale": "hi",
+        "name": "ज्वार",
+        "description": "ज्वार गर्म मौसम का मोटा अनाज है जिसे दाने और चारे के लिए उगाया जाता है। क्षेत्र के अनुसार इसकी खेती खरीफ या रबी में होती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "mushroom",
+    "slug": "edible-mushroom",
+    "scientific_name": null,
+    "crop_code": "EDIBLEMUSHROOM001",
+    "crop_color": "#A38B78",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Edible Mushroom",
+        "description": "This group includes cultivated edible fungi such as button, oyster and milky mushrooms. Each type has different requirements for growing material, temperature and humidity."
+      },
+      {
+        "locale": "hi",
+        "name": "खाद्य मशरूम",
+        "description": "इस समूह में बटन, ऑयस्टर और मिल्की जैसे खेती किए जाने वाले खाद्य कवक शामिल हैं। हर प्रकार के लिए उगाने की सामग्री, तापमान और नमी की जरूरत अलग होती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "oilseeds",
+    "slug": "mustard",
+    "scientific_name": "Brassica juncea (L.) Czern.",
+    "crop_code": "MUSTARD001",
+    "crop_color": "#FFCC00",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": true,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Mustard",
+        "description": "Indian mustard is a Rabi oilseed crop suited to cool weather and well-drained loam. Its seeds yield edible oil and are used as a spice, while the leaves are cooked as greens."
+      },
+      {
+        "locale": "hi",
+        "name": "सरसों",
+        "description": "भारतीय सरसों रबी की तिलहनी फसल है जो ठंडे मौसम और अच्छी जल निकासी वाली दोमट मिट्टी में बढ़ती है। इसके बीजों से खाद्य तेल निकलता है और वे मसाले में भी काम आते हैं। पत्तियों से साग बनता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "oilseeds",
+    "slug": "groundnut",
+    "scientific_name": "Arachis hypogaea L.",
+    "crop_code": "GROUNDNUT001",
+    "crop_color": "#C68E52",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": true,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Groundnut",
+        "description": "Groundnut is a legume grown mainly as a Kharif oilseed crop. Its pods develop underground in loose soil. The kernels are eaten directly or pressed for oil."
+      },
+      {
+        "locale": "hi",
+        "name": "मूंगफली",
+        "description": "मूंगफली दलहनी कुल की फसल है जिसकी खेती मुख्यतः खरीफ में तिलहन के रूप में होती है। इसकी फलियाँ भुरभुरी मिट्टी के अंदर बनती हैं। दाने खाने और तेल निकालने के काम आते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "oilseeds",
+    "slug": "sesame",
+    "scientific_name": "Sesamum indicum",
+    "crop_code": "SESAME001",
+    "crop_color": "#CAB184",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sesame",
+        "description": "Sesame is a warm-season oilseed crop with small seeds borne in capsules. The seeds are used in sweets, chutneys and edible oil production."
+      },
+      {
+        "locale": "hi",
+        "name": "तिल",
+        "description": "तिल गर्म मौसम की तिलहनी फसल है। इसकी फलियों में छोटे बीज बनते हैं जिनका उपयोग मिठाई, चटनी और खाद्य तेल बनाने में होता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "oilseeds",
+    "slug": "soybean",
+    "scientific_name": "Glycine max",
+    "crop_code": "SOYBEAN001",
+    "crop_color": "#B7A456",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Soybean",
+        "description": "Soybean is a Kharif legume grown for oil and protein. The seeds are processed into edible oil, soy foods and protein-rich meal."
+      },
+      {
+        "locale": "hi",
+        "name": "सोयाबीन",
+        "description": "सोयाबीन खरीफ की दलहनी कुल की फसल है जिसे तेल और प्रोटीन के लिए उगाया जाता है। इसके बीजों से खाद्य तेल, सोया उत्पाद और प्रोटीनयुक्त खली बनती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "pulses",
+    "slug": "chickpea",
+    "scientific_name": "Cicer arietinum",
+    "crop_code": "CHICKPEA001",
+    "crop_color": "#BC8346",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Chickpea",
+        "description": "Chickpea is a Rabi pulse grown in both desi and kabuli types. Its dry seeds are sold whole, split into dal or milled into besan."
+      },
+      {
+        "locale": "hi",
+        "name": "चना",
+        "description": "चना रबी की दलहनी फसल है जिसके प्रमुख प्रकार देसी और काबुली हैं। सूखे दाने साबुत बेचे जाते हैं और इनसे दाल व बेसन बनता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "pulses",
+    "slug": "green-gram",
+    "scientific_name": "Vigna radiata",
+    "crop_code": "GREENGRAM001",
+    "crop_color": "#60913D",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Green Gram",
+        "description": "Green gram is a short-duration pulse grown during the monsoon and in irrigated summer fields. Its small green seeds are used whole or split into dal."
+      },
+      {
+        "locale": "hi",
+        "name": "मूंग",
+        "description": "मूंग कम अवधि की दलहनी फसल है जिसकी खेती खरीफ और सिंचित क्षेत्रों में गर्मियों में होती है। इसके छोटे हरे दाने साबुत और दाल के रूप में उपयोग होते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "pulses",
+    "slug": "black-gram",
+    "scientific_name": "Vigna mungo",
+    "crop_code": "BLACKGRAM001",
+    "crop_color": "#494348",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Black Gram",
+        "description": "Black gram is a pulse with a dark seed coat and pale interior. Its split grains are used in dal, papad and batter for idli and dosa."
+      },
+      {
+        "locale": "hi",
+        "name": "उड़द",
+        "description": "उड़द के दानों का छिलका गहरा और अंदर का भाग हल्के रंग का होता है। इसकी दाल से पापड़ और इडली व डोसे का घोल बनाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "pulses",
+    "slug": "moth-bean",
+    "scientific_name": "Vigna aconitifolia",
+    "crop_code": "MOTHBEAN001",
+    "crop_color": "#A16B49",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Moth Bean",
+        "description": "Moth bean is a drought-tolerant pulse suited to the sandy soils of western Rajasthan. Its spreading plants cover the ground and produce small edible seeds."
+      },
+      {
+        "locale": "hi",
+        "name": "मोठ",
+        "description": "मोठ सूखा सहने वाली दलहनी फसल है जो पश्चिमी राजस्थान की रेतीली मिट्टी के अनुकूल है। इसके पौधे जमीन पर फैलते हैं और छोटे खाद्य दाने देते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "pulses",
+    "slug": "lentil",
+    "scientific_name": "Lens culinaris",
+    "crop_code": "LENTIL001",
+    "crop_color": "#CE6043",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Lentil",
+        "description": "Lentil is a cool-season Rabi pulse with flat, lens-shaped seeds. It can grow on moisture left in the soil after the monsoon."
+      },
+      {
+        "locale": "hi",
+        "name": "मसूर",
+        "description": "मसूर रबी की दलहनी फसल है जिसके दाने चपटे और गोल होते हैं। मानसून के बाद मिट्टी में बची नमी में भी इसकी खेती की जा सकती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "pulses",
+    "slug": "field-pea",
+    "scientific_name": "Pisum sativum",
+    "crop_code": "FIELDPEA001",
+    "crop_color": "#839D45",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Field Pea",
+        "description": "Field pea is grown in cool weather for mature dry seeds. The pods are allowed to ripen before the grain is harvested for dal or flour."
+      },
+      {
+        "locale": "hi",
+        "name": "मटर",
+        "description": "मटर की इस फसल को ठंडे मौसम में सूखे दानों के लिए उगाया जाता है। फलियाँ पकने पर कटाई की जाती है और दानों से दाल या आटा बनाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "spices",
+    "slug": "cumin",
+    "scientific_name": "Cuminum cyminum",
+    "crop_code": "CUMIN001",
+    "crop_color": "#946239",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Cumin",
+        "description": "Cumin is a Rabi spice crop suited to cool, dry weather. Its aromatic dried fruits are used whole or ground to season food."
+      },
+      {
+        "locale": "hi",
+        "name": "जीरा",
+        "description": "जीरा रबी की मसाला फसल है जो ठंडे और शुष्क मौसम के अनुकूल है। इसके सुगंधित सूखे दाने साबुत या पीसकर व्यंजनों में डाले जाते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "spices",
+    "slug": "fennel",
+    "scientific_name": "Foeniculum vulgare",
+    "crop_code": "FENNEL001",
+    "crop_color": "#97AE59",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Fennel",
+        "description": "Fennel is a spice crop bearing clusters of small yellow flowers. Its aromatic greenish seeds are used in spice blends and mouth fresheners."
+      },
+      {
+        "locale": "hi",
+        "name": "सौंफ",
+        "description": "सौंफ मसाला फसल है जिस पर छोटे पीले फूल गुच्छों में लगते हैं। इसके सुगंधित हरे दाने मसालों और मुखवास में काम आते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "spices",
+    "slug": "turmeric",
+    "scientific_name": "Curcuma longa",
+    "crop_code": "TURMERIC001",
+    "crop_color": "#E49B0F",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Turmeric",
+        "description": "Turmeric is grown for its yellow-orange underground stems called rhizomes. These are used fresh or processed into a powder that adds colour and flavour to food."
+      },
+      {
+        "locale": "hi",
+        "name": "हल्दी",
+        "description": "हल्दी की खेती पीले या नारंगी रंग की भूमिगत गाँठों के लिए की जाती है। इन्हें ताजा इस्तेमाल किया जाता है या इनसे भोजन में रंग और स्वाद देने वाला पाउडर बनाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "spices",
+    "slug": "ginger",
+    "scientific_name": "Zingiber officinale",
+    "crop_code": "GINGER001",
+    "crop_color": "#BD985D",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Ginger",
+        "description": "Ginger grows in warm, humid conditions and needs good drainage. Its pungent underground stems are used fresh or dried to make dry ginger powder."
+      },
+      {
+        "locale": "hi",
+        "name": "अदरक",
+        "description": "अदरक गर्म और नम मौसम में अच्छी जल निकासी वाली मिट्टी में बढ़ता है। इसकी तीखी भूमिगत गाँठें ताजा काम आती हैं और इन्हें सुखाकर सोंठ बनाई जाती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "spices",
+    "slug": "garlic",
+    "scientific_name": "Allium sativum",
+    "crop_code": "GARLIC001",
+    "crop_color": "#BFA4C6",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Garlic",
+        "description": "Garlic is a bulb crop usually planted from individual cloves. A mature bulb contains several cloves used fresh, dried or in pastes."
+      },
+      {
+        "locale": "hi",
+        "name": "लहसुन",
+        "description": "लहसुन की बुवाई आमतौर पर अलग-अलग कलियों से होती है। तैयार गाँठ में कई कलियाँ होती हैं जिनका उपयोग ताजा, सुखाकर या पेस्ट बनाकर किया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "spices",
+    "slug": "chilli",
+    "scientific_name": "Capsicum annuum",
+    "crop_code": "CHILLI001",
+    "crop_color": "#DF382C",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Chilli",
+        "description": "Chilli is grown for pungent fruits harvested green or after ripening. Ripe red chillies are often dried and ground into spice powder."
+      },
+      {
+        "locale": "hi",
+        "name": "मिर्च",
+        "description": "मिर्च की खेती तीखे फलों के लिए होती है। फल हरे या पकने के बाद तोड़े जाते हैं। पकी लाल मिर्च को सुखाकर मसाला पाउडर बनाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "sugar-crops",
+    "slug": "sugarcane",
+    "scientific_name": "Saccharum spp. (hybrids)",
+    "crop_code": "SUGARCANE001",
+    "crop_color": "#729342",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sugarcane",
+        "description": "Sugarcane is a tall, long-duration grass grown for sugar-rich stalks. Mills crush the stalks to extract juice for sugar and jaggery."
+      },
+      {
+        "locale": "hi",
+        "name": "गन्ना",
+        "description": "गन्ना लंबी अवधि की घास कुल की फसल है। इसके मीठे तनों को पेरकर रस निकाला जाता है जिससे चीनी और गुड़ बनते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "sugar-crops",
+    "slug": "sugar-beet",
+    "scientific_name": "Beta vulgaris",
+    "crop_code": "SUGARBEET001",
+    "crop_color": "#B0AB87",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sugar Beet",
+        "description": "Sugar beet is grown for its large, sucrose-rich storage root. The roots are processed to extract sugar, and the remaining pulp can be used in animal feed."
+      },
+      {
+        "locale": "hi",
+        "name": "शर्करा चुकंदर",
+        "description": "शर्करा चुकंदर की बड़ी जड़ों में सुक्रोज जमा होता है। जड़ों से चीनी निकाली जाती है और बचा गूदा पशु आहार में इस्तेमाल किया जा सकता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "crop_code": "TOMATO001",
+    "crop_color": "#E44535",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Tomato",
+        "description": "Tomato is a warm-season vegetable grown for its fleshy fruits. Fruits are picked at different stages of ripeness for fresh sale, sauces and purees."
+      },
+      {
+        "locale": "hi",
+        "name": "टमाटर",
+        "description": "टमाटर गर्म मौसम की सब्जी है। ताजा बिक्री, सॉस और प्यूरी के लिए इसके गूदेदार फलों की तुड़ाई पकने की अलग-अलग अवस्थाओं में होती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "potato",
+    "scientific_name": "Solanum tuberosum",
+    "crop_code": "POTATO001",
+    "crop_color": "#B78952",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Potato",
+        "description": "Potato is a cool-season vegetable that forms starchy tubers on underground stems. Farmers usually plant seed tubers to raise the next crop."
+      },
+      {
+        "locale": "hi",
+        "name": "आलू",
+        "description": "आलू ठंडे मौसम की सब्जी है। इसके भूमिगत तनों पर स्टार्च से भरपूर कंद बनते हैं। नई फसल के लिए आमतौर पर बीज आलू लगाए जाते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "onion",
+    "scientific_name": "Allium cepa",
+    "crop_code": "ONION001",
+    "crop_color": "#B55383",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Onion",
+        "description": "Onion is grown for layered bulbs and tender green leaves. Mature bulbs are cured after harvest to dry the neck and outer scales for storage."
+      },
+      {
+        "locale": "hi",
+        "name": "प्याज",
+        "description": "प्याज की खेती परतदार गाँठों और हरी पत्तियों के लिए होती है। भंडारण से पहले गाँठों की गर्दन और बाहरी परतों को सुखाया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "brinjal",
+    "scientific_name": "Solanum melongena",
+    "crop_code": "BRINJAL001",
+    "crop_color": "#703B89",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Brinjal",
+        "description": "Brinjal is a warm-season vegetable with round, oval or elongated fruits. Depending on the variety, the fruits may be purple, green, white or striped."
+      },
+      {
+        "locale": "hi",
+        "name": "बैंगन",
+        "description": "बैंगन गर्म मौसम की सब्जी है जिसके फल गोल, अंडाकार या लंबे होते हैं। किस्म के अनुसार फल बैंगनी, हरे, सफेद या धारीदार हो सकते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "okra",
+    "scientific_name": "Abelmoschus esculentus",
+    "crop_code": "OKRA001",
+    "crop_color": "#478541",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Okra",
+        "description": "Okra grows well in warm weather. Its tender green pods are picked frequently before the seeds harden and the pods become fibrous."
+      },
+      {
+        "locale": "hi",
+        "name": "भिंडी",
+        "description": "भिंडी गर्म मौसम में अच्छी बढ़ती है। इसकी हरी फलियाँ बीज सख्त होने और रेशे बढ़ने से पहले कोमल अवस्था में बार-बार तोड़ी जाती हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "capsicum",
+    "scientific_name": "Capsicum annuum",
+    "crop_code": "CAPSICUM001",
+    "crop_color": "#33845B",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Capsicum",
+        "description": "Capsicum is a sweet pepper grown for thick, crisp flesh and mild flavour. Fruits can be picked green or allowed to ripen to red, yellow or other colours."
+      },
+      {
+        "locale": "hi",
+        "name": "शिमला मिर्च",
+        "description": "शिमला मिर्च के फल मोटे गूदे वाले, कुरकुरे और हल्के स्वाद के होते हैं। इन्हें हरा या किस्म के अनुसार लाल, पीला अथवा अन्य रंग आने पर तोड़ा जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "cauliflower",
+    "scientific_name": "Brassica oleracea var. botrytis",
+    "crop_code": "CAULIFLOWER001",
+    "crop_color": "#D8D2A8",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Cauliflower",
+        "description": "Cauliflower is grown for its compact edible flower head, called a curd. Early and late varieties need different temperatures for head formation."
+      },
+      {
+        "locale": "hi",
+        "name": "फूलगोभी",
+        "description": "फूलगोभी की खेती उसके सघन फूल के लिए की जाती है। अगेती और पछेती किस्मों में फूल बनने के लिए अलग-अलग तापमान की जरूरत होती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "cabbage",
+    "scientific_name": "Brassica oleracea var. capitata",
+    "crop_code": "CABBAGE001",
+    "crop_color": "#90B96A",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Cabbage",
+        "description": "Cabbage is a leafy vegetable that forms a firm head of overlapping leaves. It grows best in cool conditions and is used fresh or cooked."
+      },
+      {
+        "locale": "hi",
+        "name": "पत्तागोभी",
+        "description": "पत्तागोभी की पत्तियाँ एक-दूसरे पर चढ़कर ठोस सिर बनाती हैं। यह ठंडे मौसम में अच्छी बढ़ती है और सलाद व सब्जी में काम आती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "broccoli",
+    "scientific_name": "Brassica oleracea var. italica",
+    "crop_code": "BROCCOLI001",
+    "crop_color": "#296C40",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Broccoli",
+        "description": "Broccoli is a cool-season vegetable grown for clusters of green flower buds and tender stems. Heads are harvested before the yellow flowers open."
+      },
+      {
+        "locale": "hi",
+        "name": "ब्रोकली",
+        "description": "ब्रोकली ठंडे मौसम की सब्जी है जिसकी हरी कलियों के गुच्छे और कोमल डंठल खाए जाते हैं। पीले फूल खुलने से पहले गुच्छों की कटाई होती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "beetroot",
+    "scientific_name": "Beta vulgaris",
+    "crop_code": "BEETROOT001",
+    "crop_color": "#94254C",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Beetroot",
+        "description": "Beetroot is a table vegetable grown for its fleshy, usually deep red root. It is used in salads, juices and cooked dishes."
+      },
+      {
+        "locale": "hi",
+        "name": "चुकंदर",
+        "description": "चुकंदर की खेती उसकी गूदेदार जड़ के लिए होती है जिसका रंग आमतौर पर गहरा लाल होता है। इसे सलाद, रस और पकी सब्जी में इस्तेमाल किया जाता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "sweet-potato",
+    "scientific_name": "Ipomoea batatas",
+    "crop_code": "SWEETPOTATO001",
+    "crop_color": "#C16A53",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sweet Potato",
+        "description": "Sweet potato is a spreading vine with thick, sweet storage roots. Farmers commonly plant vine cuttings in loose, well-drained soil."
+      },
+      {
+        "locale": "hi",
+        "name": "शकरकंद",
+        "description": "शकरकंद जमीन पर फैलने वाली बेल है जिसकी जड़ें मोटी और मीठी होती हैं। आमतौर पर बेल की कलमें अच्छी जल निकासी वाली भुरभुरी मिट्टी में लगाई जाती हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "bitter-gourd",
+    "scientific_name": "Momordica charantia",
+    "crop_code": "BITTERGOURD001",
+    "crop_color": "#528B30",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Bitter Gourd",
+        "description": "Bitter gourd is a climbing vine grown for its distinctly bitter, ridged fruits. The fruits are usually picked while green and tender."
+      },
+      {
+        "locale": "hi",
+        "name": "करेला",
+        "description": "करेला चढ़ने वाली बेल है जिसके फल उभरी सतह और कड़वे स्वाद के लिए पहचाने जाते हैं। फल आमतौर पर हरे और कोमल रहते हुए तोड़े जाते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "round-gourd",
+    "scientific_name": "Benincasa fistulosa",
+    "crop_code": "ROUNDGOURD001",
+    "crop_color": "#9DBD68",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Round Gourd",
+        "description": "Round gourd is a warm-season vine grown for small, pale green fruits. The round fruits are harvested before the rind and seeds harden."
+      },
+      {
+        "locale": "hi",
+        "name": "टिंडा",
+        "description": "टिंडा गर्म मौसम की बेल वाली सब्जी है। इसके छोटे, गोल और हल्के हरे फल छिलका और बीज सख्त होने से पहले तोड़े जाते हैं।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "cucumber",
+    "scientific_name": "Cucumis sativus",
+    "crop_code": "CUCUMBER001",
+    "crop_color": "#358548",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Cucumber",
+        "description": "Cucumber is a warm-season vine producing crisp, water-rich fruits. Tender fruits are used in salads, raita and pickles."
+      },
+      {
+        "locale": "hi",
+        "name": "खीरा",
+        "description": "खीरा गर्म मौसम की बेल वाली फसल है। इसके कुरकुरे और रसदार कोमल फलों का उपयोग सलाद, रायते और अचार में होता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "elephant-foot-yam",
+    "scientific_name": "Amorphophallus paeoniifolius",
+    "crop_code": "ELEPHANTFOOTYAM001",
+    "crop_color": "#95704E",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Elephant Foot Yam",
+        "description": "Elephant foot yam is grown for a large underground stem called a corm. The corm has a rough brown surface and is used as a cooked vegetable."
+      },
+      {
+        "locale": "hi",
+        "name": "जिमीकंद / सूरन",
+        "description": "जिमीकंद या सूरन की खेती बड़े भूमिगत घनकंद के लिए होती है। इसकी बाहरी सतह भूरी और खुरदरी होती है और इसे पकाकर सब्जी बनाई जाती है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "greater-yam",
+    "scientific_name": "Dioscorea alata",
+    "crop_code": "GREATERYAM001",
+    "crop_color": "#9566A2",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Greater Yam",
+        "description": "Greater yam is a climbing vine grown for large starchy tubers. Depending on the variety, the flesh can be white, cream or purple."
+      },
+      {
+        "locale": "hi",
+        "name": "रतालू",
+        "description": "रतालू चढ़ने वाली बेल है जिसके बड़े भूमिगत कंद स्टार्च से भरपूर होते हैं। किस्म के अनुसार गूदा सफेद, क्रीम या बैंगनी हो सकता है।"
+      }
+    ]
+  },
+  {
+    "category_slug": "vegetables",
+    "slug": "sweet-corn",
+    "scientific_name": "Zea mays",
+    "crop_code": "SWEETCORN001",
+    "crop_color": "#F5CA42",
+    "image": null,
+    "is_active": true,
+    "is_recommendate": false,
+    "ai_diagnosis_enabled": false,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sweet Corn",
+        "description": "Sweet corn is grown for tender ears harvested while the kernels are sweet and milky. The fresh kernels are eaten cooked or processed soon after harvest."
+      },
+      {
+        "locale": "hi",
+        "name": "मीठी मक्का",
+        "description": "मीठी मक्का के भुट्टे तब तोड़े जाते हैं जब दाने कोमल, मीठे और दूधिया होते हैं। ताजे दाने पकाकर खाए जाते हैं या तुड़ाई के तुरंत बाद प्रसंस्करण के लिए भेजे जाते हैं।"
+      }
+    ]
+  }
+]

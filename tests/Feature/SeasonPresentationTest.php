@@ -208,34 +208,46 @@ test('returns season metadata in timeline previews without restricting sowing da
         ->assertJsonPath('data.selection.season.icon', 'sprout')->assertJsonPath('data.input.sowing_date', '2026-07-15');
 });
 
-test('seeds standard presentation defaults once and preserves customizations and intentional clearing on reruns', function () {
+test('seeds active seasons with bilingual descriptions and keeps reruns idempotent', function () {
     $this->seed(SeasonSeeder::class);
-    $rabi = Season::query()->where('slug', 'rabi')->sole();
-    $this->assertDatabaseHas('seasons', ['id' => $rabi->id, 'start_month' => 10, 'end_month' => 3, 'icon' => 'sprout']);
-    $this->assertDatabaseHas('seasons', ['slug' => 'kharif', 'start_month' => 6, 'end_month' => 10, 'icon' => 'sun']);
-    $this->assertDatabaseHas('seasons', ['slug' => 'zaid', 'start_month' => 3, 'end_month' => 6, 'icon' => 'leaf']);
-    $rabi->update(['start_month' => null, 'end_month' => null, 'icon' => null]);
-    $kharif = Season::query()->where('slug', 'kharif')->sole();
-    $kharif->update(['start_month' => 7, 'end_month' => 11, 'icon' => 'leaf']);
-    $rabi->translations()->where('locale', 'en')->update(['name' => 'Custom winter label']);
     $before = Season::with('translations')->orderBy('id')->get()->toArray();
-
     $this->seed(SeasonSeeder::class);
 
     expect(Season::with('translations')->orderBy('id')->get()->toArray())->toBe($before);
     $this->assertDatabaseCount('seasons', 3);
     $this->assertDatabaseCount('season_translations', 6);
+    $this->assertDatabaseHas('seasons', ['slug' => 'kharif', 'start_month' => 6, 'end_month' => 10, 'icon' => 'leaf', 'is_active' => true]);
+    $this->assertDatabaseHas('seasons', ['slug' => 'rabi', 'start_month' => 10, 'end_month' => 4, 'icon' => 'sprout', 'is_active' => true]);
+    $this->assertDatabaseHas('seasons', ['slug' => 'zaid', 'start_month' => 3, 'end_month' => 6, 'icon' => 'sun', 'is_active' => true]);
+
+    $farmer = User::factory()->create();
+    $this->withToken($farmer->createToken('season', ['frontend'])->plainTextToken);
+    foreach (['en' => 'Rabi', 'hi' => 'रबी'] as $locale => $name) {
+        $data = $this->withHeader('X-Locale', $locale)->getJson('/api/account/seasons')->assertOk()->json('data');
+        $rabi = collect($data)->firstWhere('slug', 'rabi');
+        expect($rabi)->toMatchArray(['name' => $name, 'start_month' => 10, 'end_month' => 4, 'icon' => 'sprout']);
+        expect($rabi['description'])->not->toBeEmpty();
+    }
 });
 
-test('does not fill intentionally blank existing standard seasons during ordinary seeding', function () {
-    $season = Season::factory()->withNames('Custom Rabi', 'विशेष रबी')->create(['slug' => 'rabi', 'is_active' => false]);
-    $before = $season->fresh()->getRawOriginal();
-    $translations = $season->translations()->get()->toArray();
+test('refreshes the standard season while preserving its identity, valid icon and relationships', function () {
+    $rabi = Season::factory()->withNames('Custom Rabi')->withPresentation(11, 3, 'leaf')
+        ->create(['slug' => 'rabi', 'is_active' => false]);
+    $created = $rabi->refresh()->getRawOriginal('created_at');
+    $timeline = CropStageTimeline::factory()->create();
+    $timeline->seasons()->attach($rabi);
+    $unrelated = Season::factory()->withNames()->create(['slug' => 'custom-season']);
+    $before = $unrelated->refresh()->load('translations')->toArray();
 
     $this->seed(SeasonSeeder::class);
 
-    expect($season->fresh()->getRawOriginal())->toBe($before);
-    expect($season->translations()->get()->toArray())->toBe($translations);
+    $rabi->refresh();
+    expect($rabi->only(['start_month', 'end_month', 'icon', 'is_active']))
+        ->toBe(['start_month' => 10, 'end_month' => 4, 'icon' => 'leaf', 'is_active' => true]);
+    expect($rabi->getRawOriginal('created_at'))->toBe($created);
+    expect($timeline->seasons()->sole()->id)->toBe($rabi->id);
+    expect($rabi->load('translations')->translatedName('en'))->toBe('Rabi');
+    expect($unrelated->refresh()->load('translations')->toArray())->toBe($before);
 });
 
 test('keeps farmer season lookup queries bounded as the catalogue grows', function () {

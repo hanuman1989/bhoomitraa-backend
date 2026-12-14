@@ -7,6 +7,7 @@ use Database\Factories\FertilizerRecommendationNutrientFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 class FertilizerRecommendationNutrient extends Model
 {
@@ -42,81 +43,70 @@ class FertilizerRecommendationNutrient extends Model
     }
 
     /**
-     * Approved standards (SoilTestClassifier), keyed by parameter code, that can carry a fertilizer
-     * dose: they name at least one compatible nutrient, each nutrient is a form the parameter is
-     * reported in (N for nitrogen, P or P2O5 for phosphorus) and every status is a dose row status.
+     * Approved All India standards that can carry a fertilizer dose: linked to at least one nutrient
+     * (soil_test_standard_nutrients) and every status a dose row status. State standards are not
+     * offered here yet: a recommendation row names the All India standard of its nutrient.
      *
-     * @return array<string, array<string, mixed>>
+     * @return Collection<int, SoilTestStandard>
      */
-    public static function availableStandards(): array
+    public static function availableStandards(): Collection
     {
-        return array_filter(SoilTestClassifier::approvedStandards(), static function (array $standard, string $code): bool {
-            $parameter = config('soil_test.parameters.'.$code);
-            $reportingForms = $parameter['basis'] ?? [strtolower($parameter['symbol'] ?? '')];
-
-            return $standard['compatible_nutrient_codes'] !== []
-                && array_diff(array_map('strtolower', $standard['compatible_nutrient_codes']), $reportingForms) === []
-                && array_diff(array_column($standard['classification_ranges'], 'status'), self::SOIL_STATUSES) === [];
-        }, ARRAY_FILTER_USE_BOTH);
+        return SoilTestClassifier::approvedStandards()->filter(fn (SoilTestStandard $standard): bool => $standard->region_scope === 'all'
+            && $standard->nutrientCodes() !== []
+            && array_diff($standard->ranges->pluck('status_code')->all(), self::SOIL_STATUSES) === [])->values();
     }
 
     /**
-     * The current standard of a dose nutrient's soil-test rows, found only through the standards'
-     * own `compatible_nutrient_codes` (N → nitrogen), and why it cannot be used yet: null when it
-     * can; `no_association` (no standard names the nutrient), `ambiguous_association` (more than
-     * one does), `no_standard`, `not_verified` or `inactive` (SoilTestClassifier).
+     * The All India standard of a dose nutrient's soil-test rows, found through the standards'
+     * nutrient links (N → nitrogen_in), and why it cannot be used yet: null when it can;
+     * `no_association` (no All India standard names the nutrient, or its statuses are not dose row
+     * statuses), `ambiguous_association` (more than one available standard does), `not_verified`
+     * or `inactive`.
      *
      * @return array{code: ?string, reason: ?string}
      */
     public static function standardFor(string $nutrientCode): array
     {
-        $codes = array_keys(array_filter(config('soil_test_standards.standards', []), static fn (mixed $standard): bool => is_array($standard)
-            && in_array($nutrientCode, (array) ($standard['compatible_nutrient_codes'] ?? []), true)));
-        if (count($codes) !== 1) {
-            return ['code' => null, 'reason' => $codes === [] ? 'no_association' : 'ambiguous_association'];
+        $names = fn (SoilTestStandard $standard): bool => in_array($nutrientCode, $standard->nutrientCodes(), true);
+        $available = self::availableStandards()->filter($names);
+        if ($available->count() > 1) {
+            return ['code' => null, 'reason' => 'ambiguous_association'];
         }
-        $code = (string) $codes[0];
-        $reason = isset(self::availableStandards()[$code]) ? null : (SoilTestClassifier::unavailableReason($code) ?? 'no_association');
+        if ($available->count() === 1) {
+            return ['code' => $available->first()->code, 'reason' => null];
+        }
+        $linked = SoilTestClassifier::standards()->where('region_scope', 'all')->filter($names)->first();
 
-        return ['code' => $code, 'reason' => $reason];
+        return ['code' => $linked?->code, 'reason' => $linked?->unavailableReason() ?? 'no_association'];
     }
 
     /**
      * Why this soil-test row's standard cannot be used for the recommendation, as [field, message],
-     * or null when it can. The standard must be the nutrient's current, available standard, apply to
-     * the recommendation's whole applicability and rate the row's status. A retired code (saved
-     * before the parameter-keyed standards) is never used; its message says whether the current
-     * standard means the same.
+     * or null when it can. The standard must be the nutrient's available All India standard and
+     * rate the row's status. A code saved before (an older or another standard) is never used, and a
+     * soil-test row without a code (the nutrient has no standard to fill in) is refused.
      *
-     * @param  array<string, mixed>  $input  the recommendation's crop_variety_ids, season_ids and region_ids
      * @return array{0: string, 1: string}|null
      */
-    public static function standardError(string $nutrientCode, string $soilStatus, ?string $standardCode, FertilizerRecommendation $recommendation, array $input): ?array
+    public static function standardError(string $nutrientCode, string $soilStatus, ?string $standardCode): ?array
     {
         if ($soilStatus === 'general') {
             return $standardCode === null ? null : ['soil_test_standard_code', __('fertilizer_recommendations.general_standard_forbidden')];
         }
+        if ($standardCode === null) {
+            return ['soil_test_standard_code', __('fertilizer_recommendations.no_active_standard', ['nutrient' => $nutrientCode])];
+        }
         $current = self::standardFor($nutrientCode);
-        if ($standardCode === null || $standardCode !== $current['code']) {
-            $retired = $standardCode === null ? null : SoilTestClassifier::retiredStandard($standardCode);
-            if ($retired !== null && $current['code'] !== null && $retired['parameter_code'] === $current['code']) {
-                return ['soil_test_standard_code', __('fertilizer_recommendations.retired_standard.'.(SoilTestClassifier::isEquivalentToCurrent($standardCode) ? 'equivalent' : 'different'),
-                    ['code' => $standardCode, 'current' => $current['code']])];
-            }
-
+        if ($standardCode !== $current['code']) {
             return ['soil_test_standard_code', $current['reason'] === null ? __('fertilizer_recommendations.invalid_standard')
                 : __('fertilizer_recommendations.standard_unavailable.'.$current['reason'])];
         }
         if ($current['reason'] !== null) {
             return ['soil_test_standard_code', __('fertilizer_recommendations.standard_unavailable.'.$current['reason'])];
         }
-        $standard = SoilTestClassifier::standard($standardCode);
-        if (! $recommendation->standardApplies($standard['applicability'] ?? [], $input)) {
-            return ['soil_test_standard_code', __('fertilizer_recommendations.standard_not_applicable')];
-        }
+        $statuses = SoilTestClassifier::findByCode($standardCode)->ranges->pluck('status_code')->all();
 
-        return in_array($soilStatus, array_column($standard['classification_ranges'], 'status'), true)
-            ? null : ['soil_status', __('fertilizer_recommendations.unsupported_soil_status')];
+        return in_array($soilStatus, $statuses, true) ? null : ['soil_status', __('fertilizer_recommendations.unsupported_soil_status')];
     }
 
     protected $fillable = ['nutrient_code', 'soil_status', 'soil_test_standard_code', 'recommended_quantity', 'unit_code', 'area_unit_code'];

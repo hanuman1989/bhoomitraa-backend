@@ -93,7 +93,7 @@ class CropStageTimelineController extends Controller
                             ->whereRaw("COALESCE(requested_translation.title, default_translation.title, knowledge_sources.title) LIKE ? ESCAPE '!'", [$pattern]));
                 });
             }
-            $timelines = $query->latest()->orderByDesc('id')
+            $timelines = $query->orderBy('days_after_sowing_min')->latest()->orderByDesc('id')
                 ->paginate($request->integer('per_page', 15))
                 ->appends($request->only([
                     'keyword', 'crop_id', 'crop_stage_id', 'crop_variety_id', 'season_id',

@@ -150,10 +150,9 @@ test('a crop with only a soil test gets a report built on read that is never sto
         ->and($fertilizer['basis_note']['en'])->toBe(__('soil_report.fertilizer.basis_notes.mixed', ['nutrients' => __('fertilizers.nutrient_codes.P2O5')]))
         ->and($fertilizer['treatment_products'][0])->toMatchArray(['treatment_id' => $treatments['top_up']->id, 'alert' => null]);
     // The report keeps the exact definition it compared with, so its meaning survives a later change of the standard.
-    expect($data['technical']['standards'])->toBe([['code' => 'nitrogen', 'source' => 'Synthetic test fixture',
-        'source_reference' => 'Synthetic test fixture only; not an agricultural standard.', 'unit_code' => 'kg_ha', 'reporting_basis' => 'available_n',
-        'test_method' => 'fixture_method', 'classification_ranges' => soilStandard()['classification_ranges'],
-        'fingerprint' => SoilTestClassifier::fingerprint(soilStandard()), 'retired' => false]]);
+    expect($data['technical']['standards'])->toBe([['code' => 'nitrogen', 'source' => null, 'source_reference' => null,
+        'unit_code' => 'kg_ha', 'reporting_basis' => 'available_n', 'test_method' => 'fixture_method',
+        'classification_ranges' => SoilTestClassifier::definition('nitrogen')['classification_ranges'], 'fingerprint' => null, 'retired' => false]]);
 
     // "Refresh" has nothing to store: the report is built on read, and the message says so.
     expect(healthReportWrites(fn () => $this->postJson($setup['report_url'])->assertOk()
@@ -397,12 +396,12 @@ test('each result is rated on its own: a parameter without an approved standard 
         ->and($data['basis'])->toBe('soil_test');
 });
 
-test('a status whose scale has no approved severity shows grey, and an ICAR high is never shown as excess', function () {
+test('a tile shows its status light or the range override, and an ICAR high is never shown as excess', function () {
     useSoilStandards(['nitrogen' => soilStandard(), 'zinc' => soilStandard(['unit_code' => 'mg_kg', 'reporting_basis' => 'extractable_zn',
         'compatible_nutrient_codes' => [], 'classification_ranges' => [
             ['status' => 'deficient', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 0.6, 'max_operator' => '<='],
             ['status' => 'adequate', 'min_value' => 0.6, 'min_operator' => '>', 'max_value' => 1.8, 'max_operator' => '<='],
-            ['status' => 'high', 'min_value' => 1.8, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null],
+            ['status' => 'high', 'min_value' => 1.8, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null, 'light_override' => 'grey'],
         ]])]);
     $setup = healthReportCrop($this);
     $test = soilTestCreate($this, $setup['test_url'], ['test_date' => '2026-11-20', 'results' => [
@@ -415,7 +414,7 @@ test('a status whose scale has no approved severity shows grey, and an ICAR high
     expect(healthReportTile($data, 'nitrogen'))->toMatchArray(['state' => 'classified', 'light' => 'green'])
         ->and(healthReportTile($data, 'zinc'))->toMatchArray(['state' => 'classified', 'light' => 'grey', 'level' => healthReportLang('soil_report.lab_statuses.high')])
         ->and(collect($data['technical']['standards'])->firstWhere('code', 'zinc'))->toMatchArray(['retired' => false,
-            'fingerprint' => SoilTestClassifier::fingerprint(config('soil_test_standards.standards.zinc'))]);
+            'classification_ranges' => SoilTestClassifier::definition('zinc')['classification_ranges']]);
 });
 
 test('the crop total uses the cultivated crop area only, and falls back to the approved rate for an area unit with no conversion', function () {

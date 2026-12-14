@@ -276,11 +276,6 @@ test('unified guidance migration stops before mutation when consolidation has sc
             $soil['soil_test_standard_code'] = 'unknown_v9';
         }
         DB::table('fertilizer_recommendation_nutrients')->insert($soil);
-        if ($problem === 'inactive standard') {
-            config()->set('soil_test_standards_archive.standards.n_v1.is_active', false);
-        } elseif ($problem === 'unverified standard') {
-            config()->set('soil_test_standards_archive.standards.n_v1.is_verified', false);
-        }
         if ($problem === 'parent history') {
             DB::table('farm_crop_fertilizer_plans')->insert(['fertilizer_recommendation_id' => 5]);
         } elseif ($problem === 'child history') {
@@ -312,7 +307,7 @@ test('unified guidance migration stops before mutation when consolidation has sc
             expect(json_decode(DB::table('test_fertilizer_snapshots')->value('snapshot'), true))->toBe(['fertilizer_recommendation_id' => 5]);
         }
     });
-})->with(['parent history', 'child history', 'snapshot history', 'incompatible units', 'incompatible standard', 'unknown standard', 'inactive standard', 'unverified standard', 'mixed standards', 'same kind duplicate']);
+})->with(['parent history', 'child history', 'snapshot history', 'incompatible units', 'incompatible standard', 'unknown standard', 'mixed standards', 'same kind duplicate']);
 
 test('unified guidance migration preserves referenced single plans and can restore their inferred legacy kind', function (bool $mysql) {
     if ($mysql && getenv('FERTILIZER_RECOMMENDATION_MYSQL_CONCURRENCY') !== '1') {

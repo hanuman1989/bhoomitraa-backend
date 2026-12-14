@@ -5,6 +5,7 @@ use App\Models\SoilProblemTranslation;
 use App\Models\SoilProblemTreatment;
 use App\Models\SoilTreatment;
 use App\Models\SoilTreatmentTranslation;
+use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\SoilManagementSeeder;
 use Database\Seeders\SoilProblemSeeder;
@@ -369,12 +370,16 @@ test('the parent rolls back every catalog table and suppresses successful summar
     expect($output->fetch())->toBe('');
 });
 
-test('default database seeding invokes the soil import before creating unrelated example data', function () {
+test('default database seeding imports the soil catalog and preserves existing users on rerun', function () {
     [$seeder] = soilSeederConsole(DatabaseSeeder::class);
+    $user = User::factory()->create(['email' => 'test@example.com']);
+    $originalUser = $user->refresh()->getRawOriginal();
 
     $seeder->__invoke();
+    $seeder->__invoke();
 
-    $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
+    $this->assertDatabaseCount('users', 1);
+    expect($user->refresh()->getRawOriginal())->toBe($originalUser);
     $this->assertDatabaseCount('soil_problems', 50);
     $this->assertDatabaseCount('soil_treatments', 61);
     $this->assertDatabaseCount('soil_problem_treatments', 159);

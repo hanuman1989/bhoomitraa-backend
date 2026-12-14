@@ -245,9 +245,10 @@ class SoilReportService
     private function attributes(SoilAssessmentContext $context, ?FarmerSoilAssessment $assessment): array
     {
         $cycle = $context->cycle;
-        $crop = $cycle === null ? [] : [...$cycle->recommendationConditions(), 'region_ids' => $cycle->farm->regionContext()['region_ids']];
+        $regionIds = $context->farm->regionContext()['region_ids'];
+        $crop = $cycle === null ? [] : [...$cycle->recommendationConditions(), 'region_ids' => $regionIds];
         $test = $this->soilTests->latestApplicable($context);
-        $lab = $test === null ? null : $this->builder->lab($test, $context->areaScope, $crop);
+        $lab = $test === null ? null : $this->builder->lab($test, $context->areaScope, $regionIds);
         $evaluation = $this->evaluator->evaluate($assessment === null ? [] : $this->answers->answers($assessment), $this->labStatuses($lab));
         $problems = SoilProblem::query()->with('translations')
             ->findMany(array_column($evaluation['findings'], 'soil_problem_id'))->keyBy('id');

@@ -679,18 +679,18 @@ test('list filters isolate crop stage variety season and status without duplicat
         ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.is_active', false);
 });
 
-test('timeline pagination orders newest first with stable IDs and keeps only allowed filters', function () {
+test('timeline pagination orders by earliest sowing offset with stable ties and keeps only allowed filters', function () {
     $admin = AdminUser::factory()->create();
     $context = timelineContext();
-    $older = timelineRecord($context, ['created_at' => '2026-11-01 09:00:00']);
-    $firstSameTime = timelineRecord($context, ['created_at' => '2026-11-05 09:00:00']);
-    $latest = timelineRecord($context, ['created_at' => '2026-11-05 09:00:00']);
+    $older = timelineRecord($context, ['created_at' => '2026-11-01 09:00:00', 'days_after_sowing_min' => 0]);
+    $firstSameTime = timelineRecord($context, ['created_at' => '2026-11-05 09:00:00', 'days_after_sowing_min' => 5]);
+    $latest = timelineRecord($context, ['created_at' => '2026-11-05 09:00:00', 'days_after_sowing_min' => 5]);
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
     $query = ['crop_id' => $context['crop']->id, 'status' => 0, 'keyword' => 'गेहूँ', 'per_page' => 1];
 
     $response = $this->withToken($token)->withHeader('X-Locale', 'hi')
         ->getJson('/api/admin/crop-stage-timelines?'.http_build_query([...$query, 'locale' => 'xx', 'ignored' => 1]))
-        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $latest->id)
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $older->id)
         ->assertJsonPath('data.0.crop_name', 'गेहूँ')->assertJsonPath('data.0.crop_stage_name', 'उदाहरण अवस्था')
         ->assertJsonMissingPath('data.0.regions')->assertJsonMissingPath('data.0.region_ids')->assertJsonMissingPath('data.0.region_scope')
         ->assertJsonPath('pagination.total', 3)->assertJsonPath('pagination.current_page', 1)
@@ -701,9 +701,9 @@ test('timeline pagination orders newest first with stable IDs and keeps only all
     expect(array_keys($response->json('pagination')))->toBe([
         'current_page', 'last_page', 'per_page', 'total', 'from', 'to', 'next_page_url', 'prev_page_url',
     ]);
-    $this->getJson($response->json('pagination.next_page_url'))->assertOk()->assertJsonPath('data.0.id', $firstSameTime->id);
+    $this->getJson($response->json('pagination.next_page_url'))->assertOk()->assertJsonPath('data.0.id', $latest->id);
     $this->getJson('/api/admin/crop-stage-timelines?'.http_build_query([...$query, 'page' => 3]))
-        ->assertOk()->assertJsonPath('data.0.id', $older->id);
+        ->assertOk()->assertJsonPath('data.0.id', $firstSameTime->id);
 });
 
 test('empty timeline pages and default page size follow the shared pagination contract', function () {

@@ -5,8 +5,11 @@ use App\Models\CropActivityTemplate;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Models\KnowledgeSource;
+use App\Models\SoilTestStandard;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Once;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -79,8 +82,7 @@ function soilTestRealPdf(int $pages = 1, string $name = 'report.pdf'): UploadedF
 
 /**
  * A synthetic approved nitrogen standard (low < 10 ≤ medium < 20 ≤ high, kg_ha, available_n,
- * fixture_method), to be configured under the key `nitrogen`. Test data only; not an agricultural
- * standard.
+ * fixture_method), for useSoilStandards(). Test data only; not an agricultural standard.
  *
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
@@ -90,8 +92,7 @@ function soilStandard(array $overrides = []): array
     return array_replace([
         'unit_code' => 'kg_ha', 'reporting_basis' => 'available_n',
         'compatible_nutrient_codes' => ['N'],
-        'test_method' => 'fixture_method', 'source' => 'fixture', 'source_reference' => 'Synthetic test fixture only; not an agricultural standard.',
-        'labels' => ['en' => 'Fixture nitrogen standard', 'hi' => 'Hindi fixture nitrogen standard'],
+        'test_method' => 'fixture_method',
         'is_verified' => true, 'is_active' => true,
         'classification_ranges' => [
             ['status' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 10, 'max_operator' => '<'],
@@ -102,21 +103,61 @@ function soilStandard(array $overrides = []): array
 }
 
 /**
- * Replaces the configured standards, so a test never depends on config/soil_test_standards.php.
- * Each fixture method joins the method registry (`method_aliases`) without aliases, unless the
- * test registered it already.
+ * Replaces the standards in the database with the given ones (addSoilStandards()), so a test never
+ * depends on the seeded standards.
  *
- * @param  array<string, array<string, mixed>>  $standards  keyed by parameter code
+ * @param  array<string, array<string, mixed>>  $standards
  */
 function useSoilStandards(array $standards): void
 {
-    config()->set('soil_test_standards.sources.fixture', ['title' => 'Synthetic test fixture', 'url' => 'https://example.test/classification-fixture']);
-    config()->set('soil_test_standards.standards', $standards);
-    $aliases = config('soil_test_standards.method_aliases', []);
-    foreach ($standards as $standard) {
-        if (is_string($standard['test_method'] ?? null) && ! array_key_exists($standard['test_method'], $aliases)) {
-            $aliases[$standard['test_method']] = [];
+    SoilTestStandard::query()->delete();
+    addSoilStandards($standards);
+}
+
+/**
+ * Adds standards. The array key is the standard's code; its parameter is `parameter_code`, else the
+ * parameter the code starts with (nitrogen_in → nitrogen). `region_scope` defaults to all
+ * (`region_ids` for specific). A fixture method joins the method registry and the parameter's
+ * allowed methods, without aliases.
+ *
+ * @param  array<string, array<string, mixed>>  $standards
+ */
+function addSoilStandards(array $standards): void
+{
+    foreach ($standards as $code => $definition) {
+        $parameterCode = $definition['parameter_code']
+            ?? collect(config('soil_test.parameters'))->keys()->first(fn (string $parameter): bool => str_starts_with($code, $parameter));
+        $method = $definition['test_method'] ?? null;
+        if ($method !== null && config("soil_test.methods.$method") === null) {
+            config()->set("soil_test.methods.$method", ['label' => 'Fixture method', 'aliases' => []]);
         }
+        if ($method !== null && ! in_array($method, config("soil_test.parameters.$parameterCode.methods", []), true)) {
+            config()->push("soil_test.parameters.$parameterCode.methods", $method);
+        }
+        $standard = new SoilTestStandard(['parameter_code' => $parameterCode, 'unit_code' => $definition['unit_code'],
+            'reporting_basis' => $definition['reporting_basis'], 'test_method' => $method, 'region_scope' => $definition['region_scope'] ?? 'all',
+            'knowledge_source_id' => $definition['knowledge_source_id'] ?? null]);
+        $standard->forceFill(['code' => $code, 'is_verified' => $definition['is_verified'] ?? false, 'is_active' => $definition['is_active'] ?? false])->save();
+        foreach ($definition['classification_ranges'] as $order => $range) {
+            $standard->ranges()->create([...Arr::except($range, ['status']), 'status_code' => $range['status'], 'sort_order' => $order]);
+        }
+        $standard->regions()->sync($definition['region_ids'] ?? []);
+        $standard->syncNutrientCodes($definition['compatible_nutrient_codes'] ?? []);
     }
-    config()->set('soil_test_standards.method_aliases', $aliases);
+    Once::flush();
+}
+
+/**
+ * Changes a saved standard's columns, or its nutrient links (`nutrient_codes`), as an admin edit would.
+ *
+ * @param  array<string, mixed>  $changes
+ */
+function updateSoilStandard(string $code, array $changes): void
+{
+    $standard = SoilTestStandard::query()->where('code', $code)->firstOrFail();
+    if (array_key_exists('nutrient_codes', $changes)) {
+        $standard->syncNutrientCodes($changes['nutrient_codes']);
+    }
+    $standard->forceFill(Arr::except($changes, ['nutrient_codes']))->save();
+    Once::flush();
 }

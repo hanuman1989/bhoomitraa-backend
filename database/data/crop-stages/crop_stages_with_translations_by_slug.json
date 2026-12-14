@@ -1,0 +1,695 @@
+[
+  {
+    "id": 1,
+    "crop_slug": "mustard",
+    "code": "seed-imbibition",
+    "sequence": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seed Imbibition",
+        "description": "Seed imbibition is the initial stage of mustard seed development after sowing. The dry seeds absorb moisture from the surrounding soil and gradually swell. This activates internal metabolic processes and prepares the seed for germination. Adequate soil moisture, suitable temperature, and sufficient oxygen are important for successful development during this stage."
+      },
+      {
+        "locale": "hi",
+        "name": "बीज द्वारा जल अवशोषण",
+        "description": "बीज द्वारा जल अवशोषण सरसों की बुवाई के बाद विकास की प्रारंभिक अवस्था है। इस अवस्था में सूखे बीज मिट्टी से नमी ग्रहण करके धीरे-धीरे फूलने लगते हैं। इससे बीज के अंदर जैविक क्रियाएँ सक्रिय होती हैं और बीज अंकुरण के लिए तैयार होता है। इस अवस्था में पर्याप्त मिट्टी की नमी, उपयुक्त तापमान और ऑक्सीजन की उपलब्धता महत्वपूर्ण होती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:25:30",
+    "updated_at": "2026-11-17 06:25:30"
+  },
+  {
+    "id": 2,
+    "crop_slug": "mustard",
+    "code": "germination",
+    "sequence": 2,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Germination",
+        "description": "Germination is the stage in which the mustard seed begins active growth under suitable environmental conditions. The seed coat breaks, and the primary root emerges and starts growing into the soil. The embryonic shoot subsequently develops and begins moving towards the soil surface. Proper moisture, temperature, and soil aeration support uniform germination."
+      },
+      {
+        "locale": "hi",
+        "name": "अंकुरण",
+        "description": "अंकुरण वह अवस्था है जिसमें अनुकूल पर्यावरणीय परिस्थितियों में सरसों के बीज की सक्रिय वृद्धि शुरू होती है। बीज का बाहरी आवरण टूटता है और प्राथमिक जड़ निकलकर मिट्टी के अंदर बढ़ने लगती है। इसके बाद भ्रूणीय अंकुर विकसित होकर मिट्टी की सतह की ओर बढ़ता है। उचित नमी, तापमान और मिट्टी में वायु की उपलब्धता समान रूप से अंकुरण होने में सहायक होती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:26:08",
+    "updated_at": "2026-11-17 06:26:09"
+  },
+  {
+    "id": 3,
+    "crop_slug": "mustard",
+    "code": "seedling-emergence",
+    "sequence": 3,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seedling Emergence",
+        "description": "During seedling emergence, the developing mustard shoot breaks through the soil surface and becomes visible above the ground. The cotyledons begin to unfold and receive sunlight. Successful and uniform emergence is an early indicator of crop establishment and is influenced by sowing depth, soil structure, moisture availability, and seed quality."
+      },
+      {
+        "locale": "hi",
+        "name": "मिट्टी से पौधा निकलना",
+        "description": "इस अवस्था में सरसों का विकसित होता अंकुर मिट्टी की सतह को पार करके जमीन के ऊपर दिखाई देने लगता है। बीजपत्र खुलने लगते हैं और सूर्य का प्रकाश प्राप्त करते हैं। पौधों का स्वस्थ एवं समान रूप से निकलना अच्छी फसल स्थापना का प्रारंभिक संकेत है। यह अवस्था बुवाई की गहराई, मिट्टी की संरचना, नमी और बीज की गुणवत्ता से प्रभावित होती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:26:57",
+    "updated_at": "2026-11-17 06:26:58"
+  },
+  {
+    "id": 4,
+    "crop_slug": "mustard",
+    "code": "seedling-establishment",
+    "sequence": 4,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seedling Establishment",
+        "description": "Seedling establishment is the stage in which young mustard plants develop functional roots and expanded cotyledons. The root system becomes established in the soil, allowing the plants to absorb water and nutrients more effectively. Healthy establishment supports uniform plant population and subsequent vegetative growth."
+      },
+      {
+        "locale": "hi",
+        "name": "पौध स्थापना",
+        "description": "पौध स्थापना वह अवस्था है जिसमें सरसों के छोटे पौधों की जड़ें और बीजपत्र विकसित होकर सक्रिय रूप से कार्य करने लगते हैं। पौधों की जड़ें मिट्टी में स्थापित होती हैं, जिससे पानी और पोषक तत्वों का अवशोषण बेहतर होता है। स्वस्थ पौध स्थापना खेत में पौधों की समान संख्या और आगे की वानस्पतिक वृद्धि के लिए महत्वपूर्ण होती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:32:51",
+    "updated_at": "2026-11-17 06:32:51"
+  },
+  {
+    "id": 5,
+    "crop_slug": "mustard",
+    "code": "leaf-development",
+    "sequence": 5,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "True Leaf Development",
+        "description": "During true leaf development, mustard plants produce their first true leaves after the cotyledon stage. The leaves gradually expand and increase the plant's photosynthetic capacity. The root system also continues to develop, supporting nutrient and water absorption and preparing the plant for further vegetative growth."
+      },
+      {
+        "locale": "hi",
+        "name": "वास्तविक पत्तियों का विकास",
+        "description": "इस अवस्था में सरसों के पौधों में बीजपत्रों के बाद पहली वास्तविक पत्तियाँ विकसित होने लगती हैं। पत्तियों का आकार और संख्या धीरे-धीरे बढ़ती है, जिससे प्रकाश संश्लेषण की क्षमता में वृद्धि होती है। जड़ों का विकास भी जारी रहता है, जो पानी और पोषक तत्वों के अवशोषण तथा आगे की वृद्धि में सहायक होता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:33:26",
+    "updated_at": "2026-11-17 06:33:26"
+  },
+  {
+    "id": 6,
+    "crop_slug": "mustard",
+    "code": "rosette-formation",
+    "sequence": 6,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Rosette Formation",
+        "description": "Rosette formation is a vegetative growth stage in which mustard plants develop a compact arrangement of leaves near the soil surface. The leaves spread outward while the main stem remains relatively short. This stage supports root development, photosynthesis, and preparation for stem elongation. The prominence of the rosette varies among varieties and growing conditions."
+      },
+      {
+        "locale": "hi",
+        "name": "पत्तियों का समूह बनना",
+        "description": "रोसेट निर्माण सरसों की वानस्पतिक वृद्धि की वह अवस्था है जिसमें पौधे के निचले भाग में मिट्टी की सतह के पास पत्तियों का घना समूह विकसित होता है। पत्तियाँ चारों ओर फैलती हैं, जबकि मुख्य तना अपेक्षाकृत छोटा रहता है। यह अवस्था जड़ों के विकास, प्रकाश संश्लेषण और आगे तने की वृद्धि के लिए महत्वपूर्ण होती है। इसकी स्पष्टता किस्म और खेती की परिस्थितियों के अनुसार बदल सकती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:34:03",
+    "updated_at": "2026-11-17 06:34:03"
+  },
+  {
+    "id": 7,
+    "crop_slug": "mustard",
+    "code": "vegetative-growth",
+    "sequence": 7,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Vegetative Growth",
+        "description": "Vegetative growth is the phase of active development of mustard roots, leaves, and stems before flowering. The plant increases in size, leaf area, and biomass through photosynthesis and nutrient absorption. Healthy vegetative growth provides the foundation for branching, flowering, pod formation, and seed development."
+      },
+      {
+        "locale": "hi",
+        "name": "वानस्पतिक वृद्धि",
+        "description": "वानस्पतिक वृद्धि सरसों की वह अवस्था है जिसमें फूल आने से पहले जड़ों, पत्तियों और तनों का सक्रिय विकास होता है। प्रकाश संश्लेषण और पोषक तत्वों के अवशोषण से पौधे का आकार, पत्तियों का क्षेत्रफल और जैविक भार बढ़ता है। स्वस्थ वानस्पतिक वृद्धि शाखाओं, फूलों, फलियों और बीजों के विकास के लिए आवश्यक आधार तैयार करती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:34:39",
+    "updated_at": "2026-11-17 06:34:39"
+  },
+  {
+    "id": 8,
+    "crop_slug": "mustard",
+    "code": "stem-elongation",
+    "sequence": 8,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Stem Elongation",
+        "description": "Stem elongation, also known as bolting, is the developmental stage in which the main stem of the mustard plant begins to grow rapidly in height. The internodes extend, and the plant develops a more upright structure. This stage represents an important transition towards reproductive development."
+      },
+      {
+        "locale": "hi",
+        "name": "तने का विकास",
+        "description": "तने का विकास, जिसे बोल्टिंग भी कहा जाता है, सरसों की वह अवस्था है जिसमें पौधे का मुख्य तना तेजी से लंबा होने लगता है। तने की गाँठों के बीच की दूरी बढ़ती है और पौधा अधिक सीधी संरचना प्राप्त करता है। यह अवस्था प्रजनन विकास की ओर एक महत्वपूर्ण परिवर्तन है तथा शाखाओं, पुष्पक्रमों और फलियों के विकास का आधार तैयार करती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:35:14",
+    "updated_at": "2026-11-17 06:35:14"
+  },
+  {
+    "id": 9,
+    "crop_slug": "mustard",
+    "code": "branching",
+    "sequence": 9,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Branching",
+        "description": "Branching is the stage in which primary and secondary branches develop from the main stem and other growing points of the mustard plant. These branches provide additional sites for flower clusters and pod formation. Branch development is influenced by crop variety, plant population, nutrient availability, soil moisture, and environmental conditions."
+      },
+      {
+        "locale": "hi",
+        "name": "शाखाओं का विकास",
+        "description": "शाखाओं का विकास वह अवस्था है जिसमें सरसों के मुख्य तने और अन्य वृद्धि बिंदुओं से प्राथमिक एवं द्वितीयक शाखाएँ विकसित होती हैं। इन शाखाओं पर आगे फूलों के समूह और फलियाँ बनती हैं। शाखाओं की संख्या और उनका विकास फसल की किस्म, पौधों की संख्या, पोषक तत्वों की उपलब्धता, मिट्टी की नमी और पर्यावरणीय परिस्थितियों से प्रभावित होता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:35:45",
+    "updated_at": "2026-11-17 06:35:45"
+  },
+  {
+    "id": 10,
+    "crop_slug": "mustard",
+    "code": "green-bud-formation",
+    "sequence": 10,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Green Bud Formation",
+        "description": "Green bud formation marks the visible beginning of reproductive development in mustard. Small green flower buds become visible within or above the upper leaves of the main stem and branches. These buds gradually increase in size as floral structures develop, preparing the plant for flowering."
+      },
+      {
+        "locale": "hi",
+        "name": "हरी कलियों का बनना",
+        "description": "री कलियों का बनना सरसों में प्रजनन विकास की दिखाई देने वाली प्रारंभिक अवस्था है। मुख्य तने और शाखाओं की ऊपरी पत्तियों के अंदर या ऊपर छोटी हरी पुष्प कलियाँ दिखाई देने लगती हैं। पुष्प संरचनाओं के विकास के साथ इन कलियों का आकार धीरे-धीरे बढ़ता है और पौधा पुष्पन के लिए तैयार होता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:36:18",
+    "updated_at": "2026-11-17 06:36:19"
+  },
+  {
+    "id": 11,
+    "crop_slug": "mustard",
+    "code": "yellow-bud-formation",
+    "sequence": 11,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Yellow Bud Formation",
+        "description": "During yellow bud formation, mustard flower buds reach an advanced developmental stage in which yellow petals become visible before the flowers fully open. This stage indicates that flowering is approaching. Healthy bud development supports successful flowering and subsequent reproductive development."
+      },
+      {
+        "locale": "hi",
+        "name": "पीली कलियों का बनना",
+        "description": "पीली कलियों के बनने की अवस्था में सरसों की पुष्प कलियाँ विकसित होकर उस स्थिति में पहुँच जाती हैं जहाँ फूल पूरी तरह खिलने से पहले पीली पंखुड़ियाँ दिखाई देने लगती हैं। यह अवस्था फूल आने के निकट होने का संकेत देती है। स्वस्थ कलियों का विकास सफल पुष्पन और आगे के प्रजनन विकास में सहायक होता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:36:52",
+    "updated_at": "2026-11-17 06:36:53"
+  },
+  {
+    "id": 12,
+    "crop_slug": "mustard",
+    "code": "flowering-initiation",
+    "sequence": 12,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Flowering Initiation",
+        "description": "Flowering initiation is the stage when the first mustard flowers begin to open. Yellow flowers become visible on the main flowering stem and subsequently on other branches. Pollination and fertilization occur during this reproductive phase, creating the foundation for pod formation and seed development."
+      },
+      {
+        "locale": "hi",
+        "name": "पुष्पन की शुरुआत",
+        "description": "पुष्पन की शुरुआत वह अवस्था है जिसमें सरसों के पहले फूल खिलने लगते हैं। मुख्य पुष्पक्रम पर पीले फूल दिखाई देते हैं और इसके बाद अन्य शाखाओं पर भी फूल विकसित होते हैं। इस प्रजनन अवस्था में परागण और निषेचन होते हैं, जो फलियों और बीजों के निर्माण का आधार तैयार करते हैं।"
+      }
+    ],
+    "created_at": "2026-11-17 06:37:33",
+    "updated_at": "2026-11-17 06:37:33"
+  },
+  {
+    "id": 13,
+    "crop_slug": "mustard",
+    "code": "full-flowering",
+    "sequence": 13,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Full Flowering",
+        "description": "Full flowering is the main flowering phase of the mustard crop, during which numerous bright yellow flowers are open. In BBCH-based assessment, this milestone generally corresponds to approximately 50 percent of the flowers on the main flowering stem being open. Pollination and fertilization occur actively, while early pods may already begin developing."
+      },
+      {
+        "locale": "hi",
+        "name": "पूर्ण पुष्पन",
+        "description": "पूर्ण पुष्पन सरसों की मुख्य फूल आने वाली अवस्था है, जिसमें पौधों पर बड़ी संख्या में चमकीले पीले फूल खिल जाते हैं। BBCH आधारित आकलन में यह अवस्था सामान्यतः मुख्य पुष्पक्रम पर लगभग 50 प्रतिशत फूलों के खुले होने को दर्शाती है। इस दौरान परागण और निषेचन सक्रिय रूप से होते हैं तथा प्रारंभिक फलियों का विकास भी शुरू हो सकता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:38:05",
+    "updated_at": "2026-11-17 06:38:05"
+  },
+  {
+    "id": 14,
+    "crop_slug": "mustard",
+    "code": "end-flowering",
+    "sequence": 14,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "End of Flowering",
+        "description": "The end of flowering is the stage in which the production of new mustard flowers gradually stops. Flower petals fall naturally, and successfully fertilized flowers continue developing into pods. The plant increasingly directs its resources towards pod growth and seed development."
+      },
+      {
+        "locale": "hi",
+        "name": "पुष्पन की समाप्ति",
+        "description": "पुष्पन की समाप्ति वह अवस्था है जिसमें सरसों के नए फूलों का बनना धीरे-धीरे बंद हो जाता है। फूलों की पंखुड़ियाँ प्राकृतिक रूप से गिरने लगती हैं तथा सफलतापूर्वक निषेचित फूल फलियों में विकसित होते रहते हैं। इस अवस्था में पौधे के संसाधन मुख्य रूप से फलियों और बीजों के विकास की ओर स्थानांतरित होने लगते हैं।"
+      }
+    ],
+    "created_at": "2026-11-17 06:38:44",
+    "updated_at": "2026-11-17 06:38:44"
+  },
+  {
+    "id": 15,
+    "crop_slug": "mustard",
+    "code": "pod-formation",
+    "sequence": 15,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pod Formation",
+        "description": "Pod formation begins when successfully fertilized mustard flowers develop into young green pods, scientifically known as siliques. These pods contain developing ovules that gradually form seeds. Pod formation may begin while flowering is still in progress. The number of successfully established pods contributes to the crop's eventual yield potential."
+      },
+      {
+        "locale": "hi",
+        "name": "फली निर्माण",
+        "description": "फली निर्माण की अवस्था सफलतापूर्वक निषेचित सरसों के फूलों से छोटी हरी फलियाँ बनने के साथ प्रारंभ होती है। इन फलियों को वैज्ञानिक रूप से सिलीक कहा जाता है। इनके अंदर विकसित होते बीजांड धीरे-धीरे बीजों का रूप लेते हैं। फूल आने की प्रक्रिया के दौरान भी फलियों का निर्माण शुरू हो सकता है। स्वस्थ फलियों की संख्या फसल की संभावित उपज का महत्वपूर्ण घटक है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:39:16",
+    "updated_at": "2026-11-17 06:39:16"
+  },
+  {
+    "id": 16,
+    "crop_slug": "mustard",
+    "code": "pod-development",
+    "sequence": 16,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pod Development",
+        "description": "During pod development, young mustard pods gradually increase in length and size as their internal structures and seeds develop. The pods remain mostly green and continue receiving resources from the plant. Healthy pod development supports seed formation and subsequent seed filling."
+      },
+      {
+        "locale": "hi",
+        "name": "फलियों का विकास",
+        "description": "फलियों के विकास की अवस्था में सरसों की छोटी फलियों की लंबाई और आकार धीरे-धीरे बढ़ता है तथा उनके अंदर बीज और अन्य संरचनाएँ विकसित होती हैं। इस दौरान फलियाँ मुख्य रूप से हरी रहती हैं और पौधे से आवश्यक पोषक पदार्थ प्राप्त करती हैं। फलियों का स्वस्थ विकास बीज निर्माण और आगे दाना भरने की प्रक्रिया में सहायक होता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:39:50",
+    "updated_at": "2026-11-17 06:39:50"
+  },
+  {
+    "id": 17,
+    "crop_slug": "mustard",
+    "code": "seed-filling",
+    "sequence": 17,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seed Filling",
+        "description": "Seed filling is a major reproductive stage in which developing mustard seeds accumulate dry matter, oil, proteins, and other stored compounds. The seeds gradually increase in size and weight within the pods. Environmental conditions and the availability of water and nutrients influence final seed weight and oil content."
+      },
+      {
+        "locale": "hi",
+        "name": "दाना भरना",
+        "description": "दाना भरना सरसों की एक महत्वपूर्ण प्रजनन अवस्था है जिसमें विकसित हो रहे बीजों के अंदर शुष्क पदार्थ, तेल, प्रोटीन और अन्य संचित पदार्थों का संचय होता है। फलियों के अंदर दानों का आकार और वजन धीरे-धीरे बढ़ता है। पर्यावरणीय परिस्थितियाँ, पानी और पोषक तत्वों की उपलब्धता बीजों के अंतिम वजन और तेल की मात्रा को प्रभावित करती हैं।"
+      }
+    ],
+    "created_at": "2026-11-17 06:40:38",
+    "updated_at": "2026-11-17 06:40:38"
+  },
+  {
+    "id": 18,
+    "crop_slug": "mustard",
+    "code": "physiological-maturity",
+    "sequence": 18,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Ripening and Physiological Maturity",
+        "description": "During ripening, mustard pods and seeds undergo gradual changes in color, moisture content, and firmness. As physiological maturity is reached, the seeds attain or approach their maximum dry matter accumulation, and active seed filling comes to an end. Further natural moisture loss may occur before the crop reaches suitable harvesting conditions."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल पकना एवं शारीरिक परिपक्वता",
+        "description": "फसल पकने की अवस्था में सरसों की फलियों और बीजों के रंग, नमी तथा कठोरता में धीरे-धीरे परिवर्तन होने लगते हैं। शारीरिक परिपक्वता प्राप्त होने पर बीजों में शुष्क पदार्थ का संचय अपने अधिकतम स्तर पर या उसके निकट पहुँच जाता है और सक्रिय दाना भरने की प्रक्रिया समाप्त हो जाती है। कटाई के लिए उपयुक्त अवस्था प्राप्त करने से पहले फलियों और बीजों की नमी में और कमी आ सकती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:41:15",
+    "updated_at": "2026-11-17 06:41:15"
+  },
+  {
+    "id": 19,
+    "crop_slug": "mustard",
+    "code": "harvest-maturity",
+    "sequence": 19,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvest Maturity",
+        "description": "Harvest maturity is the stage in which the mustard crop reaches a suitable condition for harvesting. The seeds are mature, and a substantial proportion of the pods show mature coloration and reduced moisture. Harvest readiness depends on variety characteristics, pod condition, seed moisture, environmental conditions, and the intended harvesting method. Timely harvesting helps reduce losses caused by pod shattering."
+      },
+      {
+        "locale": "hi",
+        "name": "कटाई योग्य परिपक्वता",
+        "description": "कटाई योग्य परिपक्वता वह अवस्था है जिसमें सरसों की फसल कटाई के लिए उपयुक्त स्थिति में पहुँच जाती है। बीज परिपक्व हो जाते हैं और बड़ी संख्या में फलियों का रंग पकने के अनुरूप बदल जाता है तथा उनकी नमी कम हो जाती है। कटाई की उपयुक्तता किस्म की विशेषताओं, फलियों की स्थिति, बीजों की नमी, पर्यावरणीय परिस्थितियों और कटाई की विधि पर निर्भर करती है। समय पर कटाई करने से फलियों के चटकने के कारण होने वाली उपज हानि कम होती है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:42:00",
+    "updated_at": "2026-11-17 06:42:00"
+  },
+  {
+    "id": 20,
+    "crop_slug": "mustard",
+    "code": "senescence",
+    "sequence": 20,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Senescence",
+        "description": "Senescence is the natural aging and gradual decline of mustard plant tissues towards the end of the crop lifecycle. Leaves turn yellow or brown, photosynthetic activity decreases, and stems and pods progressively dry. This process may overlap with seed ripening and harvest maturity. Complete plant senescence is not required before harvesting, as excessive drying may increase the risk of pod shattering and seed loss."
+      },
+      {
+        "locale": "hi",
+        "name": "पौधे का प्राकृतिक सूखना",
+        "description": "पौधे का प्राकृतिक सूखना सरसों के जीवन चक्र के अंत में होने वाली प्राकृतिक वृद्धावस्था और पौध ऊतकों के क्रमिक क्षय की प्रक्रिया है। पत्तियाँ पीली या भूरी होने लगती हैं, प्रकाश संश्लेषण की गतिविधि कम हो जाती है तथा तने और फलियाँ धीरे-धीरे सूखने लगती हैं। यह प्रक्रिया बीजों के पकने और कटाई योग्य परिपक्वता के साथ भी हो सकती है। कटाई के लिए पूरे पौधे का सूखना अनिवार्य नहीं है, क्योंकि अत्यधिक सूखने से फलियों के चटकने और बीजों के गिरने का जोखिम बढ़ सकता है।"
+      }
+    ],
+    "created_at": "2026-11-17 06:42:43",
+    "updated_at": "2026-11-17 06:42:44"
+  },
+  {
+    "id": 21,
+    "crop_slug": "mustard",
+    "code": "harvesting",
+    "sequence": 21,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvesting",
+        "description": "Harvesting is the final field operation in the mustard cultivation cycle, during which the mature crop is collected from the field. At this stage, the seeds are fully developed, most pods have turned yellow or brown, and plant moisture has decreased. Harvest readiness depends on the crop variety, pod maturity, seed moisture, weather conditions, and harvesting method. Timely harvesting helps minimize seed losses caused by pod shattering and supports better produce quality. After harvesting, the crop proceeds to post-harvest activities such as drying, threshing, cleaning, grading, and storage."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल की कटाई",
+        "description": "कटाई सरसों की खेती के फसल चक्र की अंतिम प्रमुख खेत संबंधी गतिविधि है, जिसमें परिपक्व फसल को खेत से एकत्र किया जाता है। इस अवस्था में बीज पूरी तरह विकसित हो जाते हैं, अधिकांश फलियाँ पीली या भूरी हो जाती हैं तथा पौधों में नमी की मात्रा कम हो जाती है। कटाई की उपयुक्तता फसल की किस्म, फलियों की परिपक्वता, बीजों की नमी, मौसम की स्थिति और कटाई की विधि पर निर्भर करती है। समय पर कटाई करने से फलियों के चटकने और बीजों के गिरने के कारण होने वाली उपज हानि को कम करने में सहायता मिलती है। कटाई के बाद फसल को सुखाने, गहाई, सफाई, श्रेणी निर्धारण और भंडारण जैसी गतिविधियाँ की जाती हैं।"
+      }
+    ],
+    "created_at": "2026-11-17 06:46:09",
+    "updated_at": "2026-11-17 06:46:09"
+  },
+  {
+    "id": 23,
+    "crop_slug": "wheat",
+    "code": "germination",
+    "sequence": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Germination",
+        "description": "The wheat seed absorbs water and begins germination. The embryonic root and coleoptile develop, initiating early seedling growth"
+      },
+      {
+        "locale": "hi",
+        "name": "अंकुरण",
+        "description": "इस अवस्था में गेहूं का बीज पानी सोखकर अंकुरित होना शुरू करता है। बीज से प्राथमिक जड़ और कोलियोप्टाइल विकसित होते हैं, जिससे पौधे के प्रारंभिक विकास की शुरुआत होती है।\n Copy Stage 1 Details"
+      }
+    ],
+    "created_at": "2026-11-22 04:55:04",
+    "updated_at": "2026-11-22 04:55:05"
+  },
+  {
+    "id": 24,
+    "crop_slug": "wheat",
+    "code": "seedling-growth",
+    "sequence": 2,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seedling Growth",
+        "description": "The first leaf emerges through the coleoptile, followed by the development and unfolding of additional leaves. The young wheat plant establishes its early shoot and root system."
+      },
+      {
+        "locale": "hi",
+        "name": "नवांकुर एवं प्रारंभिक पौध विकास",
+        "description": "इस अवस्था में कोलियोप्टाइल से पहली पत्ती बाहर निकलती है और धीरे-धीरे अन्य पत्तियां विकसित होती हैं। गेहूं का छोटा पौधा अपनी प्रारंभिक जड़ और तने की प्रणाली स्थापित करता है।"
+      }
+    ],
+    "created_at": "2026-11-22 04:55:56",
+    "updated_at": "2026-11-22 04:55:56"
+  },
+  {
+    "id": 25,
+    "crop_slug": "wheat",
+    "code": "tillering",
+    "sequence": 3,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Tillering",
+        "description": "Additional shoots called tillers emerge from the base of the main wheat stem. These tillers contribute to the formation of grain-bearing heads and influence the crop's yield potential."
+      },
+      {
+        "locale": "hi",
+        "name": "कल्ले निकलना",
+        "description": "इस अवस्था में गेहूं के मुख्य तने के आधार से अतिरिक्त शाखानुमा तने निकलते हैं, जिन्हें कल्ले कहते हैं। ये कल्ले आगे चलकर बालियां बना सकते हैं और फसल की उत्पादन क्षमता को प्रभावित करते हैं।"
+      }
+    ],
+    "created_at": "2026-11-22 04:56:37",
+    "updated_at": "2026-11-22 04:56:37"
+  },
+  {
+    "id": 26,
+    "crop_slug": "wheat",
+    "code": "stem-elongation",
+    "sequence": 4,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Stem Elongation (Jointing)",
+        "description": "The wheat stem begins rapid elongation, and its nodes and internodes become visible. The developing spike moves upward within the stem, and the flag leaf eventually emerges."
+      },
+      {
+        "locale": "hi",
+        "name": "तने का बढ़ना एवं गांठ बनना",
+        "description": "इस अवस्था में गेहूं का तना तेजी से लंबा होने लगता है और तने पर गांठें तथा उनके बीच के भाग विकसित होते हैं। विकसित होती बाली तने के अंदर ऊपर बढ़ती है और अंत में ध्वज पत्ती निकलती है।\n Copy Stage 4 Details"
+      }
+    ],
+    "created_at": "2026-11-22 04:57:42",
+    "updated_at": "2026-11-22 04:57:43"
+  },
+  {
+    "id": 27,
+    "crop_slug": "wheat",
+    "code": "booting",
+    "sequence": 5,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Booting",
+        "description": "The developing wheat spike enlarges inside the flag leaf sheath, causing the sheath to swell. The spike remains enclosed before emerging during the heading stage."
+      },
+      {
+        "locale": "hi",
+        "name": "बाली गर्भावस्था",
+        "description": "इस अवस्था में गेहूं की विकसित होती बाली ध्वज पत्ती के आवरण के अंदर बढ़ती है, जिससे आवरण फूला हुआ दिखाई देता है। बाली अभी बाहर नहीं निकली होती और अगली अवस्था में बाहर निकलती है।\n Copy Stage 5 Details"
+      }
+    ],
+    "created_at": "2026-11-22 04:58:18",
+    "updated_at": "2026-11-22 04:58:18"
+  },
+  {
+    "id": 28,
+    "crop_slug": "wheat",
+    "code": "heading",
+    "sequence": 6,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Heading (Ear Emergence)",
+        "description": "The wheat spike emerges from the flag leaf sheath and becomes visible. Spike emergence progresses until the entire head is exposed, preparing the plant for flowering."
+      },
+      {
+        "locale": "hi",
+        "name": "बालियाँ निकलना",
+        "description": "इस अवस्था में गेहूं की बाली ध्वज पत्ती के आवरण से बाहर निकलने लगती है। धीरे-धीरे पूरी बाली दिखाई देने लगती है और पौधा पुष्पन की अगली अवस्था के लिए तैयार होता है।"
+      }
+    ],
+    "created_at": "2026-11-22 04:59:20",
+    "updated_at": "2026-11-22 04:59:20"
+  },
+  {
+    "id": 29,
+    "crop_slug": "wheat",
+    "code": "flowering",
+    "sequence": 7,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Flowering (Anthesis)",
+        "description": "Flowering begins in the wheat spike, with anthers becoming visible in some florets. Pollination and fertilization occur, marking the transition toward grain development."
+      },
+      {
+        "locale": "hi",
+        "name": "पुष्पन",
+        "description": "इस अवस्था में गेहूं की बालियों में फूल आने लगते हैं और कुछ पुष्पों के परागकोष दिखाई देते हैं। परागण एवं निषेचन की प्रक्रिया होती है, जिसके बाद दानों का विकास शुरू होता है।\n Copy Stage 7 Details"
+      }
+    ],
+    "created_at": "2026-11-22 04:59:56",
+    "updated_at": "2026-11-22 04:59:57"
+  },
+  {
+    "id": 30,
+    "crop_slug": "wheat",
+    "code": "milk-development",
+    "sequence": 8,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Milk Development",
+        "description": "Developing wheat grains begin accumulating nutrients and dry matter. The grain contents are initially watery and gradually become milky as grain filling progresses."
+      },
+      {
+        "locale": "hi",
+        "name": "दानों की दूधिया अवस्था",
+        "description": "इस अवस्था में गेहूं के दानों में पोषक पदार्थ और शुष्क पदार्थ जमा होने लगते हैं। शुरुआत में दानों के अंदर पानी जैसा पदार्थ होता है, जो धीरे-धीरे दूधिया रूप लेने लगता है।"
+      }
+    ],
+    "created_at": "2026-11-22 05:00:42",
+    "updated_at": "2026-11-22 05:00:43"
+  },
+  {
+    "id": 31,
+    "crop_slug": "wheat",
+    "code": "dough-development",
+    "sequence": 9,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Dough Development",
+        "description": "Wheat grains continue accumulating dry matter and become progressively firmer. Their contents change from soft dough to hard dough as grain filling approaches completion."
+      },
+      {
+        "locale": "hi",
+        "name": "दानों की आटे जैसी अवस्था",
+        "description": "इस अवस्था में गेहूं के दानों में शुष्क पदार्थ का संचय जारी रहता है और दाने धीरे-धीरे सख्त होने लगते हैं। दानों के अंदर का पदार्थ मुलायम आटे जैसी अवस्था से कठोर आटे जैसी अवस्था में बदलता है।"
+      }
+    ],
+    "created_at": "2026-11-22 05:01:24",
+    "updated_at": "2026-11-22 05:01:24"
+  },
+  {
+    "id": 32,
+    "crop_slug": "wheat",
+    "code": "ripening",
+    "sequence": 10,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Ripening & Maturity",
+        "description": "Wheat grains reach maturity, become hard and gradually lose moisture. The crop turns golden-yellow, and the straw dries as the plant approaches harvest readiness."
+      },
+      {
+        "locale": "hi",
+        "name": "पकना एवं परिपक्वता",
+        "description": "इस अवस्था में गेहूं के दाने परिपक्व होकर कठोर हो जाते हैं और उनकी नमी धीरे-धीरे कम होने लगती है। पौधे और बालियों का रंग सुनहरा पीला होने लगता है तथा फसल कटाई के लिए तैयार होने लगती है।"
+      }
+    ],
+    "created_at": "2026-11-22 05:02:07",
+    "updated_at": "2026-11-22 05:02:07"
+  },
+  {
+    "id": 33,
+    "crop_slug": "wheat",
+    "code": "harvest-maturity",
+    "sequence": 11,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvest Maturity",
+        "description": "The wheat crop reaches harvest maturity when grains become hard, grain moisture decreases, and the spikes and straw turn golden yellow. The crop is ready for harvesting when grain moisture and field conditions are suitable."
+      },
+      {
+        "locale": "hi",
+        "name": "कटाई योग्य परिपक्वता",
+        "description": "इस अवस्था में गेहूं की फसल पूरी तरह परिपक्व हो जाती है। दाने कठोर हो जाते हैं, उनकी नमी कम होने लगती है तथा बालियां और तने सुनहरे पीले रंग के हो जाते हैं। दानों में उपयुक्त नमी और मौसम की अनुकूल परिस्थितियां होने पर फसल कटाई के लिए तैयार होती है।"
+      }
+    ],
+    "created_at": "2026-11-22 05:46:45",
+    "updated_at": "2026-11-22 05:46:45"
+  },
+  {
+    "id": 34,
+    "crop_slug": "wheat",
+    "code": "harvesting",
+    "sequence": 12,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvesting",
+        "description": "Harvesting is the process of cutting and collecting mature wheat crops using manual or mechanical methods. It is performed when the crop reaches suitable maturity and grain moisture conditions to minimize harvesting losses and preserve grain quality."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल की कटाई",
+        "description": "कटाई वह कृषि प्रक्रिया है जिसमें पूरी तरह पकी हुई गेहूं की फसल को हाथ से या हार्वेस्टर मशीन की सहायता से काटा और एकत्र किया जाता है। सही परिपक्वता और दानों में उपयुक्त नमी होने पर कटाई करने से अनाज की गुणवत्ता बनाए रखने और कटाई के दौरान होने वाले नुकसान को कम करने में सहायता मिलती है।"
+      }
+    ],
+    "created_at": "2026-11-22 05:47:24",
+    "updated_at": "2026-11-22 05:47:25"
+  }
+]

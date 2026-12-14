@@ -213,6 +213,10 @@ class CropVariety extends Model
             $sourceIds->push((int) $this->source_id);
         }
 
+        if ($sourceIds->isEmpty()) {
+            return $errors;
+        }
+
         $sourceQuery = KnowledgeSource::query()->whereIn('id', $sourceIds->all());
         if ($lockRelationships) {
             $sourceQuery->lockForUpdate();

@@ -75,10 +75,10 @@ Snapshot version `4` stores `context`, `assessment`, `lab`, `findings`, `treatme
 - **Assessment selection.** The context chooses a completed applicable assessment. A mapped area uses its boundary hash. An unmapped crop area is comparable only within the same crop cycle when the recorded cultivated area and unit are unchanged and both boundaries remain absent. Whole-farm assessment evidence can apply to a crop while the farm boundary matches. Crop-area evidence cannot supply a whole-farm assessment.
 - **Lab selection.** The report engine uses the newest applicable soil test. Reports with test dates come first, ordered by latest test date, then save time and ID. A Crop Timeline upload records an `unknown` sample area and the crop's area snapshot. It can supply evidence for that original crop while the area still matches. A different crop or the whole farm needs an applicable sample boundary. The displayed test in the Soil Test dialog can differ from the test selected for analysis.
 - **Confirmation.** Manual create and result corrections confirm the submitted readings only. OCR candidates enter the results table after farmer review and confirmation. Older unconfirmed values remain pending. Omitted parameters remain untested.
-- **Classification.** Each confirmed parameter is evaluated independently against its approved standard. Units, reporting basis, method or approved alias, and applicability must match. Capture preserves the reported value and units. Classification does not convert units or treat elemental and oxide bases as interchangeable. Approximate values, unreadable numbers, results outside ranges, or qualified intervals crossing a boundary can remain unclassified.
+- **Classification.** Each confirmed parameter is evaluated independently against its approved standard: the active, verified standard for the farm's state, else the All India one (see [Soil test standards](../soil-test-standards/SOIL_TEST_STANDARDS.md)). Units, reporting basis, and method or approved alias must match. Capture preserves the reported value and units. Classification does not convert units or treat elemental and oxide bases as interchangeable. Approximate values, unreadable numbers, results outside ranges, or qualified intervals crossing a boundary can remain unclassified.
 - **Age.** `SOIL_REPORT_OLD_TEST_WARNING_MONTHS` defaults to 24. The report shows a warning when the recorded age reaches the configured threshold. Age alone does not exclude an otherwise applicable test.
 
-The shipped configuration has active, verified classification standards for `nitrogen` and `potassium`. Those are the live standard keys, including in compatible fertilizer recommendation rows. Current nitrogen requires `kg_ha`, `available_n`, and `alkaline_permanganate` or an approved alias. Current potassium requires `kg_ha`, `available_k`, and `neutral_ammonium_acetate` or an approved alias. Potassium's lab basis is elemental available K. `K2O` is the associated fertilizer nutrient code. Retired standard definitions remain in the archive for historical reference.
+The seeded standards (`SoilTestStandardSeeder`) have active, verified All India standards `nitrogen_in` and `potassium_in`; the other ten wait for review. Fertilizer recommendation rows name these codes. Current nitrogen requires `kg_ha`, `available_n`, and `alkaline_permanganate` or an approved alias. Current potassium requires `kg_ha`, `available_k`, and `neutral_ammonium_acetate` or an approved alias. Potassium's lab basis is elemental available K. `K2O` is the associated fertilizer nutrient code. Standards live in the `soil_test_standards` tables and are managed through the admin API.
 
 | `data.basis` | Evidence used | `data.basis_line.en` |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ The shipped configuration has active, verified classification standards for `nit
 
 The test date is added only when the soil test was used. The rating of every lab value (state, status, reason, standard) is in `technical.measurements`; the farmer tiles are in `soil.lab`.
 
-[Area rules](../../app/Services/SoilAssessment/SoilAssessmentContext.php#L65) · [Lab record selection](../../app/Services/SoilTest/SoilTestService.php#L107) · [Classifier](../../app/Services/SoilTest/SoilTestClassifier.php) · [Current standards](../../config/soil_test_standards.php) · [Retired standards](../../config/soil_test_standards_archive.php)
+[Area rules](../../app/Services/SoilAssessment/SoilAssessmentContext.php#L65) · [Lab record selection](../../app/Services/SoilTest/SoilTestService.php#L107) · [Classifier](../../app/Services/SoilTest/SoilTestClassifier.php) · [Parameters, methods and statuses](../../config/soil_test.php) · [Soil test standards](../soil-test-standards/SOIL_TEST_STANDARDS.md)
 
 ## 4. Findings, treatments, and fertilizer guidance
 
@@ -273,7 +273,7 @@ The assessment-history GET returns HTTP 404 with this English payload. **Create 
 
 - The report table and revision keys come from the migrations above. The v4 refactor adds no table, column or migration. The versioning migration marks prior report rows current and backfills their content hashes. It does not create reports for assessments that never had one. It refuses rollback while an assessment has multiple saved versions.
 - Report generation is synchronous for finalize, create, and update. Local OCR uses the separate queue and recovery flow documented in [Soil Test backend flow](SOIL_TEST_BACKEND_FLOW.md#8-responses-errors-and-operations).
-- [Report configuration](../../config/soil_report.php) controls the old-test warning. [Classification configuration](../../config/soil_test_standards.php) controls approved measurements.
+- [Report configuration](../../config/soil_report.php) controls the old-test warning. Approved standards are database rows managed through the admin API ([Soil test standards](../soil-test-standards/SOIL_TEST_STANDARDS.md)).
 - The native [MariaDB report test](../../tests/Feature/SoilReportMariaDbTest.php) is opt-in via `SOIL_REPORT_MARIADB=1`. It uses a temporary isolated database and copies schema from `SOIL_REPORT_SOURCE_DATABASE`, which defaults to `bhoomitraa`.
 
 ```text

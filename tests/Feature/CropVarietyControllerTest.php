@@ -249,7 +249,7 @@ test('status activation rejects missing required names and unverified maturity s
     $this->assertDatabaseHas('crop_varieties', ['id' => $unverifiedSource->id, 'is_active' => false]);
 });
 
-test('active maturity information requires an active verified source', function (string $sourceState) {
+test('a source supplied for active maturity must be active and verified', function (string $sourceState) {
     $admin = AdminUser::factory()->create();
     $crop = Crop::factory()->published()->create();
     $source = $sourceState === 'active'
@@ -267,14 +267,35 @@ test('active maturity information requires an active verified source', function 
 
     if ($sourceState === 'active') {
         $response->assertCreated()
-            ->assertJsonPath('data.source_id', $source->id)
-            ->assertJsonPath('data.source_title', $source->title);
-        $this->assertDatabaseHas('crop_varieties', ['source_id' => $source->id, 'is_active' => true]);
+            ->assertJsonPath('data.knowledge_sources.0.id', $source->id)
+            ->assertJsonPath('data.knowledge_sources.0.title', $source->title);
+        $this->assertDatabaseHas('crop_variety_sources', ['crop_variety_id' => $response->json('data.id'), 'source_id' => $source->id]);
     } else {
-        $response->assertUnprocessable()->assertJsonValidationErrors('source_id');
+        $response->assertUnprocessable()->assertJsonValidationErrors('knowledge_sources');
         $this->assertDatabaseCount('crop_varieties', 0);
     }
 })->with(['verified active' => ['active'], 'pending inactive' => ['pending']]);
+
+test('admins can create and edit active varieties with maturity and no knowledge sources', function () {
+    $admin = AdminUser::factory()->create();
+    $crop = Crop::factory()->published()->create();
+    $token = $admin->createToken('test', ['admin'])->plainTextToken;
+    $created = $this->withToken($token)->postJson('/api/admin/crop-varieties', cropVarietyPayload($crop, [
+        'is_active' => true, 'maturity_days_min' => 120, 'maturity_days_max' => 135,
+    ]))->assertCreated()->assertJsonPath('data.knowledge_sources', []);
+    $id = $created->json('data.id');
+
+    $this->patchJson('/api/admin/crop-varieties/'.$id, ['maturity_days_max' => 140])
+        ->assertOk()->assertJsonPath('data.maturity_days_max', 140);
+
+    $source = KnowledgeSource::factory()->active()->create();
+    $this->patchJson('/api/admin/crop-varieties/'.$id, ['knowledge_sources' => [$source->id]])->assertOk();
+    $this->patchJson('/api/admin/crop-varieties/'.$id, ['knowledge_sources' => []])
+        ->assertOk()->assertJsonPath('data.knowledge_sources', []);
+
+    $variety = CropVariety::query()->with('knowledgeSources')->findOrFail($id);
+    expect($variety->hasVerifiedMaturity())->toBeFalse();
+});
 
 test('active maturity information accepts a selected active verified knowledge source on create and update', function () {
     $admin = AdminUser::factory()->create();
