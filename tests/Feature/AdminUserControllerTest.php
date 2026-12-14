@@ -463,12 +463,15 @@ test('duplicate admin email is rejected on update with 422 without changing the 
 });
 
 test('explicit seeding creates a super user without overwriting an existing account', function () {
-    config(['auth.bootstrap_admin' => ['first_name' => 'Initial', 'last_name' => 'Admin', 'email' => 'initial@example.com', 'password' => 'initial-secure-password']]);
+    config(['auth.bootstrap_admin' => ['first_name' => 'Initial', 'last_name' => 'Admin', 'mobile' => '9876543210', 'email' => 'initial@example.com', 'password' => 'initial-secure-password']]);
 
     $this->seed(AdminUserSeeder::class);
 
     $adminUser = AdminUser::where('email', 'initial@example.com')->first();
     expect($adminUser->is_super_user)->toBeTrue();
+    expect($adminUser->status)->toBeTrue();
+    expect($adminUser->mobile)->toBe('9876543210');
+    expect($adminUser->email_verified_at)->not->toBeNull();
     expect(Hash::check('initial-secure-password', $adminUser->password))->toBeTrue();
     $adminUser->update(['is_super_user' => false, 'first_name' => 'Existing']);
 

@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\SoilAssessmentTypeController;
 use App\Http\Controllers\Admin\SoilProblemController;
 use App\Http\Controllers\Admin\SoilProblemRuleController;
 use App\Http\Controllers\Admin\SoilProblemRulePublicationController;
+use App\Http\Controllers\Admin\SoilTestStandardController;
 use App\Http\Controllers\Admin\SoilTreatmentController;
 use App\Http\Controllers\Admin\SowingMethodController;
 use Illuminate\Support\Facades\Route;
@@ -169,6 +170,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('fertilizer-recommendations/{fertilizerRecommendation}/duplicate', [FertilizerRecommendationController::class, 'duplicate'])->name('fertilizer-recommendations.duplicate');
             Route::apiResource('fertilizer-recommendations', FertilizerRecommendationController::class)->parameters(['fertilizer-recommendations' => 'fertilizerRecommendation']);
             Route::patch('fertilizer-recommendations/{fertilizerRecommendation}/status', [FertilizerRecommendationController::class, 'updateStatus'])->name('fertilizer-recommendations.status');
+            Route::get('soil-test-standards/options', [SoilTestStandardController::class, 'options'])->name('soil-test-standards.options');
+            Route::apiResource('soil-test-standards', SoilTestStandardController::class)->parameters(['soil-test-standards' => 'soilTestStandard']);
+            Route::post('soil-test-standards/{soilTestStandard}/verify', [SoilTestStandardController::class, 'verify'])->name('soil-test-standards.verify');
+            Route::post('soil-test-standards/{soilTestStandard}/unverify', [SoilTestStandardController::class, 'unverify'])->name('soil-test-standards.unverify');
+            Route::post('soil-test-standards/{soilTestStandard}/activate', [SoilTestStandardController::class, 'activate'])->name('soil-test-standards.activate');
+            Route::post('soil-test-standards/{soilTestStandard}/deactivate', [SoilTestStandardController::class, 'deactivate'])->name('soil-test-standards.deactivate');
             Route::apiResource('crop-yield-benchmarks', CropYieldBenchmarkController::class)->parameters(['crop-yield-benchmarks' => 'cropYieldBenchmark']);
             Route::patch('crop-yield-benchmarks/{cropYieldBenchmark}/status', [CropYieldBenchmarkController::class, 'updateStatus'])->name('crop-yield-benchmarks.status');
             Route::post('farmer-smart-timeline/preview', FarmerSmartTimelinePreviewController::class)

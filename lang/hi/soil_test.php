@@ -37,6 +37,7 @@ return [
     'methods' => [
         'alkaline_permanganate' => 'क्षारीय परमैंगनेट',
         'olsen' => 'ओल्सेन (सोडियम बाइकार्बोनेट)',
+        'bray_1' => 'ब्रे और कुर्ट्ज़ नंबर 1',
         'neutral_ammonium_acetate' => 'उदासीन अमोनियम एसीटेट',
         'cacl2' => 'कैल्शियम क्लोराइड (CaCl₂)',
         'dtpa' => 'DTPA',
@@ -46,6 +47,16 @@ return [
         'walkley_black' => 'वॉकली-ब्लैक (आर्द्र ऑक्सीकरण)',
         'cacl2_0_15_percent' => '0.15% कैल्शियम क्लोराइड (CaCl₂)',
         'ec_saturated_paste' => 'संतृप्त पेस्ट का अर्क (ECe)',
+    ],
+
+    'statuses' => [
+        'low' => 'कम', 'medium' => 'मध्यम', 'high' => 'अधिक',
+        'acute_deficient' => 'गंभीर कमी', 'deficient' => 'कमी', 'latent_deficient' => 'छिपी कमी',
+        'marginally_sufficient' => 'सीमांत पर्याप्त', 'adequate' => 'पर्याप्त',
+        'extremely_acidic' => 'अत्यधिक अम्लीय', 'strongly_acidic' => 'प्रबल अम्लीय', 'moderately_acidic' => 'मध्यम अम्लीय',
+        'slightly_acidic' => 'हल्का अम्लीय', 'neutral' => 'उदासीन', 'moderately_alkaline' => 'मध्यम क्षारीय', 'strongly_alkaline' => 'प्रबल क्षारीय',
+        'non_saline' => 'अलवणीय', 'very_slightly_saline' => 'बहुत हल्का लवणीय', 'slightly_saline' => 'हल्का लवणीय',
+        'moderately_saline' => 'मध्यम लवणीय', 'strongly_saline' => 'प्रबल लवणीय',
     ],
 
     'sources' => [

@@ -3,6 +3,7 @@
 use App\Models\FarmCropCycle;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilContextService;
+use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,8 @@ beforeEach(function () {
 });
 
 test('the read payload has the header, permissions, the 12 parameters and upload limits, and no report yet', function () {
+    // The method choices come from the approved standards: the seeded nitrogen_in and potassium_in.
+    $this->seed(SoilTestStandardSeeder::class);
     $setup = soilTestSetup($this);
 
     $data = $this->getJson($setup['url'])->assertOk()->assertJsonPath('message', 'Soil test retrieved successfully.')->json('data');

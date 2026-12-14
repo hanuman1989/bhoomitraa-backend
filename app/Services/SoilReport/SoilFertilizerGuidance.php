@@ -441,9 +441,11 @@ final class SoilFertilizerGuidance
     }
 
     /**
-     * The soil-test row for the status the report rated the nutrient's parameter with, under the
-     * nutrient's current standard. Only rows saved with that standard can match: a row that names
-     * a retired standard has another scientific meaning and is never used.
+     * The soil-test row for the status the report rated the nutrient's parameter with. A row matches
+     * by parameter and status: its standard must be one of the parameter's standards (nitrogen_in
+     * for N), and its soil status the lab status. So a value rated "low" by a state standard uses
+     * the recommendation's "low" quantity; status sets are fixed per parameter (config/soil_test.php).
+     * A row whose code no standard has any more is never used.
      *
      * @param  Collection<int, FertilizerRecommendationNutrient>  $rows  the nutrient's soil-test rows
      * @param  list<array<string, mixed>>|null  $labResults  rated by the report (SoilReportBuilder::lab())
@@ -454,33 +456,41 @@ final class SoilFertilizerGuidance
         if ($rows->isEmpty()) {
             return self::miss('no_soil_test_rows');
         }
-        $standardCode = FertilizerRecommendationNutrient::standardFor($nutrientCode)['code'];
-        $rows = $rows->where('soil_test_standard_code', $standardCode);
-        if ($standardCode === null || $rows->isEmpty()) {
+        $parameterCode = self::parameterOf($nutrientCode);
+        $rows = $rows->filter(fn (FertilizerRecommendationNutrient $row): bool => $parameterCode !== null
+            && SoilTestClassifier::findByCode((string) $row->soil_test_standard_code)?->parameter_code === $parameterCode);
+        if ($rows->isEmpty()) {
             return self::miss('retired_standard');
         }
         if ($labResults === null) {
             return self::miss('no_soil_test');
         }
-        // The standard's key is its parameter code (nitrogen for N).
-        $result = collect($labResults)->firstWhere('parameter_code', $standardCode);
+        $result = collect($labResults)->firstWhere('parameter_code', $parameterCode);
         if ($result === null) {
-            return self::miss('not_tested', null, $standardCode);
+            return self::miss('not_tested');
         }
         if (! $result['confirmed']) {
-            return self::miss('pending', null, $standardCode);
+            return self::miss('pending');
         }
-        if ($result['state'] !== SoilTestClassifier::CLASSIFIED || $result['standard_code'] !== $standardCode) {
-            return self::miss('unclassified', $result['reason'] ?? 'no_standard', $standardCode);
+        if ($result['state'] !== SoilTestClassifier::CLASSIFIED) {
+            return self::miss('unclassified', $result['reason'] ?? 'no_standard', $result['standard_code']);
         }
         $row = $rows->firstWhere('soil_status', $result['status']);
         if ($row === null) {
             // The status is known but has no approved row: the General row is never shown as if it were for this status.
-            return self::miss('no_status_row', $result['status'], $standardCode);
+            return self::miss('no_status_row', $result['status'], $result['standard_code']);
         }
 
-        return ['row' => $row, 'lab' => ['parameter_code' => $standardCode, 'status' => $result['status'], 'standard_code' => $standardCode],
-            'reason' => null, 'detail' => null, 'standard_code' => $standardCode];
+        return ['row' => $row, 'lab' => ['parameter_code' => $parameterCode, 'status' => $result['status'], 'standard_code' => $result['standard_code']],
+            'reason' => null, 'detail' => null, 'standard_code' => $result['standard_code']];
+    }
+
+    /** The lab parameter that measures a fertilizer nutrient (config/soil_test.php `nutrient_code`): nitrogen for N. */
+    private static function parameterOf(string $nutrientCode): ?string
+    {
+        $code = collect(config('soil_test.parameters'))->search(fn (array $parameter): bool => ($parameter['nutrient_code'] ?? null) === $nutrientCode);
+
+        return $code === false ? null : $code;
     }
 
     /** @return array{row: null, lab: null, reason: string, detail: ?string, standard_code: ?string} */
@@ -490,8 +500,8 @@ final class SoilFertilizerGuidance
     }
 
     /**
-     * Nutrients the soil test measured with a standard that can carry a dose, so a nutrient the
-     * recommendation has no row for is still listed as unavailable.
+     * Nutrients the soil test measured with an approved standard, so a nutrient the recommendation
+     * has no row for is still listed as unavailable.
      *
      * @param  list<array<string, mixed>>|null  $labResults
      * @return list<string>
@@ -499,9 +509,9 @@ final class SoilFertilizerGuidance
     private function testedNutrients(?array $labResults): array
     {
         $measured = array_column(array_filter($labResults ?? [], fn (array $result): bool => $result['confirmed']), 'parameter_code');
-        $standards = array_intersect_key(FertilizerRecommendationNutrient::availableStandards(), array_flip($measured));
+        $rated = array_intersect($measured, array_keys(SoilTestClassifier::ruleStatuses()));
 
-        return array_values(array_unique(array_merge([], ...array_column($standards, 'compatible_nutrient_codes'))));
+        return array_values(array_filter(array_map(fn (string $code): ?string => config("soil_test.parameters.$code.nutrient_code"), $rated)));
     }
 
     /**

@@ -1,0 +1,1538 @@
+[
+  {
+    "id": 1,
+    "assessment_type": "soil_texture",
+    "slug": "loamy",
+    "image": "/images/soil-assessment/soil-types/loamy-soil-field.png",
+    "sort_order": 1,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Loam",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "दोमट मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.201463",
+    "updated_at": "2026-12-03 16:55:12.201463"
+  },
+  {
+    "id": 2,
+    "assessment_type": "soil_texture",
+    "slug": "silt",
+    "image": "/images/soil-assessment/soil-types/silt-soil.jpg",
+    "sort_order": 2,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Silt",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "गादयुक्त मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.219568",
+    "updated_at": "2026-12-03 16:55:12.219568"
+  },
+  {
+    "id": 3,
+    "assessment_type": "soil_texture",
+    "slug": "silty_clay_loam",
+    "image": "/images/soil-assessment/soil-types/silty-clay-loam.jpg",
+    "sort_order": 3,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Silty Clay Loam",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "गादयुक्त चिकनी दोमट मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.228102",
+    "updated_at": "2026-12-03 16:55:12.228102"
+  },
+  {
+    "id": 4,
+    "assessment_type": "soil_texture",
+    "slug": "silty_clay",
+    "image": "/images/soil-assessment/soil-types/silty-clay.jpg",
+    "sort_order": 4,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Silty Clay",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "गादयुक्त चिकनी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.232332",
+    "updated_at": "2026-12-03 16:55:12.232332"
+  },
+  {
+    "id": 5,
+    "assessment_type": "soil_texture",
+    "slug": "loamy_sand",
+    "image": "/images/soil-assessment/soil-types/loamy-sand.jpg",
+    "sort_order": 5,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Loamy Sand",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "दोमट रेत",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.236412",
+    "updated_at": "2026-12-03 16:55:12.236412"
+  },
+  {
+    "id": 6,
+    "assessment_type": "soil_texture",
+    "slug": "clay_loam",
+    "image": "/images/soil-assessment/soil-types/clay -loam.jpg",
+    "sort_order": 6,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Clay Loam",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "चिकनी दोमट मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.240321",
+    "updated_at": "2026-12-03 16:55:12.240321"
+  },
+  {
+    "id": 7,
+    "assessment_type": "soil_texture",
+    "slug": "clayey",
+    "image": "/images/soil-assessment/soil-types/clay-soil.jpg",
+    "sort_order": 7,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Clay",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "चिकनी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.243817",
+    "updated_at": "2026-12-03 16:55:12.243817"
+  },
+  {
+    "id": 8,
+    "assessment_type": "soil_texture",
+    "slug": "sandy_loam",
+    "image": "/images/soil-assessment/soil-types/sandy-loam.jpg",
+    "sort_order": 8,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Sandy Loam",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "बलुई दोमट मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.247705",
+    "updated_at": "2026-12-03 16:55:12.247705"
+  },
+  {
+    "id": 9,
+    "assessment_type": "soil_texture",
+    "slug": "sandy_clay",
+    "image": "/images/soil-assessment/soil-types/sandy-clay-soil.png",
+    "sort_order": 9,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Sandy Clay",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "बलुई चिकनी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.251160",
+    "updated_at": "2026-12-03 16:55:12.251160"
+  },
+  {
+    "id": 10,
+    "assessment_type": "soil_texture",
+    "slug": "sandy_clay_loam",
+    "image": "/images/soil-assessment/soil-types/sandy-clay-loam soil.png",
+    "sort_order": 10,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Sandy Clay Loam",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "बलुई चिकनी दोमट मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.256547",
+    "updated_at": "2026-12-03 16:55:12.256547"
+  },
+  {
+    "id": 11,
+    "assessment_type": "soil_texture",
+    "slug": "silt_loam",
+    "image": "/images/soil-assessment/soil-types/silty-loam-soil.png",
+    "sort_order": 11,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Silt Loam",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "गादयुक्त दोमट मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.260170",
+    "updated_at": "2026-12-03 16:55:12.260170"
+  },
+  {
+    "id": 12,
+    "assessment_type": "soil_texture",
+    "slug": "sandy",
+    "image": "/images/soil-assessment/soil-types/sandy-field-soil.png",
+    "sort_order": 12,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Sand",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "रेतीली मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.264859",
+    "updated_at": "2026-12-03 16:55:12.264859"
+  },
+  {
+    "id": 13,
+    "assessment_type": "soil_texture",
+    "slug": "other",
+    "image": "soil_texture_other",
+    "sort_order": 13,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Other",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अन्य",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.269386",
+    "updated_at": "2026-12-03 16:55:12.269386"
+  },
+  {
+    "id": 14,
+    "assessment_type": "soil_texture",
+    "slug": "unknown",
+    "image": "soil_texture_unknown",
+    "sort_order": 14,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Don't Know",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "पता नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.273141",
+    "updated_at": "2026-12-03 16:55:12.273141"
+  },
+  {
+    "id": 15,
+    "assessment_type": "soil_color",
+    "slug": "black",
+    "image": "/images/soil-assessment/soil-colors/black-soil.png",
+    "sort_order": 1,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Black",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "काली मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.277020",
+    "updated_at": "2026-12-03 16:55:12.277020"
+  },
+  {
+    "id": 16,
+    "assessment_type": "soil_color",
+    "slug": "dark_brown",
+    "image": "/images/soil-assessment/soil-colors/dark-brown-soil.png",
+    "sort_order": 2,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Dark Brown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "गहरी भूरी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.280544",
+    "updated_at": "2026-12-03 16:55:12.280544"
+  },
+  {
+    "id": 17,
+    "assessment_type": "soil_color",
+    "slug": "brown",
+    "image": "/images/soil-assessment/soil-colors/brown-soil.png",
+    "sort_order": 3,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Brown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "भूरी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.284091",
+    "updated_at": "2026-12-03 16:55:12.284091"
+  },
+  {
+    "id": 18,
+    "assessment_type": "soil_color",
+    "slug": "light_brown",
+    "image": "/images/soil-assessment/soil-colors/light-brown-soil.png",
+    "sort_order": 4,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Light Brown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "हल्की भूरी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.288380",
+    "updated_at": "2026-12-03 16:55:12.288380"
+  },
+  {
+    "id": 19,
+    "assessment_type": "soil_color",
+    "slug": "reddish_brown",
+    "image": "/images/soil-assessment/soil-colors/reddish-brown-soil.png",
+    "sort_order": 5,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Reddish Brown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "लाल-भूरी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.291835",
+    "updated_at": "2026-12-03 16:55:12.291835"
+  },
+  {
+    "id": 20,
+    "assessment_type": "soil_color",
+    "slug": "red",
+    "image": "/images/soil-assessment/soil-colors/red-soil.png",
+    "sort_order": 6,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Red",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "लाल मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.295265",
+    "updated_at": "2026-12-03 16:55:12.295265"
+  },
+  {
+    "id": 21,
+    "assessment_type": "soil_color",
+    "slug": "yellowish_brown",
+    "image": "/images/soil-assessment/soil-colors/yellowish-brown-soil.png",
+    "sort_order": 7,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Yellowish Brown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "पीली-भूरी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.298533",
+    "updated_at": "2026-12-03 16:55:12.298533"
+  },
+  {
+    "id": 22,
+    "assessment_type": "soil_color",
+    "slug": "yellow",
+    "image": "/images/soil-assessment/soil-colors/yellow-soil.png",
+    "sort_order": 8,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Yellow",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "पीली मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.302539",
+    "updated_at": "2026-12-03 16:55:12.302539"
+  },
+  {
+    "id": 23,
+    "assessment_type": "soil_color",
+    "slug": "gray",
+    "image": "/images/soil-assessment/soil-colors/gray-soil.png",
+    "sort_order": 9,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Gray",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "धूसर मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.307142",
+    "updated_at": "2026-12-03 16:55:12.307142"
+  },
+  {
+    "id": 24,
+    "assessment_type": "soil_color",
+    "slug": "whitish",
+    "image": "/images/soil-assessment/soil-colors/whitish-soil.png",
+    "sort_order": 10,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Whitish",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "सफेद रंग की मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.311013",
+    "updated_at": "2026-12-03 16:55:12.311013"
+  },
+  {
+    "id": 25,
+    "assessment_type": "soil_color",
+    "slug": "other",
+    "image": "soil_color_other",
+    "sort_order": 11,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Other",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अन्य",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.314570",
+    "updated_at": "2026-12-03 16:55:12.314570"
+  },
+  {
+    "id": 26,
+    "assessment_type": "soil_color",
+    "slug": "unknown",
+    "image": "soil_color_unknown",
+    "sort_order": 12,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Don't Know",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "पता नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.318218",
+    "updated_at": "2026-12-03 16:55:12.318218"
+  },
+  {
+    "id": 27,
+    "assessment_type": "water_behavior",
+    "slug": "dries_very_fast",
+    "image": "/images/soil-assessment/water-behaviour/dries_very_fast.png",
+    "sort_order": 1,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Dries Very Quickly",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी बहुत जल्दी सूख जाती है",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.322536",
+    "updated_at": "2026-12-03 16:55:12.322536"
+  },
+  {
+    "id": 28,
+    "assessment_type": "water_behavior",
+    "slug": "dries_quickly",
+    "image": "/images/soil-assessment/water-behaviour/dries_fast.png",
+    "sort_order": 2,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Dries Quickly",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी जल्दी सूख जाती है",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.326098",
+    "updated_at": "2026-12-03 16:55:12.326098"
+  },
+  {
+    "id": 29,
+    "assessment_type": "water_behavior",
+    "slug": "normal_retention",
+    "image": "/images/soil-assessment/water-behaviour/normal_retention.png",
+    "sort_order": 3,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Retains Moisture Normally",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी सामान्य समय तक नमी रखती है",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.329659",
+    "updated_at": "2026-12-03 16:55:12.329659"
+  },
+  {
+    "id": 30,
+    "assessment_type": "water_behavior",
+    "slug": "retains_moisture",
+    "image": "/images/soil-assessment/water-behaviour/long_retention.png",
+    "sort_order": 4,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Retains Moisture Longer",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी लंबे समय तक नमी रखती है",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.333410",
+    "updated_at": "2026-12-03 16:55:12.333410"
+  },
+  {
+    "id": 31,
+    "assessment_type": "water_behavior",
+    "slug": "surface_runoff",
+    "image": "/images/soil-assessment/water-behaviour/surface_runoff.png",
+    "sort_order": 5,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Surface Runoff",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "पानी सतह पर बह जाता है",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.337857",
+    "updated_at": "2026-12-03 16:55:12.337857"
+  },
+  {
+    "id": 32,
+    "assessment_type": "water_behavior",
+    "slug": "water_accumulates",
+    "image": "/images/soil-assessment/water-behaviour/water_stagnation.png",
+    "sort_order": 6,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Waterlogging",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "खेत में पानी जमा रहता है",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.343183",
+    "updated_at": "2026-12-03 16:55:12.343183"
+  },
+  {
+    "id": 33,
+    "assessment_type": "water_behavior",
+    "slug": "unknown",
+    "image": "water_behavior_unknown",
+    "sort_order": 7,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Don't Know",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "जानकारी नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.346961",
+    "updated_at": "2026-12-03 16:55:12.346961"
+  },
+  {
+    "id": 34,
+    "assessment_type": "crop_performance",
+    "slug": "very_good",
+    "image": "/images/soil-assessment/crop-performance/excellent.png",
+    "sort_order": 1,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Excellent",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "बहुत अच्छी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.350553",
+    "updated_at": "2026-12-03 16:55:12.350553"
+  },
+  {
+    "id": 35,
+    "assessment_type": "crop_performance",
+    "slug": "good",
+    "image": "/images/soil-assessment/crop-performance/good.png",
+    "sort_order": 2,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Good",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अच्छी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.355484",
+    "updated_at": "2026-12-03 16:55:12.355484"
+  },
+  {
+    "id": 36,
+    "assessment_type": "crop_performance",
+    "slug": "average",
+    "image": "/images/soil-assessment/crop-performance/average.png",
+    "sort_order": 3,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Average",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "सामान्य",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.359184",
+    "updated_at": "2026-12-03 16:55:12.359184"
+  },
+  {
+    "id": 37,
+    "assessment_type": "crop_performance",
+    "slug": "slow_growth",
+    "image": "/images/soil-assessment/crop-performance/slow-growth.png",
+    "sort_order": 4,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Slow Growth",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "धीमी बढ़वार",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.362753",
+    "updated_at": "2026-12-03 16:55:12.362753"
+  },
+  {
+    "id": 38,
+    "assessment_type": "crop_performance",
+    "slug": "poor",
+    "image": "/images/soil-assessment/crop-performance/poor.png",
+    "sort_order": 5,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Poor",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "खराब",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.366315",
+    "updated_at": "2026-12-03 16:55:12.366315"
+  },
+  {
+    "id": 39,
+    "assessment_type": "crop_performance",
+    "slug": "uneven_growth",
+    "image": "/images/soil-assessment/crop-performance/uneven-growth.png",
+    "sort_order": 6,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Uneven Growth",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "असमान बढ़वार",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.370809",
+    "updated_at": "2026-12-03 16:55:12.370809"
+  },
+  {
+    "id": 40,
+    "assessment_type": "crop_performance",
+    "slug": "unknown",
+    "image": "/images/soil-assessment/crop-performance/unknown.png",
+    "sort_order": 7,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Unknown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "जानकारी नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.374771",
+    "updated_at": "2026-12-03 16:55:12.374771"
+  },
+  {
+    "id": 41,
+    "assessment_type": "soil_moisture",
+    "slug": "very_dry",
+    "image": "/images/soil-assessment/soil-moisture/very_dry.png",
+    "sort_order": 1,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Very Dry",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "बहुत सूखी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.378349",
+    "updated_at": "2026-12-03 16:55:12.378349"
+  },
+  {
+    "id": 42,
+    "assessment_type": "soil_moisture",
+    "slug": "dry",
+    "image": "/images/soil-assessment/soil-moisture/dry.png",
+    "sort_order": 2,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Dry",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "सूखी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.381967",
+    "updated_at": "2026-12-03 16:55:12.381967"
+  },
+  {
+    "id": 43,
+    "assessment_type": "soil_moisture",
+    "slug": "slightly_moist",
+    "image": "/images/soil-assessment/soil-moisture/slightly_moist.png",
+    "sort_order": 3,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Slightly Moist",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "हल्की नम मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.385700",
+    "updated_at": "2026-12-03 16:55:12.385700"
+  },
+  {
+    "id": 44,
+    "assessment_type": "soil_moisture",
+    "slug": "moist",
+    "image": "/images/soil-assessment/soil-moisture/moderately_moist.png",
+    "sort_order": 4,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Moderately Moist",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "सामान्य नम मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.389820",
+    "updated_at": "2026-12-03 16:55:12.389820"
+  },
+  {
+    "id": 45,
+    "assessment_type": "soil_moisture",
+    "slug": "highly_moist",
+    "image": "/images/soil-assessment/soil-moisture/highly_moist.png",
+    "sort_order": 5,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Highly Moist",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अधिक नम मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.393387",
+    "updated_at": "2026-12-03 16:55:12.393387"
+  },
+  {
+    "id": 46,
+    "assessment_type": "soil_moisture",
+    "slug": "wet",
+    "image": "/images/soil-assessment/soil-moisture/wet.png",
+    "sort_order": 6,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Wet",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "गीली मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.396809",
+    "updated_at": "2026-12-03 16:55:12.396809"
+  },
+  {
+    "id": 47,
+    "assessment_type": "soil_moisture",
+    "slug": "waterlogged",
+    "image": "/images/soil-assessment/soil-moisture/waterlogged.png",
+    "sort_order": 7,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Waterlogged",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "जलभराव वाली मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.400235",
+    "updated_at": "2026-12-03 16:55:12.400235"
+  },
+  {
+    "id": 48,
+    "assessment_type": "soil_moisture",
+    "slug": "unknown",
+    "image": "/images/soil-assessment/soil-moisture/unknown.png",
+    "sort_order": 8,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Unknown",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "जानकारी नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.404523",
+    "updated_at": "2026-12-03 16:55:12.404523"
+  },
+  {
+    "id": 49,
+    "assessment_type": "soil_problems",
+    "slug": "soil_compaction",
+    "image": "/images/soil-assessment/soil-problems/hard-soil.jpg",
+    "sort_order": 1,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Hard Soil",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "कठोर मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.408127",
+    "updated_at": "2026-12-03 16:55:12.408127"
+  },
+  {
+    "id": 50,
+    "assessment_type": "soil_problems",
+    "slug": "surface_white_crust",
+    "image": "/images/soil-assessment/soil-problems/white-surface-deposits.jpg",
+    "sort_order": 2,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "White Surface Deposits",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी पर सफेद परत",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.411606",
+    "updated_at": "2026-12-03 16:55:12.411606"
+  },
+  {
+    "id": 51,
+    "assessment_type": "soil_problems",
+    "slug": "waterlogging",
+    "image": "/images/soil-assessment/soil-problems/waterlogging.webp",
+    "sort_order": 3,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Waterlogging",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "जलभराव",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.415059",
+    "updated_at": "2026-12-03 16:55:12.415059"
+  },
+  {
+    "id": 52,
+    "assessment_type": "soil_problems",
+    "slug": "soil_erosion",
+    "image": "/images/soil-assessment/soil-problems/soil-erosion.jpg",
+    "sort_order": 4,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Soil Erosion",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी का कटाव",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.418984",
+    "updated_at": "2026-12-03 16:55:12.418984"
+  },
+  {
+    "id": 53,
+    "assessment_type": "soil_problems",
+    "slug": "stony_soil",
+    "image": "/images/soil-assessment/soil-problems/excessive-stones-gravel.jpg",
+    "sort_order": 5,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Excessive Stones / Gravel",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अधिक कंकड़-पत्थर",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.424202",
+    "updated_at": "2026-12-03 16:55:12.424202"
+  },
+  {
+    "id": 54,
+    "assessment_type": "soil_problems",
+    "slug": "surface_crusting",
+    "image": "/images/soil-assessment/soil-problems/hard-surface-crust.webp",
+    "sort_order": 6,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Hard Surface Crust",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "सतह पर कठोर परत",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.429264",
+    "updated_at": "2026-12-03 16:55:12.429264"
+  },
+  {
+    "id": 55,
+    "assessment_type": "soil_problems",
+    "slug": "deep_cracks",
+    "image": "/images/soil-assessment/soil-problems/deep-soil-cracks.jpeg",
+    "sort_order": 7,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Deep Soil Cracks",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी में गहरी दरारें",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.434716",
+    "updated_at": "2026-12-03 16:55:12.434716"
+  },
+  {
+    "id": 56,
+    "assessment_type": "soil_problems",
+    "slug": "excessive_stickiness",
+    "image": "/images/soil-assessment/soil-problems/excessive-stickiness.jpg",
+    "sort_order": 8,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Excessive Stickiness",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अत्यधिक चिपचिपी मिट्टी",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.440767",
+    "updated_at": "2026-12-03 16:55:12.440767"
+  },
+  {
+    "id": 57,
+    "assessment_type": "soil_problems",
+    "slug": "hard_clods",
+    "image": "/images/soil-assessment/soil-problems/large-hard-soil-clods.jpeg",
+    "sort_order": 9,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Large Hard Soil Clods",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी के बड़े कठोर ढेले",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.446097",
+    "updated_at": "2026-12-03 16:55:12.446097"
+  },
+  {
+    "id": 58,
+    "assessment_type": "soil_problems",
+    "slug": "shallow_soil",
+    "image": "/images/soil-assessment/soil-problems/shallow-soil-depth.webp",
+    "sort_order": 10,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Shallow Soil Depth",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी की कम गहराई",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.451752",
+    "updated_at": "2026-12-03 16:55:12.451752"
+  },
+  {
+    "id": 59,
+    "assessment_type": "soil_problems",
+    "slug": "subsoil_hardpan",
+    "image": "/images/soil-assessment/soil-problems/subsoil-hardpan.jpeg",
+    "sort_order": 11,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Subsoil Hardpan",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी के नीचे कठोर परत",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.457761",
+    "updated_at": "2026-12-03 16:55:12.457761"
+  },
+  {
+    "id": 60,
+    "assessment_type": "soil_problems",
+    "slug": "excessive_dust",
+    "image": "/images/soil-assessment/soil-problems/excessive-dustiness.jpg",
+    "sort_order": 12,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Excessive Dustiness",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी से अधिक धूल उड़ना",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.463035",
+    "updated_at": "2026-12-03 16:55:12.463035"
+  },
+  {
+    "id": 61,
+    "assessment_type": "soil_problems",
+    "slug": "soil_debris",
+    "image": "/images/soil-assessment/soil-problems/soil-waste-debris.webp",
+    "sort_order": 13,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Soil Waste / Debris",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "मिट्टी में कचरा या प्लास्टिक",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.468505",
+    "updated_at": "2026-12-03 16:55:12.468505"
+  },
+  {
+    "id": 62,
+    "assessment_type": "soil_problems",
+    "slug": "other",
+    "image": "soil_problems_other",
+    "sort_order": 14,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Other",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "अन्य",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.474865",
+    "updated_at": "2026-12-03 16:55:12.474865"
+  },
+  {
+    "id": 63,
+    "assessment_type": "soil_problems",
+    "slug": "no_problem",
+    "image": "soil_problems_no_problem",
+    "sort_order": 15,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "No Problem",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "कोई समस्या नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.480510",
+    "updated_at": "2026-12-03 16:55:12.480510"
+  },
+  {
+    "id": 64,
+    "assessment_type": "soil_problems",
+    "slug": "unknown",
+    "image": "soil_problems_unknown",
+    "sort_order": 16,
+    "status": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "title": "Don't Know",
+        "short_description": null,
+        "description": null
+      },
+      {
+        "locale": "hi",
+        "title": "जानकारी नहीं",
+        "short_description": null,
+        "description": null
+      }
+    ],
+    "created_at": "2026-12-03 16:55:12.486281",
+    "updated_at": "2026-12-03 16:55:12.486281"
+  }
+]

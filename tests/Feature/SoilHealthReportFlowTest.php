@@ -5,15 +5,19 @@ use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Models\FertilizerRecommendation;
 use App\Models\SoilTestResult;
+use App\Models\SoilTestStandard;
 use App\Models\User;
+use App\Services\SoilTest\SoilTestClassifier;
+use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Once;
 use Tests\TestCase;
 
 /*
- * The Soil Health Report end to end through the farmer APIs, with the approved standards configured
- * in config/soil_test_standards.php (nitrogen, potassium). Lab values are entered and saved by the
+ * The Soil Health Report end to end through the farmer APIs, with the seeded standards
+ * (SoilTestStandardSeeder: nitrogen_in and potassium_in approved). Lab values are entered and saved by the
  * farmer; they are never written to the database directly.
  */
 
@@ -26,6 +30,7 @@ beforeEach(function () {
     $this->travelTo('2026-11-24 06:00:00');
     Storage::fake('private');
     Storage::fake('public');
+    $this->seed(SoilTestStandardSeeder::class);
 });
 
 /**
@@ -35,9 +40,9 @@ beforeEach(function () {
 function flowRecommendation(array $setup): FertilizerRecommendation
 {
     return healthReportRecommendation($setup, [
-        ['N', 'general', '120', null], ['N', 'low', '150', 'nitrogen'], ['N', 'medium', '120', 'nitrogen'], ['N', 'high', '0', 'nitrogen'],
+        ['N', 'general', '120', null], ['N', 'low', '150', 'nitrogen_in'], ['N', 'medium', '120', 'nitrogen_in'], ['N', 'high', '0', 'nitrogen_in'],
         ['P2O5', 'general', '60', null],
-        ['K2O', 'general', '60', null], ['K2O', 'low', '80', 'potassium'], ['K2O', 'medium', '60', 'potassium'], ['K2O', 'high', '30', 'potassium'],
+        ['K2O', 'general', '60', null], ['K2O', 'low', '80', 'potassium_in'], ['K2O', 'medium', '60', 'potassium_in'], ['K2O', 'high', '30', 'potassium_in'],
     ]);
 }
 
@@ -109,9 +114,9 @@ test('typed values with the lab’s basis and method are rated by the approved s
     expect($report)->toMatchArray(['version_label' => 'live', 'basis' => 'soil_test']);
 
     // Each parameter is rated on its own; one without an approved standard does not stop the others.
-    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen', 'light' => 'red',
+    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen_in', 'light' => 'red',
         'level' => healthReportLang('soil_report.lab_statuses.low'), 'reason' => null])
-        ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'high', 'standard_code' => 'potassium', 'light' => 'green'])
+        ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'high', 'standard_code' => 'potassium_in', 'light' => 'green'])
         ->and(flowCard($report, 'phosphorus'))->toMatchArray(['state' => 'unclassified', 'reason' => 'not_verified', 'light' => 'grey',
             'level' => healthReportLang('soil_report.soil.ask_expert')])
         ->and($report['soil']['tip'])->toBeNull();
@@ -121,14 +126,14 @@ test('typed values with the lab’s basis and method are rated by the approved s
         ->and($report['problems'][0])->toMatchArray(['evidence' => 'lab_supported', 'message' => null,
             'evidence_label' => healthReportLang('soil_report.evidence.lab_supported')])
         ->and($report['problems'][0]['why'][0]['source'])->toBe('lab')
-        ->and($report['technical']['matched_rules'][0]['supporting_lab'][0])->toMatchArray(['parameter_code' => 'nitrogen', 'status' => 'low', 'standard_code' => 'nitrogen']);
+        ->and($report['technical']['matched_rules'][0]['supporting_lab'][0])->toMatchArray(['parameter_code' => 'nitrogen', 'status' => 'low', 'standard_code' => 'nitrogen_in']);
 
     // One row per nutrient: soil test where rated, General apart, the mixed note naming the General ones.
     $fertilizer = $report['fertilizer'];
     expect($report['technical']['recommendation']['id'])->toBe($recommendation->id)
         ->and($fertilizer['available'])->toBeTrue()
-        ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'low', 'standard_code' => 'nitrogen',
-            'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '150', 'crop_total' => '150', 'reason' => null, 'not_needed' => false, 'light' => 'red'])
+        ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'low', 'standard_code' => 'nitrogen_in',
+            'compared_standard_code' => 'nitrogen_in', 'recommended_quantity' => '150', 'crop_total' => '150', 'reason' => null, 'not_needed' => false, 'light' => 'red'])
         ->and(flowNutrient($report, 'N')['basis_label']['en'])->toBe(__('soil_report.fertilizer.your_soil', ['level' => __('soil_report.lab_statuses.low')]))
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'high', 'recommended_quantity' => '30'])
         ->and(flowNutrient($report, 'P2O5'))->toMatchArray(['basis' => 'general', 'reason' => 'no_soil_test_rows', 'recommended_quantity' => '60',
@@ -165,7 +170,7 @@ test('typed values with the lab’s basis and method are rated by the approved s
         ->and($report['counts'])->toBe(['problems' => 0, 'treatments' => 0, 'fertilizers' => 2]);
 });
 
-test('a value that cannot be compared stays unclassified with its reason, and only its nutrient falls back to General', function (array $nitrogen, string $reason) {
+test('a value that cannot be compared stays unclassified with its reason, and only its nutrient falls back to General', function (array $nitrogen, string $reason, ?string $comparedStandard) {
     $setup = healthReportCrop($this);
     flowRecommendation($setup);
     flowSaveTest($this, $setup, ['nitrogen' => $nitrogen, 'potassium' => flowPotassium('100')]);
@@ -174,21 +179,22 @@ test('a value that cannot be compared stays unclassified with its reason, and on
     expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'unclassified', 'reason' => $reason, 'light' => 'grey'])
         ->and(flowCard($report, 'potassium'))->toMatchArray(['state' => 'classified', 'status' => 'low'])
         ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'unclassified', 'reason_detail' => $reason,
-            'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '120'])
+            'compared_standard_code' => $comparedStandard, 'recommended_quantity' => '120'])
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'soil_test', 'soil_status' => 'low', 'recommended_quantity' => '80'])
         // The mixed note names every nutrient on General advice.
         ->and($report['fertilizer']['basis_note']['en'])
         ->toBe(__('soil_report.fertilizer.basis_notes.mixed', ['nutrients' => __('fertilizers.nutrient_codes.N').', '.__('fertilizers.nutrient_codes.P2O5')]))
         ->and($report['basis'])->toBe('soil_test');
 })->with([
-    'basis not given' => [flowNitrogen('250', ['reporting_basis' => null]), 'basis_unknown'],
-    'method not given' => [flowNitrogen('250', ['test_method' => null]), 'method_unknown'],
-    'unit not given' => [flowNitrogen('250', ['unit_code' => null]), 'unit_unknown'],
-    'another unit' => [flowNitrogen('250', ['unit_code' => 'mg_kg']), 'unit_mismatch'],
-    'another method (total N)' => [flowNitrogen('250', ['test_method' => 'Kjeldahl']), 'method_mismatch'],
-    'a word, not a number' => [flowNitrogen('Trace'), 'no_number'],
-    'an approximate value' => [flowNitrogen('~250'), 'approximate'],
-    'a value that may be in two levels' => [flowNitrogen('<300'), 'crosses_boundary'],
+    // No standard is chosen until method, unit and basis match; a value-level reason names the chosen standard.
+    'basis not given' => [flowNitrogen('250', ['reporting_basis' => null]), 'basis_unknown', null],
+    'method not given' => [flowNitrogen('250', ['test_method' => null]), 'method_unknown', null],
+    'unit not given' => [flowNitrogen('250', ['unit_code' => null]), 'unit_unknown', null],
+    'another unit' => [flowNitrogen('250', ['unit_code' => 'mg_kg']), 'unit_mismatch', null],
+    'another method (total N)' => [flowNitrogen('250', ['test_method' => 'Kjeldahl']), 'method_mismatch', null],
+    'a word, not a number' => [flowNitrogen('Trace'), 'no_number', 'nitrogen_in'],
+    'an approximate value' => [flowNitrogen('~250'), 'approximate', 'nitrogen_in'],
+    'a value that may be in two levels' => [flowNitrogen('<300'), 'crosses_boundary', 'nitrogen_in'],
 ]);
 
 test('K₂O or elemental K is never compared with the available K standard', function (string $basis) {
@@ -220,12 +226,12 @@ test('an unsupported unit is refused before anything is saved, and the report st
 
 test('rows saved under a retired standard are kept but never matched to a current status: the General row is used', function () {
     $setup = healthReportCrop($this);
-    // Saved before the parameter-keyed standards; n_v1 is archived (config/soil_test_standards_archive.php).
+    // Saved under n_v1, a code no soil test standard has any more.
     healthReportRecommendation($setup, [['N', 'general', '120', null], ['N', 'low', '150', 'n_v1'], ['N', 'medium', '130', 'n_v1']]);
     flowSaveTest($this, $setup, ['nitrogen' => flowNitrogen()]);
 
     $report = flowReport($this, $setup);
-    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen'])
+    expect(flowCard($report, 'nitrogen'))->toMatchArray(['state' => 'classified', 'status' => 'low', 'standard_code' => 'nitrogen_in'])
         ->and(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'retired_standard', 'recommended_quantity' => '120'])
         ->and(flowNutrient($report, 'N')['reason_label']['en'])->toBe(__('soil_report.fertilizer.reasons.retired_standard'))
         ->and(DB::table('fertilizer_recommendation_nutrients')->where('soil_test_standard_code', 'n_v1')->count())->toBe(2);
@@ -234,12 +240,12 @@ test('rows saved under a retired standard are kept but never matched to a curren
 test('a known level without its own row says so; a tested nutrient without any row is unavailable, never zero', function () {
     $setup = healthReportCrop($this);
     // No N row for "low", and no K₂O row at all.
-    healthReportRecommendation($setup, [['N', 'general', '120', null], ['N', 'medium', '120', 'nitrogen']]);
+    healthReportRecommendation($setup, [['N', 'general', '120', null], ['N', 'medium', '120', 'nitrogen_in']]);
     flowSaveTest($this, $setup, ['nitrogen' => flowNitrogen(), 'potassium' => flowPotassium()]);
 
     $report = flowReport($this, $setup);
     expect(flowNutrient($report, 'N'))->toMatchArray(['basis' => 'general', 'reason' => 'no_status_row', 'reason_detail' => 'low',
-        'compared_standard_code' => 'nitrogen', 'recommended_quantity' => '120', 'not_needed' => false])
+        'compared_standard_code' => 'nitrogen_in', 'recommended_quantity' => '120', 'not_needed' => false])
         ->and(flowNutrient($report, 'N')['reason_label']['en'])->toBe('Status-specific recommendation unavailable for “Low”')
         ->and(flowNutrient($report, 'K2O'))->toMatchArray(['basis' => 'unavailable', 'reason' => 'no_rows', 'recommended_quantity' => null, 'not_needed' => false,
             'crop_total_label' => null, 'unavailable_label' => healthReportLang('soil_report.fertilizer.ask_expert')])
@@ -264,11 +270,8 @@ test('Confirm & Save confirms only the submitted values', function () {
 });
 
 test('a soil test that disagrees keeps the assessment problem, which then needs confirmation; physical problems stay', function () {
-    // Synthetic EC standard for this test only, in place of the shipped one (not approved yet).
-    config()->set('soil_test_standards.sources.fixture', ['title' => 'Synthetic test fixture', 'url' => 'https://example.test/classification-fixture']);
-    config()->set('soil_test_standards.method_aliases.fixture_method', []);
-    config()->set('soil_test_standards.standards.electrical_conductivity', soilStandard(['unit_code' => 'ds_m',
-        'reporting_basis' => 'water_extract_25c', 'compatible_nutrient_codes' => [], 'labels' => ['en' => 'Fixture EC standard']]));
+    // Synthetic EC standard for this test only, in place of the seeded one (not approved yet).
+    useSoilStandards(['electrical_conductivity' => soilStandard(['unit_code' => 'ds_m', 'reporting_basis' => 'water_extract_25c', 'compatible_nutrient_codes' => []])]);
     $setup = healthReportCrop($this);
     $problems = healthReportKnowledge();
     $salinity = healthReportProblem('Soil salinity', 'मिट्टी में लवणता', 'high');
@@ -365,4 +368,29 @@ test('timing comes only from the crop’s own fertilizer activities, and planned
         ->and(flowNutrient($report, 'N')['recommended_quantity'])->toBe('120');
     // Reading the report never creates or changes a timeline activity.
     expect(FarmCropActivity::query()->where('farm_crop_cycle_id', $setup['cycle_id'])->where('status', '!=', 'pending')->count())->toBe(0);
+});
+
+test('a saved report keeps the level and range it was rated with after an admin changes the standard', function () {
+    $setup = healthReportCrop($this);
+    healthReportKnowledge();
+    flowRecommendation($setup);
+    flowSaveTest($this, $setup, ['nitrogen' => flowNitrogen('250')]);
+    soilAssessmentFinalize($this, $setup['url'], soilAssessmentAnswer($this, $setup['url'], soilAssessmentFull()));
+    $before = flowReport($this, $setup);
+    $lowRange = ['status' => 'low', 'min_value' => '0', 'min_operator' => '>=', 'max_value' => '280', 'max_operator' => '<', 'light' => 'red'];
+    expect($before['version_label'])->toBe('saved')
+        ->and(healthReportMeasurement($before, 'nitrogen'))->toMatchArray(['status' => 'low', 'standard_code' => 'nitrogen_in', 'range' => $lowRange]);
+
+    // The admin lowers the low/medium boundary to 200: 250 would now be medium.
+    $ranges = SoilTestStandard::query()->firstWhere('code', 'nitrogen_in')->ranges->keyBy('status_code');
+    $ranges['low']->update(['max_value' => '200']);
+    $ranges['medium']->update(['min_value' => '200']);
+    Once::flush();
+    expect(SoilTestClassifier::classify(SoilTestResult::query()->firstWhere('parameter_code', 'nitrogen')->toArray())['status'])->toBe('medium');
+
+    $after = flowReport($this, $setup);
+    expect(healthReportMeasurement($after, 'nitrogen'))->toMatchArray(['status' => 'low', 'range' => $lowRange])
+        ->and(flowCard($after, 'nitrogen')['status'])->toBe('low')
+        ->and(collect($after['technical']['standards'])->firstWhere('code', 'nitrogen_in')['classification_ranges'][0])->toBe($lowRange)
+        ->and(flowNutrient($after, 'N'))->toMatchArray(['basis' => 'soil_test', 'recommended_quantity' => '150']);
 });

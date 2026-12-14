@@ -6,6 +6,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /** @param Closure(): void $test */
+/**
+ * The archived definitions the guidance migration was written against. It reads them from the
+ * former config/soil_test_standards_archive.php, which no longer exists, so each test provides them.
+ */
+beforeEach(function () {
+    $ranges = [['status' => 'low'], ['status' => 'medium'], ['status' => 'high']];
+    config()->set('soil_test_standards_archive.standards', [
+        'n_v1' => ['compatible_nutrient_codes' => ['N'], 'test_method' => 'alkaline_permanganate', 'is_verified' => true, 'is_active' => true, 'classification_ranges' => $ranges],
+        'k_v1' => ['compatible_nutrient_codes' => ['K2O'], 'test_method' => 'neutral_ammonium_acetate', 'is_verified' => true, 'is_active' => true, 'classification_ranges' => $ranges],
+    ]);
+});
+
 function withLegacyFertilizerSchema(Closure $test, bool $mysql = false): void
 {
     $original = DB::getDefaultConnection();

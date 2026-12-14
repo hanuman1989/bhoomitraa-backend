@@ -51,16 +51,15 @@ final class SoilTestParameters
     }
 
     /**
-     * The test method of the parameter's approved standard, to choose from. A report may still name
+     * The test methods of the parameter's approved standards, to choose from. A report may still name
      * another method as free text; it is then compared by its approved aliases only.
      *
      * @return list<string>
      */
     public static function methodOptions(string $code): array
     {
-        $standard = SoilTestClassifier::approvedStandards()[$code] ?? null;
-
-        return $standard === null ? [] : [$standard['test_method']];
+        return SoilTestClassifier::approvedStandards()->where('parameter_code', $code)
+            ->pluck('test_method')->filter()->unique()->values()->all();
     }
 
     public static function unitLabel(?string $unit, ?string $locale = null): ?string

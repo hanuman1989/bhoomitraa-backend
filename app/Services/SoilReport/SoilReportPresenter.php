@@ -35,8 +35,8 @@ class SoilReportPresenter
     private const URGENT_PRIORITIES = ['high', 'critical'];
 
     /**
-     * Approved lights for the low/medium/high and deficient/sufficient scales. A scale with any other
-     * status (the ICAR six classes, pH, EC) has no approved severity yet, so it shows grey.
+     * Lights of a report saved before its ranges kept their own light: the low/medium/high and
+     * deficient/sufficient scales; any other scale shows grey.
      */
     private const LIGHTS = ['low' => 'red', 'medium' => 'amber', 'high' => 'green', 'very_high' => 'amber',
         'deficient' => 'red', 'sufficient' => 'green', 'excess' => 'red'];
@@ -52,9 +52,17 @@ class SoilReportPresenter
 
     public function __construct(private SoilReportService $reports, private SoilReportTiming $timing, private SoilFertilizerGuidance $fertilizer) {}
 
-    /** The light of a classified status, grey when its scale has no approved severity. A report saved before definitions were kept is judged by the status alone. */
+    /**
+     * The light of a classified status: the light its range kept in the report. An older report's
+     * range has none: grey when its scale has no approved severity; a report saved before
+     * definitions were kept is judged by the status alone.
+     */
     public static function light(string $status, ?array $definition): string
     {
+        $range = collect($definition['classification_ranges'] ?? [])->firstWhere('status', $status);
+        if (isset($range['light'])) {
+            return $range['light'];
+        }
         $scale = $definition === null ? [$status] : array_column($definition['classification_ranges'], 'status');
 
         return array_diff($scale, array_keys(self::LIGHTS)) === [] ? self::LIGHTS[$status] : self::NO_LIGHT;
@@ -609,9 +617,9 @@ class SoilReportPresenter
 
     /**
      * A standard the report used or named, always with the same keys: from the report's own snapshot
-     * when it kept the definition (the meaning at the time); else from the retired configuration,
-     * which never changes; else only the citation of the current standard, whose definition may have
-     * changed since the report was made (definition fields null).
+     * when it kept the definition (the meaning at the time); else only the citation of the standard
+     * in the database, whose definition may have changed since the report was made (definition
+     * fields null). `retired` marks a code no standard has any more.
      *
      * @param  array<string, array<string, mixed>>  $definitions
      * @return array<string, mixed>
@@ -622,16 +630,12 @@ class SoilReportPresenter
         $definition = $definitions[$code] ?? null;
         if ($definition !== null) {
             return ['code' => $code, 'source' => $definition['source_title'], 'source_reference' => $definition['source_reference'],
-                ...Arr::only($definition, [...$fields, 'fingerprint']), 'retired' => false];
+                ...Arr::only($definition, $fields), 'fingerprint' => $definition['fingerprint'] ?? null, 'retired' => false];
         }
-        $standard = SoilTestClassifier::standard($code);
-        $retired = $standard === null ? SoilTestClassifier::retiredStandard($code) : null;
-        $sources = $retired === null ? 'soil_test_standards.sources.' : 'soil_test_standards_archive.sources.';
-        $frozen = $retired === null ? [] : [...Arr::only($retired, $fields), 'fingerprint' => SoilTestClassifier::fingerprint($retired)];
+        $standard = SoilTestClassifier::findByCode($code);
 
-        return ['code' => $code, 'source' => config($sources.(($standard ?? $retired)['source'] ?? '').'.title'),
-            'source_reference' => ($standard ?? $retired)['source_reference'] ?? null,
-            ...array_fill_keys([...$fields, 'fingerprint'], null), ...$frozen, 'retired' => $retired !== null];
+        return ['code' => $code, 'source' => $standard?->knowledgeSource?->title, 'source_reference' => $standard?->knowledgeSource?->source_url,
+            ...array_fill_keys([...$fields, 'fingerprint'], null), 'retired' => $standard === null];
     }
 
     /**

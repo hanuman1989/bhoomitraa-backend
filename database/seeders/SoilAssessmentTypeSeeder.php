@@ -4,7 +4,15 @@ namespace Database\Seeders;
 
 use App\Models\SoilAssessmentType;
 use Illuminate\Database\Seeder;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use JsonException;
+use RuntimeException;
+use Throwable;
 
 class SoilAssessmentTypeSeeder extends Seeder
 {
@@ -23,83 +31,157 @@ class SoilAssessmentTypeSeeder extends Seeder
     ];
 
     /** Asset references verified against the existing frontend; special cards retain their icon keys. */
-    private const IMAGES = [
-        'soil_texture_loamy' => '/images/soil-assessment/soil-types/loamy-soil-field.png',
-        'soil_texture_silt' => '/images/soil-assessment/soil-types/silt-soil.jpg',
-        'soil_texture_silty_clay_loam' => '/images/soil-assessment/soil-types/silty-clay-loam.jpg',
-        'soil_texture_silty_clay' => '/images/soil-assessment/soil-types/silty-clay.jpg',
-        'soil_texture_loamy_sand' => '/images/soil-assessment/soil-types/loamy-sand.jpg',
-        'soil_texture_clay_loam' => '/images/soil-assessment/soil-types/clay -loam.jpg',
-        'soil_texture_clayey' => '/images/soil-assessment/soil-types/clay-soil.jpg',
-        'soil_texture_sandy_loam' => '/images/soil-assessment/soil-types/sandy-loam.jpg',
-        'soil_texture_sandy_clay' => '/images/soil-assessment/soil-types/sandy-clay-soil.png',
-        'soil_texture_sandy_clay_loam' => '/images/soil-assessment/soil-types/sandy-clay-loam soil.png',
-        'soil_texture_silt_loam' => '/images/soil-assessment/soil-types/silty-loam-soil.png',
-        'soil_texture_sandy' => '/images/soil-assessment/soil-types/sandy-field-soil.png',
-        'soil_color_black' => '/images/soil-assessment/soil-colors/black-soil.png',
-        'soil_color_dark_brown' => '/images/soil-assessment/soil-colors/dark-brown-soil.png',
-        'soil_color_brown' => '/images/soil-assessment/soil-colors/brown-soil.png',
-        'soil_color_light_brown' => '/images/soil-assessment/soil-colors/light-brown-soil.png',
-        'soil_color_reddish_brown' => '/images/soil-assessment/soil-colors/reddish-brown-soil.png',
-        'soil_color_red' => '/images/soil-assessment/soil-colors/red-soil.png',
-        'soil_color_yellowish_brown' => '/images/soil-assessment/soil-colors/yellowish-brown-soil.png',
-        'soil_color_yellow' => '/images/soil-assessment/soil-colors/yellow-soil.png',
-        'soil_color_gray' => '/images/soil-assessment/soil-colors/gray-soil.png',
-        'soil_color_whitish' => '/images/soil-assessment/soil-colors/whitish-soil.png',
-        'water_behavior_dries_very_fast' => '/images/soil-assessment/water-behaviour/dries_very_fast.png',
-        'water_behavior_dries_quickly' => '/images/soil-assessment/water-behaviour/dries_fast.png',
-        'water_behavior_normal_retention' => '/images/soil-assessment/water-behaviour/normal_retention.png',
-        'water_behavior_retains_moisture' => '/images/soil-assessment/water-behaviour/long_retention.png',
-        'water_behavior_surface_runoff' => '/images/soil-assessment/water-behaviour/surface_runoff.png',
-        'water_behavior_water_accumulates' => '/images/soil-assessment/water-behaviour/water_stagnation.png',
-        'crop_performance_very_good' => '/images/soil-assessment/crop-performance/excellent.png',
-        'crop_performance_good' => '/images/soil-assessment/crop-performance/good.png',
-        'crop_performance_average' => '/images/soil-assessment/crop-performance/average.png',
-        'crop_performance_slow_growth' => '/images/soil-assessment/crop-performance/slow-growth.png',
-        'crop_performance_poor' => '/images/soil-assessment/crop-performance/poor.png',
-        'crop_performance_uneven_growth' => '/images/soil-assessment/crop-performance/uneven-growth.png',
-        'crop_performance_unknown' => '/images/soil-assessment/crop-performance/unknown.png',
-        'soil_moisture_very_dry' => '/images/soil-assessment/soil-moisture/very_dry.png',
-        'soil_moisture_dry' => '/images/soil-assessment/soil-moisture/dry.png',
-        'soil_moisture_slightly_moist' => '/images/soil-assessment/soil-moisture/slightly_moist.png',
-        'soil_moisture_moist' => '/images/soil-assessment/soil-moisture/moderately_moist.png',
-        'soil_moisture_highly_moist' => '/images/soil-assessment/soil-moisture/highly_moist.png',
-        'soil_moisture_wet' => '/images/soil-assessment/soil-moisture/wet.png',
-        'soil_moisture_waterlogged' => '/images/soil-assessment/soil-moisture/waterlogged.png',
-        'soil_moisture_unknown' => '/images/soil-assessment/soil-moisture/unknown.png',
-        'soil_problems_soil_compaction' => '/images/soil-assessment/soil-problems/hard-soil.jpg',
-        'soil_problems_surface_white_crust' => '/images/soil-assessment/soil-problems/white-surface-deposits.jpg',
-        'soil_problems_waterlogging' => '/images/soil-assessment/soil-problems/waterlogging.webp',
-        'soil_problems_soil_erosion' => '/images/soil-assessment/soil-problems/soil-erosion.jpg',
-        'soil_problems_stony_soil' => '/images/soil-assessment/soil-problems/excessive-stones-gravel.jpg',
-        'soil_problems_surface_crusting' => '/images/soil-assessment/soil-problems/hard-surface-crust.webp',
-        'soil_problems_deep_cracks' => '/images/soil-assessment/soil-problems/deep-soil-cracks.jpeg',
-        'soil_problems_excessive_stickiness' => '/images/soil-assessment/soil-problems/excessive-stickiness.jpg',
-        'soil_problems_hard_clods' => '/images/soil-assessment/soil-problems/large-hard-soil-clods.jpeg',
-        'soil_problems_shallow_soil' => '/images/soil-assessment/soil-problems/shallow-soil-depth.webp',
-        'soil_problems_subsoil_hardpan' => '/images/soil-assessment/soil-problems/subsoil-hardpan.jpeg',
-        'soil_problems_excessive_dust' => '/images/soil-assessment/soil-problems/excessive-dustiness.jpg',
-        'soil_problems_soil_debris' => '/images/soil-assessment/soil-problems/soil-waste-debris.webp',
-    ];
+    public const FILE = 'data/soil-assessment-types/soil_assessment_types_with_translations.json';
 
     public function run(): void
     {
-        DB::transaction(function (): void {
-            foreach (self::OPTIONS as $category => $slugs) {
-                foreach ($slugs as $position => $slug) {
-                    $key = $category.'_'.$slug;
-                    $option = SoilAssessmentType::query()->firstOrCreate(
-                        ['assessment_type' => $category, 'slug' => $slug],
-                        ['image' => self::IMAGES[$key] ?? $key, 'sort_order' => $position + 1, 'status' => true],
-                    );
-                    foreach (['en', 'hi'] as $locale) {
-                        $option->translations()->firstOrCreate(['locale' => $locale], [
-                            'title' => __("soil_assessment.options.$category.$slug", [], $locale),
-                            'short_description' => null, 'description' => null,
-                        ]);
-                    }
-                }
+        $filePath = database_path(self::FILE);
+        if (! is_file($filePath) || ! is_readable($filePath)) {
+            throw new RuntimeException('Soil assessment JSON is missing or unreadable: '.$filePath);
+        }
+        try {
+            $records = File::json($filePath, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new RuntimeException('Invalid soil assessment JSON: '.$exception->getMessage(), previous: $exception);
+        }
+        if (! is_array($records) || ! array_is_list($records)) {
+            throw new RuntimeException('The soil assessment JSON must contain a list of records.');
+        }
+
+        $slugs = [];
+        foreach ($records as $record) {
+            if (is_string($record['slug'] ?? null) && trim($record['slug']) !== '') {
+                $slugs[] = $record['slug'];
             }
-        });
+        }
+        [$keys, $existing] = $this->slugLookups(array_values(array_unique([...$slugs, ...SoilAssessmentType::RESERVED])));
+        $reservedKeys = array_flip(array_intersect_key($keys, array_flip(SoilAssessmentType::RESERVED)));
+        $seen = [];
+        $duplicates = [];
+        $counts = ['Total JSON records' => count($records), 'Unique JSON slugs' => count(array_unique(array_intersect_key($keys, array_flip($slugs)))),
+            'Assessment types inserted' => 0, 'English translations inserted' => 0, 'Hindi translations inserted' => 0,
+            'Total translations inserted' => 0, 'Existing database slugs skipped' => 0, 'Duplicate JSON slugs skipped' => 0,
+            'Invalid records skipped' => 0, 'Failed records' => 0];
+
+        $this->command?->warn('The import checks ordinary slugs globally and reserved slugs per assessment type. The schema enforces uniqueness per assessment type.');
+        foreach ($records as $index => $record) {
+            $validator = Validator::make(['option' => $record], [
+                'option' => ['required', 'array'],
+                'option.assessment_type' => ['required', Rule::in(SoilAssessmentType::CATEGORIES)],
+                'option.slug' => ['required', 'string', 'max:100'],
+                'option.image' => ['present', 'nullable', 'string', 'max:500'],
+                'option.sort_order' => ['required', 'integer', 'between:0,4294967295'],
+                'option.status' => ['required', 'boolean'],
+                'option.created_at' => ['required', 'date_format:Y-m-d H:i:s.u,Y-m-d H:i:s'],
+                'option.updated_at' => ['required', 'date_format:Y-m-d H:i:s.u,Y-m-d H:i:s'],
+                'option.translation' => ['required', 'array', 'list', 'size:2'],
+                'option.translation.*' => ['required', 'array:locale,title,short_description,description'],
+                'option.translation.*.locale' => ['required', 'distinct', Rule::in(array_keys(config('languages.supported'))), Rule::in(['en', 'hi'])],
+                'option.translation.*.title' => ['required', 'string', 'max:150'],
+                'option.translation.*.short_description' => ['present', 'nullable', 'string', 'max:65535'],
+                'option.translation.*.description' => ['present', 'nullable', 'string', 'max:65535'],
+            ]);
+            if ($validator->fails()) {
+                $counts['Invalid records skipped']++;
+                $this->command?->warn('Invalid record #'.($index + 1).': '.implode(' ', $validator->errors()->all()));
+
+                continue;
+            }
+
+            $record = $validator->validated()['option'];
+            $slug = $record['slug'];
+            $key = $keys[$slug];
+            $type = $record['assessment_type'];
+            $isReserved = isset($reservedKeys[$key]);
+            $identity = $isReserved ? $type.':'.$key : $key;
+            if (isset($seen[$identity])) {
+                $counts['Duplicate JSON slugs skipped']++;
+                $duplicates[$slug] = true;
+
+                continue;
+            }
+            $seen[$identity] = true;
+            if ($isReserved ? isset($existing[$key][$type]) : isset($existing[$key])) {
+                $counts['Existing database slugs skipped']++;
+
+                continue;
+            }
+
+            try {
+                DB::transaction(function () use ($record): void {
+                    $option = new SoilAssessmentType(Arr::only($record, ['assessment_type', 'slug', 'image', 'sort_order', 'status']));
+                    $option->created_at = $record['created_at'];
+                    $option->updated_at = $record['updated_at'];
+                    $option->save();
+                    $option->translations()->createMany($record['translation']);
+                }, attempts: 3);
+            } catch (Throwable $exception) {
+                if ($exception instanceof UniqueConstraintViolationException && SoilAssessmentType::query()->where('slug', $slug)
+                    ->when($isReserved, fn ($query) => $query->where('assessment_type', $type))->exists()) {
+                    $counts['Existing database slugs skipped']++;
+
+                    continue;
+                }
+
+                $counts['Failed records']++;
+                $this->report($counts, $duplicates);
+
+                throw new RuntimeException("Failed to import soil assessment type {$slug}. Its writes were rolled back.", previous: $exception);
+            }
+
+            $existing[$key][$type] = true;
+            $counts['Assessment types inserted']++;
+            $counts['English translations inserted']++;
+            $counts['Hindi translations inserted']++;
+            $counts['Total translations inserted'] += 2;
+        }
+
+        $this->report($counts, $duplicates);
+    }
+
+    /**
+     * Use the stored column's MySQL/MariaDB collation for both existing and source slugs.
+     * The SQLite migration uses binary string comparisons.
+     *
+     * @param  list<string>  $slugs
+     * @return array{array<string, int|string>, array<int|string, array<string, true>>}
+     */
+    private function slugLookups(array $slugs): array
+    {
+        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true) || $slugs === []) {
+            $existing = SoilAssessmentType::query()->get(['slug', 'assessment_type'])->groupBy('slug')
+                ->map(fn ($rows): array => array_fill_keys($rows->pluck('assessment_type')->all(), true))->all();
+
+            return [array_combine($slugs, $slugs), $existing];
+        }
+
+        $column = DB::selectOne('SELECT CHARACTER_SET_NAME AS charset, COLLATION_NAME AS collation FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['soil_assessment_types', 'slug']);
+        if ($column === null || ! preg_match('/^\w+$/D', $column->charset) || ! preg_match('/^\w+$/D', $column->collation)) {
+            throw new RuntimeException('Could not resolve the soil assessment slug collation.');
+        }
+
+        $rows = DB::table('soil_assessment_types')->select('slug', 'assessment_type');
+        foreach ($slugs as $slug) {
+            $rows->unionAll(DB::query()->selectRaw('? AS slug, NULL AS assessment_type', [$slug]));
+        }
+        $ranked = DB::query()->fromSub($rows, 'import_slugs')
+            ->selectRaw("slug, assessment_type, DENSE_RANK() OVER (ORDER BY CONVERT(slug USING {$column->charset}) COLLATE {$column->collation}) AS slug_key")
+            ->get();
+
+        return [
+            $ranked->whereNull('assessment_type')->pluck('slug_key', 'slug')->all(),
+            $ranked->whereNotNull('assessment_type')->groupBy('slug_key')
+                ->map(fn ($rows): array => array_fill_keys($rows->pluck('assessment_type')->all(), true))->all(),
+        ];
+    }
+
+    /** @param array<string, int> $counts @param array<string, true> $duplicates */
+    private function report(array $counts, array $duplicates): void
+    {
+        $counts['Total records skipped'] = $counts['Existing database slugs skipped'] + $counts['Duplicate JSON slugs skipped'] + $counts['Invalid records skipped'];
+        foreach ($counts as $label => $count) {
+            $this->command?->info($label.': '.$count);
+        }
+        $this->command?->info('Duplicate slugs: '.($duplicates === [] ? 'none' : implode(', ', array_keys($duplicates))));
     }
 }

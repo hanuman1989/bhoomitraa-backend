@@ -142,7 +142,7 @@ class FertilizerRecommendation extends Model
             }
             $seen[$key] = true;
             // Every soil-test row of a nutrient must use the same current standard, so rows never mix scientific meanings.
-            $error = FertilizerRecommendationNutrient::standardError($row['nutrient_code'], $row['soil_status'], $row['soil_test_standard_code'], $this, $input);
+            $error = FertilizerRecommendationNutrient::standardError($row['nutrient_code'], $row['soil_status'], $row['soil_test_standard_code']);
             if ($error !== null) {
                 $errors['nutrients.'.$index.'.'.$error[0]] = [$error[1]];
             }
@@ -154,7 +154,8 @@ class FertilizerRecommendation extends Model
     /**
      * Fills the standard of each soil-test row that leaves it out: the code its saved row (same
      * nutrient and status) already has, so an edit never silently re-points a saved row; otherwise
-     * the nutrient's current standard. A General row has none.
+     * the nutrient's active, verified All India standard. When the nutrient has none the code stays
+     * null and validation refuses the row. A General row has none.
      *
      * @param  list<array<string, mixed>>  $nutrients
      * @return list<array<string, mixed>>
@@ -167,30 +168,12 @@ class FertilizerRecommendation extends Model
         return array_map(static function (array $row) use ($saved): array {
             $code = $row['soil_test_standard_code'] ?? null;
             if ($code === null && $row['soil_status'] !== 'general') {
-                $code = $saved[$row['nutrient_code'].':'.$row['soil_status']] ?? FertilizerRecommendationNutrient::standardFor($row['nutrient_code'])['code'];
+                $current = FertilizerRecommendationNutrient::standardFor($row['nutrient_code']);
+                $code = $saved[$row['nutrient_code'].':'.$row['soil_status']] ?? ($current['reason'] === null ? $current['code'] : null);
             }
 
             return [...$row, 'soil_test_standard_code' => $code];
         }, $nutrients);
-    }
-
-    /** @param array<string, list<int|string>> $restrictions @param array<string, mixed> $input */
-    public function standardApplies(array $restrictions, array $input): bool
-    {
-        if (($restrictions['crop_ids'] ?? []) !== [] && ! in_array($this->crop_id, $restrictions['crop_ids'])) {
-            return false;
-        }
-        if (($restrictions['irrigation_conditions'] ?? []) !== [] && ! in_array($this->irrigation_condition, $restrictions['irrigation_conditions'], true)) {
-            return false;
-        }
-        foreach (['crop_variety_ids' => 'variety_scope', 'season_ids' => 'season_scope', 'region_ids' => 'region_scope'] as $field => $scope) {
-            if (($restrictions[$field] ?? []) !== [] && ($this->{$scope} !== 'specific'
-                || ($input[$field] ?? []) === [] || array_diff($input[$field], $restrictions[$field]) !== [])) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /** The crop lock serializes activation, including the first active row. */

@@ -1,0 +1,405 @@
+[
+  {
+    "id": 1,
+    "layout_type": "continuous_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 2,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.225
+    },
+    "reference_note": "Based on NFSM recommendations for timely sown irrigated wheat and Punjab Agricultural University research on barley row spacing. Applicability depends on crop variety, region, sowing time, irrigation availability and local growing conditions.",
+    "sort_order": 10,
+    "is_active": 1,
+    "created_at": "2026-11-27 16:58:48.761563",
+    "updated_at": "2026-11-27 17:01:34.185796",
+    "wizard_draft": null,
+    "sowing_method_slug": "line-sowing",
+    "translation": [
+      {
+        "id": 1,
+        "locale": "en",
+        "title": "Continuous Row Layout – 22.5 cm",
+        "description": "Seeds are sown continuously in straight, parallel rows with uniform spacing of 22.5 cm between adjacent rows. This layout supports uniform crop establishment and facilitates irrigation, weeding and other field management activities.",
+        "important_considerations": "- Maintain uniform spacing between rows.\n- Ensure uniform seed distribution along each row.\n- Follow the recommended crop-specific seed rate and sowing depth.\n- Ensure suitable soil moisture during sowing.\n- Consider crop variety, sowing time and regional recommendations when selecting spacing.",
+        "created_at": "2026-11-27 17:01:09.112726",
+        "updated_at": "2026-11-27 17:01:09.112726"
+      },
+      {
+        "id": 2,
+        "locale": "hi",
+        "title": "सतत कतार व्यवस्था – 22.5 सेमी",
+        "description": "इस व्यवस्था में बीजों को सीधी और समानांतर कतारों में लगातार बोया जाता है। प्रत्येक कतार के बीच 22.5 सेमी की समान दूरी रखी जाती है। इससे फसल के समान अंकुरण, सिंचाई, निराई-गुड़ाई और खेत के प्रबंधन में सुविधा होती है।",
+        "important_considerations": "- सभी कतारों के बीच समान दूरी बनाए रखें।\n- प्रत्येक कतार में बीजों का समान वितरण सुनिश्चित करें।\n- फसल के अनुसार निर्धारित बीज दर और बुवाई की गहराई रखें।\n- बुवाई के समय मिट्टी में उचित नमी सुनिश्चित करें।\n- फसल की किस्म, बुवाई के समय और क्षेत्रीय कृषि सिफारिशों के अनुसार दूरी का चयन करें।",
+        "created_at": "2026-11-27 17:01:09.118503",
+        "updated_at": "2026-11-27 17:01:09.118503"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "layout_type": "individual_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 2,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.45,
+      "plant_spacing_m": 0.15
+    },
+    "reference_note": "Based on ICAR-AICRP recommendations for pearl millet in areas receiving more than 450 mm rainfall and TNAU cultivation recommendations for sole-crop grain sorghum. Spacing should be selected according to crop variety, rainfall, soil conditions and regional agricultural recommendations.",
+    "sort_order": 20,
+    "is_active": 1,
+    "created_at": "2026-11-27 17:05:14.543017",
+    "updated_at": "2026-11-27 17:16:53.105877",
+    "wizard_draft": null,
+    "sowing_method_slug": "line-sowing",
+    "translation": [
+      {
+        "id": 3,
+        "locale": "en",
+        "title": "Individual Plant Row Layout – 45 × 15 cm",
+        "description": "Plants are arranged in straight, parallel rows with a uniform distance of 45 cm between rows and 15 cm between individual plants. This layout supports uniform plant distribution, efficient resource utilization and convenient field management.",
+        "important_considerations": "- Maintain uniform row-to-row and plant-to-plant spacing.\n- Maintain the recommended crop-specific plant population.\n- Perform thinning where necessary.\n- Ensure adequate soil moisture and nutrient availability.\n- Consider crop variety, rainfall and regional growing conditions.\n- Follow crop-specific seed rate and sowing depth recommendations.",
+        "created_at": "2026-11-27 17:06:25.726906",
+        "updated_at": "2026-11-27 17:06:25.726906"
+      },
+      {
+        "id": 4,
+        "locale": "hi",
+        "title": "पौध कतार व्यवस्था – 45 × 15 सेमी",
+        "description": "इस व्यवस्था में पौधों को सीधी और समानांतर कतारों में लगाया जाता है। प्रत्येक कतार के बीच 45 सेमी तथा प्रत्येक पौधे के बीच 15 सेमी की समान दूरी रखी जाती है। इससे पौधों का समान वितरण, संसाधनों का उचित उपयोग और खेत का प्रबंधन करने में सुविधा होती है।",
+        "important_considerations": "- कतारों और पौधों के बीच समान दूरी बनाए रखें।\n- फसल के अनुसार निर्धारित पौध संख्या बनाए रखें।\n- आवश्यकतानुसार अतिरिक्त पौधों को हटाएँ।\n- मिट्टी में पर्याप्त नमी और पोषक तत्व सुनिश्चित करें।\n- फसल की किस्म, वर्षा और क्षेत्रीय परिस्थितियों का ध्यान रखें।\n- फसल के अनुसार निर्धारित बीज दर और बुवाई की गहराई का पालन करें।",
+        "created_at": "2026-11-27 17:06:25.732836",
+        "updated_at": "2026-11-27 17:06:25.732836"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "pearl-millet"
+      },
+      {
+        "crop_slug": "sorghum"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "layout_type": "raised_bed_multi_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 2,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "bed_width_m": 0.375,
+      "path_width_m": 0.3,
+      "rows_per_bed": 2,
+      "row_spacing_m": 0.2,
+      "planting_pattern": "continuous_row"
+    },
+    "reference_note": "Based on ICAR Rabi Agro-Advisory 2021–22 and Punjab Agricultural University recommendations for raised-bed wheat cultivation. This configuration uses two rows per raised bed with 37.5 cm bed width, 30 cm furrow width and 20 cm row spacing. Verify suitability according to soil type, irrigation conditions and crop variety.",
+    "sort_order": 40,
+    "is_active": 1,
+    "created_at": "2026-11-27 17:29:37.293580",
+    "updated_at": "2026-11-27 17:36:20.354816",
+    "wizard_draft": null,
+    "sowing_method_slug": "line-sowing",
+    "translation": [
+      {
+        "id": 5,
+        "locale": "en",
+        "title": "Multi-row Raised Bed – 37.5 cm, 2 Rows",
+        "description": "Seeds are sown in two parallel rows on raised beds with a width of 37.5 cm and row-to-row spacing of 20 cm. Adjacent raised beds are separated by 30 cm wide furrows that facilitate irrigation and drainage. This arrangement supports uniform crop establishment and convenient field management.",
+        "important_considerations": "- Maintain uniform bed width and row spacing.\n- Ensure uniform seed distribution along both rows.\n- Maintain sufficient furrow width for irrigation and drainage.\n- Avoid waterlogging on raised beds.\n- Follow the recommended seed rate and sowing depth for raised-bed cultivation.\n- Consider soil type, crop variety and regional growing conditions.",
+        "created_at": "2026-11-27 17:36:04.260238",
+        "updated_at": "2026-11-27 17:36:04.260238"
+      },
+      {
+        "id": 6,
+        "locale": "hi",
+        "title": "बहु-कतार उठी क्यारी व्यवस्था – 37.5 सेमी, 2 कतारें",
+        "description": "इस व्यवस्था में बीजों को 37.5 सेमी चौड़ी उठी हुई क्यारियों पर दो समानांतर कतारों में बोया जाता है। प्रत्येक कतार के बीच 20 सेमी की दूरी रखी जाती है। दो क्यारियों के बीच 30 सेमी चौड़ी नाली बनाई जाती है, जिससे सिंचाई और जल निकासी में सुविधा होती है। यह व्यवस्था फसल के समान अंकुरण और खेत के प्रबंधन में सहायक होती है।",
+        "important_considerations": "- सभी क्यारियों की चौड़ाई और कतारों की दूरी समान रखें।\n- दोनों कतारों में बीजों का समान वितरण सुनिश्चित करें।\n- सिंचाई और जल निकासी के लिए नालियों की उचित चौड़ाई रखें।\n- क्यारियों पर जलभराव होने से बचाएँ।\n- उठी हुई क्यारियों में बुवाई के लिए निर्धारित बीज दर और बुवाई की गहराई का पालन करें।\n- मिट्टी के प्रकार, फसल की किस्म और क्षेत्रीय परिस्थितियों का ध्यान रखें।",
+        "created_at": "2026-11-27 17:36:04.264158",
+        "updated_at": "2026-11-27 17:36:04.264158"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "layout_type": "individual_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 4,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.3,
+      "plant_spacing_m": 0.1
+    },
+    "reference_note": "Based on ICAR-Indian Institute of Groundnut Research recommendations for bunch-type groundnut varieties at 30 × 10 cm spacing. This configuration is suitable for dibbling at fixed planting positions. Verify suitability according to crop variety, soil type and regional growing conditions. Spreading varieties may require wider spacing.",
+    "sort_order": 50,
+    "is_active": 1,
+    "created_at": "2026-11-27 17:39:02.274503",
+    "updated_at": "2026-11-27 17:40:53.160928",
+    "wizard_draft": null,
+    "sowing_method_slug": "dibbling",
+    "translation": [
+      {
+        "id": 7,
+        "locale": "en",
+        "title": "Individual Plant Rows – 30 × 10 cm",
+        "description": "Seeds are placed in individual planting holes arranged in straight, parallel rows with 30 cm spacing between rows and 10 cm spacing between planting positions. This layout supports uniform plant distribution, suitable plant population and convenient field management.",
+        "important_considerations": "- Maintain uniform row-to-row and plant-to-plant spacing.\n- Maintain appropriate sowing depth for each planting hole.\n- Use the recommended number of seeds per planting position.\n- Ensure adequate soil moisture during sowing.\n- Maintain proper soil drainage.\n- Use this spacing for suitable bunch-type varieties; spreading varieties may require wider spacing.",
+        "created_at": "2026-11-27 17:40:46.092807",
+        "updated_at": "2026-11-27 17:40:46.092807"
+      },
+      {
+        "id": 8,
+        "locale": "hi",
+        "title": "पौध कतार व्यवस्था – 30 × 10 सेमी",
+        "description": "इस व्यवस्था में बीजों को सीधी और समानांतर कतारों में अलग-अलग छेद बनाकर बोया जाता है। प्रत्येक कतार के बीच 30 सेमी तथा प्रत्येक बुवाई स्थान के बीच 10 सेमी की दूरी रखी जाती है। इससे पौधों का समान वितरण, उचित पौध संख्या और खेत के प्रबंधन में सुविधा होती है।",
+        "important_considerations": "- कतारों और पौधों के बीच समान दूरी बनाए रखें।\n- प्रत्येक छेद में बुवाई की उचित गहराई रखें।\n- प्रत्येक बुवाई स्थान पर निर्धारित संख्या में बीज डालें।\n- बुवाई के समय मिट्टी में पर्याप्त नमी सुनिश्चित करें।\n- खेत में उचित जल निकासी बनाए रखें।\n- इस दूरी का उपयोग उपयुक्त गुच्छेदार किस्मों के लिए करें। फैलने वाली किस्मों के लिए अधिक दूरी की आवश्यकता हो सकती है।",
+        "created_at": "2026-11-27 17:40:46.098854",
+        "updated_at": "2026-11-27 17:40:46.098854"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "groundnut"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "layout_type": "continuous_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 3,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.225
+    },
+    "reference_note": "Based on NFSM recommendations for timely sown irrigated wheat and ICAR-published research on barley row spacing in central Punjab. Maintain uniform seed distribution and appropriate seed drill calibration. Verify suitability according to crop variety, sowing time, soil moisture and regional growing conditions.",
+    "sort_order": 60,
+    "is_active": 1,
+    "created_at": "2026-11-27 17:43:40.189279",
+    "updated_at": "2026-11-27 17:44:42.686886",
+    "wizard_draft": null,
+    "sowing_method_slug": "seed-drilling",
+    "translation": [
+      {
+        "id": 9,
+        "locale": "en",
+        "title": "Continuous Rows – 22.5 cm (Seed Drilling)",
+        "description": "Seeds are sown continuously in straight, parallel rows using the seed drilling method, with uniform spacing of 22.5 cm between adjacent rows. This layout supports consistent seed distribution, uniform crop establishment and convenient field management.",
+        "important_considerations": "- Maintain uniform spacing between adjacent rows.\n- Ensure proper seed drill calibration.\n- Maintain uniform seed distribution and suitable sowing depth.\n- Follow the recommended crop-specific seed rate.\n- Ensure suitable soil moisture during sowing.\n- Consider crop variety, sowing time and regional agricultural recommendations.",
+        "created_at": "2026-11-27 17:44:35.933791",
+        "updated_at": "2026-11-27 17:44:35.933791"
+      },
+      {
+        "id": 10,
+        "locale": "hi",
+        "title": "सतत कतार व्यवस्था – 22.5 सेमी (सीड ड्रिल द्वारा बुवाई)",
+        "description": "इस व्यवस्था में सीड ड्रिल विधि द्वारा बीजों को सीधी और समानांतर कतारों में लगातार बोया जाता है। प्रत्येक कतार के बीच 22.5 सेमी की समान दूरी रखी जाती है। इससे बीजों का समान वितरण, फसल का समान अंकुरण और खेत के प्रबंधन में सुविधा होती है।",
+        "important_considerations": "- सभी कतारों के बीच समान दूरी बनाए रखें।\n- सीड ड्रिल का उचित समायोजन सुनिश्चित करें।\n- बीजों का समान वितरण और बुवाई की उचित गहराई बनाए रखें।\n- फसल के अनुसार निर्धारित बीज दर का पालन करें।\n- बुवाई के समय मिट्टी में उचित नमी सुनिश्चित करें।\n- फसल की किस्म, बुवाई के समय और क्षेत्रीय कृषि सिफारिशों का ध्यान रखें।",
+        "created_at": "2026-11-27 17:44:35.946707",
+        "updated_at": "2026-11-27 17:44:35.946707"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "layout_type": "continuous_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 6,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.2
+    },
+    "reference_note": "Based on Assam Agricultural University's Package of Practices for Rabi Crops, which recommends 20 cm row spacing for wheat and recognizes traditional Kera and Pora sowing methods. Verify suitability according to crop variety, sowing time, soil moisture and regional agricultural recommendations.",
+    "sort_order": 80,
+    "is_active": 1,
+    "created_at": "2026-11-27 17:50:43.156104",
+    "updated_at": "2026-11-27 17:51:43.465354",
+    "wizard_draft": null,
+    "sowing_method_slug": "sowing-behind-the-plough",
+    "translation": [
+      {
+        "id": 11,
+        "locale": "en",
+        "title": "Continuous Rows – 20 cm (Sowing Behind the Plough)",
+        "description": "Seeds are distributed continuously along parallel furrows formed during traditional plough-based sowing, with uniform spacing of 20 cm between adjacent rows. This layout supports consistent crop establishment, uniform seed distribution and convenient field management.",
+        "important_considerations": "- Maintain uniform spacing between adjacent rows.\n- Ensure consistent seed distribution along each furrow.\n- Maintain crop-specific sowing depth.\n- Ensure adequate seed-to-soil contact.\n- Maintain suitable soil moisture during sowing.\n- Follow crop-specific seed rate and regional agricultural recommendations.",
+        "created_at": "2026-11-27 17:51:35.175644",
+        "updated_at": "2026-11-27 17:51:35.175644"
+      },
+      {
+        "id": 12,
+        "locale": "hi",
+        "title": "सतत कतार व्यवस्था – 20 सेमी (हल के पीछे बुवाई)",
+        "description": "इस व्यवस्था में पारंपरिक हल के पीछे बनी समानांतर नालियों में बीजों को लगातार बोया जाता है। प्रत्येक कतार के बीच 20 सेमी की समान दूरी रखी जाती है। इससे बीजों का समान वितरण, फसल का समान अंकुरण और खेत के प्रबंधन में सुविधा होती है।",
+        "important_considerations": "- सभी कतारों के बीच समान दूरी बनाए रखें।\n- प्रत्येक नाली में बीजों का समान वितरण सुनिश्चित करें।\n- फसल के अनुसार बुवाई की उचित गहराई बनाए रखें।\n- बीजों और मिट्टी के बीच उचित संपर्क सुनिश्चित करें।\n- बुवाई के समय मिट्टी में उचित नमी बनाए रखें।\n- फसल की निर्धारित बीज दर और क्षेत्रीय कृषि सिफारिशों का पालन करें।",
+        "created_at": "2026-11-27 17:51:35.183597",
+        "updated_at": "2026-11-27 17:51:35.183597"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "layout_type": "continuous_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 7,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.225
+    },
+    "reference_note": "Based on conservation agriculture research in the Indo-Gangetic Plains and zero-tillage wheat demonstrations conducted by Krishi Vigyan Kendra, Samba, Jammu and Kashmir, using 22.5 cm row spacing. Verify suitability according to crop variety, soil moisture, previous crop residue, sowing time and regional agricultural recommendations.",
+    "sort_order": 90,
+    "is_active": 1,
+    "created_at": "2026-11-27 17:55:48.505986",
+    "updated_at": "2026-11-27 17:57:01.465529",
+    "wizard_draft": null,
+    "sowing_method_slug": "zero-till-sowing",
+    "translation": [
+      {
+        "id": 13,
+        "locale": "en",
+        "title": "Continuous Rows – 22.5 cm (Zero-till Sowing)",
+        "description": "Seeds are sown directly into untilled soil in straight, parallel rows with uniform spacing of 22.5 cm between adjacent rows. This layout supports crop establishment with minimal soil disturbance, moisture conservation and timely sowing after the previous crop.",
+        "important_considerations": "- Maintain uniform spacing between adjacent rows.\n- Ensure uniform seed distribution and suitable sowing depth.\n- Maintain adequate seed-to-soil contact.\n- Ensure suitable soil moisture during sowing.\n- Consider the quantity and distribution of previous crop residue.\n- Ensure appropriate zero-till sowing equipment is used by a trained operator.\n- Follow crop-specific seed rate and regional agricultural recommendations.",
+        "created_at": "2026-11-27 17:56:52.855274",
+        "updated_at": "2026-11-27 17:56:52.855274"
+      },
+      {
+        "id": 14,
+        "locale": "hi",
+        "title": "सतत कतार व्यवस्था – 22.5 सेमी (शून्य जुताई बुवाई)",
+        "description": "इस व्यवस्था में बिना जुताई किए मिट्टी में बीजों को सीधी और समानांतर कतारों में बोया जाता है। प्रत्येक कतार के बीच 22.5 सेमी की समान दूरी रखी जाती है। इससे मिट्टी में न्यूनतम बदलाव, नमी संरक्षण और पिछली फसल के बाद समय पर बुवाई करने में सहायता मिलती है।",
+        "important_considerations": "- सभी कतारों के बीच समान दूरी बनाए रखें।\n- बीजों का समान वितरण और बुवाई की उचित गहराई सुनिश्चित करें।\n- बीजों और मिट्टी के बीच उचित संपर्क बनाए रखें।\n- बुवाई के समय मिट्टी में पर्याप्त नमी सुनिश्चित करें।\n- पिछली फसल के अवशेषों की मात्रा और वितरण का ध्यान रखें।\n- प्रशिक्षित चालक द्वारा उपयुक्त शून्य जुताई बुवाई उपकरण का उपयोग सुनिश्चित करें।\n- फसल की निर्धारित बीज दर और क्षेत्रीय कृषि सिफारिशों का पालन करें।",
+        "created_at": "2026-11-27 17:56:52.861018",
+        "updated_at": "2026-11-27 17:56:52.861018"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "layout_type": "individual_row",
+    "crop_scope": "specific",
+    "crop_variety_id": null,
+    "sowing_method_id": 2,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {
+      "row_spacing_m": 0.3,
+      "plant_spacing_m": 0.1
+    },
+    "reference_note": "Based on the ICAR agricultural advisory dated 10 November 2021 for Jharkhand, which specifies 30 cm row spacing and 10 cm plant spacing for mustard, chickpea and linseed. Verify applicability according to crop variety, sowing time, irrigation and regional growing conditions before activation.",
+    "sort_order": 100,
+    "is_active": 1,
+    "created_at": "2026-11-27 18:01:36.159151",
+    "updated_at": "2026-11-27 18:02:48.109474",
+    "wizard_draft": null,
+    "sowing_method_slug": "line-sowing",
+    "translation": [
+      {
+        "id": 15,
+        "locale": "en",
+        "title": "Individual Plant Rows – 30 × 10 cm (Line Sowing)",
+        "description": "Seeds are sown in straight, parallel rows with uniform spacing of 30 cm between adjacent rows and a target spacing of 10 cm between individual plants. This layout supports uniform plant distribution, suitable plant population, efficient resource utilization and convenient field management.",
+        "important_considerations": "- Maintain uniform row-to-row and plant-to-plant spacing.\n- Ensure uniform seed distribution along each row.\n- Perform thinning where necessary to maintain the desired plant population.\n- Maintain suitable soil moisture and proper drainage.\n- Follow crop-specific seed rate and sowing depth recommendations.\n- Consider crop variety, irrigation and regional growing conditions.",
+        "created_at": "2026-11-27 18:02:31.405247",
+        "updated_at": "2026-11-27 18:02:31.405247"
+      },
+      {
+        "id": 16,
+        "locale": "hi",
+        "title": "पौध कतार व्यवस्था – 30 × 10 सेमी (कतार बुवाई)",
+        "description": "इस व्यवस्था में बीजों को सीधी और समानांतर कतारों में बोया जाता है। प्रत्येक कतार के बीच 30 सेमी तथा पौधों के बीच 10 सेमी की निर्धारित दूरी रखी जाती है। इससे पौधों का समान वितरण, उचित पौध संख्या, संसाधनों का बेहतर उपयोग और खेत के प्रबंधन में सुविधा होती है।",
+        "important_considerations": "- कतारों और पौधों के बीच समान दूरी बनाए रखें।\n- प्रत्येक कतार में बीजों का समान वितरण सुनिश्चित करें।\n- उचित पौध संख्या बनाए रखने के लिए आवश्यकतानुसार अतिरिक्त पौधों को हटाएँ।\n- मिट्टी में उचित नमी और जल निकासी बनाए रखें।\n- फसल के अनुसार निर्धारित बीज दर और बुवाई की गहराई का पालन करें।\n- फसल की किस्म, सिंचाई और क्षेत्रीय परिस्थितियों का ध्यान रखें।",
+        "created_at": "2026-11-27 18:02:31.412511",
+        "updated_at": "2026-11-27 18:02:31.412511"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      },
+      {
+        "crop_slug": "groundnut"
+      },
+      {
+        "crop_slug": "mustard"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "layout_type": "continuous_row",
+    "crop_scope": "all",
+    "crop_variety_id": null,
+    "sowing_method_id": 2,
+    "farming_type": "open_field",
+    "growing_system": "soil_based",
+    "configuration_version": 1,
+    "configuration": {},
+    "reference_note": null,
+    "sort_order": 0,
+    "is_active": 0,
+    "created_at": "2026-12-01 05:01:53.791748",
+    "updated_at": "2026-12-03 05:43:19.879483",
+    "wizard_draft": {
+      "is_edit": false,
+      "completed_steps": [
+        1
+      ],
+      "revision": 3,
+      "requested_is_active": false
+    },
+    "sowing_method_slug": "line-sowing",
+    "translation": [],
+    "crops": []
+  }
+]

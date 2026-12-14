@@ -146,19 +146,21 @@ return new class extends Migration
             $table->unsignedInteger('end_offset_days')->nullable()->change();
         });
 
+        // MySQL keeps the old indexes for the crop_id and crop_stage_id foreign keys, so the
+        // replacement indexes are created before the old ones are dropped.
         Schema::table('crop_activity_templates', function (Blueprint $table): void {
             $existingIndexes = collect(Schema::getIndexes('crop_activity_templates'))->pluck('name')->all();
-            if (in_array('idx_activity_templates_crop_season_active', $existingIndexes, true)) {
-                $table->dropIndex('idx_activity_templates_crop_season_active');
-            }
-            if (in_array('idx_activity_templates_stage_variety', $existingIndexes, true)) {
-                $table->dropIndex('idx_activity_templates_stage_variety');
-            }
             if (! in_array('idx_cat_crop_active', $existingIndexes, true)) {
                 $table->index(['crop_id', 'is_active'], 'idx_cat_crop_active');
             }
             if (! in_array('idx_cat_stage', $existingIndexes, true)) {
                 $table->index(['crop_stage_id'], 'idx_cat_stage');
+            }
+            if (in_array('idx_activity_templates_crop_season_active', $existingIndexes, true)) {
+                $table->dropIndex('idx_activity_templates_crop_season_active');
+            }
+            if (in_array('idx_activity_templates_stage_variety', $existingIndexes, true)) {
+                $table->dropIndex('idx_activity_templates_stage_variety');
             }
         });
         Schema::table('crop_activity_templates', function (Blueprint $table): void {

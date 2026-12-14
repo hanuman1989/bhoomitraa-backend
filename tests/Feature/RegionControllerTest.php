@@ -513,14 +513,25 @@ test('region hierarchy changes are rechecked when persistence follows concurrent
     $this->assertDatabaseHas('regions', ['id' => $country->id, 'region_type' => 'country', 'parent_id' => null]);
 });
 
-test('optional region seeding is repeatable and preserves administrator content', function () {
-    $country = Region::factory()->withEnglishName('Custom India')->create(['code' => 'IN']);
+test('region seeding activates new regions and skips existing regions on every run', function () {
+    $country = Region::factory()->withEnglishName('Custom India')->create(['code' => 'IN', 'is_active' => false]);
+    $before = $country->refresh()->getRawOriginal();
+    $storage = storage_path();
+    app()->useStoragePath(sys_get_temp_dir().'/region-seeder-'.bin2hex(random_bytes(12)));
 
-    $this->seed(RegionSeeder::class);
-    $this->seed(RegionSeeder::class);
+    try {
+        $this->seed(RegionSeeder::class);
+        $count = Region::query()->count();
+        $this->seed(RegionSeeder::class);
+    } finally {
+        app()->useStoragePath($storage);
+    }
 
-    $this->assertDatabaseCount('regions', 1);
-    $this->assertDatabaseCount('region_translations', 2);
+    expect($count)->toBeGreaterThan(1);
+    expect($country->refresh()->getRawOriginal())->toBe($before);
+    expect(Region::query()->where('is_active', true)->count())->toBe($count - 1);
+    $this->assertDatabaseCount('regions', $count);
+    $this->assertDatabaseCount('region_translations', 2 * ($count - 1) + 1);
     $this->assertDatabaseHas('region_translations', ['region_id' => $country->id, 'locale' => 'en', 'name' => 'Custom India']);
 });
 

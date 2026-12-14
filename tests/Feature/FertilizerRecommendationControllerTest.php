@@ -7,9 +7,11 @@ use App\Models\Farm;
 use App\Models\FarmCropCycle;
 use App\Models\FertilizerRecommendation;
 use App\Models\FertilizerRecommendationNutrient;
+use App\Models\KnowledgeSource;
 use App\Models\Region;
 use App\Models\Season;
 use App\Models\User;
+use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
@@ -22,9 +24,10 @@ use Tests\TestCase;
 
 uses(LazilyRefreshDatabase::class);
 
+require_once __DIR__.'/../SoilTestFixtures.php';
+
 beforeEach(function () {
-    config()->set('soil_test_standards.standards', []);
-    config()->set('soil_test_standards.sources.fixture', ['title' => 'Synthetic test fixture', 'url' => 'https://example.test/classification-fixture']);
+    useSoilStandards([]);
 });
 
 function recommendationAdmin(TestCase $test, bool $reviewer = false): AdminUser
@@ -143,7 +146,7 @@ test('requires all nutrient fields and at least one row', function (string $fiel
     unset($row[$field]);
     $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [$row]]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.'.$field);
     $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => []]))->assertUnprocessable()->assertJsonValidationErrors('nutrients');
-})->with(['nutrient_code', 'soil_status', 'soil_test_standard_code', 'recommended_quantity', 'unit_code', 'area_unit_code']);
+})->with(['nutrient_code', 'soil_status', 'recommended_quantity', 'unit_code', 'area_unit_code']);
 
 test('accepts the decimal maximum and rejects duplicate nutrient status pairs', function () {
     recommendationAdmin($this);
@@ -558,7 +561,7 @@ test('approved configuration standards enable only supported nutrients and suppo
             ['status' => 'deficient', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 10, 'max_operator' => '<'],
             ['status' => 'sufficient', 'min_value' => 10, 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
         ]]);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard(), 'zn_v1' => $zinc]);
+    useSoilStandards(['n_v1' => recommendationStandard(), 'zn_v1' => $zinc]);
     $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
         ->assertJsonPath('data.soil_test_based_available', true)->assertJsonMissingPath('data.recommendation_types')
         ->assertJsonCount(1, 'data.soil_test_standards_by_nutrient.N')->assertJsonPath('data.soil_test_standards_by_nutrient.K2O', [])
@@ -570,14 +573,16 @@ test('approved configuration standards enable only supported nutrients and suppo
         recommendationSoilRow('deficient', 'zn_v1', 'Zn', '2'), recommendationSoilRow('sufficient', 'zn_v1', 'Zn', '0'),
     ]]);
     $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()->assertJsonCount(5, 'data.nutrients')
-        ->assertJsonPath('data.nutrients.2.recommended_quantity', '0.0000')->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Fixture nitrogen standard')
+        ->assertJsonPath('data.nutrients.2.recommended_quantity', '0.0000')->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Nitrogen (N) — n_v1')
         ->assertJsonMissingPath('data.nutrients.0.soil_test_standard_id');
     $id = $response->json('data.id');
     $nutrientId = $response->json('data.nutrients.0.id');
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/verification-status', ['is_verified' => true])->assertOk();
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/status', ['is_active' => true])->assertOk();
     $this->getJson('/api/admin/fertilizer-recommendations?coverage=soil_test_based_only')->assertOk()->assertJsonPath('data.0.id', $id);
-    config()->set('soil_test_standards.standards.n_v2', recommendationStandard());
+    // A replacement standard: only one All India standard per nutrient can be active.
+    updateSoilStandard('n_v1', ['is_active' => false]);
+    addSoilStandards(['n_v2' => recommendationStandard()]);
     foreach ($payload['nutrients'] as &$row) {
         if ($row['nutrient_code'] === 'N') {
             $row['soil_test_standard_code'] = 'n_v2';
@@ -588,13 +593,14 @@ test('approved configuration standards enable only supported nutrients and suppo
         ->assertJsonPath('data.is_active', false)->assertJsonPath('data.nutrients.0.id', $nutrientId);
     $this->postJson('/api/admin/fertilizer-recommendations/'.$id.'/duplicate')->assertCreated()->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v2');
     $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Hindi fixture nitrogen standard');
+        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'नाइट्रोजन — n_v2');
     $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['nutrient_code' => 'K2O']);
 });
 
 test('rejects unknown incompatible unsupported and mixed classification standard references', function (string $problem) {
     recommendationAdmin($this);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard(), 'n_v2' => recommendationStandard()]);
+    useSoilStandards(['n_v1' => recommendationStandard(), 'n_v2' => recommendationStandard()]);
+    updateSoilStandard('n_v2', ['is_active' => false]);
     $rows = match ($problem) {
         'unknown' => [recommendationSoilRow(standard: 'unknown_v1')],
         'previous 2011 code' => [recommendationSoilRow(standard: 'goi2011_n_alkaline_permanganate_v1')],
@@ -616,81 +622,17 @@ test('rejects unknown incompatible unsupported and mixed classification standard
     $this->assertDatabaseCount('fertilizer_recommendations', 0);
 })->with(['unknown', 'previous 2011 code', 'previous school code', 'wrong nutrient', 'wrong status', 'unsupported very high', 'general status', 'mixed versions', 'duplicate pair', 'unknown nutrient standard']);
 
-test('ineligible standards stay unavailable when approvals metadata basis or range boundaries are invalid', function (string $problem) {
-    recommendationAdmin($this);
-    $standard = recommendationStandard();
-    $code = 'n_v1';
-    match ($problem) {
-        'unverified' => $standard['is_verified'] = false, 'unavailable' => $standard['is_active'] = false,
-        'reference' => $standard['source_reference'] = '', 'method' => $standard['test_method'] = '',
-        'unknown parameter' => $standard['parameter_code'] = 'unknown', 'diagnostic parameter' => $standard['parameter_code'] = 'soil_ph',
-        'wrong lab unit' => $standard['unit_code'] = 'percent', 'wrong basis' => $standard['reporting_basis'] = 'available_p',
-        'overlapping boundaries' => $standard['classification_ranges'][0]['max_operator'] = '<=',
-        'inverted range' => $standard['classification_ranges'][0]['min_value'] = 11,
-        'empty range' => $standard['classification_ranges'][0]['min_value'] = 10,
-        'unknown restrictions' => $standard['applicability'] = ['unsupported' => [1]],
-        'unknown metadata' => $standard['region_ids'] = [1],
-        'unversioned' => $code = 'nitrogen_fixture',
-        'nonfinite' => $standard['classification_ranges'][0]['max_value'] = INF,
-        'numeric gap' => $standard['classification_ranges'][1]['min_value'] = '10.000001',
-        'excluded boundary' => $standard['classification_ranges'][1]['min_operator'] = '>',
-        'missing zero' => $standard['classification_ranges'][0]['min_operator'] = '>',
-        'missing lower range' => $standard['classification_ranges'][0]['min_value'] = 1,
-        'missing upper range' => [$standard['classification_ranges'][2]['max_value'] = 100, $standard['classification_ranges'][2]['max_operator'] = '<='],
-        'unbounded operator' => $standard['classification_ranges'][2]['max_operator'] = '<',
-        'no ranges' => $standard['classification_ranges'] = [],
-        'no explicit compatibility' => $standard['compatible_nutrient_codes'] = [],
-        'different nutrient family' => $standard['compatible_nutrient_codes'] = ['N', 'Zn'],
-        'invalid source' => $standard['source'] = 'missing_source',
-        'not a reference URL' => config()->set('soil_test_standards.sources.fixture.url', 'untraceable reference'),
-        'null intermediate bound' => [$standard['classification_ranges'][1]['max_value'] = null, $standard['classification_ranges'][1]['max_operator'] = null],
-        'invalid operator' => $standard['classification_ranges'][1]['min_operator'] = '1',
-        'excluded finite maximum' => [$standard['classification_ranges'][2]['max_value'] = config('soil_test.max_value'), $standard['classification_ranges'][2]['max_operator'] = '<'],
-        'unknown range key' => $standard['classification_ranges'][0]['unexpected'] = true,
-        'duplicate configured status' => $standard['classification_ranges'][2]['status'] = 'low',
-        'missing finite operator' => $standard['classification_ranges'][0]['min_operator'] = null,
-    };
-    config()->set('soil_test_standards.standards', [$code => $standard]);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()->assertJsonPath('data.soil_test_based_available', false)->assertJsonPath('data.soil_test_standards', []);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [recommendationSoilRow(standard: $code)]]))
-        ->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-})->with(['unverified', 'unavailable', 'reference', 'method', 'unknown parameter', 'diagnostic parameter', 'wrong lab unit', 'wrong basis',
-    'overlapping boundaries', 'inverted range', 'empty range', 'unknown restrictions', 'unknown metadata', 'unversioned', 'nonfinite',
-    'numeric gap', 'excluded boundary', 'missing zero', 'missing lower range', 'missing upper range', 'unbounded operator', 'no ranges',
-    'no explicit compatibility', 'different nutrient family', 'invalid source', 'not a reference URL',
-    'null intermediate bound', 'invalid operator', 'excluded finite maximum', 'unknown range key', 'duplicate configured status', 'missing finite operator']);
-
-test('configured scientific applicability must contain every dimension of the recommendation', function (string $dimension) {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $variety = CropVariety::factory()->for($crop)->withNames()->create(['is_active' => true]);
-    $season = Season::factory()->withNames()->create(['is_active' => true]);
-    $district = recommendationDistrict();
-    [$restriction, $values, $matching] = match ($dimension) {
-        'crop' => ['crop_ids', [$crop->id], []],
-        'variety' => ['crop_variety_ids', [$variety->id], ['variety_scope' => 'specific', 'crop_variety_ids' => [$variety->id]]],
-        'season' => ['season_ids', [$season->id], ['season_scope' => 'specific', 'season_ids' => [$season->id]]],
-        'region' => ['region_ids', [$district->id], ['region_scope' => 'specific', 'region_ids' => [$district->id]]],
-        'irrigation' => ['irrigation_conditions', ['rainfed'], ['irrigation_condition' => 'rainfed']],
-    };
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard(['applicability' => [$restriction => $values]])]);
-    $base = recommendationPayload($crop, ['nutrients' => [recommendationSoilRow()]]);
-    $mismatching = $dimension === 'crop' ? [...$base, 'crop_id' => Crop::factory()->published()->create()->id] : $base;
-    $this->postJson('/api/admin/fertilizer-recommendations', $mismatching)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    $this->postJson('/api/admin/fertilizer-recommendations', [...$base, ...$matching])->assertCreated();
-})->with(['crop', 'variety', 'season', 'region', 'irrigation']);
-
 test('retiring a configured standard prevents verification and activation without deleting its saved code or label', function () {
     recommendationAdmin($this, true);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard()]);
+    useSoilStandards(['n_v1' => recommendationStandard()]);
     $record = FertilizerRecommendation::factory()->verified()->create();
     FertilizerRecommendationNutrient::factory()->for($record)->create(recommendationSoilRow());
-    config()->set('soil_test_standards.standards.n_v1.is_active', false);
+    updateSoilStandard('n_v1', ['is_active' => false]);
     foreach (['verification-status' => ['is_verified' => true], 'status' => ['is_active' => true]] as $suffix => $input) {
         $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/'.$suffix, $input)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
     }
     $this->getJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertOk()->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Fixture nitrogen standard')->assertJsonPath('data.nutrients.0.soil_test_standard_available', false);
+        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Nitrogen (N) — n_v1')->assertJsonPath('data.nutrients.0.soil_test_standard_available', false);
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => false])->assertOk();
 });
 
@@ -755,7 +697,7 @@ test('variety restrictions never outrank incomparable regional restrictions and 
 
 test('separate general and soil only parents with identical applicability cannot both activate', function () {
     recommendationAdmin($this, true);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard()]);
+    useSoilStandards(['n_v1' => recommendationStandard()]);
     $general = FertilizerRecommendation::factory()->active()->withNutrients()->create();
     $soil = FertilizerRecommendation::factory()->verified()->for($general->crop)->create();
     FertilizerRecommendationNutrient::factory()->for($soil)->create(recommendationSoilRow(quantity: '0'));
@@ -769,7 +711,7 @@ test('explicit compatibility keeps elemental lab forms separate from oxide dose 
     recommendationAdmin($this);
     $code = $parameter.'_fixture_'.$oxide.'_v1';
     $standard = recommendationStandard(['parameter_code' => $parameter, 'compatible_nutrient_codes' => [$nutrient], 'reporting_basis' => 'available_'.$element]);
-    config()->set('soil_test_standards.standards', [$code => $standard]);
+    useSoilStandards([$code => $standard]);
     $crop = Crop::factory()->published()->create();
     $payload = recommendationPayload($crop, ['nutrients' => [recommendationSoilRow(standard: $code, code: $nutrient)]]);
     $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()->assertJsonPath('data.nutrients.0.recommended_quantity', '80.0000');
@@ -777,14 +719,14 @@ test('explicit compatibility keeps elemental lab forms separate from oxide dose 
     $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
         ->assertJsonPath('data.soil_test_standards.0.reporting_basis', 'available_'.$element)
         ->assertJsonPath('data.soil_test_standards.0.compatible_nutrient_codes', [$nutrient])
-        ->assertJsonPath('data.soil_test_standards.0.classification_ranges.1.max_value', 20);
-    config()->set('soil_test_standards.standards.'.$code.'.compatible_nutrient_codes', []);
+        ->assertJsonPath('data.soil_test_standards.0.classification_ranges.1.max_value', '20');
+    updateSoilStandard($code, ['nutrient_codes' => []]);
     $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
 })->with([['P2O5', 'phosphorus', 'p2o5', 'p'], ['K2O', 'potassium', 'k2o', 'k']]);
 
 test('configuration offers a default only for a sole compatible standard and leaves the global nutrient groups intact', function () {
     recommendationAdmin($this);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard()]);
+    useSoilStandards(['n_v1' => recommendationStandard()]);
     $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
         ->assertJsonPath('data.default_standard_code_by_nutrient.N', 'n_v1')
         ->assertJsonPath('data.default_standard_code_by_nutrient.P2O5', null)
@@ -792,140 +734,91 @@ test('configuration offers a default only for a sole compatible standard and lea
         ->assertJsonPath('data.soil_test_nutrient_codes.0.value', 'N')->assertJsonCount(1, 'data.soil_test_nutrient_codes')
         ->assertJsonCount(14, 'data.nutrient_codes')->assertJsonCount(4, 'data.nutrient_groups');
     expect(array_column($configuration->json('data.nutrient_groups'), 'value'))->toBe(['primary', 'secondary', 'micronutrient', 'organic']);
-    config()->set('soil_test_standards.standards.n_v2', recommendationStandard());
+    addSoilStandards(['n_v2' => recommendationStandard()]);
     $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.default_standard_code_by_nutrient.N', null)->assertJsonCount(2, 'data.soil_test_standards_by_nutrient.N');
+        ->assertJsonPath('data.default_standard_code_by_nutrient.N', null)->assertJsonCount(0, 'data.soil_test_standards_by_nutrient.N')
+        ->assertJsonPath('data.resolved_standard_by_nutrient.N.unavailable_reason_code', 'ambiguous_association');
     $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()->assertJsonCount(15, 'data.nutrient_codes');
 });
 
-test('complete decimal ranges accept either exact boundary ownership and bounded laboratory domains', function (string $variant) {
+test('the seeded standards enable N and K and keep all 12 standards visible for local review', function () {
     recommendationAdmin($this);
-    $standard = recommendationStandard();
-    if ($variant === 'left inclusive') {
-        $standard['classification_ranges'][0]['max_operator'] = '<=';
-        $standard['classification_ranges'][1]['min_operator'] = '>';
-    } elseif ($variant === 'unbounded minimum') {
-        $standard['classification_ranges'][0]['min_value'] = null;
-        $standard['classification_ranges'][0]['min_operator'] = null;
-    } elseif ($variant === 'finite domain') {
-        config()->set('soil_test.max_value', 100);
-        $standard['classification_ranges'][2]['max_value'] = 100;
-        $standard['classification_ranges'][2]['max_operator'] = '<=';
-    } else {
-        $standard['classification_ranges'][0]['max_value'] = '10.000001';
-        $standard['classification_ranges'][1]['min_value'] = '10.000001';
-    }
-    config()->set('soil_test_standards.standards', ['n_v1' => $standard]);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.soil_test_based_available', true)->assertJsonCount(1, 'data.soil_test_standards');
-})->with(['left inclusive', 'unbounded minimum', 'finite domain', 'decimal boundary']);
-
-test('a saved standard that loses context compatibility is displayed as unavailable and cannot be republished', function () {
-    recommendationAdmin($this, true);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard()]);
-    $record = FertilizerRecommendation::factory()->verified()->create();
-    FertilizerRecommendationNutrient::factory()->for($record)->create(recommendationSoilRow());
-    config()->set('soil_test_standards.standards.n_v1.applicability', ['irrigation_conditions' => ['rainfed']]);
-    $this->getJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertOk()->assertJsonPath('data.nutrients.0.soil_test_standard_available', false);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => true])
-        ->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    $this->assertDatabaseHas('fertilizer_recommendations', ['id' => $record->id, 'is_active' => false]);
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $record->id, 'soil_test_standard_code' => 'n_v1']);
-});
-
-test('the reviewed configuration enables N and K and keeps all 24 standards visible for local review', function () {
-    recommendationAdmin($this);
-    config()->set('soil_test_standards', require config_path('soil_test_standards.php'));
+    $this->seed(SoilTestStandardSeeder::class);
     $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
         ->assertJsonPath('data.soil_test_based_available', true)
         ->assertJsonCount(2, 'data.soil_test_standards')->assertJsonCount(2, 'data.soil_test_nutrient_codes')
-        ->assertJsonCount(24, 'data.soil_test_standards_catalog')
-        ->assertJsonPath('data.default_standard_code_by_nutrient.N', 'n_v1')
-        ->assertJsonPath('data.default_standard_code_by_nutrient.K2O', 'k_v1')
+        ->assertJsonCount(12, 'data.soil_test_standards_catalog')
+        ->assertJsonPath('data.default_standard_code_by_nutrient.N', 'nitrogen_in')
+        ->assertJsonPath('data.default_standard_code_by_nutrient.K2O', 'potassium_in')
         ->assertJsonPath('data.soil_test_standards_by_nutrient.P2O5', []);
     expect($configuration->json('data.soil_test_based_unavailable_reason'))->toBeNull();
     $catalog = array_column($configuration->json('data.soil_test_standards_catalog'), null, 'code');
-    expect(array_column(array_filter($catalog, static fn (array $standard): bool => $standard['is_available']), 'code'))->toBe(['n_v1', 'k_v1']);
-    expect($catalog['oc_v1']['nutrient_code'])->toBeNull();
-    expect($catalog['oc_v1']['unit_codes'])->toBe([]);
-    expect($catalog['p_v2']['is_available'])->toBeFalse();
-    expect($catalog['p_v2']['unavailable_reason'])->toBeString()->not->toBeEmpty();
-    expect(array_keys(config('soil_test_standards.standards')))->toBe([
-        'n_v1', 'p_v1', 'k_v1', 'oc_v1', 's_v1', 'zn_v1', 'fe_v1', 'cu_v1', 'mn_v1', 'b_v1', 'ph_v1', 'ec_v1',
-        'n_v2', 'p_v2', 'k_v2', 'oc_v2', 's_v2', 'zn_v2', 'fe_v2', 'cu_v2', 'mn_v2', 'b_v2', 'ph_v2', 'ec_v2',
-    ]);
-    $parameters = array_column(config('soil_test_standards.standards'), 'parameter_code');
-    expect($parameters)->toHaveCount(24);
-    expect(array_unique($parameters))->toHaveCount(12)->toContain(...array_keys(config('soil_test.parameters')));
-    $scientific = [];
-    foreach (config('soil_test_standards.standards') as $code => $standard) {
-        foreach (['classification_ranges', 'source', 'source_reference', 'test_method', 'reporting_basis'] as $field) {
-            $scientific[$code][$field] = $standard[$field];
-        }
-    }
-    expect(hash('sha256', json_encode($scientific, JSON_THROW_ON_ERROR)))->toBe('99ea043dfc5af439464691566861f59fe54f9292bbfcfd6a4c57253528286505');
+    expect(array_column(array_filter($catalog, static fn (array $standard): bool => $standard['is_available']), 'code'))->toBe(['nitrogen_in', 'potassium_in'])
+        ->and($catalog['organic_carbon_in']['nutrient_code'])->toBeNull()
+        ->and($catalog['organic_carbon_in']['unit_codes'])->toBe([])
+        ->and($catalog['phosphorus_olsen_in']['is_available'])->toBeFalse()
+        ->and($catalog['phosphorus_olsen_in']['unavailable_reason'])->toBe(__('fertilizer_recommendations.standard_unavailable.not_verified'));
 });
 
-test('the review catalog is limited to local and testing environments and never enables an unresolved standard', function (string $environment, bool $hasCatalog) {
+test('the review catalog is limited to local and testing environments and never enables an unapproved standard', function (string $environment, bool $hasCatalog) {
     recommendationAdmin($this);
-    config()->set('soil_test_standards', require config_path('soil_test_standards.php'));
+    $this->seed(SoilTestStandardSeeder::class);
     app()->detectEnvironment(static fn (): string => $environment);
     $response = $this->getJson('/api/admin/fertilizer-recommendations/configuration?include_unavailable=true')->assertOk()
         ->assertJsonCount(2, 'data.soil_test_standards')->assertJsonPath('data.soil_test_based_available', true)
         ->assertJsonPath('data.soil_test_based_unavailable_reason', null);
     if ($hasCatalog) {
-        $response->assertJsonCount(24, 'data.soil_test_standards_catalog');
+        $response->assertJsonCount(12, 'data.soil_test_standards_catalog');
     } else {
         $response->assertJsonMissingPath('data.soil_test_standards_catalog');
     }
     $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), [
-        'nutrients' => [recommendationSoilRow('deficient', 's_v1', 'S', '2')],
+        'nutrients' => [recommendationSoilRow('deficient', 'sulphur_in', 'S', '2')],
     ]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
     $this->assertDatabaseCount('fertilizer_recommendations', 0);
 })->with([['local', true], ['testing', true], ['production', false], ['staging', false]]);
 
 test('reviewed production standards support creating and editing synthetic dose rows through the existing APIs', function () {
     recommendationAdmin($this, true);
-    config()->set('soil_test_standards', require config_path('soil_test_standards.php'));
+    $this->seed(SoilTestStandardSeeder::class);
     app()->detectEnvironment(static fn (): string => 'production');
     $payload = recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [
-        recommendationSoilRow('low', 'n_v1', 'N', '10'), recommendationSoilRow('medium', 'n_v1', 'N', '5'), recommendationSoilRow('high', 'n_v1', 'N', '0'),
-        recommendationSoilRow('low', 'k_v1', 'K2O', '8'), recommendationSoilRow('medium', 'k_v1', 'K2O', '4'), recommendationSoilRow('high', 'k_v1', 'K2O', '0'),
+        recommendationSoilRow('low', 'nitrogen_in', 'N', '10'), recommendationSoilRow('medium', 'nitrogen_in', 'N', '5'), recommendationSoilRow('high', 'nitrogen_in', 'N', '0'),
+        recommendationSoilRow('low', 'potassium_in', 'K2O', '8'), recommendationSoilRow('medium', 'potassium_in', 'K2O', '4'), recommendationSoilRow('high', 'potassium_in', 'K2O', '0'),
     ]]);
     $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()->assertJsonCount(6, 'data.nutrients')
         ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)
         ->assertJsonPath('data.nutrients.2.recommended_quantity', '0.0000')->assertJsonPath('data.nutrients.5.recommended_quantity', '0.0000');
     $id = $response->json('data.id');
     $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'nutrient_code' => 'K2O',
-        'soil_status' => 'high', 'soil_test_standard_code' => 'k_v1', 'recommended_quantity' => 0]);
+        'soil_status' => 'high', 'soil_test_standard_code' => 'potassium_in', 'recommended_quantity' => 0]);
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/verification-status', ['is_verified' => true])->assertOk();
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/status', ['is_active' => true])->assertOk();
     $payload['nutrients'][0]['recommended_quantity'] = '11';
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, $payload)->assertOk()
         ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1')->assertJsonPath('data.nutrients.0.recommended_quantity', '11.0000');
+        ->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'nitrogen_in')->assertJsonPath('data.nutrients.0.recommended_quantity', '11.0000');
     $this->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()->assertJsonCount(6, 'data.nutrients')
         ->assertJsonPath('data.nutrients.0.soil_test_standard_available', true)->assertJsonPath('data.nutrients.3.soil_test_standard_available', true);
     $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'nutrient_code' => 'N',
-        'soil_status' => 'low', 'soil_test_standard_code' => 'n_v1', 'recommended_quantity' => 11]);
+        'soil_status' => 'low', 'soil_test_standard_code' => 'nitrogen_in', 'recommended_quantity' => 11]);
     $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 6);
 });
 
-test('short standard codes have readable translated labels and saved records stay readable when a standard is retired', function () {
+test('a standard label names its knowledge source, and saved records stay readable when the standard is deactivated', function () {
     recommendationAdmin($this);
-    $standard = recommendationStandard(['source' => 'goi_2011']);
-    unset($standard['labels']);
-    config()->set('soil_test_standards.standards', ['n_v1' => $standard]);
+    $source = KnowledgeSource::factory()->create(['title' => '2011 Manual']);
+    useSoilStandards(['n_v1' => recommendationStandard(['knowledge_source_id' => $source->id])]);
     $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
         ->assertJsonPath('data.soil_test_standards.0.code', 'n_v1')
         ->assertJsonPath('data.soil_test_standards.0.label', 'Nitrogen (N) — 2011 Manual');
     $payload = recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [recommendationSoilRow()]]);
     $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated();
     $id = $response->json('data.id');
-    config()->set('soil_test_standards.standards.n_v1.is_active', false);
+    updateSoilStandard('n_v1', ['is_active' => false]);
     $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()
         ->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'नाइट्रोजन — 2011 की नियमावली')
+        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'नाइट्रोजन — 2011 Manual')
         ->assertJsonPath('data.nutrients.0.soil_test_standard_available', false)->assertJsonPath('data.nutrients.0.recommended_quantity', '80.0000');
     $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'soil_test_standard_code' => 'n_v1', 'recommended_quantity' => 80]);
     $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, $payload)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
@@ -940,7 +833,7 @@ test('approved four class standards expose translated very high status only for 
             ['status' => 'high', 'min_value' => 20, 'min_operator' => '>=', 'max_value' => 30, 'max_operator' => '<'],
             ['status' => 'very_high', 'min_value' => 30, 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
         ]]);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard(), 'p_v1' => $phosphorus]);
+    useSoilStandards(['n_v1' => recommendationStandard(), 'p_v1' => $phosphorus]);
     $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
         ->assertJsonPath('data.soil_test_standards_by_nutrient.P2O5.0.soil_statuses.3', ['value' => 'very_high', 'label' => 'Very high'])
         ->assertJsonPath('data.default_standard_code_by_nutrient.P2O5', 'p_v1');
@@ -971,47 +864,34 @@ test('approved four class standards expose translated very high status only for 
         ->assertJsonPath('data.soil_test_standards_by_nutrient.P2O5.0.soil_statuses.3.label', 'बहुत अधिक');
 });
 
-test('unresolved school manual candidates cannot become available by changing approval flags alone', function (string $code) {
-    recommendationAdmin($this);
-    $configuration = require config_path('soil_test_standards.php');
-    $candidate = $configuration['standards'][$code];
-    $candidate['is_verified'] = true;
-    $candidate['is_active'] = true;
-    config()->set('soil_test_standards', [...$configuration, 'standards' => [$code => $candidate]]);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.soil_test_based_available', false)->assertJsonPath('data.soil_test_standards', []);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), [
-        'nutrients' => [recommendationSoilRow(standard: $code)],
-    ]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-})->with(['n_v2', 'p_v2', 'k_v2', 'oc_v2', 's_v2', 'zn_v2', 'fe_v2', 'cu_v2', 'mn_v2', 'b_v2', 'ph_v2', 'ec_v2']);
-
-test('a region constrained standard cannot approve a recommendation containing any extra district', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $first = recommendationDistrict();
-    $second = recommendationDistrict('Ajmer', $first->parent);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard(['applicability' => ['region_ids' => [$first->id]]])]);
-    $payload = recommendationPayload($crop, ['region_scope' => 'specific',
-        'region_ids' => [$first->id, $second->id], 'nutrients' => [recommendationSoilRow()]]);
-    $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-});
-
-test('the old standard ID field is rejected and soil test based rows require a versioned code', function () {
+test('the old standard ID field is rejected and a soil test row without a code gets the nutrient\'s active All India standard', function () {
     recommendationAdmin($this);
     $crop = Crop::factory()->published()->create();
     $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [[...recommendationNutrient(), 'soil_test_standard_id' => null]]]))
         ->assertUnprocessable()->assertJsonValidationErrors('nutrients.0');
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard()]);
+    useSoilStandards(['n_v1' => recommendationStandard()]);
     $row = recommendationSoilRow();
     unset($row['soil_test_standard_code']);
     $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [$row]]))
-        ->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
+        ->assertCreated()->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1');
 });
+
+test('a soil test row without a code is refused when its nutrient has no active verified All India standard', function (string $nutrient, array $standard) {
+    recommendationAdmin($this);
+    useSoilStandards(['zinc_in' => recommendationStandard(['parameter_code' => 'zinc', 'compatible_nutrient_codes' => ['Zn'], ...$standard])]);
+    $row = [...recommendationSoilRow(code: $nutrient), 'soil_test_standard_code' => null];
+    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [$row]]))
+        ->assertUnprocessable()->assertJsonValidationErrors(['nutrients.0.soil_test_standard_code' => __('fertilizer_recommendations.no_active_standard', ['nutrient' => $nutrient])]);
+    $this->assertDatabaseCount('fertilizer_recommendations', 0);
+})->with([
+    'no standard names it' => ['K2O', []],
+    'inactive' => ['Zn', ['is_active' => false]],
+    'unverified' => ['Zn', ['is_verified' => false, 'is_active' => false]],
+]);
 
 test('one parent saves general and soil guidance together and preserves matching nutrient IDs during editing', function () {
     recommendationAdmin($this, true);
-    config()->set('soil_test_standards.standards', ['n_v1' => recommendationStandard()]);
+    useSoilStandards(['n_v1' => recommendationStandard()]);
     $payload = recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [
         recommendationNutrient(), recommendationSoilRow(quantity: '60'), recommendationSoilRow('medium', quantity: '30'), recommendationSoilRow('high', quantity: '0'),
     ]]);

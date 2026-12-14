@@ -1,0 +1,598 @@
+[
+  {
+    "id": 1,
+    "code": "broadcasting",
+    "slug": "broadcasting",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": 0,
+    "supports_plant_spacing": 0,
+    "supports_field_layout": 1,
+    "machinery_requirement": "optional",
+    "labour_requirement": "low",
+    "cost_level": "low",
+    "sort_order": 1,
+    "is_active": 1,
+    "created_at": "2026-11-27 04:15:46.120257",
+    "updated_at": "2026-11-27 15:14:19.430629",
+    "translation": [
+      {
+        "id": 1,
+        "locale": "en",
+        "title": "Broadcasting",
+        "short_description": "A direct sowing method in which seeds are scattered across the cultivation area without defined rows or individual planting positions.",
+        "description": "Broadcasting is a traditional direct sowing method in which seeds are distributed over the cultivation area by hand or suitable seed-distribution equipment. Unlike row sowing, this method does not establish fixed row spacing or individual plant spacing. It is commonly considered for crops that can grow in a relatively dense or distributed plant stand.",
+        "advantages": "• Simple establishment method.\n• Generally requires less initial labour than manual row sowing.\n• Does not require marking individual planting positions.\n• Can be used without specialized sowing machinery.\n• Suitable for certain dense-growing crops.",
+        "disadvantages": "• Uniform seed distribution can be difficult to achieve.\n• Seed placement depth may vary.\n• May require more seed than controlled row sowing.\n• Uneven plant population can increase competition.\n• Inter-row weeding and crop monitoring may be more difficult.",
+        "suitable_conditions": "Suitable for crops that tolerate distributed plant populations and do not require precisely defined planting positions. Suitability depends on crop type, seed characteristics, soil moisture, seedbed condition and local agricultural recommendations.",
+        "resource_requirements": "• Suitable quality seed.\n• Appropriate seedbed conditions.\n• Labour or suitable seed-distribution equipment.\n• Adequate moisture availability for crop establishment.",
+        "economic_considerations": "Broadcasting generally has a relatively low initial establishment cost because specialized machinery and row marking may not be required. However, higher seed requirements, uneven establishment and additional weed-management costs may affect the total cultivation cost.",
+        "important_considerations": "Use broadcasting only for suitable crops. Seed rate, placement depth, moisture requirements and sowing time should follow verified crop-specific recommendations. Avoid assuming that broadcasting will provide uniform establishment or higher yield under every condition.",
+        "created_at": "2026-11-27 04:15:46.205424",
+        "updated_at": "2026-11-27 05:52:10.954739"
+      },
+      {
+        "id": 2,
+        "locale": "hi",
+        "title": "छिटकवां बुवाई",
+        "short_description": "सीधी बुवाई की एक विधि जिसमें बीजों को निश्चित कतारों या पौधों की दूरी निर्धारित किए बिना खेती के क्षेत्र में बिखेरा जाता है।",
+        "description": "छिटकवां बुवाई एक पारंपरिक सीधी बुवाई विधि है, जिसमें बीजों को हाथ से या उपयुक्त बीज वितरण उपकरण की सहायता से खेती के क्षेत्र में फैलाया जाता है। कतार बुवाई के विपरीत, इस विधि में कतार से कतार और पौधे से पौधे की निश्चित दूरी निर्धारित नहीं होती है। यह विधि उन फसलों के लिए उपयोगी हो सकती है जो अपेक्षाकृत घनी या बिखरी हुई पौध आबादी में उग सकती हैं।",
+        "advantages": "• बुवाई की सरल विधि।\n• हाथ से कतार बुवाई की तुलना में सामान्यतः कम प्रारंभिक श्रम की आवश्यकता।\n• प्रत्येक पौधे का स्थान निर्धारित करने की आवश्यकता नहीं।\n• विशेष बुवाई मशीन के बिना भी संभव।\n• कुछ घनी उगने वाली फसलों के लिए उपयुक्त।",
+        "disadvantages": "• बीजों का समान वितरण करना कठिन हो सकता है।\n• बीजों की बुवाई की गहराई असमान हो सकती है।\n• नियंत्रित कतार बुवाई की तुलना में अधिक बीज की आवश्यकता हो सकती है।\n• असमान पौध आबादी से पौधों के बीच प्रतिस्पर्धा बढ़ सकती है।\n• निराई-गुड़ाई और फसल निरीक्षण में कठिनाई हो सकती है।",
+        "suitable_conditions": "यह विधि उन फसलों के लिए उपयुक्त है जिनमें पौधों की निश्चित दूरी आवश्यक नहीं होती है। इसकी उपयुक्तता फसल के प्रकार, बीज की विशेषताओं, मिट्टी की नमी, खेत की तैयारी और स्थानीय कृषि अनुशंसाओं पर निर्भर करती है।",
+        "resource_requirements": "• उपयुक्त एवं गुणवत्तायुक्त बीज।\n• बुवाई के लिए उपयुक्त खेत की स्थिति।\n• श्रमिक या उपयुक्त बीज वितरण उपकरण।\n• फसल स्थापना के लिए पर्याप्त नमी।",
+        "economic_considerations": "छिटकवां बुवाई में विशेष मशीन और कतार निर्धारण की आवश्यकता न होने के कारण प्रारंभिक बुवाई लागत सामान्यतः कम हो सकती है। हालांकि अधिक बीज की आवश्यकता, असमान फसल स्थापना और खरपतवार प्रबंधन का अतिरिक्त खर्च कुल खेती लागत को प्रभावित कर सकता है।",
+        "important_considerations": "छिटकवां बुवाई का चयन केवल उपयुक्त फसलों के लिए करें। बीज दर, बुवाई की गहराई, नमी की आवश्यकता और बुवाई का समय फसल के लिए सत्यापित कृषि अनुशंसाओं के अनुसार होना चाहिए। यह मानकर न चलें कि यह विधि हर परिस्थिति में समान अंकुरण या अधिक उत्पादन देगी।",
+        "created_at": "2026-11-27 05:52:10.961321",
+        "updated_at": "2026-11-27 05:52:10.961321"
+      }
+    ],
+    "images": [
+      {
+        "id": 1,
+        "image": "sowing-methods/1/8d128ea9-29e5-417a-a29b-0a040d17ebcd.png",
+        "sort_order": 1,
+        "created_at": "2026-11-27 05:58:19.238773",
+        "updated_at": "2026-11-27 05:58:19.257770"
+      },
+      {
+        "id": 2,
+        "image": "sowing-methods/1/8503ebbc-c8a6-4a72-891a-0ca9d49da090.png",
+        "sort_order": 2,
+        "created_at": "2026-11-27 05:58:19.246720",
+        "updated_at": "2026-11-27 05:58:19.259575"
+      },
+      {
+        "id": 3,
+        "image": "sowing-methods/1/14965f24-4c91-4b0f-a4ef-89d5b73f11bb.jpg",
+        "sort_order": 3,
+        "created_at": "2026-11-27 05:58:19.250795",
+        "updated_at": "2026-11-27 05:58:19.260798"
+      },
+      {
+        "id": 4,
+        "image": "sowing-methods/1/8c547e4e-b3c6-4a60-81f1-0cfd6fc9bee3.jpg",
+        "sort_order": 4,
+        "created_at": "2026-11-27 05:58:19.256834",
+        "updated_at": "2026-11-27 05:58:19.262092"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "pearl-millet"
+      },
+      {
+        "crop_slug": "sorghum"
+      },
+      {
+        "crop_slug": "soybean"
+      },
+      {
+        "crop_slug": "sesame"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "code": "line_sowing",
+    "slug": "line-sowing",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": 1,
+    "supports_plant_spacing": null,
+    "supports_field_layout": 1,
+    "machinery_requirement": "optional",
+    "labour_requirement": "varies",
+    "cost_level": "varies",
+    "sort_order": 0,
+    "is_active": 1,
+    "created_at": "2026-11-27 06:04:41.111083",
+    "updated_at": "2026-11-30 17:08:50.799693",
+    "translation": [
+      {
+        "id": 3,
+        "locale": "en",
+        "title": "Line Sowing",
+        "short_description": "A direct sowing method in which seeds are placed in defined rows at suitable spacing to maintain an organized crop arrangement and facilitate crop management.",
+        "description": "Line Sowing is a direct crop establishment method in which seeds are distributed along predefined rows. The method can accommodate continuous seed distribution within rows or individually spaced planting positions, depending on the crop. It provides a more organized field arrangement than broadcasting and facilitates crop monitoring and intercultural operations.",
+        "advantages": "• More organized crop arrangement.\n• Better control over row-to-row spacing.\n• Can improve the uniformity of crop establishment.\n• Facilitates weeding and crop inspection.\n• Can improve seed-use efficiency compared with broadcasting.\n• Supports planned field layouts and spacing calculations.",
+        "disadvantages": "• Requires more planning than broadcasting.\n• Manual line sowing can be labour-intensive.\n• Mechanized establishment may involve additional equipment costs.\n• Unsuitable spacing can result in excessive plant competition or inefficient use of land.\n• Uneven field conditions may affect establishment.",
+        "suitable_conditions": "Suitable for cereals, millets, pulses, oilseeds and other crops that benefit from an organized row arrangement. Its suitability depends on crop variety, soil conditions, moisture availability and the recommended crop establishment practices.",
+        "resource_requirements": "• Quality seeds suitable for the selected crop.\n• Suitable field conditions.\n• Row layout and crop-specific spacing information.\n• Appropriate labour or professionally operated sowing equipment.\n• Adequate soil moisture for crop establishment.",
+        "economic_considerations": "Line sowing can improve seed-use efficiency and facilitate subsequent field operations. Initial establishment costs depend on labour availability, equipment requirements and cultivated area. Potential savings in seed and crop management costs should be considered alongside establishment expenses. Higher profitability is not guaranteed.",
+        "important_considerations": "Row spacing, plant spacing and seed rate must be selected according to verified crop-specific recommendations. Continuous-row crops do not necessarily require defined plant-to-plant spacing. Target plant spacing should not be confused with initial seed spacing. Use the Field Layout & Spacing feature to configure the applicable arrangement.",
+        "created_at": "2026-11-27 06:04:41.122626",
+        "updated_at": "2026-11-27 06:06:25.465971"
+      },
+      {
+        "id": 4,
+        "locale": "hi",
+        "title": "कतार बुवाई",
+        "short_description": "सीधी बुवाई की एक विधि जिसमें बीजों को उपयुक्त दूरी पर निर्धारित कतारों में बोया जाता है, जिससे फसल व्यवस्थित रहती है और उसका प्रबंधन आसान होता है।",
+        "description": "कतार बुवाई फसल स्थापना की एक सीधी विधि है, जिसमें बीजों को पहले से निर्धारित कतारों में बोया जाता है। फसल की आवश्यकता के अनुसार कतारों में बीजों का निरंतर वितरण किया जा सकता है या पौधों के लिए निश्चित दूरी निर्धारित की जा सकती है। छिटकवां बुवाई की तुलना में इस विधि से फसल अधिक व्यवस्थित रहती है तथा फसल निरीक्षण और निराई-गुड़ाई जैसे कार्य आसान हो सकते हैं।",
+        "advantages": "• फसल की व्यवस्थित कतारें।\n• कतार से कतार की दूरी पर बेहतर नियंत्रण।\n• समान फसल स्थापना में सहायक हो सकती है।\n• निराई-गुड़ाई और फसल निरीक्षण में सुविधा।\n• छिटकवां बुवाई की तुलना में बीज उपयोग की दक्षता बढ़ सकती है।\n• खेत की रूपरेखा और पौधों की दूरी की योजना बनाने में सहायक।",
+        "disadvantages": "• छिटकवां बुवाई की तुलना में अधिक योजना बनाने की आवश्यकता।\n• हाथ से कतार बुवाई करने में अधिक श्रम लग सकता है।\n• मशीन द्वारा बुवाई में उपकरणों का अतिरिक्त खर्च हो सकता है।\n• अनुपयुक्त दूरी से पौधों के बीच प्रतिस्पर्धा बढ़ सकती है या भूमि का पूरा उपयोग नहीं हो पाता।\n• खेत की असमान स्थिति से फसल स्थापना प्रभावित हो सकती है।",
+        "suitable_conditions": "यह विधि अनाज, मोटे अनाज, दलहन, तिलहन तथा अन्य ऐसी फसलों के लिए उपयोगी है जिन्हें व्यवस्थित कतारों में उगाया जा सकता है। इसकी उपयुक्तता फसल की किस्म, मिट्टी की स्थिति, नमी की उपलब्धता और अनुशंसित बुवाई पद्धति पर निर्भर करती है।",
+        "resource_requirements": "• चयनित फसल के लिए गुणवत्तायुक्त बीज।\n• बुवाई के लिए उपयुक्त खेत की स्थिति।\n• कतार व्यवस्था और फसल के अनुसार दूरी की जानकारी।\n• आवश्यक श्रमिक या प्रशिक्षित व्यक्ति द्वारा संचालित उपयुक्त बुवाई उपकरण।\n• फसल स्थापना के लिए मिट्टी में पर्याप्त नमी।",
+        "economic_considerations": "कतार बुवाई से बीज उपयोग की दक्षता बढ़ सकती है तथा बाद के कृषि कार्यों में सुविधा मिल सकती है। प्रारंभिक बुवाई लागत श्रमिकों की उपलब्धता, उपकरणों की आवश्यकता और खेती के क्षेत्रफल पर निर्भर करती है। बीज और फसल प्रबंधन में संभावित बचत का आकलन बुवाई खर्च के साथ करना चाहिए। अधिक लाभ की गारंटी नहीं होती है।",
+        "important_considerations": "कतार से कतार की दूरी, पौधे से पौधे की दूरी और बीज दर का चयन फसल के लिए सत्यापित कृषि अनुशंसाओं के अनुसार करें। निरंतर कतारों में बोई जाने वाली सभी फसलों में पौधों की निश्चित दूरी आवश्यक नहीं होती है। स्थापित पौधों की दूरी और प्रारंभिक बीजों की दूरी को समान न समझें। उपयुक्त कतार व्यवस्था निर्धारित करने के लिए Field Layout & Spacing सुविधा का उपयोग करें।",
+        "created_at": "2026-11-27 06:06:25.470538",
+        "updated_at": "2026-11-27 06:06:25.470538"
+      }
+    ],
+    "images": [
+      {
+        "id": 5,
+        "image": "sowing-methods/2/6b5bc34a-42d6-453b-8829-2861f5affe70.png",
+        "sort_order": 1,
+        "created_at": "2026-11-27 06:10:54.288088",
+        "updated_at": "2026-11-27 06:10:54.336062"
+      },
+      {
+        "id": 6,
+        "image": "sowing-methods/2/37c2d19e-41b3-450e-b44d-2cc093f5abc6.jpg",
+        "sort_order": 2,
+        "created_at": "2026-11-27 06:10:54.291402",
+        "updated_at": "2026-11-27 06:10:54.337316"
+      },
+      {
+        "id": 7,
+        "image": "sowing-methods/2/56fdea76-080b-412b-98fb-1e5d44bbca03.png",
+        "sort_order": 3,
+        "created_at": "2026-11-27 06:10:54.299104",
+        "updated_at": "2026-11-27 06:10:54.338336"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      },
+      {
+        "crop_slug": "pearl-millet"
+      },
+      {
+        "crop_slug": "sorghum"
+      },
+      {
+        "crop_slug": "groundnut"
+      },
+      {
+        "crop_slug": "mustard"
+      },
+      {
+        "crop_slug": "sesame"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "code": "seed_drilling",
+    "slug": "seed-drilling",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": 1,
+    "supports_plant_spacing": null,
+    "supports_field_layout": 1,
+    "machinery_requirement": "required",
+    "labour_requirement": "varies",
+    "cost_level": "varies",
+    "sort_order": 3,
+    "is_active": 1,
+    "created_at": "2026-11-27 06:14:25.921956",
+    "updated_at": "2026-11-27 15:00:14.128240",
+    "translation": [
+      {
+        "id": 5,
+        "locale": "en",
+        "title": "Seed Drilling",
+        "short_description": "A direct sowing method that uses a seed drill to distribute seeds in defined rows with controlled seed placement depth and row spacing.",
+        "description": "Seed Drilling is an equipment-based crop establishment method in which seeds are distributed directly into the soil in organized rows. It provides better control over seed placement depth, row spacing and seed distribution compared with broadcasting. Depending on the equipment and crop, the resulting arrangement may consist of continuous rows or more controlled planting positions.",
+        "advantages": "• Provides organized crop rows.\n• Improves consistency of seed placement depth.\n• Can improve uniformity of crop establishment.\n• May reduce seed wastage compared with broadcasting.\n• Can reduce manual sowing labour.\n• Facilitates subsequent crop management and inspection.\n• Supports systematic field layout planning.",
+        "disadvantages": "• Requires suitable seed drilling equipment.\n• Equipment rental or ownership may increase initial costs.\n• Not all seed drills are suitable for every crop or seed size.\n• Unsuitable field conditions may affect seed placement.\n• Equipment-related problems may interrupt sowing.\n• Conventional seed drills may not maintain exact seed-to-seed spacing.",
+        "suitable_conditions": "Suitable for cereals, pulses, millets, oilseeds and other crops that benefit from organized row establishment. Suitability depends on crop characteristics, soil conditions, moisture availability, field conditions and the availability of appropriate equipment and trained operators.",
+        "resource_requirements": "• Suitable quality seeds.\n• Crop-specific seed rate and spacing information.\n• Appropriate seed drilling equipment.\n• Trained equipment operator.\n• Suitable field and moisture conditions.",
+        "economic_considerations": "Seed drilling may reduce manual labour requirements and improve seed-use efficiency compared with broadcasting. Initial establishment costs depend on equipment availability, rental charges, labour and cultivated area. Overall economic benefits depend on crop establishment quality and subsequent crop performance.",
+        "important_considerations": "Use crop-specific verified recommendations for seed rate, row spacing and seed placement depth. Conventional seed drilling should not be confused with precision planting. Equipment suitability should be assessed by qualified operators. Field layout and planting material requirements must be calculated separately according to the selected crop.",
+        "created_at": "2026-11-27 06:14:25.939428",
+        "updated_at": "2026-11-27 14:51:53.239413"
+      },
+      {
+        "id": 6,
+        "locale": "hi",
+        "title": "सीड ड्रिल द्वारा बुवाई",
+        "short_description": "सीधी बुवाई की एक विधि जिसमें सीड ड्रिल उपकरण की सहायता से बीजों को नियंत्रित गहराई और कतारों की निर्धारित दूरी के अनुसार बोया जाता है।",
+        "description": "सीड ड्रिल द्वारा बुवाई उपकरण आधारित फसल स्थापना की एक विधि है, जिसमें बीजों को सीधे मिट्टी में व्यवस्थित कतारों में बोया जाता है। छिटकवां बुवाई की तुलना में इस विधि से बीजों की गहराई, कतारों की दूरी और बीज वितरण पर बेहतर नियंत्रण प्राप्त हो सकता है। उपकरण और फसल के प्रकार के अनुसार बीजों को निरंतर कतारों या नियंत्रित रोपण स्थानों पर स्थापित किया जा सकता है।",
+        "advantages": "• फसल की व्यवस्थित कतारें बनती हैं।\n• बीजों की बुवाई की गहराई में समानता बढ़ती है।\n• समान फसल स्थापना में सहायक हो सकती है।\n• छिटकवां बुवाई की तुलना में बीज की बर्बादी कम हो सकती है।\n• हाथ से बुवाई करने की श्रम आवश्यकता कम हो सकती है।\n• फसल प्रबंधन और निरीक्षण में सुविधा होती है।\n• खेत की व्यवस्थित रूपरेखा बनाने में सहायक।",
+        "disadvantages": "• उपयुक्त सीड ड्रिल उपकरण की आवश्यकता होती है।\n• उपकरण खरीदने या किराए पर लेने से प्रारंभिक लागत बढ़ सकती है।\n• सभी प्रकार की सीड ड्रिल प्रत्येक फसल या बीज के आकार के लिए उपयुक्त नहीं होती हैं।\n• खेत की अनुपयुक्त स्थिति से बीज स्थापना प्रभावित हो सकती है।\n• उपकरण संबंधी समस्याओं से बुवाई में बाधा आ सकती है।\n• सामान्य सीड ड्रिल में बीज से बीज की निश्चित दूरी हमेशा संभव नहीं होती है।",
+        "suitable_conditions": "यह विधि अनाज, दलहन, मोटे अनाज, तिलहन तथा अन्य ऐसी फसलों के लिए उपयोगी है जिन्हें व्यवस्थित कतारों में उगाया जाता है। इसकी उपयुक्तता फसल की विशेषताओं, मिट्टी की स्थिति, नमी की उपलब्धता, खेत की दशा तथा उपयुक्त उपकरण और प्रशिक्षित संचालक की उपलब्धता पर निर्भर करती है।",
+        "resource_requirements": "• उपयुक्त एवं गुणवत्तायुक्त बीज।\n• फसल के अनुसार बीज दर और दूरी की जानकारी।\n• उपयुक्त सीड ड्रिल उपकरण।\n• प्रशिक्षित उपकरण संचालक।\n• खेत और मिट्टी की नमी की उपयुक्त स्थिति।",
+        "economic_considerations": "सीड ड्रिल द्वारा बुवाई से हाथ से किए जाने वाले बुवाई कार्यों की श्रम आवश्यकता कम हो सकती है तथा छिटकवां बुवाई की तुलना में बीज उपयोग की दक्षता बढ़ सकती है। प्रारंभिक लागत उपकरण की उपलब्धता, किराया, श्रम और खेती के क्षेत्रफल पर निर्भर करती है। कुल आर्थिक लाभ फसल स्थापना की गुणवत्ता और बाद में फसल के प्रदर्शन पर निर्भर करता है।",
+        "important_considerations": "बीज दर, कतारों की दूरी और बुवाई की गहराई के लिए फसल के अनुसार सत्यापित कृषि अनुशंसाओं का उपयोग करें। सामान्य सीड ड्रिल बुवाई और सटीक बीज बुवाई को समान न समझें। उपकरण की उपयुक्तता का आकलन प्रशिक्षित संचालक द्वारा किया जाना चाहिए। खेत की रूपरेखा और आवश्यक बीज की मात्रा की गणना चयनित फसल के अनुसार अलग से करें।",
+        "created_at": "2026-11-27 14:51:53.241978",
+        "updated_at": "2026-11-27 14:51:53.241978"
+      }
+    ],
+    "images": [
+      {
+        "id": 8,
+        "image": "sowing-methods/3/f5df9ae4-e952-4a67-9186-33b25bf7c0f5.png",
+        "sort_order": 1,
+        "created_at": "2026-11-27 14:59:26.827968",
+        "updated_at": "2026-11-27 14:59:26.842681"
+      },
+      {
+        "id": 9,
+        "image": "sowing-methods/3/99113a8f-724d-4ffc-bfa0-9ed7e9aca99c.png",
+        "sort_order": 2,
+        "created_at": "2026-11-27 14:59:26.836825",
+        "updated_at": "2026-11-27 14:59:26.843730"
+      },
+      {
+        "id": 10,
+        "image": "sowing-methods/3/54ec7377-7e90-4549-b796-d1c7a0c19e8b.jpg",
+        "sort_order": 3,
+        "created_at": "2026-11-27 14:59:26.841700",
+        "updated_at": "2026-11-27 14:59:26.844746"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      },
+      {
+        "crop_slug": "pearl-millet"
+      },
+      {
+        "crop_slug": "sorghum"
+      },
+      {
+        "crop_slug": "groundnut"
+      },
+      {
+        "crop_slug": "soybean"
+      },
+      {
+        "crop_slug": "mustard"
+      },
+      {
+        "crop_slug": "sesame"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "code": "dibbling",
+    "slug": "dibbling",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": 1,
+    "supports_plant_spacing": 1,
+    "supports_field_layout": 1,
+    "machinery_requirement": "optional",
+    "labour_requirement": "varies",
+    "cost_level": "varies",
+    "sort_order": 0,
+    "is_active": 1,
+    "created_at": "2026-11-27 15:03:21.360456",
+    "updated_at": "2026-11-27 15:13:36.193789",
+    "translation": [
+      {
+        "id": 7,
+        "locale": "en",
+        "title": "Dibbling",
+        "short_description": "A direct sowing method in which seeds are placed in individual holes at predetermined distances to maintain controlled planting positions and an organized crop arrangement.",
+        "description": "Dibbling is a direct crop establishment method in which seeds are placed in individual sowing holes arranged at predefined distances. Each sowing position may contain one or more seeds depending on the crop and recommended establishment practices. This method provides greater control over planting positions, seed placement and crop population compared with random seed distribution. Dibbling can be performed manually or with suitable planting equipment.",
+        "advantages": "• Provides better control over planting positions.\n• Supports defined row and plant spacing.\n• Can reduce unnecessary seed wastage.\n• Facilitates planned crop population management.\n• Supports organized crop growth and field inspection.\n• Suitable for various field crops and vegetables.\n• Facilitates field layout and planting material calculations.",
+        "disadvantages": "• Manual dibbling can require considerable labour.\n• May take longer than broadcasting or continuous-row sowing.\n• Requires careful planning of sowing positions.\n• Poor germination may leave vacant planting positions.\n• Uneven seed placement can affect crop establishment.\n• Equipment-assisted dibbling may involve additional costs.",
+        "suitable_conditions": "Suitable for crops that benefit from individually defined sowing positions and controlled planting density. Its suitability depends on crop characteristics, seed size, soil condition, moisture availability and verified crop-specific spacing recommendations. It can be used in open-field cultivation and compatible bed-based or protected cultivation systems.",
+        "resource_requirements": "• Suitable quality seeds.\n• Crop-specific spacing and seed requirement information.\n• Suitable soil and moisture conditions.\n• A planned field layout.\n• Adequate labour or professionally operated planting equipment where applicable.",
+        "economic_considerations": "Dibbling can improve control over seed distribution and may reduce seed wastage compared with broadcasting. Manual establishment may increase labour expenses, particularly over large cultivation areas. Equipment-assisted establishment may involve additional service or equipment costs. Overall economic benefits depend on seed prices, labour availability, crop establishment and subsequent crop performance.",
+        "important_considerations": "Use verified crop-specific recommendations for row spacing, sowing-position spacing, seed placement depth and the number of seeds per position. Do not assume that every sowing hole produces exactly one established plant. Planting positions, seed requirements and final plant population must be treated as separate values. Use the Field Layout & Spacing feature to plan the applicable arrangement.",
+        "created_at": "2026-11-27 15:03:21.371012",
+        "updated_at": "2026-11-27 15:06:15.684457"
+      },
+      {
+        "id": 8,
+        "locale": "hi",
+        "title": "छिद्र बुवाई",
+        "short_description": "सीधी बुवाई की एक विधि जिसमें बीजों को निर्धारित दूरी पर अलग-अलग छोटे गड्ढों या छिद्रों में बोया जाता है, जिससे पौधों के स्थान नियंत्रित और फसल व्यवस्थित रहती है।",
+        "description": "छिद्र बुवाई फसल स्थापना की एक सीधी विधि है, जिसमें बीजों को पहले से निर्धारित दूरी पर बनाए गए अलग-अलग बुवाई छिद्रों में बोया जाता है। फसल की आवश्यकता और अनुशंसित बुवाई पद्धति के अनुसार प्रत्येक छिद्र में एक या अधिक बीज हो सकते हैं। छिटकवां बुवाई की तुलना में इस विधि से पौधों के स्थान, बीज स्थापना और पौध संख्या पर बेहतर नियंत्रण प्राप्त किया जा सकता है। छिद्र बुवाई हाथ से या उपयुक्त बुवाई उपकरणों की सहायता से की जा सकती है।",
+        "advantages": "• पौधों के निर्धारित स्थानों पर बेहतर नियंत्रण।\n• कतार से कतार और पौधे से पौधे की दूरी निर्धारित करने में सुविधा।\n• बीज की अनावश्यक बर्बादी कम हो सकती है।\n• नियोजित पौध संख्या के प्रबंधन में सहायक।\n• व्यवस्थित फसल वृद्धि और निरीक्षण में सुविधा।\n• विभिन्न खेत एवं सब्जी फसलों के लिए उपयोगी।\n• खेत की रूपरेखा और आवश्यक बीज की गणना में सहायक।",
+        "disadvantages": "• हाथ से छिद्र बुवाई करने में अधिक श्रम लग सकता है।\n• छिटकवां या निरंतर कतार बुवाई की तुलना में अधिक समय लग सकता है।\n• बुवाई स्थानों की सावधानीपूर्वक योजना आवश्यक होती है।\n• कम अंकुरण के कारण कुछ बुवाई स्थान खाली रह सकते हैं।\n• बीजों की असमान स्थापना से फसल प्रभावित हो सकती है।\n• उपकरण आधारित बुवाई में अतिरिक्त खर्च हो सकता है।",
+        "suitable_conditions": "यह विधि उन फसलों के लिए उपयोगी है जिनमें बुवाई के अलग-अलग निर्धारित स्थान और नियंत्रित पौध घनत्व आवश्यक होते हैं। इसकी उपयुक्तता फसल की विशेषताओं, बीज के आकार, मिट्टी की स्थिति, नमी की उपलब्धता और फसल के लिए सत्यापित दूरी संबंधी अनुशंसाओं पर निर्भर करती है। इसका उपयोग खुले खेत, उपयुक्त क्यारी व्यवस्था और संरक्षित खेती में किया जा सकता है।",
+        "resource_requirements": "• उपयुक्त एवं गुणवत्तायुक्त बीज।\n• फसल के अनुसार दूरी और बीज आवश्यकता की जानकारी।\n• मिट्टी और नमी की उपयुक्त स्थिति।\n• खेत की नियोजित रूपरेखा।\n• आवश्यक श्रमिक या प्रशिक्षित संचालक द्वारा संचालित उपयुक्त बुवाई उपकरण।",
+        "economic_considerations": "छिद्र बुवाई से बीज वितरण पर बेहतर नियंत्रण प्राप्त हो सकता है तथा छिटकवां बुवाई की तुलना में बीज की बर्बादी कम हो सकती है। हाथ से बुवाई करने पर विशेष रूप से बड़े खेतों में श्रम खर्च बढ़ सकता है। उपकरण आधारित बुवाई में किराया या उपकरण संबंधी अतिरिक्त लागत हो सकती है। कुल आर्थिक लाभ बीज की कीमत, श्रमिकों की उपलब्धता, फसल स्थापना और बाद में फसल के प्रदर्शन पर निर्भर करता है।",
+        "important_considerations": "कतारों की दूरी, बुवाई स्थानों की दूरी, बीज की गहराई और प्रति छिद्र बीजों की संख्या के लिए फसल के अनुसार सत्यापित कृषि अनुशंसाओं का उपयोग करें। यह मानकर न चलें कि प्रत्येक छिद्र से केवल एक स्थापित पौधा प्राप्त होगा। बुवाई स्थानों की संख्या, आवश्यक बीजों की संख्या और अंतिम पौध संख्या को अलग-अलग मानें। उपयुक्त खेत व्यवस्था की योजना बनाने के लिए Field Layout & Spacing सुविधा का उपयोग करें।",
+        "created_at": "2026-11-27 15:06:15.690619",
+        "updated_at": "2026-11-27 15:06:15.690619"
+      }
+    ],
+    "images": [
+      {
+        "id": 11,
+        "image": "sowing-methods/4/5385581b-e293-4010-8c98-25f3a88b4ac7.png",
+        "sort_order": 1,
+        "created_at": "2026-11-27 15:13:33.281447",
+        "updated_at": "2026-11-27 15:13:33.291999"
+      },
+      {
+        "id": 12,
+        "image": "sowing-methods/4/930f016b-30d0-42db-80df-f96faca60428.jpg",
+        "sort_order": 2,
+        "created_at": "2026-11-27 15:13:33.285002",
+        "updated_at": "2026-11-27 15:13:33.295134"
+      },
+      {
+        "id": 13,
+        "image": "sowing-methods/4/f4665ee8-1962-4ad9-a662-bac310698cd9.png",
+        "sort_order": 3,
+        "created_at": "2026-11-27 15:13:33.290916",
+        "updated_at": "2026-11-27 15:13:33.296057"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "groundnut"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "code": "precision_sowing",
+    "slug": "precision-sowing",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": 1,
+    "supports_plant_spacing": 1,
+    "supports_field_layout": 1,
+    "machinery_requirement": "required",
+    "labour_requirement": "varies",
+    "cost_level": "varies",
+    "sort_order": 50,
+    "is_active": 1,
+    "created_at": "2026-11-27 15:19:57.239223",
+    "updated_at": "2026-11-27 15:29:48.153017",
+    "translation": [
+      {
+        "id": 9,
+        "locale": "en",
+        "title": "Precision Sowing",
+        "short_description": "A direct sowing method that uses precision seed-metering equipment to place seeds at controlled distances and depths, supporting uniform crop establishment and efficient seed utilization.",
+        "description": "Precision Sowing is a crop establishment method that uses specialized seed-metering technology to distribute seeds at predetermined planting positions. It aims to maintain consistent seed spacing, placement depth and seed distribution. Compared with conventional broadcasting and continuous seed drilling, precision sowing provides greater control over individual seed placement and planned crop density. Its suitability depends on the crop, seed characteristics, equipment capabilities and field conditions.",
+        "advantages": "• Provides greater control over individual seed placement.\n• Supports uniform row and seed spacing.\n• Can reduce unnecessary seed wastage.\n• Helps reduce missed and multiple seed placements.\n• Supports planned crop population management.\n• May reduce the requirement for subsequent thinning.\n• Facilitates organized crop management.\n• Supports accurate field layout planning.",
+        "disadvantages": "• Requires suitable precision sowing equipment.\n• Equipment ownership or service charges may increase initial costs.\n• Requires trained equipment operators.\n• Not every equipment type is suitable for every crop or seed size.\n• Unsuitable field conditions may reduce placement accuracy.\n• Poor germination can result in vacant planting positions.\n• Uniform seed placement does not guarantee uniform crop emergence.",
+        "suitable_conditions": "Suitable for crops that benefit from controlled individual seed placement and defined planting density, including maize, cotton, sunflower, soybean and other compatible crops. Its suitability depends on seed quality, seed characteristics, field conditions, moisture availability, appropriate equipment and verified crop-specific recommendations.",
+        "resource_requirements": "• Suitable quality seeds.\n• Crop-specific spacing and seed requirement information.\n• Compatible precision seed-metering equipment.\n• Qualified equipment operator or professional sowing service.\n• Suitable field and soil moisture conditions.\n• Planned field layout and target planting density.",
+        "economic_considerations": "Precision sowing may improve seed-use efficiency and reduce expenditure associated with excessive seed distribution and subsequent thinning. However, specialized equipment and professional sowing services may increase initial establishment costs. Overall economic benefits depend on seed prices, equipment charges, cultivation area, crop establishment quality and subsequent crop performance. Higher yield or profitability is not guaranteed.",
+        "important_considerations": "Use verified crop-specific recommendations for row spacing, seed spacing, seed placement depth and target plant population. Precision seed placement does not guarantee successful germination at every position. Equipment suitability and operation should be assessed by qualified professionals. Do not confuse the number of seeds placed with the final established plant population. Use Field Layout & Spacing and Seed Calculator to plan the applicable planting arrangement and material requirements separately.",
+        "created_at": "2026-11-27 15:19:57.250624",
+        "updated_at": "2026-11-27 15:22:31.366478"
+      },
+      {
+        "id": 10,
+        "locale": "hi",
+        "title": "सटीक बीज बुवाई",
+        "short_description": "सीधी बुवाई की एक विधि जिसमें विशेष बीज वितरण उपकरणों की सहायता से बीजों को नियंत्रित दूरी और गहराई पर बोया जाता है, जिससे समान फसल स्थापना और बीजों के कुशल उपयोग में सहायता मिलती है।",
+        "description": "सटीक बीज बुवाई फसल स्थापना की एक विधि है, जिसमें विशेष बीज वितरण तकनीक की सहायता से बीजों को पहले से निर्धारित बुवाई स्थानों पर स्थापित किया जाता है। इस विधि का उद्देश्य बीजों की दूरी, बुवाई की गहराई और बीज वितरण में समानता बनाए रखना है। पारंपरिक छिटकवां बुवाई और निरंतर कतार बुवाई की तुलना में इस विधि से प्रत्येक बीज के स्थान और नियोजित पौध घनत्व पर बेहतर नियंत्रण प्राप्त किया जा सकता है। इसकी उपयुक्तता फसल, बीज की विशेषताओं, उपकरण की क्षमता और खेत की स्थिति पर निर्भर करती है।",
+        "advantages": "• प्रत्येक बीज के निर्धारित स्थान पर बेहतर नियंत्रण।\n• कतारों और बीजों की दूरी में समानता बनाए रखने में सहायक।\n• बीजों की अनावश्यक बर्बादी कम हो सकती है।\n• बुवाई स्थान खाली रहने या एक स्थान पर अधिक बीज पड़ने की संभावना कम हो सकती है।\n• नियोजित पौध संख्या के प्रबंधन में सहायक।\n• अतिरिक्त पौधों को हटाने की आवश्यकता कम हो सकती है।\n• व्यवस्थित फसल प्रबंधन में सुविधा।\n• खेत की रूपरेखा और दूरी की योजना बनाने में सहायक।",
+        "disadvantages": "• उपयुक्त सटीक बुवाई उपकरण की आवश्यकता होती है।\n• उपकरण खरीदने या बुवाई सेवा लेने से प्रारंभिक लागत बढ़ सकती है।\n• प्रशिक्षित उपकरण संचालक की आवश्यकता होती है।\n• सभी प्रकार के उपकरण प्रत्येक फसल या बीज के आकार के लिए उपयुक्त नहीं होते हैं।\n• खेत की अनुपयुक्त स्थिति से बुवाई की सटीकता प्रभावित हो सकती है।\n• कम अंकुरण के कारण कुछ बुवाई स्थान खाली रह सकते हैं।\n• बीजों की समान दूरी से समान अंकुरण की गारंटी नहीं होती है।",
+        "suitable_conditions": "यह विधि उन फसलों के लिए उपयोगी है जिनमें बीजों के निर्धारित स्थान और नियंत्रित पौध घनत्व आवश्यक होते हैं। इनमें मक्का, कपास, सूरजमुखी, सोयाबीन तथा अन्य उपयुक्त फसलें शामिल हैं। इसकी उपयुक्तता बीज की गुणवत्ता, बीज की विशेषताओं, खेत की स्थिति, नमी की उपलब्धता, उपयुक्त उपकरण और फसल के लिए सत्यापित कृषि अनुशंसाओं पर निर्भर करती है।",
+        "resource_requirements": "• उपयुक्त एवं गुणवत्तायुक्त बीज।\n• फसल के अनुसार दूरी और बीज आवश्यकता की जानकारी।\n• उपयुक्त सटीक बीज वितरण उपकरण।\n• प्रशिक्षित उपकरण संचालक या पेशेवर बुवाई सेवा।\n• खेत और मिट्टी की नमी की उपयुक्त स्थिति।\n• खेत की नियोजित रूपरेखा और लक्षित पौध घनत्व।",
+        "economic_considerations": "सटीक बीज बुवाई से बीज उपयोग की दक्षता बढ़ सकती है तथा आवश्यकता से अधिक बीज वितरण और अतिरिक्त पौधों को हटाने से संबंधित खर्च कम हो सकता है। हालांकि विशेष उपकरण और पेशेवर बुवाई सेवाओं के कारण प्रारंभिक लागत बढ़ सकती है। कुल आर्थिक लाभ बीज की कीमत, उपकरण शुल्क, खेती के क्षेत्रफल, फसल स्थापना की गुणवत्ता और बाद में फसल के प्रदर्शन पर निर्भर करता है। अधिक उत्पादन या लाभ की गारंटी नहीं होती है।",
+        "important_considerations": "कतारों की दूरी, बीजों की दूरी, बुवाई की गहराई और लक्षित पौध संख्या के लिए फसल के अनुसार सत्यापित कृषि अनुशंसाओं का उपयोग करें। सटीक बीज स्थापना से प्रत्येक स्थान पर सफल अंकुरण की गारंटी नहीं होती है। उपकरण की उपयुक्तता और संचालन का आकलन प्रशिक्षित विशेषज्ञ द्वारा किया जाना चाहिए। बोए गए बीजों की संख्या और अंतिम स्थापित पौध संख्या को समान न समझें। उपयुक्त खेत व्यवस्था और आवश्यक बीज सामग्री की योजना बनाने के लिए Field Layout & Spacing और Seed Calculator सुविधाओं का अलग-अलग उपयोग करें।",
+        "created_at": "2026-11-27 15:22:31.372724",
+        "updated_at": "2026-11-27 15:22:31.372724"
+      }
+    ],
+    "images": [
+      {
+        "id": 14,
+        "image": "sowing-methods/5/f829478b-2a21-42a1-b0ac-3016a2228ab2.png",
+        "sort_order": 1,
+        "created_at": "2026-11-27 15:29:45.276863",
+        "updated_at": "2026-11-27 15:29:45.291463"
+      },
+      {
+        "id": 15,
+        "image": "sowing-methods/5/72180e1f-5c19-44f8-a027-5515033fb443.png",
+        "sort_order": 2,
+        "created_at": "2026-11-27 15:29:45.283665",
+        "updated_at": "2026-11-27 15:29:45.294480"
+      },
+      {
+        "id": 16,
+        "image": "sowing-methods/5/f4093e16-04e2-4a8c-91e5-cf65be137685.png",
+        "sort_order": 3,
+        "created_at": "2026-11-27 15:29:45.290335",
+        "updated_at": "2026-11-27 15:29:45.295295"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "pearl-millet"
+      },
+      {
+        "crop_slug": "sorghum"
+      },
+      {
+        "crop_slug": "groundnut"
+      },
+      {
+        "crop_slug": "soybean"
+      },
+      {
+        "crop_slug": "mustard"
+      },
+      {
+        "crop_slug": "sesame"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "code": "behind_plough_sowing",
+    "slug": "sowing-behind-the-plough",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": null,
+    "supports_plant_spacing": null,
+    "supports_field_layout": null,
+    "machinery_requirement": "optional",
+    "labour_requirement": "varies",
+    "cost_level": "varies",
+    "sort_order": 60,
+    "is_active": 1,
+    "created_at": "2026-11-27 15:32:03.732870",
+    "updated_at": "2026-11-27 15:35:09.621500",
+    "translation": [
+      {
+        "id": 11,
+        "locale": "en",
+        "title": "Sowing Behind the Plough",
+        "short_description": "A traditional direct sowing method in which seeds are distributed into furrows formed by a plough, supporting organized crop establishment without requiring specialized seed drilling equipment.",
+        "description": "Sowing Behind the Plough is a traditional crop establishment method in which seeds are distributed along furrows formed during ploughing. It represents a conventional form of row sowing and may use manual seed distribution or traditional seed-distribution attachments. The resulting crop arrangement can consist of continuous rows or individually spaced planting positions, depending on crop requirements and the establishment system.",
+        "advantages": "• Supports organized crop establishment in rows.\n• Does not necessarily require specialized seed drilling equipment.\n• Can use existing traditional agricultural resources.\n• Provides better control over seed placement than broadcasting.\n• Can facilitate subsequent crop inspection and management.\n• Suitable for certain conventional farming systems.",
+        "disadvantages": "• Traditional establishment may require considerable labour.\n• Seed distribution and placement depth may be inconsistent.\n• Exact plant-to-plant spacing can be difficult to maintain.\n• Establishment may be slower than modern mechanized sowing.\n• Requires suitable field and soil conditions.\n• Crop uniformity depends on the quality of seed placement.",
+        "suitable_conditions": "Suitable for certain cereals, millets and pulses grown under conventional open-field cultivation systems. It may be considered where traditional ploughing services are available and specialized seed drilling equipment is limited. Suitability depends on crop requirements, soil conditions, moisture availability, field characteristics and regional agricultural recommendations.",
+        "resource_requirements": "• Suitable quality seeds.\n• Appropriate traditional ploughing resources or professional agricultural services.\n• Experienced agricultural workers.\n• Crop-specific seed rate and spacing information.\n• Suitable field and soil moisture conditions.\n• Planned crop row arrangement.",
+        "economic_considerations": "Sowing Behind the Plough may reduce the need for investment in specialized seed drilling equipment when traditional agricultural resources are already available. However, labour, ploughing services and establishment time may contribute significantly to total cultivation costs. Economic suitability depends on cultivated area, local resource availability, service charges and crop establishment quality.",
+        "important_considerations": "Use verified crop-specific recommendations for seed rate, row spacing, seed placement depth and plant population. Exact seed spacing may not be maintained in traditional sowing systems. Sowing Behind the Plough should not be confused with precision sowing or zero-till sowing. Agricultural equipment and animal-powered operations should be handled by experienced adults or qualified professionals. Select the appropriate Field Layout & Spacing configuration according to the crop and actual establishment system.",
+        "created_at": "2026-11-27 15:32:03.749479",
+        "updated_at": "2026-11-27 15:33:27.740857"
+      },
+      {
+        "id": 12,
+        "locale": "hi",
+        "title": "हल के पीछे बुवाई",
+        "short_description": "सीधी बुवाई की एक पारंपरिक विधि जिसमें हल द्वारा बनाई गई नालियों में बीज बोए जाते हैं, जिससे विशेष सीड ड्रिल उपकरण के बिना व्यवस्थित फसल स्थापना की जा सकती है।",
+        "description": "हल के पीछे बुवाई फसल स्थापना की एक पारंपरिक विधि है, जिसमें जुताई के दौरान हल द्वारा बनाई गई नालियों में बीजों का वितरण किया जाता है। यह कतार बुवाई का एक पारंपरिक स्वरूप है, जिसमें हाथ से या पारंपरिक बीज वितरण उपकरणों की सहायता से बीजों को बोया जा सकता है। फसल की आवश्यकता और बुवाई व्यवस्था के अनुसार निरंतर कतारें या निश्चित दूरी वाले बुवाई स्थान बनाए जा सकते हैं।",
+        "advantages": "• व्यवस्थित कतारों में फसल स्थापना में सहायक।\n• विशेष सीड ड्रिल उपकरण की अनिवार्य आवश्यकता नहीं होती है।\n• उपलब्ध पारंपरिक कृषि संसाधनों का उपयोग किया जा सकता है।\n• छिटकवां बुवाई की तुलना में बीज स्थापना पर बेहतर नियंत्रण प्राप्त हो सकता है।\n• बाद में फसल निरीक्षण और प्रबंधन में सुविधा हो सकती है।\n• कुछ पारंपरिक खेती प्रणालियों के लिए उपयुक्त।",
+        "disadvantages": "• पारंपरिक बुवाई में अधिक श्रम लग सकता है।\n• बीज वितरण और बुवाई की गहराई में असमानता हो सकती है।\n• पौधे से पौधे की निश्चित दूरी बनाए रखना कठिन हो सकता है।\n• आधुनिक मशीन आधारित बुवाई की तुलना में अधिक समय लग सकता है।\n• खेत और मिट्टी की उपयुक्त स्थिति आवश्यक होती है।\n• फसल की समानता बीज स्थापना की गुणवत्ता पर निर्भर करती है।",
+        "suitable_conditions": "यह विधि पारंपरिक खुले खेतों में उगाई जाने वाली कुछ अनाज, मोटे अनाज और दलहन फसलों के लिए उपयुक्त है। जिन क्षेत्रों में पारंपरिक जुताई की सुविधाएं उपलब्ध हैं और विशेष सीड ड्रिल उपकरणों की उपलब्धता सीमित है, वहां इस विधि पर विचार किया जा सकता है। इसकी उपयुक्तता फसल की आवश्यकता, मिट्टी की स्थिति, नमी की उपलब्धता, खेत की विशेषताओं और क्षेत्रीय कृषि अनुशंसाओं पर निर्भर करती है।",
+        "resource_requirements": "• उपयुक्त एवं गुणवत्तायुक्त बीज।\n• पारंपरिक जुताई के उपयुक्त संसाधन या पेशेवर कृषि सेवाएं।\n• अनुभवी कृषि श्रमिक।\n• फसल के अनुसार बीज दर और दूरी की जानकारी।\n• खेत और मिट्टी की नमी की उपयुक्त स्थिति।\n• फसल की नियोजित कतार व्यवस्था।",
+        "economic_considerations": "यदि पारंपरिक कृषि संसाधन पहले से उपलब्ध हैं, तो हल के पीछे बुवाई करने से विशेष सीड ड्रिल उपकरण में निवेश की आवश्यकता कम हो सकती है। हालांकि श्रम, जुताई सेवाओं और बुवाई में लगने वाले समय का कुल खेती लागत पर महत्वपूर्ण प्रभाव पड़ सकता है। इस विधि की आर्थिक उपयुक्तता खेती के क्षेत्रफल, स्थानीय संसाधनों की उपलब्धता, सेवा शुल्क और फसल स्थापना की गुणवत्ता पर निर्भर करती है।",
+        "important_considerations": "बीज दर, कतारों की दूरी, बुवाई की गहराई और पौध संख्या के लिए फसल के अनुसार सत्यापित कृषि अनुशंसाओं का उपयोग करें। पारंपरिक बुवाई में बीजों की निश्चित दूरी हमेशा बनाए रखना संभव नहीं होता है। हल के पीछे बुवाई को सटीक बीज बुवाई या शून्य जुताई बुवाई के समान न समझें। कृषि उपकरणों और पशु आधारित जुताई का संचालन अनुभवी वयस्कों या प्रशिक्षित विशेषज्ञों द्वारा किया जाना चाहिए। फसल और वास्तविक बुवाई व्यवस्था के अनुसार Field Layout & Spacing सुविधा में उपयुक्त खेत रूपरेखा का चयन करें।",
+        "created_at": "2026-11-27 15:33:27.745854",
+        "updated_at": "2026-11-27 15:33:27.745854"
+      }
+    ],
+    "images": [
+      {
+        "id": 17,
+        "image": "sowing-methods/6/78e9f899-dcc7-434b-ba68-0df114317155.png",
+        "sort_order": 1,
+        "created_at": "2026-11-27 15:35:05.879277",
+        "updated_at": "2026-11-27 15:35:05.880859"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      },
+      {
+        "crop_slug": "pearl-millet"
+      },
+      {
+        "crop_slug": "sorghum"
+      },
+      {
+        "crop_slug": "groundnut"
+      },
+      {
+        "crop_slug": "soybean"
+      },
+      {
+        "crop_slug": "mustard"
+      },
+      {
+        "crop_slug": "sesame"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "code": "zero_till_sowing",
+    "slug": "zero-till-sowing",
+    "establishment_type": "direct_sowing",
+    "crop_scope": "specific",
+    "supports_row_spacing": 1,
+    "supports_plant_spacing": null,
+    "supports_field_layout": 1,
+    "machinery_requirement": "optional",
+    "labour_requirement": "varies",
+    "cost_level": "varies",
+    "sort_order": 70,
+    "is_active": 1,
+    "created_at": "2026-11-27 15:37:06.955874",
+    "updated_at": "2026-11-27 15:40:54.205045",
+    "translation": [
+      {
+        "id": 13,
+        "locale": "en",
+        "title": "Zero-till Sowing",
+        "short_description": "A direct sowing method in which seeds are established without conventional preparatory tillage, minimizing soil disturbance and reducing the need for repeated field preparation.",
+        "description": "Zero-till Sowing is a direct crop establishment method in which seeds are established in soil that has not undergone conventional preparatory tillage. Soil disturbance is generally limited to the seed placement zone. Crop residues from the previous season may remain on the soil surface. This method can support timely crop establishment, soil conservation and reduced field preparation requirements. It is commonly associated with conservation agriculture and rice-based cropping systems.",
+        "advantages": "• Reduces the requirement for repeated field preparation.\n• Can reduce fuel consumption and establishment costs.\n• Facilitates timely crop establishment after the previous harvest.\n• Minimizes unnecessary soil disturbance.\n• Can help conserve soil moisture when combined with residue retention.\n• May reduce soil erosion and support long-term soil health.\n• Can facilitate efficient crop rotation.",
+        "disadvantages": "• Suitable crop establishment equipment or services may not be available everywhere.\n• Existing soil compaction may affect crop establishment.\n• Crop residue management can be challenging.\n• Weed management may require additional planning.\n• Unsuitable soil moisture conditions can affect emergence.\n• Farmers may require additional technical knowledge.\n• Benefits may vary between crops, soils and seasons.",
+        "suitable_conditions": "Suitable for compatible cereals, pulses and oilseeds grown in cropping systems where conventional preparatory tillage can be avoided. It is particularly relevant to wheat and other suitable crops following rice harvest. Its applicability depends on soil condition, moisture availability, previous crop residues, crop rotation and locally verified agricultural recommendations.",
+        "resource_requirements": "• Suitable quality seeds.\n• Crop-specific seed rate and spacing information.\n• Assessment of existing soil and moisture conditions.\n• Appropriate crop establishment resources or professional agricultural services.\n• A suitable crop residue and weed-management plan.\n• Access to agricultural expertise where required.",
+        "economic_considerations": "Zero-till sowing may reduce expenditure on conventional field preparation, fuel, labour and repeated tillage operations. Timely crop establishment may provide additional economic benefits in certain cropping systems. However, specialized agricultural services, residue management and other crop management requirements can affect overall cultivation costs. Economic suitability depends on local conditions, resource availability and crop performance.",
+        "important_considerations": "Zero-till sowing should not be confused with minimum tillage, conventional seed drilling or broadcasting. Assess soil condition, crop residues and moisture availability with appropriate agricultural expertise. Use verified crop-specific recommendations for seed rate, spacing and establishment requirements. Agricultural machinery should be handled by qualified operators. Zero-till sowing alone does not constitute a complete conservation agriculture system or guarantee higher yield. Select the appropriate Field Layout & Spacing configuration according to the actual crop arrangement.",
+        "created_at": "2026-11-27 15:37:06.965716",
+        "updated_at": "2026-11-27 15:38:31.054004"
+      },
+      {
+        "id": 14,
+        "locale": "hi",
+        "title": "शून्य जुताई बुवाई",
+        "short_description": "सीधी बुवाई की एक विधि जिसमें पारंपरिक प्रारंभिक जुताई किए बिना बीजों की स्थापना की जाती है, जिससे मिट्टी में कम से कम बदलाव होता है और बार-बार खेत तैयार करने की आवश्यकता कम होती है।",
+        "description": "शून्य जुताई बुवाई फसल स्थापना की एक सीधी विधि है, जिसमें पारंपरिक प्रारंभिक जुताई किए बिना मिट्टी में बीजों की स्थापना की जाती है। मिट्टी में बदलाव सामान्यतः केवल बीज स्थापना वाले स्थान तक सीमित रहता है। पिछली फसल के अवशेष मिट्टी की सतह पर रह सकते हैं। यह विधि समय पर बुवाई, मिट्टी के संरक्षण और खेत तैयार करने की आवश्यकता को कम करने में सहायक हो सकती है। इसका संबंध मुख्य रूप से संरक्षण कृषि और धान आधारित फसल प्रणालियों से है।",
+        "advantages": "• बार-बार खेत तैयार करने की आवश्यकता कम होती है।\n• ईंधन की खपत और बुवाई लागत कम हो सकती है।\n• पिछली फसल की कटाई के बाद समय पर बुवाई में सुविधा होती है।\n• मिट्टी में अनावश्यक बदलाव कम होता है।\n• फसल अवशेषों के संरक्षण के साथ मिट्टी की नमी बनाए रखने में सहायता मिल सकती है।\n• मिट्टी का कटाव कम करने और दीर्घकालीन मृदा स्वास्थ्य में सहायक हो सकती है।\n• उपयुक्त फसल चक्र अपनाने में सुविधा हो सकती है।",
+        "disadvantages": "• उपयुक्त बुवाई उपकरण या सेवाएं प्रत्येक क्षेत्र में उपलब्ध नहीं हो सकती हैं।\n• मिट्टी में पहले से मौजूद कठोरता या दबाव फसल स्थापना को प्रभावित कर सकता है।\n• फसल अवशेषों का प्रबंधन चुनौतीपूर्ण हो सकता है।\n• खरपतवार प्रबंधन के लिए अतिरिक्त योजना की आवश्यकता हो सकती है।\n• मिट्टी में अनुपयुक्त नमी से अंकुरण और पौध स्थापना प्रभावित हो सकती है।\n• किसानों को अतिरिक्त तकनीकी जानकारी की आवश्यकता हो सकती है।\n• लाभ फसल, मिट्टी और मौसम के अनुसार अलग-अलग हो सकते हैं।",
+        "suitable_conditions": "यह विधि उन उपयुक्त अनाज, दलहन और तिलहन फसलों के लिए उपयोगी है जिनकी बुवाई पारंपरिक प्रारंभिक जुताई के बिना की जा सकती है। धान की कटाई के बाद गेहूँ तथा अन्य उपयुक्त फसलों की बुवाई में इसका विशेष महत्व है। इसकी उपयुक्तता मिट्टी की स्थिति, नमी की उपलब्धता, पिछली फसल के अवशेष, फसल चक्र और स्थानीय स्तर पर सत्यापित कृषि अनुशंसाओं पर निर्भर करती है।",
+        "resource_requirements": "• उपयुक्त एवं गुणवत्तायुक्त बीज।\n• फसल के अनुसार बीज दर और दूरी की जानकारी।\n• मिट्टी और नमी की वर्तमान स्थिति का आकलन।\n• फसल स्थापना के लिए उपयुक्त संसाधन या पेशेवर कृषि सेवाएं।\n• फसल अवशेष और खरपतवार प्रबंधन की उपयुक्त योजना।\n• आवश्यकता के अनुसार कृषि विशेषज्ञ की सलाह।",
+        "economic_considerations": "शून्य जुताई बुवाई से पारंपरिक खेत तैयारी, ईंधन, श्रम और बार-बार जुताई करने से संबंधित खर्च कम हो सकते हैं। कुछ फसल प्रणालियों में समय पर बुवाई करने से अतिरिक्त आर्थिक लाभ प्राप्त हो सकता है। हालांकि विशेष कृषि सेवाओं, फसल अवशेष प्रबंधन और अन्य कृषि कार्यों की लागत कुल खेती खर्च को प्रभावित कर सकती है। इसकी आर्थिक उपयुक्तता स्थानीय परिस्थितियों, संसाधनों की उपलब्धता और फसल के प्रदर्शन पर निर्भर करती है।",
+        "important_considerations": "शून्य जुताई बुवाई को न्यूनतम जुताई, पारंपरिक सीड ड्रिल बुवाई या छिटकवां बुवाई के समान न समझें। मिट्टी की स्थिति, फसल अवशेष और नमी की उपलब्धता का आकलन कृषि विशेषज्ञ की सहायता से करें। बीज दर, दूरी और फसल स्थापना की आवश्यकताओं के लिए फसल के अनुसार सत्यापित कृषि अनुशंसाओं का उपयोग करें। कृषि मशीनों का संचालन प्रशिक्षित संचालकों द्वारा किया जाना चाहिए। केवल शून्य जुताई बुवाई अपनाना संपूर्ण संरक्षण कृषि प्रणाली नहीं है और इससे अधिक उत्पादन की गारंटी नहीं होती है। वास्तविक फसल व्यवस्था के अनुसार Field Layout & Spacing सुविधा में उपयुक्त रूपरेखा का चयन करें।",
+        "created_at": "2026-11-27 15:38:31.056661",
+        "updated_at": "2026-11-27 15:38:31.056661"
+      }
+    ],
+    "images": [
+      {
+        "id": 18,
+        "image": "sowing-methods/7/0487e146-0ec1-463c-a492-6ed181bbbc70.jpg",
+        "sort_order": 1,
+        "created_at": "2026-11-27 15:40:52.067233",
+        "updated_at": "2026-11-27 15:40:52.070958"
+      }
+    ],
+    "crops": [
+      {
+        "crop_slug": "wheat"
+      },
+      {
+        "crop_slug": "mustard"
+      }
+    ]
+  }
+]

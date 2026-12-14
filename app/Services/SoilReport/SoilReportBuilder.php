@@ -150,23 +150,24 @@ class SoilReportBuilder
 
     /**
      * The soil test as the report shows it: each result as written; confirmed ones rated against
-     * their parameter's current standard for this crop (SoilTestClassifier), unconfirmed ones
+     * the standard for the farm's state or All India (SoilTestClassifier), unconfirmed ones
      * pending. A sample of unknown area saved on this crop stands for the report's own area.
      *
-     * `standards` keeps the exact definition of every standard a value was compared with, so a saved
-     * report keeps its meaning after the configured standard changes.
+     * Each rated result keeps its matched `range`, and `standards` keeps the definition of every
+     * standard a value was compared with, so a saved report keeps its meaning after an admin edits
+     * the standard.
      *
-     * @param  array<string, mixed>  $crop  crop_id, crop_variety_id, season_id, region_ids, irrigation_condition; [] for the whole farm
+     * @param  list<int>  $regionIds  the farm's region chain (village up to country)
      * @return array<string, mixed>
      */
-    public function lab(SoilTest $test, string $areaScope, array $crop): array
+    public function lab(SoilTest $test, string $areaScope, array $regionIds): array
     {
         $order = array_flip(SoilTestParameters::codes());
         $sample = $test->results->sortBy(fn (SoilTestResult $result): int => $order[$result->parameter_code] ?? PHP_INT_MAX)->values()
             ->map(fn (SoilTestResult $result): array => $this->measured($result))->all();
         $results = array_map(fn (array $measured): array => [...$measured, ...($measured['confirmed']
-            ? SoilTestClassifier::classify($measured, $crop, $sample)
-            : ['state' => self::PENDING, 'status' => null, 'standard_code' => null, 'reason' => null])], $sample);
+            ? SoilTestClassifier::classify($measured, ['region_ids' => $regionIds])
+            : ['state' => self::PENDING, 'status' => null, 'standard_code' => null, 'reason' => null, 'range' => null])], $sample);
         $codes = array_values(array_unique(array_filter(array_column($results, 'standard_code'))));
 
         return [

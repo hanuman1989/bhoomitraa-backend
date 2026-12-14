@@ -1,0 +1,146 @@
+[
+  {
+    "slug": "cereals",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Cereals",
+        "description": "Farmers grow wheat, rice, maize and barley for their edible grains, a major source of energy."
+      },
+      {
+        "locale": "hi",
+        "name": "अनाज वाली फसलें",
+        "description": "गेहूँ, धान, मक्का और जौ जैसी फसलें खाद्य अनाज के लिए उगाई जाती हैं। यह अनाज ऊर्जा का प्रमुख स्रोत है।"
+      }
+    ]
+  },
+  {
+    "slug": "fruits",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Fruits",
+        "description": "Farmers grow these crops for edible fruits such as mango, guava, papaya and dragon fruit."
+      },
+      {
+        "locale": "hi",
+        "name": "फल वाली फसलें",
+        "description": "इन फसलों की खेती खाने योग्य फलों के लिए की जाती है। आम, अमरूद, पपीता और ड्रैगन फ्रूट इसके उदाहरण हैं।"
+      }
+    ]
+  },
+  {
+    "slug": "millets",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Millets",
+        "description": "Millets include pearl millet, sorghum and finger millet. Many grow well in areas with low rainfall."
+      },
+      {
+        "locale": "hi",
+        "name": "मोटे अनाज (श्रीअन्न)",
+        "description": "बाजरा, ज्वार और रागी मोटे अनाज हैं। इस समूह की कई फसलें कम वर्षा वाले क्षेत्रों में भी अच्छी तरह उगती हैं।"
+      }
+    ]
+  },
+  {
+    "slug": "mushroom",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Mushroom",
+        "description": "Growers cultivate edible fungi such as button, oyster and milky mushrooms by managing moisture and temperature."
+      },
+      {
+        "locale": "hi",
+        "name": "मशरूम (खाद्य कवक)",
+        "description": "बटन, ऑयस्टर और मिल्की मशरूम खाद्य कवक हैं। इनकी खेती में नमी और तापमान का ध्यान रखा जाता है।"
+      }
+    ]
+  },
+  {
+    "slug": "oilseeds",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Oilseeds",
+        "description": "Farmers grow mustard, groundnut, sesame and sunflower for the oil extracted from their seeds."
+      },
+      {
+        "locale": "hi",
+        "name": "तिलहनी फसलें",
+        "description": "सरसों, मूंगफली, तिल और सूरजमुखी जैसी फसलें बीजों से तेल निकालने के लिए उगाई जाती हैं।"
+      }
+    ]
+  },
+  {
+    "slug": "pulses",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Pulses",
+        "description": "These crops produce dry, protein-rich seeds used as food. Examples include chickpea, green gram, black gram and pigeon pea."
+      },
+      {
+        "locale": "hi",
+        "name": "दलहनी फसलें",
+        "description": "इन फसलों के सूखे दाने प्रोटीन से भरपूर होते हैं और भोजन में इस्तेमाल किए जाते हैं। चना, मूंग, उड़द और अरहर इसके उदाहरण हैं।"
+      }
+    ]
+  },
+  {
+    "slug": "spices",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Spices",
+        "description": "Seeds, fruits and other parts of these crops add flavour, aroma or colour to food. Examples include cumin, coriander, chilli and turmeric."
+      },
+      {
+        "locale": "hi",
+        "name": "मसाला फसलें",
+        "description": "इन फसलों के बीज, फल और अन्य भाग भोजन का स्वाद, सुगंध या रंग बढ़ाते हैं। जीरा, धनिया, मिर्च और हल्दी इसके उदाहरण हैं।"
+      }
+    ]
+  },
+  {
+    "slug": "sugar-crops",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Sugar Crops",
+        "description": "These crops store sugar in their stems or roots. Producers extract sugar from sugarcane stalks and sugar beet roots."
+      },
+      {
+        "locale": "hi",
+        "name": "शर्करा वाली फसलें",
+        "description": "इन फसलों के तनों या जड़ों में शर्करा जमा होती है। गन्ने के तनों और चुकंदर की जड़ों से चीनी बनाई जाती है।"
+      }
+    ]
+  },
+  {
+    "slug": "vegetables",
+    "is_active": true,
+    "translations": [
+      {
+        "locale": "en",
+        "name": "Vegetables",
+        "description": "Farmers grow these crops for leaves, roots, flowers or fruits eaten as vegetables. Examples include spinach, carrot, cauliflower and tomato."
+      },
+      {
+        "locale": "hi",
+        "name": "सब्जी वाली फसलें",
+        "description": "इन फसलों की पत्तियाँ, जड़ें, फूल या फल सब्जी के रूप में खाए जाते हैं। पालक, गाजर, फूलगोभी और टमाटर इसके उदाहरण हैं।"
+      }
+    ]
+  }
+]

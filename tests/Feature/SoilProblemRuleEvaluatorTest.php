@@ -8,6 +8,11 @@ uses(LazilyRefreshDatabase::class);
 
 require_once __DIR__.'/../SoilProblemRuleFixtures.php';
 
+/** Soil test conditions compare with the statuses of an approved nitrogen standard. */
+beforeEach(function () {
+    useSoilStandards(['nitrogen' => soilStandard()]);
+});
+
 /**
  * @param  array<string, list<SoilAssessmentType>|null>  $answers  null for "unknown"
  * @return array<string, array{state: string, option_ids: list<int>}>

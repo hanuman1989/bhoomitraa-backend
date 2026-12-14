@@ -89,7 +89,7 @@ class StoreCropVarietyRequest extends FormRequest
                 $sourceIds = [(int) $this->input('source_id')];
             }
 
-            if ($sourceIds === [] || ! KnowledgeSource::query()->whereIn('id', $sourceIds)->where('is_active', true)->where('verification_status', 'verified')->exists()) {
+            if ($sourceIds !== [] && ! KnowledgeSource::query()->whereIn('id', $sourceIds)->where('is_active', true)->where('verification_status', 'verified')->exists()) {
                 $field = $this->has('knowledge_sources') ? 'knowledge_sources' : 'source_id';
                 $validator->errors()->add($field, 'An active, verified knowledge source is required to publish maturity information.');
             }

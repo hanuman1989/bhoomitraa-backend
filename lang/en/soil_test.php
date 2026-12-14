@@ -34,10 +34,11 @@ return [
         'organic_carbon' => 'Organic carbon (not organic matter)',
     ],
 
-    // Test methods of the configured standards (config/soil_test_standards.php), for the method choice.
+    // Test method names for the farmer's method choice; the registry is config/soil_test.php (`methods`).
     'methods' => [
         'alkaline_permanganate' => 'Alkaline permanganate',
         'olsen' => 'Olsen (sodium bicarbonate)',
+        'bray_1' => 'Bray and Kurtz No. 1',
         'neutral_ammonium_acetate' => 'Neutral ammonium acetate',
         'cacl2' => 'Calcium chloride (CaCl₂)',
         'dtpa' => 'DTPA',
@@ -47,6 +48,17 @@ return [
         'walkley_black' => 'Walkley-Black (wet oxidation)',
         'cacl2_0_15_percent' => '0.15% calcium chloride (CaCl₂)',
         'ec_saturated_paste' => 'Saturated paste extract (ECe)',
+    ],
+
+    // Classification status names (config/soil_test.php `statuses`), as the admin standards show them.
+    'statuses' => [
+        'low' => 'Low', 'medium' => 'Medium', 'high' => 'High',
+        'acute_deficient' => 'Acute deficient', 'deficient' => 'Deficient', 'latent_deficient' => 'Latent deficient',
+        'marginally_sufficient' => 'Marginally sufficient', 'adequate' => 'Adequate',
+        'extremely_acidic' => 'Extremely acidic', 'strongly_acidic' => 'Strongly acidic', 'moderately_acidic' => 'Moderately acidic',
+        'slightly_acidic' => 'Slightly acidic', 'neutral' => 'Neutral', 'moderately_alkaline' => 'Moderately alkaline', 'strongly_alkaline' => 'Strongly alkaline',
+        'non_saline' => 'Non-saline', 'very_slightly_saline' => 'Very slightly saline', 'slightly_saline' => 'Slightly saline',
+        'moderately_saline' => 'Moderately saline', 'strongly_saline' => 'Strongly saline',
     ],
 
     'sources' => [

@@ -83,6 +83,7 @@ return [
             'approximate' => 'the value is approximate',
             'crosses_boundary' => 'the value could be in more than one level',
             'outside_ranges' => 'the value is outside the standard’s ranges',
+            'gap' => 'the value falls between the standard’s ranges',
         ],
     ],
     'lab_statuses' => [

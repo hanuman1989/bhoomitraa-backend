@@ -204,7 +204,7 @@ Use `POST /reports/{soilTest}/files` with multipart `files[]` and a new `Idempot
 
 When building a Soil Health Report, Laravel selects the newest lab report applicable to the area. This can differ from the report displayed in the Soil Test dialog. Crop Timeline uploads store a crop area snapshot and set the sample area to `unknown`. Such a report can supply evidence for its original crop while the recorded area still matches. For other crops and the whole farm, Laravel checks the recorded sample boundaries.
 
-Laravel evaluates each confirmed reading against an approved standard. The reading must match the standard's unit, reporting basis, test method or approved alias, and any applicable conditions. Measurements that cannot be compared remain visible with their reason. Classifiable lab evidence can contribute to soil condition, problem findings, and fertilizer guidance.
+Laravel evaluates each confirmed reading against an approved standard. The reading must match the standard's unit, reporting basis, and test method or approved alias; the standard for the farm's state is used before the All India one. Measurements that cannot be compared remain visible with their reason. Classifiable lab evidence can contribute to soil condition, problem findings, and fertilizer guidance.
 
 | `basis` | Evidence used |
 | --- | --- |
@@ -215,7 +215,7 @@ Laravel evaluates each confirmed reading against an approved standard. The readi
 
 `GET` returns the current saved snapshot when one exists for the context's own applicable assessment. Otherwise, it builds a live report without storing it. The response exposes `version_label: "saved"` or `"live"`. A saved report can signal changes through `newer_evidence_available`. `POST` returns `201` when it creates a saved version, or `200` when the version is unchanged or the result remains live. Older saved versions are retained in `farmer_soil_reports`. Report writes share a rate limit of six requests per minute per farmer.
 
-[Soil Health Report controller](../../app/Http/Controllers/Account/SoilHealthReportController.php) · [Evidence selection and versioning](../../app/Services/SoilReport/SoilReportService.php) · [Classification standards](../../config/soil_test_standards.php)
+[Soil Health Report controller](../../app/Http/Controllers/Account/SoilHealthReportController.php) · [Evidence selection and versioning](../../app/Services/SoilReport/SoilReportService.php) · [Soil test standards](../soil-test-standards/SOIL_TEST_STANDARDS.md)
 
 ### Assessment-specific Soil Report
 

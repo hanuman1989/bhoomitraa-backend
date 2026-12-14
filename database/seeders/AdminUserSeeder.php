@@ -9,26 +9,24 @@ use Illuminate\Support\Facades\Validator;
 class AdminUserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Creates the first super user from config('auth.bootstrap_admin') (the ADMIN_* values in
+     * .env), active and with a verified email. An existing account with that email is left as is.
      */
     public function run(): void
     {
         $credentials = Validator::make(config('auth.bootstrap_admin'), [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
+            'mobile' => ['nullable', 'string', 'max:30'],
             'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:12', 'max:255'],
         ])->validate();
 
-        AdminUser::firstOrCreate(
-            ['email' => $credentials['email']],
-            [
-                'first_name' => $credentials['first_name'],
-                'last_name' => $credentials['last_name'],
-                'password' => $credentials['password'],
-                'status' => true,
-                'is_super_user' => true,
-            ],
-        );
+        $admin = AdminUser::query()->firstOrNew(['email' => $credentials['email']]);
+        if ($admin->exists) {
+            return;
+        }
+        $admin->fill([...$credentials, 'status' => true, 'is_super_user' => true]);
+        $admin->forceFill(['email_verified_at' => now()])->save();
     }
 }
