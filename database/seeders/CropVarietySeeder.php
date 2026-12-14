@@ -35,7 +35,7 @@ class CropVarietySeeder extends Seeder
         }
 
         $counts = ['Created' => 0, 'Existing skipped' => 0, 'Duplicates skipped' => 0, 'Conflicts skipped' => 0,
-            'Missing crops' => 0, 'Invalid records' => 0, 'Missing maturity values' => 0, 'Translations inserted' => 0];
+            'Missing crops' => 0, 'Invalid records' => 0, 'Imported inactive (missing maturity)' => 0, 'Translations inserted' => 0];
         $valid = [];
         foreach ($records as $index => $record) {
             $label = 'Variety #'.($index + 1);
@@ -69,14 +69,6 @@ class CropVarietySeeder extends Seeder
             if ($min !== null && $max !== null && (int) $min > (int) $max) {
                 $counts['Invalid records']++;
                 $this->command?->warn($label.': maturity_days_min exceeds maturity_days_max.');
-
-                continue;
-            }
-
-            if ($min === null || $max === null) {
-                $counts['Missing maturity values']++;
-                $missing = array_keys(array_filter(['maturity_days_min' => $min, 'maturity_days_max' => $max], fn ($value): bool => $value === null));
-                $this->command?->warn($label.': skipped because '.implode(', ', $missing).' is missing.');
 
                 continue;
             }
@@ -124,14 +116,17 @@ class CropVarietySeeder extends Seeder
                     continue;
                 }
 
-                if ($record['is_active']) {
+                // A variety without both maturity values is not shown to farmers until an admin completes it.
+                $hasMaturity = isset($record['maturity_days_min'], $record['maturity_days_max']);
+                if (! $hasMaturity) {
+                    $counts['Imported inactive (missing maturity)']++;
                     $this->command?->warn($label.': imported inactive. A verified maturity source is required for publication.');
                 }
 
                 $variety = CropVariety::query()->create([
                     ...Arr::only($record, ['slug', 'variety_code', 'maturity_days_min', 'maturity_days_max']),
                     'crop_id' => $crop->id,
-                    'is_active' => true,
+                    'is_active' => $hasMaturity,
                 ]);
                 $variety->translations()->createMany($record['translations']);
                 $counts['Created']++;
