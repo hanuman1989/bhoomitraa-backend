@@ -11,25 +11,26 @@ use Illuminate\Support\Once;
 /**
  * One All India standard per soil test parameter, with the values of the former
  * config/soil_test_standards.php. Nitrogen and potassium are verified and active; the others wait
- * for scientific review. Idempotent: a standard is matched by its code, and its ranges and
- * nutrient links are replaced.
+ * for scientific review. Only a code that does not exist yet is created: an existing standard,
+ * with everything an admin may have changed on it, is never updated or deleted.
  */
 class SoilTestStandardSeeder extends Seeder
 {
     public function run(): void
     {
         DB::transaction(function (): void {
+            $existing = SoilTestStandard::query()->pluck('code')->all();
             foreach (self::standards() as $definition) {
-                $standard = SoilTestStandard::query()->firstOrNew(['code' => $definition['code']]);
-                $standard->fill([...Arr::only($definition, ['parameter_code', 'unit_code', 'reporting_basis', 'test_method', 'review_notes']),
+                if (in_array($definition['code'], $existing, true)) {
+                    continue;
+                }
+                $standard = new SoilTestStandard([...Arr::only($definition, ['parameter_code', 'unit_code', 'reporting_basis', 'test_method', 'review_notes']),
                     'region_scope' => 'all', 'knowledge_source_id' => null]);
                 $standard->forceFill(['code' => $definition['code'], 'is_verified' => $definition['is_verified'], 'is_active' => $definition['is_active']])->save();
-                $standard->ranges()->delete();
                 foreach ($definition['ranges'] as $order => [$status, $min, $minOperator, $max, $maxOperator]) {
                     $standard->ranges()->create(['status_code' => $status, 'min_value' => $min, 'min_operator' => $minOperator,
                         'max_value' => $max, 'max_operator' => $maxOperator, 'sort_order' => $order]);
                 }
-                $standard->regions()->sync([]);
                 $standard->syncNutrientCodes($definition['nutrient_codes']);
             }
         });

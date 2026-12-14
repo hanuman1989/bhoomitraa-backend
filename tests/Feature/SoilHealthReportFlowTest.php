@@ -97,7 +97,7 @@ test('typed values with the lab’s basis and method are rated by the approved s
     $mop = healthReportProduct('MOP', 'एमओपी', ['K2O' => 60]);
     healthReportProduct('Zinc sulphate', 'जिंक सल्फेट', ['Zn' => 21]);
 
-    // The dialog offers the bases and the methods of the approved standards, with plain labels.
+    // The dialog offers the bases and the methods of the standards, with plain labels.
     $parameters = collect($this->getJson($setup['test_url'])->assertOk()->json('data.parameters'))->keyBy('code');
     expect(array_column($parameters['nitrogen']['basis_options'], 'code'))->toBe(['available_n'])
         ->and($parameters['nitrogen']['method_options'])->toBe([['code' => 'alkaline_permanganate', 'label' => 'Alkaline permanganate']]);

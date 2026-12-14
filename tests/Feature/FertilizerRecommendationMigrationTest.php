@@ -6,18 +6,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /** @param Closure(): void $test */
-/**
- * The archived definitions the guidance migration was written against. It reads them from the
- * former config/soil_test_standards_archive.php, which no longer exists, so each test provides them.
- */
-beforeEach(function () {
-    $ranges = [['status' => 'low'], ['status' => 'medium'], ['status' => 'high']];
-    config()->set('soil_test_standards_archive.standards', [
-        'n_v1' => ['compatible_nutrient_codes' => ['N'], 'test_method' => 'alkaline_permanganate', 'is_verified' => true, 'is_active' => true, 'classification_ranges' => $ranges],
-        'k_v1' => ['compatible_nutrient_codes' => ['K2O'], 'test_method' => 'neutral_ammonium_acetate', 'is_verified' => true, 'is_active' => true, 'classification_ranges' => $ranges],
-    ]);
-});
-
 function withLegacyFertilizerSchema(Closure $test, bool $mysql = false): void
 {
     $original = DB::getDefaultConnection();
@@ -288,11 +276,6 @@ test('unified guidance migration stops before mutation when consolidation has sc
             $soil['soil_test_standard_code'] = 'unknown_v9';
         }
         DB::table('fertilizer_recommendation_nutrients')->insert($soil);
-        if ($problem === 'inactive standard') {
-            config()->set('soil_test_standards_archive.standards.n_v1.is_active', false);
-        } elseif ($problem === 'unverified standard') {
-            config()->set('soil_test_standards_archive.standards.n_v1.is_verified', false);
-        }
         if ($problem === 'parent history') {
             DB::table('farm_crop_fertilizer_plans')->insert(['fertilizer_recommendation_id' => 5]);
         } elseif ($problem === 'child history') {
@@ -324,7 +307,7 @@ test('unified guidance migration stops before mutation when consolidation has sc
             expect(json_decode(DB::table('test_fertilizer_snapshots')->value('snapshot'), true))->toBe(['fertilizer_recommendation_id' => 5]);
         }
     });
-})->with(['parent history', 'child history', 'snapshot history', 'incompatible units', 'incompatible standard', 'unknown standard', 'inactive standard', 'unverified standard', 'mixed standards', 'same kind duplicate']);
+})->with(['parent history', 'child history', 'snapshot history', 'incompatible units', 'incompatible standard', 'unknown standard', 'mixed standards', 'same kind duplicate']);
 
 test('unified guidance migration preserves referenced single plans and can restore their inferred legacy kind', function (bool $mysql) {
     if ($mysql && getenv('FERTILIZER_RECOMMENDATION_MYSQL_CONCURRENCY') !== '1') {

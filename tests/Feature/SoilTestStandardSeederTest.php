@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\KnowledgeSource;
+use App\Models\Region;
 use App\Models\SoilTestStandard;
 use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -33,21 +35,39 @@ test('the seeder adds the 12 All India standards with only nitrogen and potassiu
             'very_slightly_saline' => 'green', 'slightly_saline' => 'amber', 'moderately_saline' => 'red', 'strongly_saline' => 'red']);
 });
 
-test('seeding again changes nothing', function () {
-    $rows = fn (): array => array_map(fn (string $table): int => DB::table($table)->count(),
-        ['soil_test_standards', 'soil_test_standard_ranges', 'soil_test_standard_regions', 'soil_test_standard_nutrients']);
+test('seeding again keeps every admin edit and only creates a missing code', function () {
     $this->seed(SoilTestStandardSeeder::class);
-    $once = $rows();
+    $nitrogen = SoilTestStandard::query()->where('code', 'nitrogen_in')->firstOrFail();
+    $nitrogen->forceFill(['is_verified' => false, 'is_active' => false])->fill(['review_notes' => 'Edited by an expert.',
+        'region_scope' => 'specific', 'knowledge_source_id' => KnowledgeSource::factory()->create()->id])->save();
+    $nitrogen->regions()->sync([Region::factory()->create()->id]);
+    $nitrogen->ranges()->where('status_code', 'low')->update(['max_value' => 250]);
+    $nitrogen->ranges()->where('status_code', 'high')->delete();
+    $nitrogen->syncNutrientCodes([]);
+    SoilTestStandard::query()->where('code', 'zinc_in')->firstOrFail()->delete();
+    // The edited standard's own row and its ranges, regions and nutrient links, as stored.
+    $stored = fn (): array => [
+        (array) DB::table('soil_test_standards')->where('id', $nitrogen->id)->first(),
+        ...array_map(fn (string $table): array => DB::table($table)->where('soil_test_standard_id', $nitrogen->id)->get()->map(fn (object $row): array => (array) $row)->all(),
+            ['soil_test_standard_ranges', 'soil_test_standard_regions', 'soil_test_standard_nutrients']),
+    ];
+    $edited = $stored();
+
     $this->seed(SoilTestStandardSeeder::class);
-    expect($rows())->toBe($once)->and($once[0])->toBe(12);
+
+    $zinc = SoilTestStandard::query()->where('code', 'zinc_in')->with('ranges')->firstOrFail();
+    expect($stored())->toBe($edited)
+        ->and($edited[1])->toHaveCount(2)->and($edited[2])->toHaveCount(1)->and($edited[3])->toBe([])
+        ->and(SoilTestStandard::query()->count())->toBe(12)
+        ->and($zinc->only(['parameter_code', 'region_scope', 'is_verified', 'is_active']))
+        ->toBe(['parameter_code' => 'zinc', 'region_scope' => 'all', 'is_verified' => false, 'is_active' => false])
+        ->and($zinc->ranges)->not->toBeEmpty()->and($zinc->nutrientCodes())->toBe(['Zn']);
 });
 
-test('no code or test still reads the old standards config files', function () {
+test('no code, migration or test still reads the old standards config files', function () {
     $files = collect(['app', 'config', 'database', 'routes', 'tests'])
         ->flatMap(fn (string $folder) => File::allFiles(base_path($folder)))
-        ->reject(fn (SplFileInfo $file): bool => str_ends_with($file->getPathname(), 'SoilTestStandardSeederTest.php')
-            || str_contains($file->getPathname(), 'migrations'.DIRECTORY_SEPARATOR.'2026_')
-            || str_ends_with($file->getPathname(), 'FertilizerRecommendationMigrationTest.php'));
+        ->reject(fn (SplFileInfo $file): bool => str_ends_with($file->getPathname(), 'SoilTestStandardSeederTest.php'));
     $readers = $files->filter(fn (SplFileInfo $file): bool => preg_match("/config(_path)?\\(['\"]soil_test_standards/", $file->getContents()) === 1)
         ->map->getRelativePathname()->values()->all();
     expect($readers)->toBe([]);

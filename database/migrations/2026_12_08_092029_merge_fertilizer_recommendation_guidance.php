@@ -7,16 +7,44 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * The soil test standards this migration was written against, as the former config files
+     * (soil_test_standards and its archive) defined them: the only verified and active ones,
+     * nitrogen and potassium, under their versioned (n_v1) and parameter (nitrogen) codes. Fixed
+     * here, so the migration never depends on configuration that no longer exists.
+     */
+    private const STANDARDS = [
+        'n_v1' => self::NITROGEN,
+        'k_v1' => self::POTASSIUM,
+        'nitrogen' => self::NITROGEN,
+        'potassium' => self::POTASSIUM,
+    ];
+
+    private const NITROGEN = [
+        'compatible_nutrient_codes' => ['N'], 'test_method' => 'alkaline_permanganate', 'is_verified' => true, 'is_active' => true,
+        'classification_ranges' => [
+            ['status' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 280, 'max_operator' => '<'],
+            ['status' => 'medium', 'min_value' => 280, 'min_operator' => '>=', 'max_value' => 560, 'max_operator' => '<='],
+            ['status' => 'high', 'min_value' => 560, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null],
+        ],
+    ];
+
+    private const POTASSIUM = [
+        'compatible_nutrient_codes' => ['K2O'], 'test_method' => 'neutral_ammonium_acetate', 'is_verified' => true, 'is_active' => true,
+        'classification_ranges' => [
+            ['status' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 108, 'max_operator' => '<'],
+            ['status' => 'medium', 'min_value' => 108, 'min_operator' => '>=', 'max_value' => 280, 'max_operator' => '<='],
+            ['status' => 'high', 'min_value' => 280, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null],
+        ],
+    ];
+
     /** Deploy with recommendation writes paused; MySQL schema changes commit separately. */
     public function up(): void
     {
         if (! Schema::hasColumn('fertilizer_recommendations', 'recommendation_type')) {
             return;
         }
-        // A versioned code (n_v1) saved before the parameter-keyed standards is judged by its archived
-        // definition, the configuration this migration was written against; a parameter code by the current one.
-        $configuredStandards = [...config('soil_test_standards_archive.standards', []), ...config('soil_test_standards.standards', [])];
-        DB::transaction(function () use ($configuredStandards): void {
+        DB::transaction(function (): void {
             $records = DB::table('fertilizer_recommendations')->orderBy('id')->lockForUpdate()->get();
             if ($records->isEmpty()) {
                 return;
@@ -78,7 +106,7 @@ return new class extends Migration
                     foreach ($nutrients[$record->id] ?? [] as $row) {
                         $key = $row->nutrient_code.':'.$row->soil_status;
                         if ($row->soil_status !== 'general') {
-                            $standard = $configuredStandards[$row->soil_test_standard_code] ?? [];
+                            $standard = self::STANDARDS[$row->soil_test_standard_code] ?? [];
                             $restrictions = $standard['applicability'] ?? [];
                             $compatible = in_array($row->nutrient_code, $standard['compatible_nutrient_codes'] ?? [], true)
                                 && ($standard['is_verified'] ?? false) === true && ($standard['is_active'] ?? false) === true

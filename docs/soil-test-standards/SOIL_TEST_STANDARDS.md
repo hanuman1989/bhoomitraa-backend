@@ -91,7 +91,7 @@ Create and update responses carry `data.warnings`, notes that do not block savin
 
 ## Seeded standards
 
-`SoilTestStandardSeeder` adds the 12 All India standards that were in the old config files: `nitrogen_in`, `phosphorus_olsen_in`, `potassium_in`, `organic_carbon_in`, `sulphur_in`, `zinc_in`, `iron_in`, `copper_in`, `manganese_in`, `boron_in`, `soil_ph_in`, `electrical_conductivity_in`. Only `nitrogen_in` and `potassium_in` are verified and active. The old source text is in `review_notes`; `knowledge_source_id` is empty until an admin links a knowledge source. Running the seeder again changes nothing.
+`SoilTestStandardSeeder` adds the 12 All India standards that were in the old config files: `nitrogen_in`, `phosphorus_olsen_in`, `potassium_in`, `organic_carbon_in`, `sulphur_in`, `zinc_in`, `iron_in`, `copper_in`, `manganese_in`, `boron_in`, `soil_ph_in`, `electrical_conductivity_in`. Only `nitrogen_in` and `potassium_in` are verified and active. The old source text is in `review_notes`; `knowledge_source_id` is empty until an admin links a knowledge source. The seeder only creates a code that does not exist yet: running it again never updates or deletes an existing standard, so admin changes to its ranges, regions, nutrient links, source and flags stay. A deleted seeded code is created again.
 
 ## API
 

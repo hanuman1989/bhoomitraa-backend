@@ -56,7 +56,7 @@ The paths below are relative to the Soil Test base URL.
 
 ## 3. Open the dialog and select the displayed report
 
-The initial `GET` returns `activity`, `context`, `permissions`, `has_reports`, `history_available`, `displayed_report`, `banner`, `parameters`, and `upload_limits`. Build the measurement form using `parameters`, including the allowed units, reporting bases, and method options. `displayed_report` can be `null` while the farm still has reports in history.
+The initial `GET` returns `activity`, `context`, `permissions`, `has_reports`, `history_available`, `displayed_report`, `banner`, `parameters`, and `upload_limits`. Build the measurement form using `parameters`, including the allowed units, reporting bases, and method options. `method_options` lists the methods of every standard of the parameter, verified or not, active or not, each once; the farmer may also choose "Not written" or type the method as the report writes it. `displayed_report` can be `null` while the farm still has reports in history.
 
 Laravel chooses the displayed report in this order.
 
