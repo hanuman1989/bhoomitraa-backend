@@ -84,11 +84,6 @@ class Season extends Model
         return $this->hasMany(CropYieldBenchmark::class);
     }
 
-    public function fertilizerRecommendations(): BelongsToMany
-    {
-        return $this->belongsToMany(FertilizerRecommendation::class, 'fertilizer_recommendation_seasons', 'season_id', 'fertilizer_recommendation_id');
-    }
-
     /** Resolve loaded translations without triggering queries during serialization. */
     public function translation(?string $locale = null): ?SeasonTranslation
     {

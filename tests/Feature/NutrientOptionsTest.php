@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\AdminUser;
+use App\Models\FertilizerNutrient;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -52,17 +53,10 @@ test('global options preserve all existing groups and nutrient mappings and expo
             expect($item['group'])->toBe($group);
         }
     }
-    $legacy = $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk();
-    foreach (['nutrient_codes', 'nutrient_groups', 'nutrients_by_group'] as $field) {
-        expect($legacy->json('data.'.$field))->toBe($response->json('data.'.$field));
-    }
-    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk();
-    expect($configuration->json('data.nutrient_groups'))->toBe($groups);
-    expect(array_column($configuration->json('data.nutrient_codes'), 'value'))->not->toContain('OC');
-    expect($configuration->json('data.nutrients_by_group.organic'))->toBe([]);
-    foreach (['primary', 'secondary', 'micronutrient'] as $group) {
-        expect($configuration->json('data.nutrients_by_group.'.$group))->toBe($response->json('data.nutrients_by_group.'.$group));
-    }
+});
+
+test('soil test standards link to every nutrient dose code but never organic carbon', function () {
+    expect(FertilizerNutrient::doseCodes())->toBe(['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg']);
 });
 
 test('shared nutrient options use the existing Hindi group labels', function () {

@@ -16,6 +16,12 @@ class FertilizerNutrient extends Model
 
     public const CODES = ['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg', 'OC'];
 
+    /** Organic carbon is a soil property, not a fertilizer nutrient dose. @return list<string> */
+    public static function doseCodes(): array
+    {
+        return array_values(array_diff(self::CODES, ['OC']));
+    }
+
     /** Display order of the nutrient groups; labels live in lang/{locale}/fertilizers.php. */
     public const GROUPS = ['primary', 'secondary', 'micronutrient', 'organic'];
 

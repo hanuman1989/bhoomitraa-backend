@@ -11,7 +11,6 @@ return [
     'unverified' => 'Soil test standard marked as unverified and inactive.',
     'activated' => 'Soil test standard activated successfully.',
     'deactivated' => 'Soil test standard deactivated successfully.',
-    'impact' => 'Soil test standard impact retrieved successfully.',
     'range_label' => ':min and :max',
 
     'validation' => [
@@ -38,7 +37,5 @@ return [
         'gap' => 'Gap between :from and :to: a value there stays unclassified.',
         'nutrient_mismatch' => 'Nutrient :code is not this parameter\'s own nutrient (:expected).',
         'active_scope' => 'Active standard :code covers the same parameter, method and region. Only one can be active.',
-        'levels_removed' => 'Levels removed that recommendations still use: :levels. Their rows will show as stale.',
-        'level_usage' => '{1} :level (:count recommendation)|[2,*] :level (:count recommendations)',
     ],
 ];

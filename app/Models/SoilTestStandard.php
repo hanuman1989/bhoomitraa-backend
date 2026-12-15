@@ -81,33 +81,4 @@ class SoilTestStandard extends Model
             $standard->loadedNutrientCodes = $codes->get($id, collect())->pluck('nutrient_code')->all();
         }
     }
-
-    /** Why the standard cannot classify yet: `not_verified`, `inactive`, or null when it can. */
-    public function unavailableReason(): ?string
-    {
-        return match (true) {
-            ! $this->is_verified => 'not_verified',
-            ! $this->is_active => 'inactive',
-            default => null,
-        };
-    }
-
-    /**
-     * The standard's levels in range order, as the fertilizer recommendation form shows them.
-     *
-     * @return list<array{status_code: string, name: array{en: string, hi: string}, light: string, range_label: string}>
-     */
-    public function levels(): array
-    {
-        return $this->ranges->map(fn (SoilTestStandardRange $range): array => $range->level())->values()->all();
-    }
-
-    /** "Nitrogen (N) — 2011 Manual": the parameter with its knowledge source, else with its code. */
-    public function label(): string
-    {
-        return __('fertilizer_recommendations.standard_label', [
-            'parameter' => __('soil_test.parameters.'.$this->parameter_code.'.label'),
-            'reference' => $this->knowledgeSource?->title ?? $this->code,
-        ]);
-    }
 }

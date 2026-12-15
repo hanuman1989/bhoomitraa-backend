@@ -39,6 +39,9 @@ class FarmCropCycle extends Model
 
     public const BOUNDARY_FIELDS = ['boundary_source', 'cultivated_area', 'area_unit', 'latitude', 'longitude', 'gps_accuracy_m'];
 
+    /** Farm land types that are also irrigation conditions; any other land type has none. */
+    public const IRRIGATION_CONDITIONS = ['irrigated', 'rainfed'];
+
     protected $fillable = [...self::SELECTION_FIELDS, ...self::HARVEST_FIELDS, ...self::LEGACY_FIELDS, ...self::BOUNDARY_FIELDS];
 
     protected $hidden = ['boundary', 'creation_key', 'creation_payload_hash', 'created_by'];
@@ -251,7 +254,7 @@ class FarmCropCycle extends Model
     {
         return ['crop_id' => $this->crop_id, 'crop_variety_id' => $this->crop_variety_id, 'season_id' => $this->season_id,
             'sowing_method' => $this->sowing_method,
-            'irrigation_condition' => in_array($this->farm->land_type, FertilizerRecommendation::IRRIGATION_CONDITIONS, true) ? $this->farm->land_type : null,
+            'irrigation_condition' => in_array($this->farm->land_type, self::IRRIGATION_CONDITIONS, true) ? $this->farm->land_type : null,
             'soil_condition' => match ($this->farm->soil_type) {
                 'sandy', 'loamy' => $this->farm->soil_type, 'clay' => 'clayey', default => null
             }];
@@ -292,7 +295,7 @@ class FarmCropCycle extends Model
         }
 
         return ['farm' => $farm, 'cycle' => $cycle, 'region_context' => $context, 'conditions' => $cycle?->recommendationConditions() ?? [
-            'irrigation_condition' => in_array($farm->land_type, FertilizerRecommendation::IRRIGATION_CONDITIONS, true) ? $farm->land_type : null,
+            'irrigation_condition' => in_array($farm->land_type, self::IRRIGATION_CONDITIONS, true) ? $farm->land_type : null,
             'soil_condition' => match ($farm->soil_type) {
                 'sandy', 'loamy' => $farm->soil_type, 'clay' => 'clayey', default => null
             },

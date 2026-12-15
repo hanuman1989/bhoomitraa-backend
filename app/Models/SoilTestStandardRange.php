@@ -54,12 +54,6 @@ class SoilTestStandardRange extends Model
         return $min !== null && $max !== null ? __('soil_test_standards.range_label', ['min' => $min, 'max' => $max]) : (string) ($min ?? $max);
     }
 
-    /** @return array{status_code: string, name: array{en: string, hi: string}, light: string, range_label: string} */
-    public function level(): array
-    {
-        return ['status_code' => $this->status_code, 'name' => $this->statusName(), 'light' => $this->light(), 'range_label' => $this->rangeLabel()];
-    }
-
     /**
      * The range as a report keeps it: exact numbers without trailing zeros ("280", not "280.0000").
      *

@@ -7,7 +7,6 @@ use App\Models\SoilTest;
 use App\Models\SoilTestResult;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
-use App\Services\SoilTest\Extraction\SoilTestExtractionService;
 use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Carbon\CarbonImmutable;
@@ -73,7 +72,6 @@ class SoilTestResource extends JsonResource
             'results_count' => $results->count(),
             'primary_results' => $primary->map(fn (SoilTestResult $result): array => SoilTestParameters::present($result))->values()->all(),
             'has_more_results' => $results->count() > $primary->count(),
-            'extraction' => SoilTestExtractionService::overview($test, $this->context->canWrite()),
         ];
     }
 

@@ -14,7 +14,6 @@ use App\Http\Controllers\Account\FieldLayoutSmartActionController;
 use App\Http\Controllers\Account\IrrigationAssetController;
 use App\Http\Controllers\Account\LabourContactController;
 use App\Http\Controllers\Account\SoilAssessmentSmartActionController;
-use App\Http\Controllers\Account\SoilHealthReportController;
 use App\Http\Controllers\Account\SoilTestSmartActionController;
 use App\Http\Controllers\Account\SowingMethodSmartActionController;
 use App\Http\Controllers\Account\UserController as AccountUserController;
@@ -33,7 +32,6 @@ use App\Http\Controllers\Admin\CropVarietyController;
 use App\Http\Controllers\Admin\CropYieldBenchmarkController;
 use App\Http\Controllers\Admin\FarmerSmartTimelinePreviewController;
 use App\Http\Controllers\Admin\FertilizerController;
-use App\Http\Controllers\Admin\FertilizerRecommendationController;
 use App\Http\Controllers\Admin\KnowledgeSourceAttachmentController;
 use App\Http\Controllers\Admin\KnowledgeSourceController;
 use App\Http\Controllers\Admin\KnowledgeSourceReviewController;
@@ -163,20 +161,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         });
 
         Route::middleware('can:manage-crops')->group(function (): void {
-            Route::get('fertilizer-recommendations/statistics', [FertilizerRecommendationController::class, 'statistics'])->name('fertilizer-recommendations.statistics');
-            Route::get('fertilizer-recommendations/configuration', [FertilizerRecommendationController::class, 'configuration'])->name('fertilizer-recommendations.configuration');
-            Route::get('fertilizer-recommendations/options', [FertilizerRecommendationController::class, 'options'])->name('fertilizer-recommendations.options');
-            Route::patch('fertilizer-recommendations/{fertilizerRecommendation}/verification-status', [FertilizerRecommendationController::class, 'updateVerificationStatus'])->name('fertilizer-recommendations.verification-status');
-            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/duplicate', [FertilizerRecommendationController::class, 'duplicate'])->name('fertilizer-recommendations.duplicate');
-            Route::apiResource('fertilizer-recommendations', FertilizerRecommendationController::class)->parameters(['fertilizer-recommendations' => 'fertilizerRecommendation']);
-            Route::patch('fertilizer-recommendations/{fertilizerRecommendation}/status', [FertilizerRecommendationController::class, 'updateStatus'])->name('fertilizer-recommendations.status');
             Route::get('soil-test-standards/options', [SoilTestStandardController::class, 'options'])->name('soil-test-standards.options');
             Route::apiResource('soil-test-standards', SoilTestStandardController::class)->parameters(['soil-test-standards' => 'soilTestStandard']);
             Route::post('soil-test-standards/{soilTestStandard}/verify', [SoilTestStandardController::class, 'verify'])->name('soil-test-standards.verify');
             Route::post('soil-test-standards/{soilTestStandard}/unverify', [SoilTestStandardController::class, 'unverify'])->name('soil-test-standards.unverify');
             Route::post('soil-test-standards/{soilTestStandard}/activate', [SoilTestStandardController::class, 'activate'])->name('soil-test-standards.activate');
             Route::post('soil-test-standards/{soilTestStandard}/deactivate', [SoilTestStandardController::class, 'deactivate'])->name('soil-test-standards.deactivate');
-            Route::get('soil-test-standards/{soilTestStandard}/impact', [SoilTestStandardController::class, 'impact'])->name('soil-test-standards.impact');
             Route::apiResource('crop-yield-benchmarks', CropYieldBenchmarkController::class)->parameters(['crop-yield-benchmarks' => 'cropYieldBenchmark']);
             Route::patch('crop-yield-benchmarks/{cropYieldBenchmark}/status', [CropYieldBenchmarkController::class, 'updateStatus'])->name('crop-yield-benchmarks.status');
             Route::post('farmer-smart-timeline/preview', FarmerSmartTimelinePreviewController::class)
@@ -249,7 +239,6 @@ Route::prefix('account')->name('account.')->group(function (): void {
         Route::get('seeds/options', [App\Http\Controllers\Account\SeedController::class, 'options'])->name('seeds.options');
         Route::get('seeds', [App\Http\Controllers\Account\SeedController::class, 'getList'])->name('seeds.list');
         Route::get('fertilizers', [App\Http\Controllers\Account\FertilizerController::class, 'getList'])->name('fertilizers.list');
-        Route::get('fertilizer-recommendations', [App\Http\Controllers\Account\FertilizerRecommendationController::class, 'getList'])->name('fertilizer-recommendations.list');
         Route::get('fertilizer-prices', [FertilizerPriceController::class, 'getList'])->name('fertilizer-prices.list');
         Route::get('crop-yield-benchmarks', [App\Http\Controllers\Account\CropYieldBenchmarkController::class, 'getList'])->name('crop-yield-benchmarks.list');
 
@@ -307,28 +296,11 @@ Route::prefix('account')->name('account.')->group(function (): void {
             Route::get('history', 'history')->name('history.index');
             Route::get('history/{assessment}', 'showAssessment')->whereNumber('assessment')->name('history.show');
             Route::get('history/{assessment}/photos/{photo}', 'assessmentPhoto')->whereNumber('assessment')->whereUuid('photo')->name('history.photos.show');
-            // The Soil Report of one saved assessment: read it, create it when it is missing (idempotent), or
-            // update it from the same answers. Building a report is heavy: both writes share the soil-report limiter.
-            Route::get('history/{assessment}/report', 'report')->whereNumber('assessment')->name('history.report.show');
-            Route::post('history/{assessment}/report', 'generateReport')->whereNumber('assessment')
-                ->middleware('throttle:soil-report')->name('history.report.store');
-            Route::post('history/{assessment}/report/regenerate', 'regenerateReport')->whereNumber('assessment')
-                ->middleware('throttle:soil-report')->name('history.report.regenerate');
         };
         Route::get('crop-activities/{activity}/smart-actions/soil-assessment', [SoilAssessmentSmartActionController::class, 'show'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.soil-assessment');
         Route::prefix('crop-activities/{activity}/smart-actions/soil-assessment')->name('crop-activities.smart-actions.soil-assessment.')
             ->controller(SoilAssessmentSmartActionController::class)->whereNumber('activity')->group($soilAssessment);
-        // The Soil Health Report of a crop or a farm, with or without a soil test. Reading never writes;
-        // "Update report" shares the soil-report limiter.
-        Route::controller(SoilHealthReportController::class)->group(function (): void {
-            Route::get('farm-crops/{id}/soil-health-report', 'showForCrop')->whereNumber('id')->name('farm-crops.soil-health-report.show');
-            Route::post('farm-crops/{id}/soil-health-report', 'updateForCrop')->whereNumber('id')
-                ->middleware('throttle:soil-report')->name('farm-crops.soil-health-report.update');
-            Route::get('farms/{farm}/soil-health-report', 'showForFarm')->whereNumber('farm')->name('farms.soil-health-report.show');
-            Route::post('farms/{farm}/soil-health-report', 'updateForFarm')->whereNumber('farm')
-                ->middleware('throttle:soil-report')->name('farms.soil-health-report.update');
-        });
         Route::get('farms/{farm}/soil-assessment', [SoilAssessmentSmartActionController::class, 'show'])
             ->whereNumber('farm')->name('farms.soil-assessment');
         Route::prefix('farms/{farm}/soil-assessment')->name('farms.soil-assessment.')
@@ -343,12 +315,6 @@ Route::prefix('account')->name('account.')->group(function (): void {
                 Route::patch('reports/{soilTest}/results', 'updateResults')->whereNumber('soilTest')->name('reports.results.update');
                 Route::post('reports/{soilTest}/files', 'storeFiles')->whereNumber('soilTest')->name('reports.files.store');
                 Route::get('reports/{soilTest}/files/{file}', 'showFile')->whereNumber('soilTest')->whereUuid('file')->name('reports.files.show');
-                Route::get('reports/{soilTest}/extraction', 'extractionStatus')->whereNumber('soilTest')
-                    ->middleware('throttle:60,1')->name('reports.extraction.show');
-                Route::post('reports/{soilTest}/extraction', 'requestExtraction')->whereNumber('soilTest')
-                    ->middleware('throttle:10,1')->name('reports.extraction.store');
-                Route::post('reports/{soilTest}/extraction/confirm', 'confirmExtraction')->whereNumber('soilTest')
-                    ->middleware('throttle:10,1')->name('reports.extraction.confirm');
             });
         Route::get('area-units', [AccountUserController::class, 'areaUnits'])->name('area-units');
         Route::get('farms/summary', [AccountFarmController::class, 'summary'])->name('farms.summary');

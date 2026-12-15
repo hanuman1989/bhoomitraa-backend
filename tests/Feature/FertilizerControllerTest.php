@@ -45,7 +45,7 @@ test('fertilizer editing receives grouped composition options including organic 
         ->getJson('/api/admin/fertilizers/'.$fertilizer->id)->assertOk()->assertJsonPath('data.id', $fertilizer->id)
         ->assertJsonPath('data.nutrients.1.nutrient_code', 'OC');
 
-    $response = $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()->assertJsonPath('pagination', null)
+    $response = $this->getJson('/api/admin/nutrients/options')->assertOk()->assertJsonPath('pagination', null)
         ->assertJsonFragment(['value' => 'OC', 'label' => $carbonLabel, 'group' => 'organic', 'group_label' => $organicLabel]);
     expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
     expect(array_column($response->json('data.nutrient_groups'), 'value'))->toBe(['primary', 'secondary', 'micronutrient', 'organic']);
@@ -54,9 +54,6 @@ test('fertilizer editing receives grouped composition options including organic 
         'B' => 'micronutrient', 'Mo' => 'micronutrient', 'Cl' => 'micronutrient', 'Ni' => 'micronutrient',
         'Ca' => 'secondary', 'Mg' => 'secondary', 'OC' => 'organic'];
     expect(array_column($response->json('data.nutrient_codes'), 'group', 'value'))->toBe($expectedGroups);
-
-    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk();
-    expect(array_column($configuration->json('data.nutrient_codes'), 'value'))->not->toContain('OC');
 })->with([
     'English' => ['en', 'Organic carbon (OC)', 'Organic Composition'],
     'Hindi' => ['hi', 'जैविक कार्बन (OC)', 'जैविक संघटन'],

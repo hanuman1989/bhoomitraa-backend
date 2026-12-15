@@ -3,8 +3,10 @@
 namespace App\Services\SoilTest;
 
 use App\Models\SoilTestResult;
+use App\Models\SoilTestStandard;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
 use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Rule;
 
@@ -59,8 +61,34 @@ final class SoilTestParameters
      */
     public static function methodOptions(string $code): array
     {
-        return SoilTestClassifier::standards()->where('parameter_code', $code)
+        return self::standards()->where('parameter_code', $code)
             ->pluck('test_method')->filter()->unique()->values()->all();
+    }
+
+    /**
+     * The statuses a soil-test rule may compare with, per parameter in registry order: all statuses
+     * of the parameter's verified and active standards.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function ruleStatuses(): array
+    {
+        $approved = self::standards()->filter(fn (SoilTestStandard $standard): bool => $standard->is_verified && $standard->is_active);
+        $statuses = [];
+        foreach (self::codes() as $code) {
+            $ranges = $approved->where('parameter_code', $code)->flatMap(fn (SoilTestStandard $standard): Collection => $standard->ranges);
+            if ($ranges->isNotEmpty()) {
+                $statuses[$code] = $ranges->pluck('status_code')->unique()->values()->all();
+            }
+        }
+
+        return $statuses;
+    }
+
+    /** @return Collection<int, SoilTestStandard> every standard with its ranges, read once per request */
+    private static function standards(): Collection
+    {
+        return once(fn (): Collection => SoilTestStandard::query()->with('ranges')->orderBy('id')->get());
     }
 
     public static function unitLabel(?string $unit, ?string $locale = null): ?string

@@ -75,11 +75,6 @@ class Crop extends Model
         return $this->hasMany(CropYieldBenchmark::class);
     }
 
-    public function fertilizerRecommendations(): HasMany
-    {
-        return $this->hasMany(FertilizerRecommendation::class);
-    }
-
     public function translatedName(?string $locale = null): ?string
     {
         if (! $this->relationLoaded('translations')) {

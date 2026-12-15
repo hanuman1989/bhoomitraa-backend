@@ -13,7 +13,7 @@ use App\Services\SoilAssessment\SoilAssessmentOptions;
 use App\Services\SoilProblemRules\RuleReferenceChecker;
 use App\Services\SoilProblemRules\SoilProblemRuleCoverageService;
 use App\Services\SoilProblemRules\SoilProblemRuleService;
-use App\Services\SoilTest\SoilTestClassifier;
+use App\Services\SoilTest\SoilTestParameters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,7 +61,7 @@ class SoilProblemRuleController extends Controller
         $labels = static fn (array $values, string $group, string $file = 'soil_problem_rules'): array => array_map(static fn (string $value): array => [
             'value' => $value, 'label' => __("$file.$group.$value"), 'label_hi' => __("$file.$group.$value", [], 'hi'),
         ], $values);
-        $labStatuses = SoilTestClassifier::ruleStatuses();
+        $labStatuses = SoilTestParameters::ruleStatuses();
 
         return response()->json([
             'status' => true,
