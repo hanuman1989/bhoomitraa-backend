@@ -156,7 +156,7 @@ test('without standards the options keep the config order and the first config u
         $units = $config['units'] === ['unitless'] ? [] : $config['units'];
         expect(array_column($parameter['units'], 'code'))->toBe($units)
             ->and($parameter['default_unit'])->toBe($units[0] ?? null)
-            ->and(array_column($parameter['basis_options'], 'code'))->toBe([...($config['basis'] ?? []), ...$config['standard_bases']])
+            ->and(array_column($parameter['basis_options'], 'code'))->toBe([...($config['lab_bases'] ?? []), ...$config['standard_bases']])
             ->and($parameter['method_options'])->toBe([])
             ->and(array_filter([...array_column($parameter['units'], 'has_standard'), ...array_column($parameter['basis_options'], 'has_standard')]))->toBe([]);
     }
@@ -171,7 +171,7 @@ test('standards never add or remove a unit or basis, even one outside the config
     foreach ($parameters as $code => $parameter) {
         $config = config("soil_test.parameters.$code");
         expect(array_column($parameter['units'], 'code'))->toEqualCanonicalizing($config['units'] === ['unitless'] ? [] : $config['units'])
-            ->and(array_column($parameter['basis_options'], 'code'))->toEqualCanonicalizing([...($config['basis'] ?? []), ...$config['standard_bases']])
+            ->and(array_column($parameter['basis_options'], 'code'))->toEqualCanonicalizing([...($config['lab_bases'] ?? []), ...$config['standard_bases']])
             ->and(array_column($parameter['method_options'], 'code'))
             ->toEqualCanonicalizing(SoilTestStandard::query()->where('parameter_code', $code)->distinct()->pluck('test_method')->all());
     }

@@ -23,6 +23,9 @@ final class SoilTestStandardService
     /** The fields an update may change; `parameter_code` and `code` never change. */
     private const EDITABLE_FIELDS = ['unit_code', 'reporting_basis', 'test_method', 'region_scope', 'knowledge_source_id', 'review_notes'];
 
+    /** The fields whose change makes a standard unverified and inactive; the admin form reads them from `/options`. */
+    public const SCIENTIFIC_FIELDS = ['unit_code', 'reporting_basis', 'test_method', 'region_scope', 'region_ids', 'nutrient_codes', 'ranges'];
+
     /**
      * @param  array<string, mixed>  $input  validated by StoreSoilTestStandardRequest
      */
@@ -107,7 +110,7 @@ final class SoilTestStandardService
         });
     }
 
-    /** Only an inactive standard that no fertilizer recommendation row names. */
+    /** Only an inactive standard that no saved fertilizer recommendation row names. */
     public function delete(SoilTestStandard $standard): void
     {
         DB::transaction(function () use ($standard): void {
@@ -196,16 +199,18 @@ final class SoilTestStandardService
      */
     private function scientificData(SoilTestStandard $standard): array
     {
-        $regionIds = array_map('intval', $standard->regions()->pluck('regions.id')->all());
-        sort($regionIds);
+        $data = [];
+        foreach (self::SCIENTIFIC_FIELDS as $field) {
+            $data[$field] = match ($field) {
+                'region_ids' => $standard->regions()->pluck('regions.id')->map(fn (mixed $id): int => (int) $id)->sort()->values()->all(),
+                'nutrient_codes' => $standard->nutrientCodes(),
+                'ranges' => $standard->ranges()->get()->map(fn (SoilTestStandardRange $range): array => [...$range->definition(),
+                    'light' => $range->light_override])->all(),
+                default => $standard->getAttribute($field),
+            };
+        }
 
-        return [
-            ...$standard->only(['unit_code', 'reporting_basis', 'test_method', 'region_scope']),
-            'region_ids' => $regionIds,
-            'nutrient_codes' => $standard->nutrientCodes(),
-            'ranges' => $standard->ranges()->get()->map(fn (SoilTestStandardRange $range): array => [...$range->definition(),
-                'light' => $range->light_override])->all(),
-        ];
+        return $data;
     }
 
     /**

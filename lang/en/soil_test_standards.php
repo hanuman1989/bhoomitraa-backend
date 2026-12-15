@@ -11,7 +11,6 @@ return [
     'unverified' => 'Soil test standard marked as unverified and inactive.',
     'activated' => 'Soil test standard activated successfully.',
     'deactivated' => 'Soil test standard deactivated successfully.',
-    'range_label' => ':min and :max',
 
     'validation' => [
         'unexpected_field' => 'This field is not accepted.',

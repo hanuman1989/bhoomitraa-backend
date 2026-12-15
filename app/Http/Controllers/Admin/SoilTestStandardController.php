@@ -75,11 +75,12 @@ class SoilTestStandardController extends Controller
                 'statuses' => config("soil_test.parameters.$code.statuses"),
                 'nutrient_code' => config("soil_test.parameters.$code.nutrient_code"),
             ], SoilTestParameters::codes()),
-            'methods' => collect(config('soil_test.methods'))->map(fn (array $method, string $code): array => ['code' => $code, 'label' => $method['label']])->values()->all(),
+            'methods' => array_map(fn (string $method): array => $label('methods', $method), array_keys(config('soil_test.methods'))),
             'statuses' => collect(config('soil_test.statuses'))->sortBy('order')->map(fn (array $status, string $code): array => ['code' => $code,
                 'name' => ['en' => __("soil_test.statuses.$code", [], 'en'), 'hi' => __("soil_test.statuses.$code", [], 'hi')],
                 'light' => $status['light'], 'order' => $status['order']])->values()->all(),
             'lights' => config('soil_test.lights'),
+            'scientific_fields' => SoilTestStandardService::SCIENTIFIC_FIELDS,
             'region_scopes' => SoilTestStandard::REGION_SCOPES,
             'states' => Region::query()->withLocalizedName()->where('region_type', 'state')->where('is_active', true)
                 ->orderBy('localized_name')->get()->map(fn (Region $region): array => ['id' => $region->id, 'name' => $region->localized_name])->all(),

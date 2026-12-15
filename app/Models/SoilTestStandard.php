@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * A soil test classification standard: the ranges that turn a lab value of one parameter into a
  * status, for All India (`region_scope = all`) or for the listed states. Its `code` is set once on
- * create and never changes, because reports and fertilizer recommendation rows keep it.
+ * create and never changes, because saved fertilizer recommendation rows keep it.
  */
 class SoilTestStandard extends Model
 {

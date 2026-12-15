@@ -11,6 +11,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 use Tests\TestCase;
 
 uses(LazilyRefreshDatabase::class);
@@ -153,6 +154,26 @@ test('the options list parameters with their allowed values, statuses, lights, s
         ->and($parameters['soil_ph']['nutrient_code'])->toBeNull()
         ->and(array_column($response->json('data.statuses'), 'light', 'code'))->toMatchArray(['low' => 'red', 'adequate' => 'green', 'neutral' => 'green', 'moderately_alkaline' => 'amber', 'strongly_saline' => 'red'])
         ->and(array_column($response->json('data.nutrients'), 'code'))->toContain('N', 'P2O5', 'K2O');
+});
+
+test('every config method has a label in English and Hindi, and the admin sees it in the request language', function (string $locale) {
+    standardsAdmin($this);
+    $codes = collect(config('soil_test.parameters'))->pluck('methods')->flatten()->merge(array_keys(config('soil_test.methods')))->unique();
+    foreach ($codes as $code) {
+        expect(Lang::hasForLocale("soil_test.methods.$code", $locale))->toBeTrue("$code has no $locale label");
+    }
+
+    $methods = $this->withHeader('Accept-Language', $locale)->getJson('/api/admin/soil-test-standards/options')->assertOk()->json('data.methods');
+    expect($methods)->toBe(array_map(fn (string $code): array => ['code' => $code, 'label' => __("soil_test.methods.$code", [], $locale)],
+        array_keys(config('soil_test.methods'))));
+    $this->postJson('/api/admin/soil-test-standards', standardPayload())->assertCreated()
+        ->assertJsonPath('data.test_method_label', __('soil_test.methods.alkaline_permanganate', [], $locale));
+})->with(['en', 'hi']);
+
+test('the options name the fields whose change needs a new verification', function () {
+    standardsAdmin($this);
+    $this->getJson('/api/admin/soil-test-standards/options')->assertOk()->assertJsonPath('data.scientific_fields',
+        ['unit_code', 'reporting_basis', 'test_method', 'region_scope', 'region_ids', 'nutrient_codes', 'ranges']);
 });
 
 test('a saved standard is shown by id and an unknown id is not found', function () {

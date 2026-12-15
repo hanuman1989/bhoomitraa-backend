@@ -40,11 +40,9 @@ return [
         'olsen' => 'Olsen (sodium bicarbonate)',
         'bray_1' => 'Bray and Kurtz No. 1',
         'neutral_ammonium_acetate' => 'Neutral ammonium acetate',
-        'cacl2' => 'Calcium chloride (CaCl₂)',
         'dtpa' => 'DTPA',
         'hot_water' => 'Hot water',
         'ph_water_1_2' => 'Soil : water 1:2',
-        'ec_water_1_2' => 'Soil : water 1:2',
         'walkley_black' => 'Walkley-Black (wet oxidation)',
         'cacl2_0_15_percent' => '0.15% calcium chloride (CaCl₂)',
         'ec_saturated_paste' => 'Saturated paste extract (ECe)',
@@ -84,7 +82,6 @@ return [
         'shared' => 'A soil test report is available for your farm.',
     ],
 
-    'not_available' => 'Not available',
     'saved_on' => 'Saved on :date',
     'read_only' => 'This crop is no longer active. You can view its soil test reports but cannot change them.',
 

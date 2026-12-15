@@ -53,13 +53,13 @@ final class SoilTestParameters
     /** @return list<string> the bases a lab may state, then the bases the standards use (config/soil_test.php) */
     private static function basisOptions(string $code): array
     {
-        return array_values(array_unique([...config("soil_test.parameters.$code.basis", []), ...config("soil_test.parameters.$code.standard_bases", [])]));
+        return array_values(array_unique([...config("soil_test.parameters.$code.lab_bases", []), ...config("soil_test.parameters.$code.standard_bases", [])]));
     }
 
     /**
      * The test methods of all the parameter's standards, verified or not, active or not, to choose
      * from: so the lab's method is recorded before its standard is approved. A report may still
-     * name another method as free text; it is then compared by its approved aliases only.
+     * name another method as free text.
      *
      * @return list<string>
      */
