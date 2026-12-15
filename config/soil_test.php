@@ -15,8 +15,11 @@
  *
  * A soil test standard (the soil_test_standards table, managed in the admin) uses this registry:
  * its unit is one of `units`, its basis one of `standard_bases`, its method one of `methods`, its
- * range statuses come from `statuses`, and `nutrient_code` is the fertilizer nutrient the parameter
- * measures (null for a soil property). Report capture stores what the report says; it never classifies.
+ * range statuses come from `statuses`. `nutrient_code` is the fertilizer nutrient the parameter
+ * usually measures, for the standards admin only: the suggested link, the mismatch warning, and no
+ * link at all for a soil property (null: pH, EC, OC). At runtime a nutrient's standard and lab
+ * parameter come from the standards' nutrient links in the database (soil_test_standard_nutrients).
+ * Report capture stores what the report says; it never classifies.
  */
 $nutrientStatuses = ['low', 'medium', 'high'];
 $icarStatuses = ['acute_deficient', 'deficient', 'latent_deficient', 'marginally_sufficient', 'adequate', 'high'];
@@ -103,9 +106,6 @@ return [
 
     // The lights a status or a range may show.
     'lights' => ['red', 'amber', 'green', 'grey'],
-
-    // Every unit code a result may carry (SRS §15.2); labels in the lang files.
-    'units' => ['unitless', 'percent', 'ds_m', 'ms_cm', 'us_cm', 'kg_ha', 'mg_kg', 'g_kg', 'ppm', 'g_cm3', 'cmol_c_kg', 'meq_100g'],
 
     // Values are never negative. A parameter's own `max` wins; a percentage is at most 100.
     'max_value' => 1000000,

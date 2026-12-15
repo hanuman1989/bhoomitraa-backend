@@ -90,7 +90,7 @@ class SoilProblemRuleController extends Controller
                     'code' => $code,
                     'label' => __("soil_test.parameters.$code.label"),
                     'label_hi' => __("soil_test.parameters.$code.label", [], 'hi'),
-                    'statuses' => $labels($labStatuses[$code], 'labels', 'fertilizer_recommendations'),
+                    'statuses' => $labels($labStatuses[$code], 'statuses', 'soil_test'),
                 ], array_keys($labStatuses)),
                 'soil_test_operators' => $labels(['equals'], 'lab_operators'),
                 'evidence_statuses' => array_map(fn (array $item): array => [...$item, 'help' => __('soil_problem_rules.evidence_help.'.$item['value'])],

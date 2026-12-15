@@ -210,6 +210,18 @@ test('only states can be chosen and a soil property takes no nutrients', functio
         ->assertUnprocessable()->assertJsonValidationErrors(['nutrient_codes' => __('soil_test_standards.validation.nutrients_not_allowed')]);
 });
 
+test('organic carbon and EC take no nutrients either, and are saved without one', function (array $property) {
+    standardsAdmin($this);
+    $this->postJson('/api/admin/soil-test-standards', standardPayload([...$property, 'nutrient_codes' => ['N']]))
+        ->assertUnprocessable()->assertJsonValidationErrors(['nutrient_codes' => __('soil_test_standards.validation.nutrients_not_allowed')]);
+    $this->postJson('/api/admin/soil-test-standards', standardPayload([...$property, 'nutrient_codes' => []]))->assertCreated()->assertJsonPath('data.nutrient_codes', []);
+})->with([
+    'organic carbon' => [['parameter_code' => 'organic_carbon', 'unit_code' => 'percent', 'reporting_basis' => 'organic_carbon', 'test_method' => 'walkley_black',
+        'ranges' => [['status_code' => 'low', 'min_value' => '0', 'min_operator' => '>=', 'max_value' => '0.5', 'max_operator' => '<']]]],
+    'EC' => [['parameter_code' => 'electrical_conductivity', 'unit_code' => 'ds_m', 'reporting_basis' => 'water_extract_25c', 'test_method' => 'ec_saturated_paste',
+        'ranges' => [['status_code' => 'non_saline', 'min_value' => '0', 'min_operator' => '>=', 'max_value' => '2', 'max_operator' => '<']]]],
+]);
+
 test('a gap and a nutrient of another parameter are saved with warnings', function () {
     standardsAdmin($this);
     $this->postJson('/api/admin/soil-test-standards', standardPayload(['nutrient_codes' => ['N', 'K2O'], 'ranges' => [
@@ -310,8 +322,83 @@ test('a standard is deleted only when inactive and not named by a recommendation
         ->assertJsonValidationErrors(['code' => __('soil_test_standards.validation.delete_referenced')]);
     $unused = createStandard($this);
     $this->deleteJson("/api/admin/soil-test-standards/{$unused->id}")->assertOk()
-        ->assertExactJson(['status' => true, 'data' => null, 'pagination' => null, 'message' => __('soil_test_standards.deleted')]);
+        ->assertExactJson(['status' => true, 'data' => ['impact' => ['recommendations' => 0, 'active_recommendations' => 0, 'items' => [], 'levels_in_use' => []]],
+            'pagination' => null, 'message' => __('soil_test_standards.deleted')]);
     $this->assertDatabaseMissing('soil_test_standards', ['id' => $unused->id]);
     $this->assertDatabaseMissing('soil_test_standard_ranges', ['soil_test_standard_id' => $unused->id]);
     $this->assertDatabaseMissing('soil_test_standard_nutrients', ['soil_test_standard_id' => $unused->id]);
+});
+
+/**
+ * A recommendation with a soil-test row on each given level of a standard.
+ *
+ * @param  list<string>  $levels
+ */
+function standardRecommendation(string $standardCode, array $levels, bool $active = false, string $nutrientCode = 'N'): FertilizerRecommendation
+{
+    $recommendation = ($active ? FertilizerRecommendation::factory()->active() : FertilizerRecommendation::factory())->create();
+    foreach ($levels as $level) {
+        FertilizerRecommendationNutrient::factory()->for($recommendation)
+            ->create(['nutrient_code' => $nutrientCode, 'soil_status' => $level, 'soil_test_standard_code' => $standardCode]);
+    }
+
+    return $recommendation;
+}
+
+test('the impact counts the recommendations whose soil-test rows use the standard, lists at most 20 and the levels they use', function () {
+    standardsAdmin($this);
+    $standard = createStandard($this);
+    $first = standardRecommendation('nitrogen_in', ['medium', 'low'], active: true);
+    standardRecommendation('nitrogen_in', ['high'], active: true);
+    foreach (range(1, 20) as $ignored) {
+        standardRecommendation('nitrogen_in', ['low']);
+    }
+    // Not counted: a General row only, and a row of another standard.
+    FertilizerRecommendationNutrient::factory()->create();
+    standardRecommendation('nitrogen_rajasthan', ['low'], active: true);
+
+    $impact = $this->getJson("/api/admin/soil-test-standards/{$standard->id}/impact")->assertOk()
+        ->assertJsonPath('message', __('soil_test_standards.impact'))->assertJsonPath('pagination', null)->json('data');
+    expect($impact)->toMatchArray(['recommendations' => 22, 'active_recommendations' => 2, 'levels_in_use' => ['low', 'medium', 'high']])
+        ->and($impact['items'])->toHaveCount(20)
+        ->and($impact['items'][0])->toBe(['id' => $first->id, 'crop' => $first->crop->load('translations')->translatedName(), 'nutrients' => ['N'], 'is_active' => true])
+        ->and($impact['items'][2]['is_active'])->toBeFalse();
+});
+
+test('an update that removes levels recommendations use is saved with a warning and the impact', function () {
+    standardsAdmin($this);
+    $standard = createStandard($this);
+    standardRecommendation('nitrogen_in', ['low', 'medium']);
+    standardRecommendation('nitrogen_in', ['medium']);
+    standardRecommendation('nitrogen_in', ['high']);
+    $payload = standardPayload(['ranges' => [
+        ['status_code' => 'low', 'min_value' => null, 'min_operator' => null, 'max_value' => '280', 'max_operator' => '<'],
+        ['status_code' => 'medium', 'min_value' => '280', 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
+    ]]);
+    $this->putJson("/api/admin/soil-test-standards/{$standard->id}", standardPayload())->assertOk()
+        ->assertJsonPath('data.warnings', [])->assertJsonPath('data.impact.recommendations', 3);
+    $this->putJson("/api/admin/soil-test-standards/{$standard->id}", $payload)->assertOk()
+        ->assertJsonPath('data.warnings', ['Levels removed that recommendations still use: high (1 recommendation). Their rows will show as stale.'])
+        ->assertJsonPath('data.impact.levels_in_use', ['low', 'medium', 'high']);
+    // A level removed by an earlier update (high) is not named again.
+    $payload['ranges'] = [['status_code' => 'low', 'min_value' => null, 'min_operator' => null, 'max_value' => '280', 'max_operator' => '<']];
+    $this->putJson("/api/admin/soil-test-standards/{$standard->id}", $payload)->assertOk()
+        ->assertJsonPath('data.warnings', ['Levels removed that recommendations still use: medium (2 recommendations). Their rows will show as stale.']);
+    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 4);
+});
+
+test('unverify and deactivate include the impact; delete of a standard in use is still refused', function () {
+    standardsAdmin($this);
+    $standard = createStandard($this);
+    approveStandard($this, $standard);
+    standardRecommendation('nitrogen_in', ['low'], active: true);
+    $this->postJson("/api/admin/soil-test-standards/{$standard->id}/deactivate")->assertOk()
+        ->assertJsonPath('data.impact', ['recommendations' => 1, 'active_recommendations' => 1,
+            'items' => [['id' => FertilizerRecommendation::query()->sole()->id, 'crop' => FertilizerRecommendation::query()->sole()->crop->load('translations')->translatedName(),
+                'nutrients' => ['N'], 'is_active' => true]], 'levels_in_use' => ['low']]);
+    $this->postJson("/api/admin/soil-test-standards/{$standard->id}/unverify")->assertOk()->assertJsonPath('data.impact.recommendations', 1);
+    $this->postJson("/api/admin/soil-test-standards/{$standard->id}/verify")->assertOk()->assertJsonMissingPath('data.impact');
+    $this->deleteJson("/api/admin/soil-test-standards/{$standard->id}")->assertUnprocessable()
+        ->assertJsonValidationErrors(['code' => __('soil_test_standards.validation.delete_referenced')]);
+    $this->assertDatabaseHas('soil_test_standards', ['id' => $standard->id]);
 });

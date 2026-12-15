@@ -50,7 +50,7 @@ class RuleExpressionFormatter
     {
         return __('soil_problem_rules.lab_condition', [
             'parameter' => __("soil_test.parameters.{$leaf['parameter_code']}.label", [], $locale),
-            'status' => __("fertilizer_recommendations.labels.{$leaf['value']}", [], $locale),
+            'status' => __("soil_test.statuses.{$leaf['value']}", [], $locale),
         ], $locale);
     }
 

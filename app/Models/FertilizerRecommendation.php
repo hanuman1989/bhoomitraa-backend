@@ -68,13 +68,14 @@ class FertilizerRecommendation extends Model
     public static function nutrientRules(): array
     {
         return [
-            'nutrients' => ['required', 'array', 'list', 'min:1', 'max:'.(count(FertilizerRecommendationNutrient::doseCodes()) * count(FertilizerRecommendationNutrient::SOIL_STATUSES))],
+            'nutrients' => ['required', 'array', 'list', 'min:1', 'max:'.(count(FertilizerRecommendationNutrient::doseCodes()) * count(FertilizerRecommendationNutrient::soilStatuses()))],
             'nutrients.*' => ['required', 'array:nutrient_code,soil_status,soil_test_standard_code,recommended_quantity,unit_code,area_unit_code'],
             'nutrients.*.nutrient_code' => ['required', Rule::in(FertilizerRecommendationNutrient::doseCodes())],
-            'nutrients.*.soil_status' => ['required', Rule::in(FertilizerRecommendationNutrient::SOIL_STATUSES)],
+            'nutrients.*.soil_status' => ['required', Rule::in(FertilizerRecommendationNutrient::soilStatuses())],
             // Optional: a soil-test row left without one gets its nutrient's current standard (withResolvedStandards()).
             'nutrients.*.soil_test_standard_code' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'nutrients.*.recommended_quantity' => ['required', 'numeric', 'decimal:0,4', 'min:0', 'max:9999999999.9999'],
+            // A soil-test level may be left blank: it is not saved (filledNutrients()). 0 means "not needed".
+            'nutrients.*.recommended_quantity' => ['required_if:nutrients.*.soil_status,general', 'nullable', 'numeric', 'decimal:0,4', 'min:0', 'max:9999999999.9999'],
             'nutrients.*.unit_code' => ['required', Rule::in(FertilizerRecommendationNutrient::unitCodes())],
             'nutrients.*.area_unit_code' => ['required', Rule::in(FertilizerRecommendationNutrient::areaUnitCodes())],
         ];
@@ -134,8 +135,12 @@ class FertilizerRecommendation extends Model
         if ($nutrientErrors !== []) {
             return $errors;
         }
+        $filled = self::filledNutrients($nutrients);
+        if ($filled === []) {
+            $errors['nutrients'] = [__('fertilizer_recommendations.quantity_required')];
+        }
         $seen = [];
-        foreach ($this->withResolvedStandards($nutrients) as $index => $row) {
+        foreach ($this->withResolvedStandards($filled) as $index => $row) {
             $key = $row['nutrient_code'].':'.$row['soil_status'];
             if (isset($seen[$key])) {
                 $errors['nutrients.'.$index.'.nutrient_code'] = [__('fertilizer_recommendations.duplicate_nutrient')];
@@ -152,13 +157,25 @@ class FertilizerRecommendation extends Model
     }
 
     /**
+     * The rows with a quantity: a soil-test level left blank is dropped. Keys are kept, so an
+     * error still names the row's place in the request.
+     *
+     * @param  array<int, array<string, mixed>>  $nutrients
+     * @return array<int, array<string, mixed>>
+     */
+    public static function filledNutrients(array $nutrients): array
+    {
+        return array_filter($nutrients, static fn (array $row): bool => ($row['recommended_quantity'] ?? null) !== null && $row['recommended_quantity'] !== '');
+    }
+
+    /**
      * Fills the standard of each soil-test row that leaves it out: the code its saved row (same
      * nutrient and status) already has, so an edit never silently re-points a saved row; otherwise
      * the nutrient's active, verified All India standard. When the nutrient has none the code stays
      * null and validation refuses the row. A General row has none.
      *
-     * @param  list<array<string, mixed>>  $nutrients
-     * @return list<array<string, mixed>>
+     * @param  array<int, array<string, mixed>>  $nutrients
+     * @return array<int, array<string, mixed>>
      */
     public function withResolvedStandards(array $nutrients): array
     {

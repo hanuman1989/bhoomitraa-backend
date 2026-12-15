@@ -762,3 +762,120 @@ test('the precaution slug check runs once for two report builds in a row and wri
             'urea_fertilizer_slugs' => config('soil_report.urea_fertilizer_slugs'), 'lime_treatment_slugs' => config('soil_report.lime_treatment_slugs')]);
     Log::shouldHaveReceived('warning')->with('Soil report precaution slugs are missing from the database.', Mockery::any())->once();
 });
+
+/** A synthetic approved zinc standard with the six ICAR level codes (mg_kg, extractable_zn). Test data only. @return array<string, mixed> */
+function healthReportZincStandard(array $overrides = [], string $deficientUpTo = '0.6'): array
+{
+    return soilStandard(['unit_code' => 'mg_kg', 'reporting_basis' => 'extractable_zn', 'compatible_nutrient_codes' => ['Zn'], 'classification_ranges' => [
+        ['status' => 'acute_deficient', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 0.3, 'max_operator' => '<='],
+        ['status' => 'deficient', 'min_value' => 0.3, 'min_operator' => '>', 'max_value' => $deficientUpTo, 'max_operator' => '<='],
+        ['status' => 'latent_deficient', 'min_value' => $deficientUpTo, 'min_operator' => '>', 'max_value' => 1.1, 'max_operator' => '<='],
+        ['status' => 'marginally_sufficient', 'min_value' => 1.1, 'min_operator' => '>', 'max_value' => 1.2, 'max_operator' => '<='],
+        ['status' => 'adequate', 'min_value' => 1.2, 'min_operator' => '>', 'max_value' => 1.8, 'max_operator' => '<='],
+        ['status' => 'high', 'min_value' => 1.8, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null],
+    ], ...$overrides]);
+}
+
+test('a zinc result uses the recommendation quantity of its level: missing level → General, 0 → not needed, also when a state standard rates it', function (array $standards, string $zinc, array $shown, array $reason) {
+    $setup = healthReportCrop($this);
+    useSoilStandards(['nitrogen' => soilStandard(), 'zinc' => healthReportZincStandard()]);
+    addSoilStandards(array_map(fn (array $standard): array => [...$standard, 'region_ids' => [$setup['state']->id]], $standards));
+    healthReportRecommendation($setup, [['Zn', 'general', '5', null], ['Zn', 'deficient', '8', 'zinc'], ['Zn', 'adequate', '0', 'zinc']]);
+    $test = soilTestCreate($this, $setup['test_url'], ['test_date' => '2026-11-20', 'results' => [
+        'zinc' => ['reported_value' => $zinc, 'unit_code' => 'mg_kg', 'test_method' => 'fixture_method']]])->assertCreated()->json('data.report');
+    DB::table('soil_test_results')->where('soil_test_id', $test['id'])->where('parameter_code', 'zinc')->update(['reporting_basis' => 'extractable_zn']);
+
+    $data = healthReport($this, $setup);
+    expect(healthReportNutrient($data, 'Zn'))->toMatchArray($shown)
+        ->and(healthReportNutrientReason($data, 'Zn'))->toMatchArray($reason);
+})->with([
+    'deficient' => [[], '0.4', ['basis' => 'soil_test', 'not_needed' => false, 'light' => 'red'],
+        ['soil_status' => 'deficient', 'standard_code' => 'zinc', 'recommended_quantity' => '8', 'reason' => null]],
+    'a level without a row' => [[], '1.15', ['basis' => 'general', 'not_needed' => false],
+        ['soil_status' => 'general', 'recommended_quantity' => '5', 'reason' => 'no_status_row']],
+    'an explicit zero' => [[], '1.5', ['basis' => 'soil_test', 'not_needed' => true, 'crop_total' => '0'],
+        ['soil_status' => 'adequate', 'recommended_quantity' => '0', 'reason' => null]],
+    // Rated deficient only by the state standard (All India: latent deficient): its row of the same level is used.
+    'a state standard' => [['zinc_rajasthan' => healthReportZincStandard(['region_scope' => 'specific'], deficientUpTo: '1.0')], '0.8',
+        ['basis' => 'soil_test', 'not_needed' => false], ['soil_status' => 'deficient', 'standard_code' => 'zinc', 'compared_standard_code' => 'zinc_rajasthan', 'recommended_quantity' => '8', 'reason' => null]],
+]);
+
+/** Saves the farmer's confirmed value of one ICAR parameter (mg_kg, fixture method) with the given basis. */
+function healthReportIcarTest(TestCase $test, array $setup, string $parameter, string $basis, string $value): void
+{
+    $saved = soilTestCreate($test, $setup['test_url'], ['test_date' => '2026-11-20', 'results' => [
+        $parameter => ['reported_value' => $value, 'unit_code' => 'mg_kg', 'test_method' => 'fixture_method']]])->assertCreated()->json('data.report');
+    DB::table('soil_test_results')->where('soil_test_id', $saved['id'])->where('parameter_code', $parameter)->update(['reporting_basis' => $basis]);
+}
+
+test('a nutrient whose standard is unlinked in the admin falls back to General, although its value is still rated', function () {
+    $setup = healthReportCrop($this);
+    useSoilStandards(['nitrogen' => soilStandard(), 'zinc' => healthReportZincStandard()]);
+    healthReportRecommendation($setup, [['Zn', 'general', '5', null], ['Zn', 'deficient', '8', 'zinc']]);
+    healthReportIcarTest($this, $setup, 'zinc', 'extractable_zn', '0.4');
+    expect(healthReportNutrientReason(healthReport($this, $setup), 'Zn'))->toMatchArray(['soil_status' => 'deficient', 'reason' => null]);
+
+    updateSoilStandard('zinc', ['nutrient_codes' => []]);
+    $data = healthReport($this, $setup);
+    expect(healthReportTile($data, 'zinc'))->toMatchArray(['state' => 'classified', 'light' => 'red'])
+        ->and(healthReportNutrient($data, 'Zn'))->toMatchArray(['basis' => 'general', 'crop_total' => '5'])
+        ->and(healthReportNutrientReason($data, 'Zn'))->toMatchArray(['soil_status' => 'general', 'recommended_quantity' => '5', 'reason' => 'no_linked_standard',
+            'reason_label' => healthReportLang('soil_report.fertilizer.reasons.no_linked_standard')]);
+});
+
+test('the database link decides the parameter: a sulphur standard linked to Zn rates the Zn rows by the sulphur value', function () {
+    $setup = healthReportCrop($this);
+    useSoilStandards(['nitrogen' => soilStandard(), 'sulphur' => healthReportZincStandard(['reporting_basis' => 'extractable_s'])]);
+    healthReportRecommendation($setup, [['Zn', 'general', '5', null], ['Zn', 'deficient', '8', 'sulphur']]);
+    healthReportIcarTest($this, $setup, 'sulphur', 'extractable_s', '0.4');
+
+    $data = healthReport($this, $setup);
+    expect(healthReportNutrient($data, 'Zn'))->toMatchArray(['basis' => 'soil_test', 'crop_total' => '8'])
+        ->and(healthReportNutrientReason($data, 'Zn'))->toMatchArray(['soil_status' => 'deficient', 'standard_code' => 'sulphur', 'recommended_quantity' => '8', 'reason' => null])
+        // S has no link of its own, so the tested sulphur value lists Zn only.
+        ->and(array_column($data['fertilizer']['nutrients'], 'nutrient'))->toBe(['Zn']);
+});
+
+test('without an active All India Zn standard an active state standard still rates zinc, but Zn falls back to General', function () {
+    $setup = healthReportCrop($this);
+    useSoilStandards(['nitrogen' => soilStandard(), 'zinc' => healthReportZincStandard(['is_active' => false]),
+        'zinc_rajasthan' => healthReportZincStandard(['region_scope' => 'specific', 'region_ids' => [$setup['state']->id]])]);
+    healthReportRecommendation($setup, [['Zn', 'general', '5', null], ['Zn', 'deficient', '8', 'zinc']]);
+    healthReportIcarTest($this, $setup, 'zinc', 'extractable_zn', '0.4');
+
+    $data = healthReport($this, $setup);
+    expect(healthReportTile($data, 'zinc'))->toMatchArray(['state' => 'classified', 'light' => 'red'])
+        ->and(healthReportMeasurement($data, 'zinc'))->toMatchArray(['standard_code' => 'zinc_rajasthan'])
+        ->and(healthReportNutrient($data, 'Zn'))->toMatchArray(['basis' => 'general', 'crop_total' => '5'])
+        ->and(healthReportNutrientReason($data, 'Zn'))->toMatchArray(['soil_status' => 'general', 'reason' => 'no_linked_standard']);
+});
+
+test('two active All India standards linked to N leave N on its General row, although the value is rated', function () {
+    $setup = healthReportCrop($this);
+    // The second standard names another method, so the lab value still matches only the first one.
+    useSoilStandards(['nitrogen' => soilStandard(), 'nitrogen_v2' => soilStandard(['test_method' => 'other_fixture_method'])]);
+    healthReportRecommendation($setup, [['N', 'general', '80', null], ['N', 'low', '100', 'nitrogen']]);
+    healthReportSoilTest($this, $setup, '8');
+
+    $data = healthReport($this, $setup);
+    expect(healthReportTile($data, 'nitrogen'))->toMatchArray(['state' => 'classified', 'light' => 'red'])
+        ->and(healthReportNutrient($data, 'N'))->toMatchArray(['basis' => 'general', 'crop_total' => '80'])
+        ->and(healthReportNutrientReason($data, 'N'))->toMatchArray(['soil_status' => 'general', 'reason' => 'no_linked_standard']);
+});
+
+test('a tested nutrient without a row is listed only while its standard is linked to it', function () {
+    useSoilStandards(['nitrogen' => soilStandard(), 'potassium' => soilStandard(['reporting_basis' => 'available_k', 'compatible_nutrient_codes' => ['K2O']])]);
+    $setup = healthReportCrop($this);
+    healthReportRecommendation($setup, [['N', 'general', '80', null]]);
+    $saved = soilTestCreate($this, $setup['test_url'], ['test_date' => '2026-11-20', 'results' => [
+        'potassium' => ['reported_value' => '30', 'unit_code' => 'kg_ha', 'test_method' => 'fixture_method']]])->assertCreated()->json('data.report');
+    DB::table('soil_test_results')->where('soil_test_id', $saved['id'])->where('parameter_code', 'potassium')->update(['reporting_basis' => 'available_k']);
+    $data = healthReport($this, $setup);
+    expect(array_column($data['fertilizer']['nutrients'], 'nutrient'))->toBe(['N', 'K2O'])
+        ->and(healthReportNutrientReason($data, 'K2O'))->toMatchArray(['reason' => 'no_rows']);
+
+    updateSoilStandard('potassium', ['nutrient_codes' => []]);
+    $data = healthReport($this, $setup);
+    expect(healthReportTile($data, 'potassium'))->toMatchArray(['state' => 'classified'])
+        ->and(array_column($data['fertilizer']['nutrients'], 'nutrient'))->toBe(['N']);
+});

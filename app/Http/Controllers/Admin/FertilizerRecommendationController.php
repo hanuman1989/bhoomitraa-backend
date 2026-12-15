@@ -11,9 +11,6 @@ use App\Models\Crop;
 use App\Models\FertilizerNutrient;
 use App\Models\FertilizerRecommendation;
 use App\Models\FertilizerRecommendationNutrient;
-use App\Models\SoilTestStandard;
-use App\Models\SoilTestStandardRange;
-use App\Services\SoilTest\SoilTestClassifier;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -96,7 +93,6 @@ class FertilizerRecommendationController extends Controller
     /** @return array<string, mixed> */
     private function configurationData(): array
     {
-        $standards = $this->standardOptions();
         $data = [];
         foreach ([
             'coverage_options' => ['all', 'general_only', 'soil_test_based_only', 'both'],
@@ -109,73 +105,12 @@ class FertilizerRecommendationController extends Controller
         ] as $key => $values) {
             $data[$key] = array_map(static fn (string $value): array => ['value' => $value, 'label' => __('fertilizer_recommendations.labels.'.$value)], $values);
         }
-        $data['soil_test_standards'] = $standards;
-        if (app()->environment(['local', 'testing'])) {
-            $data['soil_test_standards_catalog'] = $this->standardOptions(includeUnavailable: true);
-        }
-        // Each nutrient's All India standard, resolved from the standards' nutrient links:
-        // there is no standard to choose. The list, default and statuses per nutrient follow from it.
-        $general = ['value' => 'general', 'label' => __('fertilizer_recommendations.labels.general')];
+        // Each nutrient's soil-test levels come from its linked All India standard: there is no standard to choose.
         foreach (FertilizerRecommendationNutrient::doseCodes() as $nutrientCode) {
-            ['code' => $code, 'reason' => $reason] = FertilizerRecommendationNutrient::standardFor($nutrientCode);
-            $standard = $code === null ? null : SoilTestClassifier::findByCode($code);
-            $option = $standard === null ? null : $this->standardOption($standard, $reason === null);
-            $data['resolved_standard_by_nutrient'][$nutrientCode] = ['nutrient_code' => $nutrientCode, 'standard_code' => $code, 'available' => $reason === null,
-                'unavailable_reason_code' => $reason, 'unavailable_reason' => $reason === null ? null : __('fertilizer_recommendations.standard_unavailable.'.$reason),
-                'standard' => $option];
-            $data['soil_test_standards_by_nutrient'][$nutrientCode] = $reason === null ? [$option] : [];
-            $data['default_standard_code_by_nutrient'][$nutrientCode] = $reason === null ? $code : null;
-            $data['soil_statuses_by_nutrient'][$nutrientCode] = [$general, ...($reason === null ? $option['soil_statuses'] : [])];
+            $data['resolved_standard_by_nutrient'][$nutrientCode] = ['nutrient_code' => $nutrientCode, 'soil_test' => FertilizerRecommendationNutrient::soilTestFor($nutrientCode)];
         }
-        $data['soil_test_nutrient_codes'] = FertilizerNutrient::options(array_keys(array_filter($data['default_standard_code_by_nutrient'])))['nutrient_codes'];
-        $data['soil_test_based_available'] = array_filter($data['default_standard_code_by_nutrient']) !== [];
-        $data['soil_test_based_unavailable_reason'] = $data['soil_test_based_available'] ? null : __('fertilizer_recommendations.standards_unavailable');
 
         return [...$data, ...FertilizerNutrient::options(FertilizerRecommendationNutrient::doseCodes())];
-    }
-
-    /**
-     * The available All India standards; with $includeUnavailable every standard (local and testing catalog).
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function standardOptions(bool $includeUnavailable = false): array
-    {
-        $available = FertilizerRecommendationNutrient::availableStandards();
-        $standards = $includeUnavailable ? SoilTestClassifier::standards() : $available;
-
-        return $standards->map(fn (SoilTestStandard $standard): array => $this->standardOption($standard, $available->contains($standard)))->values()->all();
-    }
-
-    /**
-     * One standard for the admin screens, in the shape the recommendation form reads.
-     *
-     * @return array<string, mixed>
-     */
-    private function standardOption(SoilTestStandard $standard, bool $isAvailable): array
-    {
-        $ranges = $standard->ranges->map(fn (SoilTestStandardRange $range): array => Arr::except($range->definition(), ['light']))->all();
-        $reason = $isAvailable ? null : ($standard->unavailableReason() ?? 'no_association');
-
-        return [
-            'code' => $standard->code,
-            'label' => $standard->label(),
-            ...$standard->only(['parameter_code', 'unit_code', 'reporting_basis', 'test_method', 'region_scope', 'review_notes', 'is_verified', 'is_active']),
-            'compatible_nutrient_codes' => $standard->nutrientCodes(),
-            'source' => $standard->knowledgeSource?->title,
-            'source_reference' => null,
-            'classification_ranges' => $ranges,
-            'nutrient_code' => $standard->nutrientCodes()[0] ?? null,
-            'measurement_unit' => $standard->unit_code,
-            'reference' => $standard->knowledgeSource?->source_url,
-            'is_available' => $isAvailable,
-            'unavailable_reason' => $reason === null ? null : __('fertilizer_recommendations.standard_unavailable.'.$reason),
-            'applicability' => (object) [],
-            'soil_statuses' => array_map(static fn (string $status): array => ['value' => $status, 'label' => __('fertilizer_recommendations.labels.'.$status)],
-                array_column($ranges, 'status')),
-            'unit_codes' => $isAvailable ? FertilizerRecommendationNutrient::unitCodes() : [],
-            'area_unit_codes' => $isAvailable ? FertilizerRecommendationNutrient::areaUnitCodes() : [],
-        ];
     }
 
     public function configuration(): JsonResponse
@@ -231,6 +166,8 @@ class FertilizerRecommendationController extends Controller
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
             }
+            // A blank soil-test level is not saved; a saved row left blank is removed.
+            $input['nutrients'] = array_values(FertilizerRecommendation::filledNutrients($input['nutrients']));
             $changed = $before !== null && $this->scientificData($before) !== $this->scientificData($input);
             abort_if($changed && $recommendation->hasExternalReferences(), 409, __('fertilizer_recommendations.history_protected'));
             if ($before === null || $changed || ! $recommendation->is_verified) {

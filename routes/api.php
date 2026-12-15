@@ -176,6 +176,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('soil-test-standards/{soilTestStandard}/unverify', [SoilTestStandardController::class, 'unverify'])->name('soil-test-standards.unverify');
             Route::post('soil-test-standards/{soilTestStandard}/activate', [SoilTestStandardController::class, 'activate'])->name('soil-test-standards.activate');
             Route::post('soil-test-standards/{soilTestStandard}/deactivate', [SoilTestStandardController::class, 'deactivate'])->name('soil-test-standards.deactivate');
+            Route::get('soil-test-standards/{soilTestStandard}/impact', [SoilTestStandardController::class, 'impact'])->name('soil-test-standards.impact');
             Route::apiResource('crop-yield-benchmarks', CropYieldBenchmarkController::class)->parameters(['crop-yield-benchmarks' => 'cropYieldBenchmark']);
             Route::patch('crop-yield-benchmarks/{cropYieldBenchmark}/status', [CropYieldBenchmarkController::class, 'updateStatus'])->name('crop-yield-benchmarks.status');
             Route::post('farmer-smart-timeline/preview', FarmerSmartTimelinePreviewController::class)

@@ -8,25 +8,28 @@ use Illuminate\Support\Facades\File;
 
 uses(LazilyRefreshDatabase::class);
 
-test('imports only complete maturity ranges and does not create duplicates', function () {
+test('imports a variety without both maturity values inactive, a complete one active, and creates no duplicates', function () {
     Crop::factory()->create(['slug' => 'wheat']);
     [$first, $second, $third, $fourth] = File::json(database_path(CropVarietySeeder::FILE), JSON_THROW_ON_ERROR);
     File::partialMock()->shouldReceive('json')->with(database_path(CropVarietySeeder::FILE), JSON_THROW_ON_ERROR)->andReturn([
         [...$first, 'maturity_days_min' => 90, 'maturity_days_max' => 110],
-        [...$second, 'maturity_days_min' => 90], [...$third, 'maturity_days_max' => 110], $fourth,
+        [...$second, 'maturity_days_min' => 90, 'maturity_days_max' => null], [...$third, 'maturity_days_min' => null, 'maturity_days_max' => 110],
+        [...$fourth, 'maturity_days_min' => null, 'maturity_days_max' => null],
     ]);
 
     $this->artisan('db:seed', ['--class' => CropVarietySeeder::class])
-        ->expectsOutputToContain('Missing maturity values: 3')->assertSuccessful();
+        ->expectsOutputToContain('wheat/raj-3077: imported inactive. A verified maturity source is required for publication.')
+        ->expectsOutputToContain('Created: 4')->expectsOutputToContain('Imported inactive (missing maturity): 3')->assertSuccessful();
     $this->seed(CropVarietySeeder::class);
 
-    $this->assertDatabaseCount('crop_varieties', 1);
-    $this->assertDatabaseCount('crop_variety_translations', 2);
-    $variety = CropVariety::query()->with(['crop', 'translations'])->where('slug', 'raj-1482')->firstOrFail();
-    expect($variety->crop->slug)->toBe('wheat');
-    expect($variety->maturity_days_min)->toBe(90);
-    expect($variety->maturity_days_max)->toBe(110);
-    expect($variety->translations->pluck('name', 'locale')->all())->toBe(['en' => 'Raj 1482', 'hi' => 'राज 1482']);
+    $this->assertDatabaseCount('crop_varieties', 4);
+    $this->assertDatabaseCount('crop_variety_translations', 8);
+    $varieties = CropVariety::query()->with(['crop', 'translations'])->get()->keyBy('slug');
+    expect($varieties->map(fn (CropVariety $variety): array => [$variety->is_active, $variety->maturity_days_min, $variety->maturity_days_max])->all())->toBe([
+        'raj-1482' => [true, 90, 110], 'raj-3077' => [false, 90, null], 'raj-3765' => [false, null, 110], 'raj-3777' => [false, null, null],
+    ]);
+    expect($varieties['raj-1482']->crop->slug)->toBe('wheat');
+    expect($varieties['raj-1482']->translations->pluck('name', 'locale')->all())->toBe(['en' => 'Raj 1482', 'hi' => 'राज 1482']);
 });
 
 test('preserves existing varieties, skips missing crops and rejects invalid maturity ranges', function () {

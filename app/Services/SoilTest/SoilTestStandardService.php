@@ -2,6 +2,8 @@
 
 namespace App\Services\SoilTest;
 
+use App\Models\FertilizerRecommendation;
+use App\Models\FertilizerRecommendationNutrient;
 use App\Models\Region;
 use App\Models\SoilTestStandard;
 use App\Models\SoilTestStandardRange;
@@ -20,6 +22,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class SoilTestStandardService
 {
+    /** The most recommendations an impact lists; the counts cover them all. */
+    private const IMPACT_ITEMS = 20;
+
     /** The fields an update may change; `parameter_code` and `code` never change. */
     private const EDITABLE_FIELDS = ['unit_code', 'reporting_basis', 'test_method', 'region_scope', 'knowledge_source_id', 'review_notes'];
 
@@ -156,12 +161,57 @@ final class SoilTestStandardService
     }
 
     /**
-     * Notes for the admin that do not block saving: gaps between ranges, nutrients other than the
-     * parameter's own, and an active standard that already covers the same scope.
+     * The fertilizer recommendations whose soil-test rows use this standard's code: how many, how
+     * many are active, the first 20 with their crop and nutrients, and the levels the rows use (in
+     * the standard's level order; a level no longer in it last).
      *
+     * @return array{recommendations: int, active_recommendations: int, items: list<array{id: int, crop: ?string, nutrients: list<string>, is_active: bool}>, levels_in_use: list<string>}
+     */
+    public function impact(SoilTestStandard $standard): array
+    {
+        $rows = FertilizerRecommendationNutrient::query()->where('soil_test_standard_code', $standard->code);
+        $recommendations = FertilizerRecommendation::query()->whereIn('id', (clone $rows)->select('fertilizer_recommendation_id'));
+        $items = (clone $recommendations)->with(['crop.translations', 'nutrients'])->orderBy('id')->limit(self::IMPACT_ITEMS)->get();
+        $order = $standard->ranges()->pluck('status_code')->all();
+        $levels = (clone $rows)->distinct()->pluck('soil_status')
+            ->sortBy(fn (string $status): int => ($position = array_search($status, $order, true)) === false ? PHP_INT_MAX : $position);
+
+        return [
+            'recommendations' => (clone $recommendations)->count(),
+            'active_recommendations' => (clone $recommendations)->where('is_active', true)->count(),
+            'items' => $items->map(fn (FertilizerRecommendation $recommendation): array => [
+                'id' => $recommendation->id,
+                'crop' => $recommendation->crop?->translatedName(),
+                'nutrients' => $recommendation->nutrients->where('soil_test_standard_code', $standard->code)->pluck('nutrient_code')->unique()->values()->all(),
+                'is_active' => $recommendation->is_active,
+            ])->all(),
+            'levels_in_use' => $levels->values()->all(),
+        ];
+    }
+
+    /**
+     * How many recommendations use each level the standard has now: [status => count]. Taken
+     * before an update, so warnings() names only the levels that update removes.
+     *
+     * @return array<string, int>
+     */
+    public function levelUsage(SoilTestStandard $standard): array
+    {
+        return FertilizerRecommendationNutrient::query()->where('soil_test_standard_code', $standard->code)
+            ->whereIn('soil_status', $standard->ranges()->select('status_code'))
+            ->selectRaw('soil_status, COUNT(DISTINCT fertilizer_recommendation_id) AS recommendations')->groupBy('soil_status')
+            ->pluck('recommendations', 'soil_status')->map(fn (mixed $count): int => (int) $count)->all();
+    }
+
+    /**
+     * Notes for the admin that do not block saving: gaps between ranges, nutrients other than the
+     * parameter's own, an active standard that already covers the same scope, and levels an update
+     * removed that recommendations still use ($levelUsage from levelUsage() before the update).
+     *
+     * @param  array<string, int>  $levelUsage
      * @return list<string>
      */
-    public function warnings(SoilTestStandard $standard): array
+    public function warnings(SoilTestStandard $standard, array $levelUsage = []): array
     {
         $warnings = $this->gapWarnings($standard->ranges->map(fn (SoilTestStandardRange $range): array => $range->definition())->all());
         $ownNutrient = config('soil_test.parameters.'.$standard->parameter_code.'.nutrient_code');
@@ -171,6 +221,12 @@ final class SoilTestStandardService
         $conflict = $standard->is_active ? null : $this->activeConflict($standard);
         if ($conflict !== null) {
             $warnings[] = __('soil_test_standards.warnings.active_scope', ['code' => $conflict->code]);
+        }
+        $removed = array_diff_key($levelUsage, array_flip($standard->ranges->pluck('status_code')->all()));
+        if ($removed !== []) {
+            $levels = array_map(fn (string $status, int $count): string => trans_choice('soil_test_standards.warnings.level_usage', $count, ['level' => $status]),
+                array_keys($removed), $removed);
+            $warnings[] = __('soil_test_standards.warnings.levels_removed', ['levels' => implode(', ', $levels)]);
         }
 
         return $warnings;
