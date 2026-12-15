@@ -385,7 +385,7 @@ class FarmCropTimelinePresenter
             'name' => $cycle->crop?->translatedName(), 'other_name' => $this->otherName($cycle->crop),
             'image' => $cycle->crop?->image === null ? null : Storage::disk(config('filesystems.crop_images_disk'))->url($cycle->crop->image),
             'variety' => $cycle->cropVariety?->translatedName(), 'season' => $cycle->season?->translatedName(),
-            'farm' => $farm?->name,
+            'farm' => $farm?->name, 'state_id' => $farm?->state_id,
             'area_label' => $cycle->cultivated_area === null ? null
                 : rtrim(rtrim((string) $cycle->cultivated_area, '0'), '.').' '.($unit === null ? $cycle->area_unit : ($this->locale === 'hi' ? $unit['label_hi'] : $unit['label'])),
             'location' => collect([$farm?->village, ...$location])->filter()->unique()->implode(', ') ?: null,

@@ -150,6 +150,14 @@ test('returns display-ready sections, current stage, labels and placeholder reco
         'expected_harvest_label' => '9 Feb – 1 Mar 2027', 'days' => ['label' => 'Days after sowing', 'value' => 'Day 23']]);
 });
 
+test('the timeline crop carries the state of its farm', function () {
+    $id = cropTimelineActiveCrop($this, cropTimelineContext());
+    $stateId = FarmCropCycle::query()->findOrFail($id)->farm->state_id;
+
+    expect($stateId)->toBeInt();
+    $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->assertJsonPath('data.crop.state_id', $stateId);
+});
+
 test('returns expenses linked to timeline activities with counts and category details', function () {
     $context = cropTimelineContext();
     $templates = cropTimelineStandardTemplates($context);
