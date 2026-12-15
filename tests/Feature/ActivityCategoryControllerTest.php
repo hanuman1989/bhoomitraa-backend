@@ -322,7 +322,7 @@ test('activity category lists filter active and system flags together', function
         ->assertJsonPath('data.0.is_system', (bool) $system)->assertJsonPath('pagination.total', 1);
 })->with(['inactive custom' => [0, 0], 'active custom' => [1, 0], 'inactive system' => [0, 1], 'active system' => [1, 1]]);
 
-test('activity category lists sort English names before pagination with stable IDs and preserve allowed filters', function () {
+test('activity category lists put the newest first before pagination and preserve allowed filters', function () {
     $admin = AdminUser::factory()->create();
     $zulu = ActivityCategory::factory()->withNames('Zulu Activity')->create();
     $alpha = ActivityCategory::factory()->withNames('Alpha Activity')->create();
@@ -332,8 +332,8 @@ test('activity category lists sort English names before pagination with stable I
 
     $response = $this->withToken($token)->withHeader('X-Locale', 'en')
         ->getJson('/api/admin/activity-categories?keyword=Activity&status=0&is_system=0&per_page=2&locale=hi&ignored=1')
-        ->assertOk()->assertJsonPath('data.0.id', $alpha->id)->assertJsonPath('data.1.id', $secondAlpha->id)
-        ->assertJsonPath('data.0.name', 'Alpha Activity')->assertJsonMissingPath('data.0.translations')
+        ->assertOk()->assertJsonPath('data.0.id', $beta->id)->assertJsonPath('data.1.id', $secondAlpha->id)
+        ->assertJsonPath('data.0.name', 'Beta Activity')->assertJsonMissingPath('data.0.translations')
         ->assertJsonPath('pagination.total', 4)->assertJsonPath('pagination.last_page', 2);
 
     expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
@@ -343,15 +343,15 @@ test('activity category lists sort English names before pagination with stable I
     expect($response->json('pagination.next_page_url'))->toContain('keyword=Activity', 'status=0', 'is_system=0', 'per_page=2')
         ->not->toContain('locale=', 'ignored=');
     $this->getJson($response->json('pagination.next_page_url'))->assertOk()
-        ->assertJsonPath('data.0.id', $beta->id)->assertJsonPath('data.1.id', $zulu->id);
+        ->assertJsonPath('data.0.id', $alpha->id)->assertJsonPath('data.1.id', $zulu->id);
 });
 
-test('empty activity category pages and default page size follow the shared contract', function () {
+test('empty activity category pages follow the shared contract and the default page size is thirty', function () {
     $admin = AdminUser::factory()->create();
     ActivityCategory::factory()->withNames()->create();
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
 
-    $this->withToken($token)->getJson('/api/admin/activity-categories')->assertOk()->assertJsonPath('pagination.per_page', 15);
+    $this->withToken($token)->getJson('/api/admin/activity-categories')->assertOk()->assertJsonPath('pagination.per_page', 30);
     $this->getJson('/api/admin/activity-categories?page=2&per_page=1')->assertOk()->assertJsonPath('data', [])
         ->assertJsonPath('pagination.from', null)->assertJsonPath('pagination.to', null)->assertJsonPath('pagination.total', 1);
 });
@@ -604,7 +604,7 @@ test('activity category listing names follow locale headers with English fallbac
     'locale header precedence' => [['X-Locale' => 'en', 'Accept-Language' => 'hi'], 'Irrigation'],
 ]);
 
-test('activity category listings sort the requested translated names before pagination with stable IDs', function () {
+test('activity category listings show the requested translated names with the newest first', function () {
     $admin = AdminUser::factory()->create();
     $irrigation = ActivityCategory::factory()->withNames('Alpha activity', 'इरीगेशन')->create();
     $assessment = ActivityCategory::factory()->withNames('Zulu activity', 'आकलन')->create();
@@ -613,9 +613,9 @@ test('activity category listings sort the requested translated names before pagi
 
     $response = $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->withHeader('X-Locale', 'hi')
         ->getJson('/api/admin/activity-categories?per_page=2')->assertOk()
-        ->assertJsonPath('data.0.id', $observation->id)->assertJsonPath('data.0.name', 'अवलोकन')
-        ->assertJsonPath('data.1.id', $assessment->id)->assertJsonPath('data.1.name', 'आकलन')
+        ->assertJsonPath('data.0.id', $secondAssessment->id)->assertJsonPath('data.0.name', 'आकलन')
+        ->assertJsonPath('data.1.id', $observation->id)->assertJsonPath('data.1.name', 'अवलोकन')
         ->assertJsonPath('pagination.total', 4)->assertJsonPath('pagination.last_page', 2);
     $this->getJson($response->json('pagination.next_page_url'))->assertOk()
-        ->assertJsonPath('data.0.id', $secondAssessment->id)->assertJsonPath('data.1.id', $irrigation->id);
+        ->assertJsonPath('data.0.id', $assessment->id)->assertJsonPath('data.1.id', $irrigation->id);
 });

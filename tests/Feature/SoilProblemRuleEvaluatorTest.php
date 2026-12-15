@@ -70,7 +70,7 @@ test('matching rules for one problem give one finding with every rule and the st
     $problem = ruleProblem();
     $suspected = ruleRecord($problem, ruleConditions('all', [['all', [$options['hard'], $options['runoff']]]]), ['verification_status' => 'verified', 'is_active' => true]);
     $reported = ruleRecord($problem, ruleConditions('all', [['all', [$options['hardpan']]]]),
-        ['verification_status' => 'verified', 'is_active' => true, 'evidence_status' => 'reported', 'version' => 1]);
+        ['verification_status' => 'verified', 'is_active' => true, 'evidence_status' => 'reported']);
 
     $result = app(SoilProblemRuleEvaluator::class)->evaluate(evaluatorAnswers([
         'soil_problems' => [$options['hard'], $options['hardpan']], 'water_behavior' => [$options['runoff']],
@@ -78,7 +78,7 @@ test('matching rules for one problem give one finding with every rule and the st
 
     expect($result['findings'])->toBe([[
         'soil_problem_id' => $problem->id, 'evidence' => 'reported', 'evidence_all' => ['reported', 'suspected'],
-        'matched_rules' => [['id' => $suspected->id, 'version' => 1, 'evidence' => 'suspected'], ['id' => $reported->id, 'version' => 1, 'evidence' => 'reported']],
+        'matched_rules' => [['id' => $suspected->id, 'evidence' => 'suspected'], ['id' => $reported->id, 'evidence' => 'reported']],
         'supporting_option_ids' => [$options['hard']->id, $options['runoff']->id, $options['hardpan']->id],
         'supporting_lab' => [], 'contradicting_lab' => [], 'sources' => ['assessment'],
     ]]);
@@ -130,7 +130,7 @@ test('a soil test condition is true for its status, false for another and unknow
 
     expect(match ($outcome) {
         'true' => $result['findings'] === [['soil_problem_id' => $rule->soil_problem_id, 'evidence' => 'lab_supported', 'evidence_all' => ['lab_supported'],
-            'matched_rules' => [['id' => $rule->id, 'version' => 1, 'evidence' => 'lab_supported']], 'supporting_option_ids' => [$options['hard']->id],
+            'matched_rules' => [['id' => $rule->id, 'evidence' => 'lab_supported']], 'supporting_option_ids' => [$options['hard']->id],
             'supporting_lab' => [['parameter_code' => 'nitrogen', 'status' => 'low', 'standard_code' => 'nitrogen']], 'contradicting_lab' => [],
             'sources' => ['assessment', 'soil_test']]],
         'false' => $result['findings'] === [] && $result['not_evaluated'] === [],
@@ -175,7 +175,7 @@ test('a true soil test condition in a group that does not hold never makes an as
     $result = app(SoilProblemRuleEvaluator::class)->evaluate(evaluatorAnswers(['soil_problems' => [$options['hard']],
         'water_behavior' => [$runoff ? $options['runoff'] : $options['quick']]]), evaluatorLab(['nitrogen' => 'low']));
 
-    expect($result['findings'][0]['matched_rules'])->toBe([['id' => $rule->id, 'version' => 1, 'evidence' => $evidence]])
+    expect($result['findings'][0]['matched_rules'])->toBe([['id' => $rule->id, 'evidence' => $evidence]])
         ->and($result['findings'][0]['supporting_lab'] !== [])->toBe($evidence === 'lab_supported');
 })->with([
     'the lab group holds' => [true, 'lab_supported'],
@@ -190,6 +190,6 @@ test('a lab supported rule that matches without a true soil test condition count
 
     $result = app(SoilProblemRuleEvaluator::class)->evaluate(evaluatorAnswers(['soil_problems' => [$options['hard']]]), evaluatorLab(['nitrogen' => 'high']));
 
-    expect($result['findings'][0]['matched_rules'])->toBe([['id' => $rule->id, 'version' => 1, 'evidence' => 'suspected']])
+    expect($result['findings'][0]['matched_rules'])->toBe([['id' => $rule->id, 'evidence' => 'suspected']])
         ->and($result['findings'][0]['sources'])->toBe(['assessment']);
 });

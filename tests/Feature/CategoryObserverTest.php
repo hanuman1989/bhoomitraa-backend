@@ -3,16 +3,20 @@
 use App\Models\AdminUser;
 use App\Models\Category;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Real commits are required to verify image cleanup at the outermost transaction.
+ * Real commits are required to verify image cleanup at the outermost transaction. Existing forward-only
+ * migrations prohibit DatabaseMigrations teardown, so each test migrates its own in-memory database.
  */
-uses(DatabaseMigrations::class);
+beforeEach(function (): void {
+    expect(DB::getDriverName())->toBe('sqlite');
+    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
+    $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
+});
 
 test('failed category creation cleans up the newly uploaded image and returns 500', function () {
     Storage::fake('public');

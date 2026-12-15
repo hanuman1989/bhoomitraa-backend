@@ -4,7 +4,6 @@ use App\Models\AdminUser;
 use App\Models\KnowledgeSource;
 use App\Models\KnowledgeSourceAttachment;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
@@ -12,8 +11,12 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
-/** Real outermost commits are required to test after-commit file cleanup. */
-uses(DatabaseMigrations::class);
+/** Real outermost commits are required to test after-commit file cleanup; forward-only migrations prohibit DatabaseMigrations teardown. */
+beforeEach(function (): void {
+    expect(DB::getDriverName())->toBe('sqlite');
+    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
+    $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
+});
 
 function knowledgeUpload(string $name, string $content): UploadedFile
 {

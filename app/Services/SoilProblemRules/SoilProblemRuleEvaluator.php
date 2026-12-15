@@ -192,7 +192,7 @@ class SoilProblemRuleEvaluator
             fn (array $leaf): bool => $leaf['source'] === 'soil_test' && $this->labValue($leaf, $labStatuses) === true));
         $evidence = $rule->evidence_status === 'lab_supported' && $trueLab === [] ? 'suspected' : $rule->evidence_status;
 
-        $finding['matched_rules'][] = ['id' => $rule->id, 'version' => $rule->version, 'evidence' => $evidence];
+        $finding['matched_rules'][] = ['id' => $rule->id, 'evidence' => $evidence];
         $finding['supporting_option_ids'] = array_values(array_unique([...$finding['supporting_option_ids'], ...$trueIds]));
         foreach ($trueLab as $leaf) {
             $finding['supporting_lab'][$leaf['parameter_code']] = ['parameter_code' => $leaf['parameter_code'],

@@ -243,7 +243,7 @@ test('status activation rejects missing required names and unverified maturity s
     $this->withToken($token)
         ->patchJson('/api/admin/crop-varieties/'.$unverifiedSource->id.'/status', ['is_active' => true])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('source_id');
+        ->assertJsonValidationErrors('knowledge_sources');
 
     $this->assertDatabaseHas('crop_varieties', ['id' => $missingHindi->id, 'is_active' => false]);
     $this->assertDatabaseHas('crop_varieties', ['id' => $unverifiedSource->id, 'is_active' => false]);
@@ -605,14 +605,15 @@ test('variety resource omits private source attachment data', function () {
     $admin = AdminUser::factory()->create();
     $crop = Crop::factory()->withNames()->create();
     $source = KnowledgeSource::factory()->create(['title' => 'Research source']);
-    $variety = CropVariety::factory()->for($crop)->withNames()->create(['source_id' => $source->id]);
+    $variety = CropVariety::factory()->for($crop)->withNames()->create();
+    $variety->knowledgeSources()->attach($source);
 
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->getJson('/api/admin/crop-varieties/'.$variety->id)
         ->assertOk()
-        ->assertJsonPath('data.source_title', 'Research source')
+        ->assertJsonPath('data.knowledge_sources.0.title', 'Research source')
         ->assertJsonMissingPath('data.attachments')
-        ->assertJsonMissingPath('data.source.attachments')
+        ->assertJsonMissingPath('data.knowledge_sources.0.attachments')
         ->assertJsonPath('data.translations.en.name', 'HD 2967');
 });
 
@@ -629,7 +630,7 @@ test('localized variety scopes select a database name with English fallback', fu
     expect($varieties->first()->id)->toBe($fallback->id);
 });
 
-test('variety listings resolve header locales preserve all translations and fall back per record', function (array $headers, string $name, string $cropName) {
+test('variety listings resolve header locales omit the translation map and fall back per record', function (array $headers, string $name, string $cropName) {
     config()->set('languages.supported.gu', 'Gujarati');
     $admin = AdminUser::factory()->create();
     $crop = Crop::factory()->withNames('Wheat', 'गेहूँ')->create();
@@ -645,7 +646,7 @@ test('variety listings resolve header locales preserve all translations and fall
 
     expect($rows[$translated->id]['name'])->toBe($name);
     expect($rows[$translated->id]['crop_name'])->toBe($cropName);
-    expect($rows[$translated->id]['translations']['gu']['name'])->toBe('ઉદાહરણ જાત');
+    expect($rows[$translated->id])->not->toHaveKey('translations');
     expect($rows[$fallback->id]['name'])->toBe('English fallback');
 })->with([
     'default English' => [[], 'Example variety', 'Wheat'],
@@ -759,7 +760,7 @@ test('variety crop-name searches use the displayed parent translation and fallba
     'English does not override a present parent translation' => ['HiddenCrop', []],
 ]);
 
-test('localized variety listings eagerly load each required relationship once', function () {
+test('localized variety listings eagerly load each required relationship once and never the translation map', function () {
     $admin = AdminUser::factory()->create();
     CropVariety::factory()->count(3)->withNames()->create();
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
@@ -769,12 +770,16 @@ test('localized variety listings eagerly load each required relationship once', 
         $this->withToken($token)->withHeader('X-Locale', 'hi')->getJson('/api/admin/crop-varieties')
             ->assertOk()->assertJsonCount(3, 'data');
 
-        foreach (['crop_variety_translations', 'crop_translations', 'crops'] as $table) {
+        foreach (['crop_translations', 'crops'] as $table) {
             $queries = collect(DB::getQueryLog())->filter(
                 fn (array $query): bool => str_starts_with($query['query'], 'select * from "'.$table.'"'),
             );
             expect($queries)->toHaveCount(1);
         }
+        $translationQueries = collect(DB::getQueryLog())->filter(
+            fn (array $query): bool => str_contains($query['query'], 'from "crop_variety_translations"'),
+        );
+        expect($translationQueries)->toHaveCount(0);
     } finally {
         DB::disableQueryLog();
         DB::flushQueryLog();
