@@ -14,10 +14,12 @@ use App\Http\Resources\Account\SoilTestSmartActionResource;
 use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
+use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -28,6 +30,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class SoilTestSmartActionController extends Controller
 {
     public function __construct(private SoilTestService $soilTests) {}
+
+    /** The parameters to enter, with the units, bases and methods ordered by the state's standards. */
+    public function options(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'state_id' => ['nullable', 'integer', Rule::exists('regions', 'id')->where('region_type', 'state')],
+        ]);
+        $stateId = isset($filters['state_id']) ? (int) $filters['state_id'] : null;
+
+        return response()->json(['status' => true, 'data' => ['parameters' => SoilTestParameters::definitions($stateId)], 'pagination' => null,
+            'message' => __('soil_test.messages.options_retrieved')]);
+    }
 
     public function show(Request $request, string $activity): JsonResponse
     {

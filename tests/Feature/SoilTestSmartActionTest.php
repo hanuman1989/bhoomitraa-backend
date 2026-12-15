@@ -2,9 +2,7 @@
 
 use App\Models\FarmCropCycle;
 use App\Models\SoilTest;
-use App\Models\SoilTestStandard;
 use App\Services\SoilAssessment\SoilContextService;
-use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +19,7 @@ beforeEach(function () {
     Storage::fake('private');
 });
 
-test('the read payload has the header, permissions, the 12 parameters and upload limits, and no report yet', function () {
-    // The method choices come from the seeded standards of each parameter, approved or not.
-    $this->seed(SoilTestStandardSeeder::class);
+test('the read payload has the header, permissions and upload limits, no parameters and no report yet', function () {
     $setup = soilTestSetup($this);
 
     $data = $this->getJson($setup['url'])->assertOk()->assertJsonPath('message', 'Soil test retrieved successfully.')->json('data');
@@ -35,47 +31,13 @@ test('the read payload has the header, permissions, the 12 parameters and upload
     expect($data['upload_limits'])->toBe(['mime_types' => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
         'extensions' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'], 'max_files' => 10, 'max_file_kb' => 10240]);
 
-    $parameters = collect($data['parameters'])->keyBy('code');
-    expect($parameters->keys()->all())->toBe(['soil_ph', 'electrical_conductivity', 'organic_carbon', 'nitrogen', 'phosphorus', 'potassium',
-        'sulphur', 'zinc', 'iron', 'copper', 'manganese', 'boron']);
-    expect($parameters->where('group', 'primary')->count())->toBe(6);
-    // pH is unitless: no unit choice.
-    expect($parameters['soil_ph'])->toMatchArray(['label' => 'Soil pH', 'other_label' => 'मिट्टी का पीएच', 'short_label' => 'pH',
-        'icon' => 'FlaskConicalIcon', 'symbol' => null, 'unitless' => true, 'units' => [], 'default_unit' => null, 'max' => 14]);
-    expect($parameters['electrical_conductivity']['units'])->toBe([['code' => 'ds_m', 'label' => 'dS/m'], ['code' => 'ms_cm', 'label' => 'mS/cm'], ['code' => 'us_cm', 'label' => 'µS/cm']]);
-    expect(array_column($parameters['organic_carbon']['units'], 'code'))->toBe(['percent', 'g_kg']);
-    expect($parameters['potassium'])->toMatchArray(['label' => 'Potassium (K)', 'other_label' => 'पोटैशियम', 'symbol' => 'K', 'default_unit' => 'kg_ha',
-        // The bases a lab may print, then the basis the standards use; the methods of the parameter's standards to choose from.
-        'basis_options' => [['code' => 'k', 'label' => 'K (elemental)'], ['code' => 'k2o', 'label' => 'K₂O'], ['code' => 'available_k', 'label' => 'Available K']],
-        'method_options' => [['code' => 'neutral_ammonium_acetate', 'label' => 'Neutral ammonium acetate']]]);
-    expect($parameters['nitrogen'])->toMatchArray(['basis_options' => [['code' => 'available_n', 'label' => 'Available N']],
-        'method_options' => [['code' => 'alkaline_permanganate', 'label' => 'Alkaline permanganate']]]);
-    expect($parameters['phosphorus']['other_label'])->toBe('फास्फोरस');
-    // Methods come from every standard of the parameter, approved or not: zinc's standard is not
-    // verified yet, its method is still offered, and the lab's own text is still accepted.
-    expect($parameters['zinc'])->toMatchArray(['group' => 'more', 'default_unit' => 'ppm',
-        'basis_options' => [['code' => 'extractable_zn', 'label' => 'Extractable Zn']], 'method_options' => [['code' => 'dtpa', 'label' => 'DTPA']]]);
+    expect($data)->not->toHaveKey('parameters');
     // Reading records nothing.
     $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 
     $hindi = $this->getJson($setup['url'], ['X-Locale' => 'hi'])->assertOk()->json('data');
-    expect($hindi['parameters'][0])->toMatchArray(['label' => 'मिट्टी का पीएच', 'other_label' => 'Soil pH']);
     expect($hindi['context']['area_label'])->toBe('1 हेक्टेयर');
     expect($hindi['subtitle'])->toStartWith('मिट्टी जांच की व्यवस्था के लिए · ');
-});
-
-test('the method choices are every standard\'s method of the parameter, verified or not, active or not, each once', function () {
-    $phosphorus = ['parameter_code' => 'phosphorus', 'unit_code' => 'kg_ha', 'reporting_basis' => 'available_p'];
-    SoilTestStandard::factory()->create([...$phosphorus, 'test_method' => 'olsen']);
-    SoilTestStandard::factory()->create([...$phosphorus, 'test_method' => 'olsen', 'is_verified' => true]);
-    SoilTestStandard::factory()->create([...$phosphorus, 'test_method' => 'bray_1', 'is_verified' => true, 'is_active' => true]);
-    $setup = soilTestSetup($this);
-
-    $parameters = collect($this->getJson($setup['url'])->assertOk()->json('data.parameters'))->keyBy('code');
-
-    expect(array_column($parameters['phosphorus']['method_options'], 'code'))->toBe(['olsen', 'bray_1'])
-        ->and($parameters['phosphorus']['method_options'][0]['label'])->toBe('Olsen (sodium bicarbonate)')
-        ->and($parameters['soil_ph']['method_options'])->toBe([]);
 });
 
 test('another farmer gets 404 and a template without the action gets 422', function () {

@@ -5,9 +5,11 @@
  *
  * `parameters` lists the 12 supported lab parameters in display order. Labels live in
  * lang/{en,hi}/soil_test.php. `group` is `primary` (shown first) or `more` (behind "More
- * parameters"). `units` are the allowed unit codes, the default first; pH is unitless and has no
- * choice. `basis` lists the reporting bases a lab may state (P or P₂O₅, K or K₂O). The card shows
- * an icon (`icon`, a frontend icon key) or a letter badge (`symbol`).
+ * parameters"). `units` are the allowed unit codes; pH is unitless and has no choice. The first unit
+ * is the fallback default; when an approved state standard or any All India standard exists, its unit
+ * is the default (see SoilTestParameters::definitions()). `basis` lists the reporting bases a lab may
+ * state (P or P₂O₅, K or K₂O). The card shows an icon (`icon`, a frontend icon key) or a letter badge
+ * (`symbol`).
  * `standard_bases` lists the reporting bases a classification standard may use (e.g. available N).
  * A farmer may also choose one of them, so a report that states it can be compared; together with
  * `basis` they are the parameter's basis options. Choosing a basis never converts a value: P is not

@@ -90,6 +90,7 @@ return [
 
     'messages' => [
         'retrieved' => 'Soil test retrieved successfully.',
+        'options_retrieved' => 'Soil test options retrieved successfully.',
         'created' => 'Soil test report saved.',
         'results_saved' => 'Test results saved.',
         'files_added' => 'Report files added.',

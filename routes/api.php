@@ -305,6 +305,7 @@ Route::prefix('account')->name('account.')->group(function (): void {
             ->whereNumber('farm')->name('farms.soil-assessment');
         Route::prefix('farms/{farm}/soil-assessment')->name('farms.soil-assessment.')
             ->controller(SoilAssessmentSmartActionController::class)->whereNumber('farm')->group($soilAssessment);
+        Route::get('soil-test/options', [SoilTestSmartActionController::class, 'options'])->name('soil-test.options');
         Route::get('crop-activities/{activity}/smart-actions/soil-test', [SoilTestSmartActionController::class, 'show'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.soil-test');
         Route::prefix('crop-activities/{activity}/smart-actions/soil-test')->name('crop-activities.smart-actions.soil-test.')
