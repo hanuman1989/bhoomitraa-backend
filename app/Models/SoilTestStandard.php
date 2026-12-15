@@ -92,6 +92,16 @@ class SoilTestStandard extends Model
         };
     }
 
+    /**
+     * The standard's levels in range order, as the fertilizer recommendation form shows them.
+     *
+     * @return list<array{status_code: string, name: array{en: string, hi: string}, light: string, range_label: string}>
+     */
+    public function levels(): array
+    {
+        return $this->ranges->map(fn (SoilTestStandardRange $range): array => $range->level())->values()->all();
+    }
+
     /** "Nitrogen (N) — 2011 Manual": the parameter with its knowledge source, else with its code. */
     public function label(): string
     {

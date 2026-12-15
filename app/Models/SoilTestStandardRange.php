@@ -18,6 +18,8 @@ class SoilTestStandardRange extends Model
 
     public const MAX_OPERATORS = ['<', '<='];
 
+    private const OPERATOR_SYMBOLS = ['>' => '>', '>=' => '≥', '<' => '<', '<=' => '≤'];
+
     protected $fillable = ['status_code', 'min_value', 'min_operator', 'max_value', 'max_operator', 'light_override', 'sort_order'];
 
     protected function casts(): array
@@ -34,6 +36,28 @@ class SoilTestStandardRange extends Model
     public function light(): string
     {
         return $this->light_override ?? config('soil_test.statuses.'.$this->status_code.'.light', 'grey');
+    }
+
+    /** @return array{en: string, hi: string} the status name (lang soil_test.statuses) */
+    public function statusName(): array
+    {
+        return ['en' => __('soil_test.statuses.'.$this->status_code, [], 'en'), 'hi' => __('soil_test.statuses.'.$this->status_code, [], 'hi')];
+    }
+
+    /** "> 0.3 and ≤ 0.6", "> 1.8": the range's bounds with their operators. */
+    public function rangeLabel(): string
+    {
+        $bound = fn (?string $operator, mixed $value): ?string => $value === null ? null : (self::OPERATOR_SYMBOLS[$operator] ?? $operator).' '.self::number($value);
+        $min = $bound($this->min_operator, $this->min_value);
+        $max = $bound($this->max_operator, $this->max_value);
+
+        return $min !== null && $max !== null ? __('soil_test_standards.range_label', ['min' => $min, 'max' => $max]) : (string) ($min ?? $max);
+    }
+
+    /** @return array{status_code: string, name: array{en: string, hi: string}, light: string, range_label: string} */
+    public function level(): array
+    {
+        return ['status_code' => $this->status_code, 'name' => $this->statusName(), 'light' => $this->light(), 'range_label' => $this->rangeLabel()];
     }
 
     /**

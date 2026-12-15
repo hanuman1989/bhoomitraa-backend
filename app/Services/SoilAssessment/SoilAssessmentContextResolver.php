@@ -136,8 +136,9 @@ class SoilAssessmentContextResolver
 
     private function farmQuery(): Builder
     {
+        // The region columns give the report its region chain (Farm::regionContext()): state standards and recommendations.
         return Farm::query()->select(['farms.id', 'farms.user_id', 'farms.name', 'farms.area', 'farms.area_unit',
-            'farms.boundary_source', 'farms.is_active'])
+            'farms.boundary_source', 'farms.is_active', 'farms.region_id', 'farms.state_id', 'farms.district_id', 'farms.tehsil_id'])
             ->selectRaw(DB::getDriverName() === 'sqlite' ? 'farms.boundary as boundary_geojson' : 'ST_AsGeoJSON(farms.boundary) as boundary_geojson');
     }
 

@@ -97,19 +97,32 @@ class SoilTestStandardController extends Controller
 
     public function store(StoreSoilTestStandardRequest $request): JsonResponse
     {
-        return $this->respond($this->standards->create($request->validated()), 'created', 201, withWarnings: true);
+        $standard = $this->standards->create($request->validated());
+
+        return $this->respond($standard, 'created', 201, warnings: $this->standards->warnings($standard));
     }
 
+    /** Warns, never blocks, when the change leaves recommendation rows on levels the ranges no longer have. */
     public function update(UpdateSoilTestStandardRequest $request, SoilTestStandard $soilTestStandard): JsonResponse
     {
-        return $this->respond($this->standards->update($soilTestStandard, $request->validated()), 'updated', withWarnings: true);
+        $levelUsage = $this->standards->levelUsage($soilTestStandard);
+        $standard = $this->standards->update($soilTestStandard, $request->validated());
+
+        return $this->respond($standard, 'updated', warnings: $this->standards->warnings($standard, $levelUsage), withImpact: true);
     }
 
     public function destroy(SoilTestStandard $soilTestStandard): JsonResponse
     {
+        $impact = $this->standards->impact($soilTestStandard);
         $this->standards->delete($soilTestStandard);
 
-        return response()->json(['status' => true, 'data' => null, 'pagination' => null, 'message' => __('soil_test_standards.deleted')]);
+        return response()->json(['status' => true, 'data' => ['impact' => $impact], 'pagination' => null, 'message' => __('soil_test_standards.deleted')]);
+    }
+
+    /** The fertilizer recommendations that use this standard, for the admin before changing it. */
+    public function impact(SoilTestStandard $soilTestStandard): JsonResponse
+    {
+        return response()->json(['status' => true, 'data' => $this->standards->impact($soilTestStandard), 'pagination' => null, 'message' => __('soil_test_standards.impact')]);
     }
 
     public function verify(SoilTestStandard $soilTestStandard): JsonResponse
@@ -119,7 +132,7 @@ class SoilTestStandardController extends Controller
 
     public function unverify(SoilTestStandard $soilTestStandard): JsonResponse
     {
-        return $this->respond($this->standards->unverify($soilTestStandard), 'unverified');
+        return $this->respond($this->standards->unverify($soilTestStandard), 'unverified', withImpact: true);
     }
 
     public function activate(SoilTestStandard $soilTestStandard): JsonResponse
@@ -129,15 +142,19 @@ class SoilTestStandardController extends Controller
 
     public function deactivate(SoilTestStandard $soilTestStandard): JsonResponse
     {
-        return $this->respond($this->standards->deactivate($soilTestStandard), 'deactivated');
+        return $this->respond($this->standards->deactivate($soilTestStandard), 'deactivated', withImpact: true);
     }
 
-    private function respond(SoilTestStandard $standard, string $message, int $httpStatus = 200, bool $withWarnings = false): JsonResponse
+    /** @param list<string>|null $warnings */
+    private function respond(SoilTestStandard $standard, string $message, int $httpStatus = 200, ?array $warnings = null, bool $withImpact = false): JsonResponse
     {
         $standard->load($this->displayRelations());
         $resource = new SoilTestStandardResource($standard);
-        if ($withWarnings) {
-            $resource->withWarnings($this->standards->warnings($standard));
+        if ($warnings !== null) {
+            $resource->withWarnings($warnings);
+        }
+        if ($withImpact) {
+            $resource->withImpact($this->standards->impact($standard));
         }
 
         return response()->json(['status' => true, 'data' => $resource, 'pagination' => null, 'message' => __('soil_test_standards.'.$message)], $httpStatus);

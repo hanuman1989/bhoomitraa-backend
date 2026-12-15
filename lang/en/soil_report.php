@@ -138,6 +138,7 @@ return [
             'no_status_row' => 'Status-specific recommendation unavailable for “:status”',
             'ambiguous' => 'Soil-test advice unavailable: more than one standard fits',
             'retired_standard' => 'Soil-test advice was approved under an older standard and must be reviewed first',
+            'no_linked_standard' => 'Soil-test advice unavailable: no active standard is linked to this nutrient.',
             'no_rows' => 'No approved advice for this nutrient',
         ],
         'select_crop' => 'Select a crop to see crop fertilizer guidance.',

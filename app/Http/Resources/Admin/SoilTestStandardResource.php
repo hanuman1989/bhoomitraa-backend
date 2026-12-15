@@ -10,7 +10,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * A soil test standard for the admin screens. Write responses also carry `warnings` (gaps, a
- * nutrient other than the parameter's own, an active standard for the same scope).
+ * nutrient other than the parameter's own, an active standard for the same scope, levels removed
+ * that recommendations use), and update, unverify and deactivate carry `impact`.
  *
  * @mixin SoilTestStandard
  */
@@ -23,6 +24,17 @@ class SoilTestStandardResource extends JsonResource
     public function withWarnings(array $warnings): static
     {
         $this->warnings = $warnings;
+
+        return $this;
+    }
+
+    /** @var array<string, mixed>|null */
+    private ?array $impact = null;
+
+    /** @param array<string, mixed> $impact SoilTestStandardService::impact() */
+    public function withImpact(array $impact): static
+    {
+        $this->impact = $impact;
 
         return $this;
     }
@@ -47,7 +59,8 @@ class SoilTestStandardResource extends JsonResource
             'ranges' => $this->ranges->map(fn (SoilTestStandardRange $range): array => [
                 'id' => $range->id,
                 'status_code' => $range->status_code,
-                'status_name' => ['en' => __('soil_test.statuses.'.$range->status_code, [], 'en'), 'hi' => __('soil_test.statuses.'.$range->status_code, [], 'hi')],
+                'status_name' => $range->statusName(),
+                'range_label' => $range->rangeLabel(),
                 'min_value' => SoilTestStandardRange::number($range->min_value),
                 'min_operator' => $range->min_operator,
                 'max_value' => SoilTestStandardRange::number($range->max_value),
@@ -63,6 +76,7 @@ class SoilTestStandardResource extends JsonResource
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
             'warnings' => $this->when($this->warnings !== null, $this->warnings),
+            'impact' => $this->when($this->impact !== null, $this->impact),
         ];
     }
 }
