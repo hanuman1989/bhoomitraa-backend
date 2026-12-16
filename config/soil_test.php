@@ -2,6 +2,8 @@
 
 /*
  * The Soil Test registry: the lab parameters, test methods, classification statuses, units and file limits.
+ * It also holds the fertilizer nutrient vocabulary (`fertilizers`), shared by soil test standards,
+ * fertilizer composition and fertilizer recommendations.
  *
  * `parameters` lists the 12 supported lab parameters in display order. Labels live in
  * lang/{en,hi}/soil_test.php. `group` is `primary` (shown first) or `more` (behind "More
@@ -108,6 +110,23 @@ return [
 
     // The lights a status or a range may show.
     'lights' => ['red', 'amber', 'green', 'grey'],
+
+    /*
+     * Fertilizer nutrients with their group, in display order. Codes are stored in the database:
+     * never rename or remove one. Labels live in lang/{en,hi}/fertilizers.php.
+     */
+    'fertilizers' => [
+        'nutrients' => [
+            'N' => 'primary', 'P2O5' => 'primary', 'K2O' => 'primary', 'S' => 'secondary',
+            'Zn' => 'micronutrient', 'Fe' => 'micronutrient', 'Mn' => 'micronutrient', 'Cu' => 'micronutrient',
+            'B' => 'micronutrient', 'Mo' => 'micronutrient', 'Cl' => 'micronutrient', 'Ni' => 'micronutrient',
+            'Ca' => 'secondary', 'Mg' => 'secondary', 'OC' => 'organic',
+        ],
+        'groups' => ['primary', 'secondary', 'micronutrient', 'organic'],
+        // Allowed in a product's composition, but not a dose (not in standards or recommendations).
+        'non_dose' => ['OC'],
+        'content_units' => ['percent_ww', 'percent_wv', 'g_per_l'],
+    ],
 
     // Values are never negative. A parameter's own `max` wins; a percentage is at most 100.
     'max_value' => 1000000,

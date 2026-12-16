@@ -196,8 +196,8 @@ class FertilizerSeeder extends Seeder
             'default_unit_code.in' => 'Not a configured unit code. '.$allowed(Fertilizer::UNIT_CODES),
             'reference_pack_unit_code.in' => 'Not a configured unit code. '.$allowed(Fertilizer::UNIT_CODES),
             'application_method.in' => 'Not a configured application method. '.$allowed(Fertilizer::APPLICATION_METHODS),
-            'nutrients.*.nutrient_code.in' => 'Not a configured nutrient code (phosphorus and potassium are reported as P2O5 and K2O). '.$allowed(FertilizerNutrient::CODES),
-            'nutrients.*.content_unit_code.in' => 'Not a configured content unit. '.$allowed(FertilizerNutrient::CONTENT_UNITS),
+            'nutrients.*.nutrient_code.in' => 'Not a configured nutrient code (phosphorus and potassium are reported as P2O5 and K2O). '.$allowed(FertilizerNutrient::codes()),
+            'nutrients.*.content_unit_code.in' => 'Not a configured content unit. '.$allowed(FertilizerNutrient::contentUnits()),
             'translations.*.locale.in' => 'Not a supported language. '.$allowed(Fertilizer::requiredLocales()),
         ];
     }
@@ -213,6 +213,7 @@ class FertilizerSeeder extends Seeder
         $fertilizer = (new Fertilizer)->fill(Arr::only($data, (new Fertilizer)->getFillable()));
         $errors = $fertilizer->basicErrors();
 
+        $nutrientGroups = config('soil_test.fertilizers.nutrients');
         $seen = [];
         foreach ($data['nutrients'] as $index => $row) {
             if (isset($seen[$row['nutrient_code']])) {
@@ -220,8 +221,8 @@ class FertilizerSeeder extends Seeder
             }
             $seen[$row['nutrient_code']] = true;
             // Grouping lives in backend configuration; a supplied group is only checked, never stored.
-            if (array_key_exists('group', $row) && $row['group'] !== FertilizerNutrient::CODE_GROUPS[$row['nutrient_code']]) {
-                $errors['nutrients.'.$index.'.group'][] = 'Does not match the configured group "'.FertilizerNutrient::CODE_GROUPS[$row['nutrient_code']].'" for '.$row['nutrient_code'].'.';
+            if (array_key_exists('group', $row) && $row['group'] !== $nutrientGroups[$row['nutrient_code']]) {
+                $errors['nutrients.'.$index.'.group'][] = 'Does not match the configured group "'.$nutrientGroups[$row['nutrient_code']].'" for '.$row['nutrient_code'].'.';
             }
         }
         // Empty composition is allowed for drafts; finalization still requires nutrients where the type needs them.

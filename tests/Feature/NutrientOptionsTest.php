@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 
 uses(LazilyRefreshDatabase::class);
 
@@ -58,6 +59,35 @@ test('global options preserve all existing groups and nutrient mappings and expo
 test('soil test standards link to every nutrient dose code but never organic carbon', function () {
     expect(FertilizerNutrient::doseCodes())->toBe(['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg']);
 });
+
+test('the fertilizer nutrient codes, groups and labels are complete and unchanged', function () {
+    $codes = ['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg', 'OC'];
+    $groups = config('soil_test.fertilizers.groups');
+    expect(FertilizerNutrient::codes())->toBe($codes)
+        ->and(FertilizerNutrient::contentUnits())->toBe(['percent_ww', 'percent_wv', 'g_per_l'])
+        ->and(array_diff(config('soil_test.fertilizers.nutrients'), $groups))->toBe([]);
+    foreach (['en', 'hi'] as $locale) {
+        foreach ([...array_map(fn (string $code): string => "nutrient_codes.$code", $codes),
+            ...array_map(fn (string $group): string => "nutrient_groups.$group", $groups)] as $key) {
+            expect(Lang::hasForLocale("fertilizers.$key", $locale))->toBeTrue("$key has no $locale label");
+        }
+    }
+});
+
+test('every nutrient a soil test parameter measures is a dose nutrient', function () {
+    $measured = array_filter(array_column(config('soil_test.parameters'), 'nutrient_code'));
+    expect($measured)->not->toBeEmpty()->and(array_diff($measured, FertilizerNutrient::doseCodes()))->toBe([]);
+});
+
+test('the nutrient options response is exactly the published contract', function (string $locale, string $hash) {
+    $admin = AdminUser::factory()->create();
+    $response = $this->withToken($admin->createToken('options', ['admin'])->plainTextToken)->withHeader('X-Locale', $locale)
+        ->getJson('/api/admin/nutrients/options')->assertOk();
+    expect(md5($response->getContent()))->toBe($hash);
+})->with([
+    'English' => ['en', '9f8e96a0c68eda1c7f43e9cc0064a246'],
+    'Hindi' => ['hi', 'c30f176a23072d061fb65c4d84b0e45a'],
+]);
 
 test('shared nutrient options use the existing Hindi group labels', function () {
     $admin = AdminUser::factory()->create();
