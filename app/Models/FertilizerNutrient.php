@@ -37,7 +37,8 @@ class FertilizerNutrient extends Model
      * @return array{
      *     nutrient_codes: list<array<string, string>>,
      *     nutrient_groups: list<array{value: string, label: string}>,
-     *     nutrients_by_group: array<string, list<array<string, string>>>
+     *     nutrients_by_group: array<string, list<array<string, string>>>,
+     *     content_units: list<array{value: string, label: string}>
      * }
      */
     public static function options(?array $codes = null): array
@@ -57,8 +58,12 @@ class FertilizerNutrient extends Model
         foreach ($nutrients as $nutrient) {
             $byGroup[$nutrient['group']][] = $nutrient;
         }
+        $contentUnits = array_map(static fn (string $unit): array => [
+            'value' => $unit, 'label' => __('fertilizers.content_units.'.$unit),
+        ], self::contentUnits());
 
-        return ['nutrient_codes' => $nutrients, 'nutrient_groups' => $groups, 'nutrients_by_group' => $byGroup];
+        return ['nutrient_codes' => $nutrients, 'nutrient_groups' => $groups, 'nutrients_by_group' => $byGroup,
+            'content_units' => $contentUnits];
     }
 
     protected $fillable = ['nutrient_code', 'content_value', 'content_unit_code'];

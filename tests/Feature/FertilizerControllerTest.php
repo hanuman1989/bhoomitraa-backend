@@ -55,7 +55,7 @@ test('fertilizer editing receives grouped composition options including organic 
         'Ca' => 'secondary', 'Mg' => 'secondary', 'OC' => 'organic'];
     expect(array_column($response->json('data.nutrient_codes'), 'group', 'value'))->toBe($expectedGroups);
 })->with([
-    'English' => ['en', 'Organic carbon (OC)', 'Organic Composition'],
+    'English' => ['en', 'Organic Carbon (OC)', 'Organic Composition'],
     'Hindi' => ['hi', 'जैविक कार्बन (OC)', 'जैविक संघटन'],
 ]);
 

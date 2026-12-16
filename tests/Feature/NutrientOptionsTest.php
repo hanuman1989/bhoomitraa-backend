@@ -85,9 +85,20 @@ test('the nutrient options response is exactly the published contract', function
         ->getJson('/api/admin/nutrients/options')->assertOk();
     expect(md5($response->getContent()))->toBe($hash);
 })->with([
-    'English' => ['en', '9f8e96a0c68eda1c7f43e9cc0064a246'],
-    'Hindi' => ['hi', 'c30f176a23072d061fb65c4d84b0e45a'],
+    'English' => ['en', 'f29a6a8b1dac17e93ddb95dfb02579b0'],
+    'Hindi' => ['hi', '0a0e57e4bd139ec9d73cd7a10c9f795f'],
 ]);
+
+test('the options list the content units in config order with their labels', function (string $locale, string $gramsPerLitre) {
+    $admin = AdminUser::factory()->create();
+    $response = $this->withToken($admin->createToken('options', ['admin'])->plainTextToken)->withHeader('X-Locale', $locale)
+        ->getJson('/api/admin/nutrients/options')->assertOk();
+    expect($response->json('data.content_units'))->toBe([
+        ['value' => 'percent_ww', 'label' => '% w/w'],
+        ['value' => 'percent_wv', 'label' => '% w/v'],
+        ['value' => 'g_per_l', 'label' => $gramsPerLitre],
+    ])->and(array_column($response->json('data.content_units'), 'value'))->toBe(config('soil_test.fertilizers.content_units'));
+})->with(['English' => ['en', 'g/L'], 'Hindi' => ['hi', 'ग्राम/लीटर']]);
 
 test('shared nutrient options use the existing Hindi group labels', function () {
     $admin = AdminUser::factory()->create();
