@@ -32,6 +32,7 @@ use App\Http\Controllers\Admin\CropVarietyController;
 use App\Http\Controllers\Admin\CropYieldBenchmarkController;
 use App\Http\Controllers\Admin\FarmerSmartTimelinePreviewController;
 use App\Http\Controllers\Admin\FertilizerController;
+use App\Http\Controllers\Admin\FertilizerRecommendationController;
 use App\Http\Controllers\Admin\KnowledgeSourceAttachmentController;
 use App\Http\Controllers\Admin\KnowledgeSourceController;
 use App\Http\Controllers\Admin\KnowledgeSourceReviewController;
@@ -167,6 +168,13 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('soil-test-standards/{soilTestStandard}/unverify', [SoilTestStandardController::class, 'unverify'])->name('soil-test-standards.unverify');
             Route::post('soil-test-standards/{soilTestStandard}/activate', [SoilTestStandardController::class, 'activate'])->name('soil-test-standards.activate');
             Route::post('soil-test-standards/{soilTestStandard}/deactivate', [SoilTestStandardController::class, 'deactivate'])->name('soil-test-standards.deactivate');
+            Route::get('fertilizer-recommendations/options', [FertilizerRecommendationController::class, 'options'])->name('fertilizer-recommendations.options');
+            Route::apiResource('fertilizer-recommendations', FertilizerRecommendationController::class)->parameters(['fertilizer-recommendations' => 'fertilizerRecommendation']);
+            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/verify', [FertilizerRecommendationController::class, 'verify'])->name('fertilizer-recommendations.verify');
+            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/unverify', [FertilizerRecommendationController::class, 'unverify'])->name('fertilizer-recommendations.unverify');
+            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/activate', [FertilizerRecommendationController::class, 'activate'])->name('fertilizer-recommendations.activate');
+            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/deactivate', [FertilizerRecommendationController::class, 'deactivate'])->name('fertilizer-recommendations.deactivate');
+            Route::post('fertilizer-recommendations/{fertilizerRecommendation}/duplicate', [FertilizerRecommendationController::class, 'duplicate'])->name('fertilizer-recommendations.duplicate');
             Route::apiResource('crop-yield-benchmarks', CropYieldBenchmarkController::class)->parameters(['crop-yield-benchmarks' => 'cropYieldBenchmark']);
             Route::patch('crop-yield-benchmarks/{cropYieldBenchmark}/status', [CropYieldBenchmarkController::class, 'updateStatus'])->name('crop-yield-benchmarks.status');
             Route::post('farmer-smart-timeline/preview', FarmerSmartTimelinePreviewController::class)

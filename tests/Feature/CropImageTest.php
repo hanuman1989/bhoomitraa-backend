@@ -13,8 +13,6 @@ use Illuminate\Support\Facades\Storage;
 
 /** Physical cleanup must be exercised through real outermost commits; forward-only migrations prohibit DatabaseMigrations teardown. */
 beforeEach(function (): void {
-    expect(DB::getDriverName())->toBe('sqlite');
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
     $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
 });
 

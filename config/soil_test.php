@@ -126,6 +126,9 @@ return [
         // Allowed in a product's composition, but not a dose (not in standards or recommendations).
         'non_dose' => ['OC'],
         'content_units' => ['percent_ww', 'percent_wv', 'g_per_l'],
+        // A recommended quantity is per area (kg per ha). Labels live in lang/{en,hi}/fertilizer_recommendations.php.
+        'recommendation_units' => ['kg'],
+        'recommendation_area_units' => ['ha'],
     ],
 
     // Values are never negative. A parameter's own `max` wins; a percentage is at most 100.

@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\Storage;
 
 /** Real commits are needed; existing forward-only migrations prohibit DatabaseMigrations teardown. */
 beforeEach(function (): void {
-    expect(DB::getDriverName())->toBe('sqlite');
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
     $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
 });
 

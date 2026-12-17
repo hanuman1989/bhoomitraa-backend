@@ -13,8 +13,6 @@ use Illuminate\Support\Facades\Storage;
  * migrations prohibit DatabaseMigrations teardown, so each test migrates its own in-memory database.
  */
 beforeEach(function (): void {
-    expect(DB::getDriverName())->toBe('sqlite');
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
     $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
 });
 

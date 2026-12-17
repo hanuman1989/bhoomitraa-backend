@@ -103,12 +103,13 @@ function soilSeederSnapshot(): array
     return $snapshot;
 }
 
-test('the supplied catalog JSON imports every field and both languages with pending draft defaults', function () {
+test('the supplied catalogs import verified active problems and draft treatments with both languages', function () {
     prepareSoilSeederFiles();
 
     $this->seed([SoilProblemSeeder::class, SoilTreatmentSeeder::class]);
 
     $this->assertDatabaseCount('soil_problems', 50);
+    expect(SoilProblem::query()->where('verification_status', 'verified')->where('is_active', true)->count())->toBe(50);
     $this->assertDatabaseCount('soil_problem_translations', 100);
     $this->assertDatabaseCount('soil_treatments', 61);
     $this->assertDatabaseCount('soil_treatment_translations', 122);
@@ -150,7 +151,7 @@ test('repeating catalog seeders preserves all IDs timestamps and content and rep
 
 test('existing administrator content activation verification and setup progress are preserved with conflict warnings', function () {
     prepareSoilSeederFiles();
-    $problem = SoilProblem::factory()->active()->create(['slug' => 'soil-compaction', 'sort_order' => 42, 'image' => 'admin/problem.jpg']);
+    $problem = SoilProblem::factory()->create(['slug' => 'soil-compaction', 'sort_order' => 42, 'image' => 'admin/problem.jpg']);
     $english = SoilProblemTranslation::factory()->for($problem)->create(['locale' => 'en', 'name' => 'Administrator problem name']);
     $treatment = SoilTreatment::factory()->published()->create(['slug' => 'controlled-traffic-farming', 'application_days' => 7, 'sort_order' => 23]);
     $problemBefore = $problem->fresh()->getRawOriginal();

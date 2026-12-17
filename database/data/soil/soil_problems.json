@@ -5,8 +5,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 0,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -36,8 +36,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 1,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -67,8 +67,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 2,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -98,8 +98,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 3,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -129,8 +129,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 4,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -160,8 +160,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 5,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -191,8 +191,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 6,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -222,8 +222,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 7,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -253,8 +253,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 8,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -284,8 +284,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 9,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -315,8 +315,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 10,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -346,8 +346,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 11,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -377,8 +377,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 12,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -408,8 +408,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 13,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -439,8 +439,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 14,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -470,8 +470,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 15,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -501,8 +501,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 16,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -532,8 +532,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 17,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -563,8 +563,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 18,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -594,8 +594,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 19,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -625,8 +625,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 20,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -656,8 +656,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 21,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -687,8 +687,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 22,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -718,8 +718,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 23,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -749,8 +749,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 24,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -780,8 +780,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 25,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -811,8 +811,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 26,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -842,8 +842,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 27,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -873,8 +873,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 28,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -904,8 +904,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 29,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -935,8 +935,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 30,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -966,8 +966,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 31,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -997,8 +997,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 32,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1028,8 +1028,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 33,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1059,8 +1059,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 34,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1090,8 +1090,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 35,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1121,8 +1121,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 36,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1152,8 +1152,8 @@
     "image": null,
     "default_priority": "low",
     "sort_order": 37,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1183,8 +1183,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 38,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1214,8 +1214,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 39,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1245,8 +1245,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 40,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1276,8 +1276,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 41,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1307,8 +1307,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 42,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1338,8 +1338,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 43,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1369,8 +1369,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 44,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1400,8 +1400,8 @@
     "image": null,
     "default_priority": "medium",
     "sort_order": 45,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1431,8 +1431,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 46,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1462,8 +1462,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 47,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1493,8 +1493,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 48,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
@@ -1524,8 +1524,8 @@
     "image": null,
     "default_priority": "high",
     "sort_order": 49,
-    "verification_status": "pending",
-    "is_active": 0,
+    "verification_status": "verified",
+    "is_active": true,
     "soil_problem_translations": {
       "en": {
         "locale": "en",
