@@ -6,6 +6,7 @@ use App\Models\CropTranslation;
 use App\Models\CropVariety;
 use App\Models\CropVarietyTranslation;
 use App\Models\KnowledgeSource;
+use App\Models\Seed;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\QueryException;
@@ -120,6 +121,19 @@ test('admins create an inactive variety with English and Hindi translations', fu
     $this->assertDatabaseCount('crop_variety_translations', 2);
     expect($crop->varieties->sole()->id)->toBe($variety->id);
     expect($variety->translations->first()->cropVariety->id)->toBe($variety->id);
+});
+
+test('admins can create a variety when a seed has no variety assigned', function () {
+    $admin = AdminUser::factory()->create();
+    $crop = Crop::factory()->withNames()->create();
+    Seed::factory()->for($crop)->create(['crop_variety_id' => null]);
+
+    $response = $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
+        ->postJson('/api/admin/crop-varieties', cropVarietyPayload($crop))
+        ->assertCreated()
+        ->assertJsonPath('data.crop_id', $crop->id);
+
+    $this->assertDatabaseHas('crop_varieties', ['id' => $response->json('data.id'), 'crop_id' => $crop->id]);
 });
 
 test('invalid variety creation returns validation errors without writing', function (array $changes, string $field) {
