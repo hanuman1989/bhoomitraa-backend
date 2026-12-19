@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Models\CropVariety;
 use App\Models\KnowledgeSource;
 use App\Models\Region;
 use App\Models\Season;
@@ -27,7 +28,11 @@ class CropStageTimelineResource extends JsonResource
             'variety_scope' => $this->variety_scope,
             'crop_variety_ids' => $this->whenLoaded('varieties', fn (): array => array_map('intval', $this->varieties->modelKeys())),
             'varieties' => $this->whenLoaded('varieties', fn (): array => $this->varieties->map(
-                fn ($variety): array => ['id' => $variety->id, 'name' => $variety->translatedName($locale)],
+                fn (CropVariety $variety): array => [
+                    'id' => $variety->id,
+                    'name' => $variety->translatedName($locale),
+                    ...$variety->only(array_intersect(['is_active'], array_keys($variety->getAttributes()))),
+                ],
             )->all()),
             'season_scope' => $this->season_scope,
             'season_ids' => $this->whenLoaded('seasons', fn (): array => array_map('intval', $this->seasons->modelKeys())),
@@ -37,6 +42,7 @@ class CropStageTimelineResource extends JsonResource
                     'slug' => $season->slug,
                     ...$season->only(Season::PRESENTATION_FIELDS),
                     'name' => $season->translatedName($locale),
+                    ...$season->only(array_intersect(['is_active'], array_keys($season->getAttributes()))),
                 ],
             )->all()),
             'region_scope' => $this->when(! $request->routeIs('admin.crop-stage-timelines.index'), $this->region_scope),
@@ -46,6 +52,13 @@ class CropStageTimelineResource extends JsonResource
                 'parent_id' => $region->parent_id,
                 'name' => $region->relationLoaded('translations') ? $region->translatedName($locale) : null,
                 'region_type' => $region->region_type,
+                ...($region->relationLoaded('parent') ? [
+                    'is_active' => $region->is_active,
+                    'state' => $region->parent?->region_type === 'state' ? [
+                        'id' => $region->parent->id,
+                        'name' => $region->parent->translatedName($locale),
+                    ] : null,
+                ] : []),
             ])->all()),
             'days_after_sowing_min' => $this->days_after_sowing_min,
             'days_after_sowing_max' => $this->days_after_sowing_max,

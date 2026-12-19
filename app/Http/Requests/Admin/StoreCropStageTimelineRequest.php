@@ -22,17 +22,17 @@ class StoreCropStageTimelineRequest extends FormRequest
             'crop_stage_id' => ['required', 'integer', 'min:1', Rule::exists('crop_stages', 'id')],
             'variety_scope' => ['required', 'string', Rule::in(CropStageTimeline::VARIETY_SCOPES)],
             'crop_variety_ids' => ['sometimes', 'array', 'list'],
-            'crop_variety_ids.*' => ['required', 'integer', 'min:1', 'distinct', Rule::exists('crop_varieties', 'id')],
+            'crop_variety_ids.*' => ['required', 'integer', 'min:1', Rule::exists('crop_varieties', 'id')],
             'season_scope' => ['required', 'string', Rule::in(CropStageTimeline::SEASON_SCOPES)],
             'season_ids' => ['sometimes', 'array', 'list'],
-            'season_ids.*' => ['required', 'integer', 'min:1', 'distinct', Rule::exists('seasons', 'id')],
+            'season_ids.*' => ['required', 'integer', 'min:1', Rule::exists('seasons', 'id')],
             'region_scope' => ['required', 'string', Rule::in(CropStageTimeline::REGION_SCOPES)],
             'region_ids' => ['sometimes', 'array', 'list'],
-            'region_ids.*' => ['required', 'integer', 'min:1', 'distinct', Rule::exists('regions', 'id')->where('region_type', 'district')],
+            'region_ids.*' => ['required', 'integer', 'min:1', Rule::exists('regions', 'id')->where('region_type', 'district')],
             'days_after_sowing_min' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'days_after_sowing_max' => ['required', 'integer', 'min:0', 'max:4294967295'],
             'knowledge_source_ids' => ['sometimes', 'array', 'list'],
-            'knowledge_source_ids.*' => ['required', 'integer', 'min:1', 'distinct', Rule::exists('knowledge_sources', 'id')],
+            'knowledge_source_ids.*' => ['required', 'integer', 'min:1', Rule::exists('knowledge_sources', 'id')],
         ];
     }
 
@@ -81,7 +81,6 @@ class StoreCropStageTimelineRequest extends FormRequest
     {
         return [
             'region_ids.*.exists' => 'Select an existing district.',
-            'region_ids.*.distinct' => 'Each district may only be selected once.',
         ];
     }
 }

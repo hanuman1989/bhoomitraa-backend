@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\CropCategoryController;
 use App\Http\Controllers\Admin\CropController;
 use App\Http\Controllers\Admin\CropFieldLayoutController;
 use App\Http\Controllers\Admin\CropStageController;
+use App\Http\Controllers\Admin\CropStageTimelineBuilderController;
 use App\Http\Controllers\Admin\CropStageTimelineController;
 use App\Http\Controllers\Admin\CropVarietyController;
 use App\Http\Controllers\Admin\CropYieldBenchmarkController;
@@ -202,6 +203,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::apiResource('crop-stages', CropStageController::class)->parameters(['crop-stages' => 'cropStage']);
             Route::patch('crop-stages/{cropStage}/status', [CropStageController::class, 'updateStatus'])
                 ->name('crop-stages.status');
+            Route::get('crop-stage-timeline-builders/{crop}', [CropStageTimelineBuilderController::class, 'show'])
+                ->name('crop-stage-timeline-builders.show');
             Route::apiResource('crop-stage-timelines', CropStageTimelineController::class)
                 ->parameters(['crop-stage-timelines' => 'cropStageTimeline']);
             Route::patch('crop-stage-timelines/{cropStageTimeline}/status', [CropStageTimelineController::class, 'updateStatus'])

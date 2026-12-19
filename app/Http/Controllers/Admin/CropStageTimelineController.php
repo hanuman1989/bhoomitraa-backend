@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreCropStageTimelineRequest;
 use App\Http\Requests\Admin\UpdateCropStageTimelineRequest;
 use App\Http\Requests\Admin\UpdateCropStageTimelineStatusRequest;
 use App\Http\Resources\Admin\CropStageTimelineResource;
+use App\Models\CropStage;
 use App\Models\CropStageTimeline;
 use App\Services\CropActivityTemplateWriter;
 use Illuminate\Database\Eloquent\Builder;
@@ -179,18 +180,21 @@ class CropStageTimelineController extends Controller
                 $timeline->is_active = $request->boolean('is_active');
                 if ($timeline->is_active) {
                     Gate::authorize('review-knowledge-sources');
+                    CropStage::query()->lockForUpdate()->findOrFail($timeline->crop_stage_id);
                     $regionIds = $timeline->resolveRegionIds([]);
+                    $varietyIds = $timeline->resolveVarietyIds([]);
+                    $seasonIds = $timeline->resolveSeasonIds([]);
                     $errors = $timeline->validationErrors(
                         $regionIds,
                         lockRelationships: true,
-                        varietyIds: $timeline->resolveVarietyIds([]),
-                        seasonIds: $timeline->resolveSeasonIds([]),
+                        varietyIds: $varietyIds,
+                        seasonIds: $seasonIds,
                         knowledgeSourceIds: $timeline->resolveKnowledgeSourceIds([]),
                     );
                     if ($errors !== []) {
                         throw ValidationException::withMessages($errors);
                     }
-                    $overlap = $timeline->overlappingActiveTimeline($regionIds, lock: true);
+                    $overlap = $timeline->overlappingActiveTimeline($varietyIds, $seasonIds, $regionIds);
                     if ($overlap !== null) {
                         return $this->overlapConflict($overlap->id);
                     }
@@ -263,6 +267,8 @@ class CropStageTimelineController extends Controller
             if ($timeline->is_active) {
                 Gate::authorize('review-knowledge-sources');
             }
+            // Serialize coverage checks before reading the saved selections in this transaction.
+            CropStage::query()->lockForUpdate()->find($data['crop_stage_id'] ?? $timeline->crop_stage_id);
             $regionIds = $timeline->resolveRegionIds($data);
             $varietyIds = $timeline->resolveVarietyIds($data);
             $seasonIds = $timeline->resolveSeasonIds($data);
@@ -281,11 +287,24 @@ class CropStageTimelineController extends Controller
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
             }
+            $regionIds = array_values(array_unique($regionIds));
+            $varietyIds = array_values(array_unique($varietyIds));
+            $seasonIds = array_values(array_unique($seasonIds));
+            $knowledgeSourceIds = array_values(array_unique($knowledgeSourceIds));
             if ($timeline->is_active) {
-                $overlap = $timeline->overlappingActiveTimeline($regionIds, lock: true);
+                $overlap = $timeline->overlappingActiveTimeline($varietyIds, $seasonIds, $regionIds);
                 if ($overlap !== null) {
                     return $this->overlapConflict($overlap->id);
                 }
+            }
+            $duplicate = $timeline->duplicateApplicability($varietyIds, $seasonIds, $regionIds);
+            if ($duplicate !== null) {
+                return response()->json([
+                    'status' => false,
+                    'data' => null,
+                    'pagination' => null,
+                    'message' => 'Timeline '.$duplicate->id.' already has the same stage, variety, season, and geographic coverage.',
+                ], 409);
             }
             $syncRegions = ! $timeline->exists || array_key_exists('region_scope', $data) || array_key_exists('region_ids', $data);
             $previousStageId = $timeline->getOriginal('crop_stage_id');
