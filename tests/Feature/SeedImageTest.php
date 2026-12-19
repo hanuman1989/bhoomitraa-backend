@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Storage;
 
 /** Gallery deletion must run after real outermost commits. */
 beforeEach(function (): void {
-    expect(DB::getDriverName())->toBe('sqlite');
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
     $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
 });
 

@@ -22,7 +22,7 @@ class FertilizerController extends Controller
             'sort_by' => ['sometimes', Rule::in(['name', 'brand_name', 'id'])],
             'fertilizer_type' => ['sometimes', Rule::in(Fertilizer::TYPES)], 'form' => ['sometimes', Rule::in(Fertilizer::FORMS)],
             'brand_name' => ['sometimes', 'string', 'max:150'], 'manufacturer_name' => ['sometimes', 'string', 'max:200'],
-            'grade' => ['sometimes', 'string', 'max:50'], 'nutrient_code' => ['sometimes', Rule::in(FertilizerNutrient::CODES)],
+            'grade' => ['sometimes', 'string', 'max:50'], 'nutrient_code' => ['sometimes', Rule::in(FertilizerNutrient::codes())],
         ]);
         $query = Fertilizer::query()->published()->withLocalizedName()->with(['translations', 'images', 'nutrients']);
         $query->with('translations');

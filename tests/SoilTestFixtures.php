@@ -129,7 +129,7 @@ function addSoilStandards(array $standards): void
             ?? collect(config('soil_test.parameters'))->keys()->first(fn (string $parameter): bool => str_starts_with($code, $parameter));
         $method = $definition['test_method'] ?? null;
         if ($method !== null && config("soil_test.methods.$method") === null) {
-            config()->set("soil_test.methods.$method", ['label' => 'Fixture method', 'aliases' => []]);
+            config()->set("soil_test.methods.$method", ['aliases' => []]);
         }
         if ($method !== null && ! in_array($method, config("soil_test.parameters.$parameterCode.methods", []), true)) {
             config()->push("soil_test.parameters.$parameterCode.methods", $method);

@@ -227,7 +227,8 @@ class CropVarietyController extends Controller
                 ? new CropVariety
                 : CropVariety::query()->lockForUpdate()->findOrFail($varietyId);
 
-            if (isset($attributes['crop_id'])
+            if ($variety->exists
+                && isset($attributes['crop_id'])
                 && (int) $attributes['crop_id'] !== (int) $variety->crop_id
                 && $variety->hasExternalReferences()) {
                 throw ValidationException::withMessages([

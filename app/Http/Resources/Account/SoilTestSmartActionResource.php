@@ -6,15 +6,14 @@ use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
-use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The Soil Test dialog payload: the header context, permissions, the report shown now (or null)
- * with its banner, whether history exists, the parameter registry and the upload limits.
- * The frontend keeps no parameter or unit list of its own.
+ * with its banner, whether history exists and the upload limits. The parameters to enter come from
+ * the options endpoint (SoilTestSmartActionController::options()).
  *
  * @property FarmCropActivity $resource
  */
@@ -53,7 +52,6 @@ class SoilTestSmartActionResource extends JsonResource
             'displayed_report' => $this->displayed === null ? null
                 : (new SoilTestResource($this->displayed, $this->context, $this->displayed->id))->resolve($request),
             'banner' => $this->banner(),
-            'parameters' => SoilTestParameters::definitions(),
             'upload_limits' => [
                 'mime_types' => config('soil_test.files.mime_types'),
                 'extensions' => config('soil_test.files.extensions'),

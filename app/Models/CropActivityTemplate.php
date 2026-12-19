@@ -470,6 +470,10 @@ class CropActivityTemplate extends Model
      * are not compared with growth-stage ones because stage day windows vary
      * by region timeline.
      *
+     * Varieties and seasons intersect when either template covers all of them or
+     * both select a shared one. The saved selections are read from the pivots, as
+     * a loaded relation may predate the latest sync.
+     *
      * @param  list<int>  $regionIds
      * @return list<int>
      */
@@ -499,6 +503,13 @@ class CropActivityTemplate extends Model
         if ($this->region_scope === 'specific') {
             $query->where(fn (Builder $query): Builder => $query->where('region_scope', 'all')
                 ->orWhereHas('regions', fn (Builder $regions): Builder => $regions->whereIn('regions.id', $regionIds)));
+        }
+        foreach (['variety_scope' => 'varieties', 'season_scope' => 'seasons'] as $scope => $relation) {
+            if ($this->{$scope} === 'specific') {
+                $selectedIds = $this->{$relation}()->allRelatedIds();
+                $query->where(fn (Builder $query): Builder => $query->where($scope, 'all')
+                    ->orWhereHas($relation, fn (Builder $selected): Builder => $selected->whereKey($selectedIds)));
+            }
         }
 
         return $query->orderBy('id')->limit(20)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();

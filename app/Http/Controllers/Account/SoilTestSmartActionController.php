@@ -3,24 +3,23 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Account\ConfirmSoilTestExtractionRequest;
 use App\Http\Requests\Account\SoilTestHistoryRequest;
 use App\Http\Requests\Account\StoreSoilTestFilesRequest;
 use App\Http\Requests\Account\StoreSoilTestRequest;
 use App\Http\Requests\Account\UpdateSoilTestResultsRequest;
 use App\Http\Resources\Account\FarmCropActivityResource;
 use App\Http\Resources\Account\SoilTestDetailResource;
-use App\Http\Resources\Account\SoilTestExtractionResource;
 use App\Http\Resources\Account\SoilTestResource;
 use App\Http\Resources\Account\SoilTestSmartActionResource;
 use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
-use App\Services\SoilTest\Extraction\SoilTestExtractionService;
+use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -30,7 +29,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SoilTestSmartActionController extends Controller
 {
-    public function __construct(private SoilTestService $soilTests, private SoilTestExtractionService $extractions) {}
+    public function __construct(private SoilTestService $soilTests) {}
+
+    /** The parameters to enter, with the units, bases and methods ordered by the state's standards. */
+    public function options(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'state_id' => ['nullable', 'integer', Rule::exists('regions', 'id')->where('region_type', 'state')],
+        ]);
+        $stateId = isset($filters['state_id']) ? (int) $filters['state_id'] : null;
+
+        return response()->json(['status' => true, 'data' => ['parameters' => SoilTestParameters::definitions($stateId)], 'pagination' => null,
+            'message' => __('soil_test.messages.options_retrieved')]);
+    }
 
     public function show(Request $request, string $activity): JsonResponse
     {
@@ -44,7 +55,6 @@ class SoilTestSmartActionController extends Controller
     {
         [$record, $context, $test] = $this->soilTests->create($this->userId($request), $activity, $request->validated(),
             $request->file('files', []), $request->validated('idempotency_key'));
-        $test = $this->extractions->startAfterUpload($this->userId($request), $activity, (string) $test->id);
 
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.created', 201);
     }
@@ -84,42 +94,8 @@ class SoilTestSmartActionController extends Controller
     {
         [$record, $context, $test] = $this->soilTests->addFiles($this->userId($request), $activity, $soilTest, $request->validated(),
             $request->file('files', []), $request->validated('idempotency_key'));
-        $test = $this->extractions->startAfterUpload($this->userId($request), $activity, (string) $test->id);
 
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.files_added');
-    }
-
-    public function extractionStatus(Request $request, string $activity, string $soilTest): JsonResponse
-    {
-        [$record, $context] = $this->soilTests->context($this->userId($request), $activity);
-        $test = $this->soilTests->find($context, $soilTest);
-
-        return response()->json(['status' => true, 'data' => (new SoilTestExtractionResource($test, $context->canWrite()))->resolve($request),
-            'pagination' => null, 'message' => __('soil_test_extraction.messages.status_retrieved')]);
-    }
-
-    public function requestExtraction(Request $request, string $activity, string $soilTest): JsonResponse
-    {
-        $test = $this->extractions->request($this->userId($request), $activity, $soilTest);
-
-        return response()->json(['status' => true, 'data' => (new SoilTestExtractionResource($test, true))->resolve($request),
-            'pagination' => null, 'message' => __('soil_test_extraction.messages.started')], 202);
-    }
-
-    public function confirmExtraction(ConfirmSoilTestExtractionRequest $request, string $activity, string $soilTest): JsonResponse
-    {
-        [$record, $context, $test] = $this->extractions->confirm(
-            $this->userId($request),
-            $activity,
-            $soilTest,
-            $request->validated(),
-        );
-
-        return response()->json(['status' => true, 'data' => [
-            'extraction' => (new SoilTestExtractionResource($test, $context->canWrite()))->resolve($request),
-            'report' => (new SoilTestDetailResource($test, $context, $this->soilTests->displayed($context)?->id))->resolve($request),
-            'activity_id' => (string) $record->id,
-        ], 'pagination' => null, 'message' => __('soil_test_extraction.messages.confirmed')]);
     }
 
     /** Streams one report file to its owner: inline, with its stored type, never cached or sniffed. */

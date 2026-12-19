@@ -101,28 +101,6 @@ class SoilTestService
     }
 
     /**
-     * The soil test the Soil Health Report uses: the newest one that describes this area
-     * (isApplicable), whatever crop or farm it was saved on.
-     */
-    public function latestApplicable(SoilAssessmentContext $context): ?SoilTest
-    {
-        return $this->reports($context)->get()->first(fn (SoilTest $test): bool => self::isApplicable($context, $test));
-    }
-
-    /**
-     * A test saved on this crop with an unknown sample area counts while the crop's recorded area
-     * still matches; any other test only by areaMatch. An unknown-area test of another crop never counts.
-     */
-    public static function isApplicable(SoilAssessmentContext $context, SoilTest $test): bool
-    {
-        if ($test->area_scope === 'unknown' && $context->cycle !== null && $test->farm_crop_cycle_id === $context->cycle->id) {
-            return $context->applicability($context->areaScope, $test->area_snapshot) === 'applicable';
-        }
-
-        return self::areaMatch($context, $test) === 'applicable';
-    }
-
-    /**
      * Whether the sample describes this crop's area: 'applicable', 'area_unknown' or 'different_area'.
      * An unknown sample area is never applicable. Farm and crop-area reports follow Soil Assessment's
      * boundary rules: never by equal size or by farm alone.

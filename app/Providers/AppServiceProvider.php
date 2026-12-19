@@ -93,10 +93,6 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('account-register', fn (Request $request): Limit => Limit::perMinute(5)->by('account-register:'.$request->ip()));
 
-        // Creating and updating a Soil Report, on both route prefixes, share one budget per farmer.
-        RateLimiter::for('soil-report', fn (Request $request): Limit => Limit::perMinute(6)
-            ->by('soil-report:'.($request->user('user')?->getAuthIdentifier() ?? $request->ip())));
-
         RateLimiter::for('account-password', function (Request $request): array {
             $email = $request->input('email');
             $identifier = is_string($email) ? Str::lower(trim($email)) : '';

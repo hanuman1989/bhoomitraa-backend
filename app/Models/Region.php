@@ -140,11 +140,6 @@ class Region extends Model
         return $this->belongsToMany(CropYieldBenchmark::class, 'crop_yield_benchmark_regions');
     }
 
-    public function fertilizerRecommendations(): BelongsToMany
-    {
-        return $this->belongsToMany(FertilizerRecommendation::class, 'fertilizer_recommendation_regions');
-    }
-
     public function translatedName(?string $locale = null): ?string
     {
         $this->loadMissing('translations');

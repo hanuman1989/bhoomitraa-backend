@@ -1,3 +1,5 @@
+Removed on 15 Dec 2026; kept as reference for the rebuild.
+
 # Farmer Soil Report — Current backend implementation
 
 Bhoomitraa exposes a **Soil Report for a saved assessment** and a **Soil Health Report for a crop or farm**. Both use the same report engine and response presenter, and return the v4 payload of prototype v7 (section 8). The assessment-history API returns the current saved version of a specific completed assessment. The crop and farm APIs can also build a live report from the evidence available for that area.

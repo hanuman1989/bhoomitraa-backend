@@ -9,7 +9,6 @@ use App\Models\CropStage;
 use App\Models\CropStageTimeline;
 use App\Models\CropVariety;
 use App\Models\CropYieldBenchmark;
-use App\Models\FertilizerRecommendation;
 use App\Models\Region;
 use App\Models\Season;
 use App\Models\Seed;
@@ -177,7 +176,6 @@ test('related crop displays load the shared color on lists and details without e
     'stage timelines' => [fn (Crop $crop): Model => CropStageTimeline::factory()->for(CropStage::factory()->for($crop)->withNames()->create(['sequence' => $crop->stages()->count() + 1]), 'cropStage')->create(), 'crop-stage-timelines', ['crop_color']],
     'activity templates' => [fn (Crop $crop): Model => CropActivityTemplate::factory()->for($crop)->withTitles()->create(), 'crop-activity-templates', ['crop_color']],
     'yield benchmarks' => [fn (Crop $crop): Model => CropYieldBenchmark::factory()->for($crop)->create(), 'crop-yield-benchmarks', ['crop_color', 'crop.crop_color']],
-    'fertilizer recommendations' => [fn (Crop $crop): Model => FertilizerRecommendation::factory()->for($crop)->create(), 'fertilizer-recommendations', ['crop_color', 'crop.crop_color']],
     'seeds' => [fn (Crop $crop): Model => Seed::factory()->for($crop)->create(), 'seeds', ['crop_color']],
 ]);
 

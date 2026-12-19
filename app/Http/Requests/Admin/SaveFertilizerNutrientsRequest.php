@@ -20,11 +20,11 @@ class SaveFertilizerNutrientsRequest extends FormRequest
     public static function fieldRules(): array
     {
         return [
-            'nutrients' => ['present', 'array', 'list', 'max:'.(count(FertilizerNutrient::CODES) * count(FertilizerNutrient::CONTENT_UNITS))],
+            'nutrients' => ['present', 'array', 'list', 'max:'.(count(FertilizerNutrient::codes()) * count(FertilizerNutrient::contentUnits()))],
             'nutrients.*' => ['required', 'array:nutrient_code,content_value,content_unit_code'],
-            'nutrients.*.nutrient_code' => ['required', Rule::in(FertilizerNutrient::CODES)],
+            'nutrients.*.nutrient_code' => ['required', Rule::in(FertilizerNutrient::codes())],
             'nutrients.*.content_value' => ['required', 'numeric', 'decimal:0,4', 'min:0', 'max:99999999.9999'],
-            'nutrients.*.content_unit_code' => ['required', Rule::in(FertilizerNutrient::CONTENT_UNITS)],
+            'nutrients.*.content_unit_code' => ['required', Rule::in(FertilizerNutrient::contentUnits())],
         ];
     }
 

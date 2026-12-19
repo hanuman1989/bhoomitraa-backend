@@ -28,7 +28,7 @@ class StoreAdminUserRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:255'],
             'mobile' => ['nullable', 'string', 'max:30'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('admin_users')],
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+            'password' => ['required', 'string', 'min:12', 'max:255', 'confirmed'],
             'status' => ['sometimes', 'boolean'],
             'is_super_user' => ['sometimes', 'boolean'],
         ];

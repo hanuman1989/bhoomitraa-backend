@@ -3,8 +3,6 @@
 use App\Models\AdminUser;
 use App\Models\Crop;
 use App\Models\CropVariety;
-use App\Models\Farm;
-use App\Models\FarmCropCycle;
 use App\Models\FertilizerRecommendation;
 use App\Models\FertilizerRecommendationNutrient;
 use App\Models\KnowledgeSource;
@@ -12,1103 +10,521 @@ use App\Models\Region;
 use App\Models\Season;
 use App\Models\SoilTestStandard;
 use App\Models\User;
-use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Database\QueryException;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Once;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 uses(LazilyRefreshDatabase::class);
 
-require_once __DIR__.'/../SoilTestFixtures.php';
+/** Quantities here are test data only; not agricultural recommendations. */
+const RECOMMENDATIONS_URL = '/api/admin/fertilizer-recommendations';
 
-beforeEach(function () {
-    useSoilStandards([]);
-});
-
-function recommendationAdmin(TestCase $test, bool $reviewer = false): AdminUser
+function recommendationAdmin(TestCase $test): void
 {
-    $admin = AdminUser::factory()->create(['is_super_user' => $reviewer]);
     app('auth')->forgetGuards();
-    $test->withToken($admin->createToken('test', ['admin'])->plainTextToken);
-
-    return $admin;
-}
-
-/** @return array<string, mixed> */
-function recommendationNutrient(string $code = 'N', string $quantity = '80.0000'): array
-{
-    return ['nutrient_code' => $code, 'soil_status' => 'general', 'soil_test_standard_code' => null,
-        'recommended_quantity' => $quantity, 'unit_code' => 'kg', 'area_unit_code' => 'ha'];
-}
-
-/** @param array<string, mixed> $overrides @return array<string, mixed> */
-function recommendationPayload(Crop $crop, array $overrides = []): array
-{
-    return array_replace(['crop_id' => $crop->id, 'variety_scope' => 'all', 'season_scope' => 'all', 'region_scope' => 'all',
-        'irrigation_condition' => null, 'nutrients' => [recommendationNutrient()]], $overrides);
-}
-
-function recommendationDistrict(string $name = 'Jaipur', ?Region $state = null): Region
-{
-    $state ??= Region::factory()->under(Region::factory()->withEnglishName('India')->create())->withEnglishName('Rajasthan')->create();
-
-    return Region::factory()->under($state)->withEnglishName($name)->create();
-}
-
-test('creates and retrieves general recommendations preserving zero and missing nutrient semantics', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published('Mustard', 'HindiMustard')->create();
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [recommendationNutrient('N', '0')]]))
-        ->assertCreated()->assertJsonPath('data.crop_name', 'Mustard')->assertJsonPath('data.is_verified', false)
-        ->assertJsonPath('data.is_active', false)->assertJsonPath('data.nutrients.0.recommended_quantity', '0.0000')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_code', null)->assertJsonCount(1, 'data.nutrients')->assertJsonPath('pagination', null);
-    expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
-    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 1);
-    $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['nutrient_code' => 'P2O5']);
-    $this->getJson('/api/admin/fertilizer-recommendations/'.$response->json('data.id'))->assertOk()->assertJsonPath('data.crop_variety_ids', []);
-});
-
-test('saves multiple selections and returns names counts state and season metadata then clears specific mappings', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $varieties = CropVariety::factory()->for($crop)->withNames()->count(2)->create(['is_active' => true]);
-    $seasons = Season::factory()->withNames()->withPresentation()->count(2)->create(['is_active' => true]);
-    $district = recommendationDistrict();
-    $other = recommendationDistrict('Ajmer', $district->parent);
-    $payload = recommendationPayload($crop, ['variety_scope' => 'specific', 'crop_variety_ids' => $varieties->modelKeys(),
-        'season_scope' => 'specific', 'season_ids' => $seasons->modelKeys(), 'region_scope' => 'specific', 'region_ids' => [$district->id, $other->id]]);
-    $id = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()
-        ->assertJsonPath('data.varieties_count', 2)->assertJsonPath('data.seasons_count', 2)->assertJsonPath('data.regions_count', 2)
-        ->assertJsonPath('data.regions.0.state.name', 'Rajasthan')->assertJsonPath('data.seasons.0.icon', 'sprout')->json('data.id');
-    expect($varieties->first()->fertilizerRecommendations()->sole()->id)->toBe($id);
-    expect($seasons->first()->fertilizerRecommendations()->sole()->id)->toBe($id);
-    $this->getJson('/api/admin/fertilizer-recommendations')->assertOk()->assertJsonPath('data.0.regions.1.name', 'Ajmer');
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, recommendationPayload($crop))->assertOk()->assertJsonPath('data.region_ids', []);
-    foreach (['varieties', 'seasons', 'regions'] as $suffix) {
-        $this->assertDatabaseCount('fertilizer_recommendation_'.$suffix, 0);
-    }
-});
-
-test('requires admin bearer authentication on every endpoint', function (string $method, string $suffix) {
-    $record = FertilizerRecommendation::factory()->withNutrients()->create();
-    $this->json($method, '/api/admin/fertilizer-recommendations'.str_replace('{id}', (string) $record->id, $suffix))->assertUnauthorized()
-        ->assertExactJson(['status' => false, 'data' => null, 'pagination' => null, 'message' => 'Unauthenticated.']);
-})->with([['GET', ''], ['GET', '/configuration'], ['GET', '/options'], ['GET', '/statistics'], ['POST', ''], ['GET', '/{id}'],
-    ['PATCH', '/{id}'], ['PATCH', '/{id}/status'], ['PATCH', '/{id}/verification-status'], ['POST', '/{id}/duplicate'], ['DELETE', '/{id}']]);
-
-test('rejects farmer tokens inactive admins and missing abilities', function (string $kind) {
-    $user = $kind === 'farmer' ? User::factory()->create() : AdminUser::factory()->create(['status' => $kind !== 'inactive']);
-    $this->withToken($user->createToken('test', [$kind === 'ability' ? 'frontend' : 'admin'])->plainTextToken);
-    $response = $this->getJson('/api/admin/fertilizer-recommendations');
-    $kind === 'farmer' ? $response->assertUnauthorized() : $response->assertForbidden();
-})->with(['farmer', 'inactive', 'ability']);
-
-test('enforces management authorization on configuration statistics and writes', function (string $method, string $suffix) {
-    recommendationAdmin($this, true);
-    Gate::define('manage-crops', fn (Authenticatable $user): bool => false);
-    $this->json($method, '/api/admin/fertilizer-recommendations'.$suffix)->assertForbidden();
-})->with([['GET', '/configuration'], ['GET', '/statistics'], ['POST', '']]);
-
-test('returns 404 for missing bindings', function () {
-    recommendationAdmin($this);
-    $this->get('/api/admin/fertilizer-recommendations/999999')->assertNotFound()->assertJsonPath('data', null);
-});
-
-test('requires full create and update forms without clearing existing relationships on invalid input', function (bool $update) {
-    recommendationAdmin($this);
-    $record = $update ? FertilizerRecommendation::factory()->withNutrients()->create() : null;
-    $response = $this->json($update ? 'PATCH' : 'POST', '/api/admin/fertilizer-recommendations'.($record ? '/'.$record->id : ''), [])
-        ->assertUnprocessable()->assertJsonValidationErrors(($update ? ['crop_id', 'variety_scope', 'season_scope', 'region_scope', 'nutrients'] : ['crop_id', 'region_scope', 'nutrients']));
-    expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message', 'errors']);
-    $this->assertDatabaseCount('fertilizer_recommendations', $update ? 1 : 0);
-    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', $update ? 1 : 0);
-})->with([false, true]);
-
-test('rejects invalid nutrient cells without leaving parent records', function (string $field, mixed $value) {
-    recommendationAdmin($this);
-    $row = array_replace(recommendationNutrient(), [$field => $value]);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [$row]]))->assertUnprocessable();
-    $response->assertJsonValidationErrors($field === 'label' ? 'nutrients.0' : 'nutrients.0.'.$field);
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-})->with([['recommended_quantity', '-0.0001'], ['recommended_quantity', ''], ['recommended_quantity', null], ['recommended_quantity', '1.00001'],
-    ['recommended_quantity', '10000000000'], ['recommended_quantity', '1e2'], ['nutrient_code', 'n'], ['nutrient_code', 'OC'], ['nutrient_code', 'P'],
-    ['nutrient_code', 'pH'], ['nutrient_code', 'EC'], ['soil_status', 'unknown'], ['soil_test_standard_code', 1], ['soil_test_standard_code', false], ['unit_code', 'l'], ['area_unit_code', 'acre'], ['label', 'forged']]);
-
-test('requires all nutrient fields and at least one row', function (string $field) {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $row = recommendationNutrient();
-    unset($row[$field]);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [$row]]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.'.$field);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => []]))->assertUnprocessable()->assertJsonValidationErrors('nutrients');
-})->with(['nutrient_code', 'soil_status', 'recommended_quantity', 'unit_code', 'area_unit_code']);
-
-test('accepts the decimal maximum and rejects duplicate nutrient status pairs', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [recommendationNutrient('N', '9999999999.9999')]]))
-        ->assertCreated()->assertJsonPath('data.nutrients.0.recommended_quantity', '9999999999.9999');
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [recommendationNutrient(), recommendationNutrient()]]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.1.nutrient_code');
-});
-
-test('rejects obsolete fields and forged summaries', function (string $field) {
-    recommendationAdmin($this);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), [$field => 'forged']))->assertUnprocessable()->assertJsonValidationErrors($field);
-})->with(['crop_variety_id', 'season_id', 'source_id', 'source_reference', 'reference_year', 'reference_code', 'soil_condition', 'application_method',
-    'basal_dose_notes', 'top_dressing_notes', 'general_advisory', 'notes', 'verification_status', 'slug', 'title', 'name', 'sort_order', 'nutrient_plan_summary', 'recommendation_type', 'has_general', 'has_soil_test_based']);
-
-test('requires selections for specific scopes and rejects selections for all scopes', function (string $scope, string $field) {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    foreach ([[$scope => 'specific'], [$scope => 'specific', $field => []], [$field => [999999]]] as $overrides) {
-        $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, $overrides))->assertUnprocessable()->assertJsonValidationErrors($field);
-    }
-})->with([['variety_scope', 'crop_variety_ids'], ['season_scope', 'season_ids'], ['region_scope', 'region_ids']]);
-
-test('rejects cross crop varieties states duplicate IDs and newly inactive selections', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $other = CropVariety::factory()->withNames()->create(['is_active' => true]);
-    $inactive = CropVariety::factory()->for($crop)->withNames()->create(['is_active' => false]);
-    $season = Season::factory()->withNames()->create(['is_active' => false]);
-    $district = recommendationDistrict();
-    $district->update(['is_active' => false]);
-    foreach ([['variety_scope' => 'specific', 'crop_variety_ids' => [$other->id]], ['variety_scope' => 'specific', 'crop_variety_ids' => [$inactive->id]],
-        ['season_scope' => 'specific', 'season_ids' => [$season->id]], ['region_scope' => 'specific', 'region_ids' => [$district->parent_id]],
-        ['region_scope' => 'specific', 'region_ids' => [$district->id]], ['region_scope' => 'specific', 'region_ids' => [$district->id, $district->id]]] as $overrides) {
-        $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, $overrides))->assertUnprocessable();
-    }
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-});
-
-test('retains inactive districts for editing but prevents publication and readding after removal', function () {
-    recommendationAdmin($this, true);
-    $record = FertilizerRecommendation::factory()->withNutrients()->create(['region_scope' => 'specific']);
-    $first = recommendationDistrict();
-    $second = recommendationDistrict('Ajmer', $first->parent);
-    $record->regions()->attach([$first->id, $second->id]);
-    $first->update(['is_active' => false]);
-    $payload = recommendationPayload($record->crop, ['region_scope' => 'specific', 'region_ids' => [$first->id, $second->id]]);
-    $this->getJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertOk()->assertJsonPath('data.regions.0.is_active', false);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, $payload)->assertOk();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/verification-status', ['is_verified' => true])->assertUnprocessable()->assertJsonValidationErrors('region_ids.0');
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, [...$payload, 'region_ids' => [$second->id]])->assertOk();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, $payload)->assertUnprocessable()->assertJsonValidationErrors('region_ids.0');
-    expect($record->fresh()->region_scope)->toBe('specific');
-});
-
-test('blocks soil test based writes and publication until approved standards exist', function () {
-    recommendationAdmin($this, true);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.available', false)
-        ->assertJsonMissingPath('data.recommendation_types');
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), [
-        'nutrients' => [[...recommendationNutrient(), 'soil_status' => 'low', 'soil_test_standard_code' => 'unknown_v1']]]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    $record = FertilizerRecommendation::factory()->verified()->create();
-    FertilizerRecommendationNutrient::factory()->for($record)->create(recommendationSoilRow(standard: 'unknown_v1'));
-    foreach (['verification-status' => ['is_verified' => true], 'status' => ['is_active' => true]] as $suffix => $payload) {
-        $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/'.$suffix, $payload)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    }
-});
-
-test('requires a reviewer for explicit verification and unverification deactivates atomically', function () {
-    $manager = recommendationAdmin($this);
-    $record = FertilizerRecommendation::factory()->withNutrients()->create();
-    expect(Gate::forUser($manager)->allows('verify-fertilizer-recommendations'))->toBeFalse();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/verification-status', ['is_verified' => true])->assertForbidden();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => true])->assertForbidden();
-    $reviewer = recommendationAdmin($this, true);
-    expect(Gate::forUser($reviewer)->allows('verify-fertilizer-recommendations'))->toBeTrue();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => true])->assertUnprocessable()->assertJsonValidationErrors('is_active');
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/verification-status', ['is_verified' => true])->assertOk()->assertJsonPath('data.is_verified', true)->assertJsonPath('data.is_active', false);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => true])->assertOk()->assertJsonPath('data.is_active', true);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/verification-status', ['is_verified' => false])->assertOk()->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false);
-});
-
-test('ordinary writes cannot grant verification or activation', function (string $field) {
-    recommendationAdmin($this, true);
-    $crop = Crop::factory()->published()->create();
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, [$field => true]))->assertUnprocessable()->assertJsonValidationErrors($field);
-    $record = FertilizerRecommendation::factory()->for($crop)->withNutrients()->create();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, recommendationPayload($crop, [$field => true]))->assertUnprocessable()->assertJsonValidationErrors($field);
-})->with(['is_verified', 'is_active']);
-
-test('status endpoints reject invalid booleans and unrelated fields', function (string $suffix, string $field) {
-    recommendationAdmin($this, true);
-    $record = FertilizerRecommendation::factory()->withNutrients()->create();
-    $url = '/api/admin/fertilizer-recommendations/'.$record->id.'/'.$suffix;
-    $this->patchJson($url, [$field => 'yes'])->assertUnprocessable()->assertJsonValidationErrors($field);
-    $this->patchJson($url, [$field => false, 'crop_id' => $record->crop_id])->assertUnprocessable()->assertJsonValidationErrors('crop_id');
-})->with([['status', 'is_active'], ['verification-status', 'is_verified']]);
-
-test('material edits reset both flags preserve matching nutrient IDs and retain verification on no-op reorders', function () {
-    recommendationAdmin($this, true);
-    $record = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $id = $record->nutrients()->sole()->id;
-    $payload = recommendationPayload($record->crop, ['nutrients' => [recommendationNutrient('N', '80')], 'is_verified' => true, 'is_active' => true]);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, $payload)->assertOk()->assertJsonPath('data.is_verified', true)->assertJsonPath('data.is_active', true);
-    $payload['nutrients'] = [recommendationNutrient('N', '90'), recommendationNutrient('P2O5', '0')];
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, $payload)->assertOk()->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)->assertJsonPath('data.nutrients.0.id', $id);
-    $record->refresh()->update(['is_verified' => true, 'is_active' => true]);
-    $payload['nutrients'] = array_reverse($payload['nutrients']);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, $payload)->assertOk()->assertJsonPath('data.is_verified', true);
-    $payload['nutrients'] = [recommendationNutrient('N', '90')];
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, $payload)->assertOk()->assertJsonCount(1, 'data.nutrients');
-    $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['nutrient_code' => 'P2O5']);
-});
-
-test('parent and applicability edits invalidate scientific verification', function (string $dimension) {
-    recommendationAdmin($this);
-    $record = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $overrides = match ($dimension) {
-        'crop' => ['crop_id' => Crop::factory()->published()->create()->id], 'irrigation' => ['irrigation_condition' => 'rainfed'],
-        'variety' => ['variety_scope' => 'specific', 'crop_variety_ids' => [CropVariety::factory()->for($record->crop)->withNames()->create(['is_active' => true])->id]],
-        'season' => ['season_scope' => 'specific', 'season_ids' => [Season::factory()->withNames()->create(['is_active' => true])->id]],
-        'region' => ['region_scope' => 'specific', 'region_ids' => [recommendationDistrict()->id]],
-    };
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, recommendationPayload($record->crop, $overrides))->assertOk()->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false);
-})->with(['crop', 'irrigation', 'variety', 'season', 'region']);
-
-test('rejects redundant specific exceptions when an overlapping recommendation already supplies the same nutrient plan', function (string $dimension, bool $broadFirst) {
-    recommendationAdmin($this, true);
-    $first = FertilizerRecommendation::factory()->verified()->withNutrients()->create();
-    $second = FertilizerRecommendation::factory()->verified()->withNutrients()->for($first->crop)->create();
-    $specific = $broadFirst ? $second : $first;
-    if ($dimension === 'irrigation') {
-        $specific->update(['irrigation_condition' => 'rainfed']);
-    } else {
-        [$scope, $relation, $selection] = match ($dimension) {
-            'variety' => ['variety_scope', 'varieties', CropVariety::factory()->for($first->crop)->withNames()->create(['is_active' => true])],
-            'season' => ['season_scope', 'seasons', Season::factory()->withNames()->create(['is_active' => true])],
-            'region' => ['region_scope', 'regions', recommendationDistrict()],
-        };
-        $specific->update([$scope => 'specific']);
-        $specific->{$relation}()->attach($selection);
-    }
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$first->id.'/status', ['is_active' => true])->assertOk();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$second->id.'/status', ['is_active' => true])->assertUnprocessable()->assertJsonValidationErrors('is_active')
-        ->assertJsonPath('errors.is_active.0', __('fertilizer_recommendations.overlap', ['id' => $first->id]));
-    expect($second->fresh()->is_active)->toBeFalse();
-})->with(['variety', 'season', 'region', 'irrigation'])->with([false, true]);
-
-test('allows disjoint applicability in any one joint dimension', function (string $dimension) {
-    recommendationAdmin($this, true);
-    $first = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $second = FertilizerRecommendation::factory()->verified()->withNutrients()->for($first->crop)->create();
-    if ($dimension === 'irrigation') {
-        $first->update(['irrigation_condition' => 'irrigated']);
-        $second->update(['irrigation_condition' => 'rainfed']);
-    } else {
-        [$scope, $relation, $selections] = match ($dimension) {
-            'variety' => ['variety_scope', 'varieties', CropVariety::factory()->for($first->crop)->withNames()->count(2)->create(['is_active' => true])],
-            'season' => ['season_scope', 'seasons', Season::factory()->withNames()->count(2)->create(['is_active' => true])],
-            'region' => ['region_scope', 'regions', collect([recommendationDistrict(), recommendationDistrict('Ajmer')])],
-        };
-        foreach ([$first, $second] as $index => $record) {
-            $record->update([$scope => 'specific']);
-            $record->{$relation}()->attach($selections[$index]);
-        }
-    }
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$second->id.'/status', ['is_active' => true])->assertOk();
-    expect($second->fresh()->is_active)->toBeTrue();
-})->with(['variety', 'season', 'region', 'irrigation']);
-
-test('revalidates stored data before publication while deactivation remains available', function (string $field, mixed $value) {
-    recommendationAdmin($this, true);
-    $record = FertilizerRecommendation::factory()->verified()->withNutrients()->create();
-    if ($field === 'crop_id') {
-        $record->crop->update(['is_active' => false]);
-    } elseif ($field === 'nutrients') {
-        $record->nutrients()->delete();
-    } elseif ($field === 'region_scope') {
-        $record->update(['region_scope' => 'specific']);
-    } else {
-        $record->nutrients()->firstOrFail()->update([$field => $value]);
-    }
-    foreach (['verification-status' => ['is_verified' => true], 'status' => ['is_active' => true]] as $suffix => $payload) {
-        $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/'.$suffix, $payload)->assertUnprocessable();
-    }
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => false])->assertOk()->assertJsonPath('data.is_active', false);
-})->with([['crop_id', null], ['nutrients', null], ['region_scope', null], ['nutrient_code', 'OC'], ['unit_code', 'l'], ['area_unit_code', 'acre'], ['soil_status', 'unknown'], ['soil_test_standard_code', 99]]);
-
-test('duplicates configuration and relationships with new IDs and unverified inactive flags', function () {
-    recommendationAdmin($this);
-    $original = FertilizerRecommendation::factory()->active()->withNutrients()->create(['variety_scope' => 'specific', 'season_scope' => 'specific', 'region_scope' => 'specific']);
-    $variety = CropVariety::factory()->for($original->crop)->withNames()->create();
-    $season = Season::factory()->withNames()->create();
-    $district = recommendationDistrict();
-    $original->varieties()->attach($variety);
-    $original->seasons()->attach($season);
-    $original->regions()->attach($district);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations/'.$original->id.'/duplicate')->assertCreated()
-        ->assertJsonPath('data.crop_variety_ids', [$variety->id])->assertJsonPath('data.season_ids', [$season->id])->assertJsonPath('data.region_ids', [$district->id])
-        ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false);
-    expect($response->json('data.id'))->not->toBe($original->id);
-    expect($response->json('data.nutrients.0.id'))->not->toBe($original->nutrients()->sole()->id);
-    $this->assertDatabaseCount('fertilizer_recommendations', 2);
-});
-
-test('protects parent and nutrient history while allowing safe cascading deletion', function (bool $childReference) {
-    recommendationAdmin($this);
-    $record = FertilizerRecommendation::factory()->withNutrients()->create();
-    Schema::create('test_fertilizer_history', function (Blueprint $table) use ($childReference): void {
-        $table->id();
-        $table->foreignId('reference_id')->constrained($childReference ? 'fertilizer_recommendation_nutrients' : 'fertilizer_recommendations')->cascadeOnDelete();
-    });
-    DB::table('test_fertilizer_history')->insert(['reference_id' => $childReference ? $record->nutrients()->sole()->id : $record->id]);
-    try {
-        $this->deleteJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertConflict();
-        $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, recommendationPayload($record->crop, ['nutrients' => [recommendationNutrient('N', '90')]]))->assertConflict();
-        $this->assertDatabaseCount('test_fertilizer_history', 1);
-        expect($record->nutrients()->sole()->recommended_quantity)->toBe('80.0000');
-    } finally {
-        Schema::dropIfExists('test_fertilizer_history');
-    }
-    $district = recommendationDistrict();
-    $record->regions()->attach($district);
-    $this->deleteJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertOk()->assertJsonPath('data', null);
-    $this->assertModelMissing($record);
-    $this->assertModelExists($district);
-    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 0);
-    $this->assertDatabaseCount('fertilizer_recommendation_regions', 0);
-})->with([false, true]);
-
-test('returns 409 for active deletion', function () {
-    recommendationAdmin($this);
-    $record = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $this->deleteJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertConflict();
-    $this->assertModelExists($record);
-});
-
-test('rolls back parent nutrients and regions after related write failures', function (bool $updating, string $failingTable) {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $first = recommendationDistrict();
-    $second = recommendationDistrict('Ajmer', $first->parent);
-    $record = $updating ? FertilizerRecommendation::factory()->withNutrients()->for($crop)->create(['region_scope' => 'specific']) : null;
-    $record?->regions()->attach($first);
-    $payload = recommendationPayload($crop, ['region_scope' => 'specific', 'region_ids' => [$second->id], 'irrigation_condition' => 'rainfed', 'nutrients' => [recommendationNutrient('S', '20')]]);
-    DB::unprepared('CREATE TRIGGER fail_fertilizer_rec_write BEFORE INSERT ON '.$failingTable." BEGIN SELECT RAISE(ABORT, 'Simulated failure'); END");
-    Exceptions::fake();
-    try {
-        $this->json($updating ? 'PATCH' : 'POST', '/api/admin/fertilizer-recommendations'.($record ? '/'.$record->id : ''), $payload)->assertInternalServerError();
-        $this->assertDatabaseCount('fertilizer_recommendations', $updating ? 1 : 0);
-        $this->assertDatabaseCount('fertilizer_recommendation_nutrients', $updating ? 1 : 0);
-        if ($record) {
-            expect($record->fresh()->irrigation_condition)->toBeNull();
-            expect($record->regions()->allRelatedIds()->all())->toBe([$first->id]);
-            expect($record->nutrients()->sole()->nutrient_code)->toBe('N');
-        }
-        Exceptions::assertReported(QueryException::class);
-    } finally {
-        DB::unprepared('DROP TRIGGER fail_fertilizer_rec_write');
-    }
-})->with([[false, 'fertilizer_recommendation_nutrients'], [true, 'fertilizer_recommendation_nutrients'], [false, 'fertilizer_recommendation_regions'], [true, 'fertilizer_recommendation_regions']]);
-
-test('filters false booleans searches translations slugs nutrients and preserves pagination filters', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published('Mustard', 'HindiMustard')->create(['slug' => 'mustard-display']);
-    $records = FertilizerRecommendation::factory()->withNutrients()->for($crop)->count(3)->create();
-    FertilizerRecommendation::factory()->active()->withNutrients()->for($crop)->create();
-    FertilizerRecommendation::factory()->withNutrients()->create();
-    $response = $this->getJson('/api/admin/fertilizer-recommendations?crop_id='.$crop->id.'&is_active=0&is_verified=0&per_page=2')->assertOk()->assertJsonPath('pagination.total', 3)->assertJsonCount(2, 'data')->assertJsonPath('data.0.id', $records->last()->id);
-    expect($response->json('pagination.next_page_url'))->toContain('is_active=0', 'is_verified=0', 'per_page=2');
-    foreach (['Mustard', 'mustard-display', 'N'] as $search) {
-        $this->getJson('/api/admin/fertilizer-recommendations?crop_id='.$crop->id.'&search='.$search)->assertOk()->assertJsonPath('pagination.total', 4);
-    }
-    $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations?search=HindiMustard')->assertOk()->assertJsonPath('pagination.total', 4)->assertJsonPath('data.0.crop_name', 'HindiMustard')->assertJsonPath('data.0.has_general', true)->assertJsonMissingPath('data.0.recommendation_type');
-});
-
-test('search escapes percent underscore and escape characters literally', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published('Test%_!Crop', 'Hindi')->create();
-    FertilizerRecommendation::factory()->for($crop)->withNutrients()->create();
-    FertilizerRecommendation::factory()->withNutrients()->create();
-    $this->getJson('/api/admin/fertilizer-recommendations?search='.urlencode('%_!'))->assertOk()->assertJsonPath('pagination.total', 1);
-});
-
-test('validates all listing filters', function (string $field, mixed $value) {
-    recommendationAdmin($this);
-    $this->getJson('/api/admin/fertilizer-recommendations?'.http_build_query([$field => $value]))->assertUnprocessable()->assertJsonValidationErrors($field);
-})->with([['crop_id', 999999], ['coverage', 'legacy'], ['irrigation_condition', 'drip'], ['is_verified', 'false'], ['is_active', 2], ['page', 0], ['per_page', 101], ['search', str_repeat('x', 151)]]);
-
-test('statistics count the complete dataset with active limited to verified records', function () {
-    recommendationAdmin($this);
-    FertilizerRecommendation::factory()->withNutrients()->count(2)->create();
-    $combined = FertilizerRecommendation::factory()->verified()->withNutrients()->create();
-    FertilizerRecommendationNutrient::factory()->for($combined)->create(recommendationSoilRow());
-    FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $soil = FertilizerRecommendation::factory()->create();
-    FertilizerRecommendationNutrient::factory()->for($soil)->create(recommendationSoilRow());
-    $this->getJson('/api/admin/fertilizer-recommendations/statistics?per_page=1')->assertOk()->assertJsonPath('data', [
-        'total' => 5, 'general_coverage' => 4, 'soil_test_based_coverage' => 2, 'verified' => 2, 'pending_verification' => 3, 'active' => 1,
-    ])->assertJsonPath('pagination', null);
-});
-
-test('listing query count does not grow with recommendation rows', function () {
-    recommendationAdmin($this);
-    FertilizerRecommendation::factory()->withNutrients()->create();
-    $this->getJson('/api/admin/fertilizer-recommendations')->assertOk();
-    DB::enableQueryLog();
-    DB::flushQueryLog();
-    $this->getJson('/api/admin/fertilizer-recommendations')->assertOk();
-    $small = count(DB::getQueryLog());
-    DB::disableQueryLog();
-    FertilizerRecommendation::factory()->withNutrients()->count(8)->create();
-    DB::enableQueryLog();
-    DB::flushQueryLog();
-    try {
-        $this->getJson('/api/admin/fertilizer-recommendations')->assertOk()->assertJsonCount(9, 'data');
-        expect(count(DB::getQueryLog()))->toBe($small);
-    } finally {
-        DB::disableQueryLog();
-        DB::flushQueryLog();
-    }
-});
-
-test('database constraints allow zero and reject negative and duplicate nutrient status records', function () {
-    $record = FertilizerRecommendation::factory()->withNutrients()->create();
-    $row = $record->nutrients()->sole();
-    $row->update(['recommended_quantity' => 0]);
-    expect($row->fresh()->recommended_quantity)->toBe('0.0000');
-    expect(fn () => $row->update(['recommended_quantity' => -1]))->toThrow(QueryException::class);
-    expect(fn () => FertilizerRecommendationNutrient::factory()->for($record)->create())->toThrow(QueryException::class);
-});
-
-test('existing farmer listing uses the new scopes and exposes only verified active general recommendations', function () {
-    $user = User::factory()->create();
-    $district = recommendationDistrict();
-    $farm = Farm::factory()->for($user)->inDistrict($district)->create();
-    $crop = Crop::factory()->published()->create();
-    $variety = CropVariety::factory()->for($crop)->withNames()->create(['is_active' => true]);
-    $season = Season::factory()->withNames()->create(['is_active' => true]);
-    $record = FertilizerRecommendation::factory()->for($crop)->active()->withNutrients()->create(['variety_scope' => 'specific', 'season_scope' => 'specific', 'region_scope' => 'specific']);
-    $record->varieties()->attach($variety);
-    $record->seasons()->attach($season);
-    $record->regions()->attach($district);
-    FertilizerRecommendation::factory()->for($crop)->withNutrients()->create(['is_active' => true, 'is_verified' => false]);
-    FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $this->withToken($user->createToken('farmer', ['frontend'])->plainTextToken);
-    $url = '/api/account/fertilizer-recommendations?'.http_build_query(['farm_id' => $farm->id, 'crop_id' => $crop->id, 'crop_variety_id' => $variety->id, 'season_id' => $season->id]);
-    $this->getJson($url)->assertOk()->assertJsonPath('pagination.total', 1)->assertJsonPath('data.0.id', $record->id)->assertJsonPath('data.0.source', null);
-    $district->update(['is_active' => false]);
-    $this->getJson($url)->assertOk()->assertJsonPath('pagination.total', 0);
-});
-
-test('historical farmer fertilizer plans retain their reference during deletion and material update attempts', function () {
-    recommendationAdmin($this);
-    $record = FertilizerRecommendation::factory()->withNutrients()->create();
-    $cycle = FarmCropCycle::factory()->create(['crop_id' => $record->crop_id]);
-    $plan = $cycle->fertilizerPlans()->create(['fertilizer_recommendation_id' => $record->id, 'quantity_unit_code' => 'kg']);
-    $this->deleteJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertConflict();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id, recommendationPayload($record->crop, ['irrigation_condition' => 'rainfed']))->assertConflict();
-    $this->assertDatabaseHas('farm_crop_fertilizer_plans', ['id' => $plan->id, 'fertilizer_recommendation_id' => $record->id]);
-});
-
-test('returns Hindi configuration labels and validation messages through the existing locale header', function () {
-    recommendationAdmin($this);
-    $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.nutrient_codes.0.label', 'नाइट्रोजन (N)');
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), [
-        'nutrients' => [recommendationNutrient('N', '1.00001')],
-    ]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.recommended_quantity');
-    expect($response->json('errors')['nutrients.0.recommended_quantity'][0])->toContain('दशमलव');
-});
-
-/** Synthetic boundaries exercise configuration validation only; these are not agricultural standards. @return array<string, mixed> */
-function recommendationStandard(array $overrides = []): array
-{
-    return array_replace([
-        'parameter_code' => 'nitrogen', 'unit_code' => 'kg_ha', 'reporting_basis' => 'available_n',
-        'compatible_nutrient_codes' => ['N'],
-        'test_method' => 'fixture_method', 'source' => 'fixture', 'source_reference' => 'Synthetic test fixture only; not an agricultural standard.',
-        'labels' => ['en' => 'Fixture nitrogen standard', 'hi' => 'Hindi fixture nitrogen standard'],
-        'is_verified' => true, 'is_active' => true,
-        'classification_ranges' => [
-            ['status' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 10, 'max_operator' => '<'],
-            ['status' => 'medium', 'min_value' => 10, 'min_operator' => '>=', 'max_value' => 20, 'max_operator' => '<'],
-            ['status' => 'high', 'min_value' => 20, 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
-        ],
-    ], $overrides);
-}
-
-/** @return array<string, mixed> */
-function recommendationSoilRow(string $status = 'low', string $standard = 'n_v1', string $code = 'N', string $quantity = '80'): array
-{
-    return [...recommendationNutrient($code, $quantity), 'soil_status' => $status, 'soil_test_standard_code' => $standard];
-}
-
-test('minimal crop defaults preserve explicit region scope and never broaden an incomplete update', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $input = ['crop_id' => $crop->id, 'region_scope' => 'all', 'nutrients' => [recommendationNutrient()]];
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', $input)->assertCreated()
-        ->assertJsonPath('data.variety_scope', 'all')->assertJsonPath('data.season_scope', 'all')->assertJsonPath('data.irrigation_condition', null)
-        ->assertJsonPath('data.has_general', true)->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$response->json('data.id'), $input)->assertUnprocessable()->assertJsonValidationErrors(['variety_scope', 'season_scope']);
-    unset($input['region_scope']);
-    $this->postJson('/api/admin/fertilizer-recommendations', $input)->assertUnprocessable()->assertJsonValidationErrors('region_scope');
-});
-
-test('approved configuration standards enable only supported nutrients and support a complete status matrix without merging missing nutrients', function () {
-    recommendationAdmin($this, true);
-    $zinc = recommendationStandard(['parameter_code' => 'zinc', 'compatible_nutrient_codes' => ['Zn'], 'unit_code' => 'ppm', 'reporting_basis' => 'extractable_zn',
-        'classification_ranges' => [
-            ['status' => 'deficient', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 10, 'max_operator' => '<'],
-            ['status' => 'adequate', 'min_value' => 10, 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
-        ]]);
-    useSoilStandards(['n_v1' => recommendationStandard(), 'zn_v1' => $zinc]);
-    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonMissingPath('data.recommendation_types')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.available', true)->assertJsonPath('data.resolved_standard_by_nutrient.K2O.soil_test.available', false)
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.standard.unit_label', __('soil_test.units.kg_ha'))
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.standard.method_label', 'Fixture method');
-    expect(array_column($configuration->json('data.resolved_standard_by_nutrient.Zn.soil_test.levels'), 'status_code'))->toBe(['deficient', 'adequate']);
-    $crop = Crop::factory()->published()->create();
-    $payload = recommendationPayload($crop, ['nutrients' => [
-        recommendationSoilRow(), recommendationSoilRow('medium', quantity: '40'), recommendationSoilRow('high', quantity: '0'),
-        recommendationSoilRow('deficient', 'zn_v1', 'Zn', '2'), recommendationSoilRow('adequate', 'zn_v1', 'Zn', '0'),
-    ]]);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()->assertJsonCount(5, 'data.nutrients')
-        ->assertJsonPath('data.nutrients.2.recommended_quantity', '0.0000')->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Nitrogen (N) — n_v1')
-        ->assertJsonMissingPath('data.nutrients.0.soil_test_standard_id');
-    $id = $response->json('data.id');
-    $nutrientId = $response->json('data.nutrients.0.id');
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/verification-status', ['is_verified' => true])->assertOk();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/status', ['is_active' => true])->assertOk();
-    $this->getJson('/api/admin/fertilizer-recommendations?coverage=soil_test_based_only')->assertOk()->assertJsonPath('data.0.id', $id);
-    // A replacement standard: only one All India standard per nutrient can be active.
-    updateSoilStandard('n_v1', ['is_active' => false]);
-    addSoilStandards(['n_v2' => recommendationStandard()]);
-    foreach ($payload['nutrients'] as &$row) {
-        if ($row['nutrient_code'] === 'N') {
-            $row['soil_test_standard_code'] = 'n_v2';
-        }
-    }
-    unset($row);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, $payload)->assertOk()->assertJsonPath('data.is_verified', false)
-        ->assertJsonPath('data.is_active', false)->assertJsonPath('data.nutrients.0.id', $nutrientId);
-    $this->postJson('/api/admin/fertilizer-recommendations/'.$id.'/duplicate')->assertCreated()->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v2');
-    $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'नाइट्रोजन — n_v2');
-    $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['nutrient_code' => 'K2O']);
-});
-
-test('rejects unknown incompatible unsupported and mixed classification standard references', function (string $problem) {
-    recommendationAdmin($this);
-    useSoilStandards(['n_v1' => recommendationStandard(), 'n_v2' => recommendationStandard()]);
-    updateSoilStandard('n_v2', ['is_active' => false]);
-    $rows = match ($problem) {
-        'unknown' => [recommendationSoilRow(standard: 'unknown_v1')],
-        'previous 2011 code' => [recommendationSoilRow(standard: 'goi2011_n_alkaline_permanganate_v1')],
-        'previous school code' => [recommendationSoilRow(standard: 'goi_school_n_v1')],
-        'wrong nutrient' => [recommendationSoilRow(code: 'Zn')],
-        'wrong status' => [recommendationSoilRow('deficient')],
-        'unsupported very high' => [recommendationSoilRow('very_high')],
-        'general status' => [recommendationSoilRow('general')],
-        'mixed versions' => [recommendationSoilRow(), recommendationSoilRow('medium', 'n_v2')],
-        'duplicate pair' => [recommendationSoilRow(), recommendationSoilRow()],
-        'unknown nutrient standard' => [recommendationSoilRow(code: 'K2O')],
-    };
-    $field = match ($problem) {
-        'wrong status', 'unsupported very high' => 'nutrients.0.soil_status', 'mixed versions' => 'nutrients.1.soil_test_standard_code',
-        'duplicate pair' => 'nutrients.1.nutrient_code', default => 'nutrients.0.soil_test_standard_code',
-    };
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => $rows]))
-        ->assertUnprocessable()->assertJsonValidationErrors($field);
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-})->with(['unknown', 'previous 2011 code', 'previous school code', 'wrong nutrient', 'wrong status', 'unsupported very high', 'general status', 'mixed versions', 'duplicate pair', 'unknown nutrient standard']);
-
-test('retiring a configured standard prevents verification and activation without deleting its saved code or label', function () {
-    recommendationAdmin($this, true);
-    useSoilStandards(['n_v1' => recommendationStandard()]);
-    $record = FertilizerRecommendation::factory()->verified()->create();
-    FertilizerRecommendationNutrient::factory()->for($record)->create(recommendationSoilRow());
-    updateSoilStandard('n_v1', ['is_active' => false]);
-    foreach (['verification-status' => ['is_verified' => true], 'status' => ['is_active' => true]] as $suffix => $input) {
-        $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/'.$suffix, $input)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    }
-    $this->getJson('/api/admin/fertilizer-recommendations/'.$record->id)->assertOk()->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Nitrogen (N) — n_v1')->assertJsonPath('data.nutrients.0.soil_test_standard_available', false);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => false])->assertOk();
-});
-
-test('a crop default and a stricter exception with different nutrient requirements may coexist in either activation order', function (string $dimension, bool $broadFirst) {
-    recommendationAdmin($this, true);
-    $broad = FertilizerRecommendation::factory()->verified()->withNutrients()->create();
-    $specific = FertilizerRecommendation::factory()->verified()->withNutrients()->for($broad->crop)->create();
-    $specific->nutrients()->firstOrFail()->update(['recommended_quantity' => '90']);
-    if ($dimension === 'irrigation') {
-        $specific->update(['irrigation_condition' => 'rainfed']);
-    } else {
-        [$scope, $relation, $selection] = match ($dimension) {
-            'variety' => ['variety_scope', 'varieties', CropVariety::factory()->for($broad->crop)->withNames()->create(['is_active' => true])],
-            'season' => ['season_scope', 'seasons', Season::factory()->withNames()->create(['is_active' => true])],
-            'region' => ['region_scope', 'regions', recommendationDistrict()],
-        };
-        $specific->update([$scope => 'specific']);
-        $specific->{$relation}()->attach($selection);
-    }
-    foreach ($broadFirst ? [$broad, $specific] : [$specific, $broad] as $record) {
-        $this->patchJson('/api/admin/fertilizer-recommendations/'.$record->id.'/status', ['is_active' => true])->assertOk();
-    }
-    expect($specific->fresh()->isMoreSpecificThan($broad->fresh()))->toBeTrue();
-    expect($broad->isMoreSpecificThan($specific))->toBeFalse();
-    expect(FertilizerRecommendation::query()->where('is_active', true)->count())->toBe(2);
-})->with(['variety', 'season', 'region', 'irrigation'])->with([false, true]);
-
-test('specific selection sets allow strict subsets but reject intersecting incomparable sets', function (string $dimension, bool $subset) {
-    recommendationAdmin($this, true);
-    $first = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $second = FertilizerRecommendation::factory()->verified()->withNutrients()->for($first->crop)->create();
-    $second->nutrients()->firstOrFail()->update(['recommended_quantity' => '90']);
-    [$scope, $relation, $records] = match ($dimension) {
-        'variety' => ['variety_scope', 'varieties', CropVariety::factory()->for($first->crop)->withNames()->count(3)->create(['is_active' => true])],
-        'season' => ['season_scope', 'seasons', Season::factory()->withNames()->count(3)->create(['is_active' => true])],
-        'region' => ['region_scope', 'regions', collect([recommendationDistrict(), recommendationDistrict('Ajmer'), recommendationDistrict('Other')])],
-    };
-    $first->update([$scope => 'specific']);
-    $second->update([$scope => 'specific']);
-    $first->{$relation}()->attach([$records[0]->id, $records[1]->id]);
-    $second->{$relation}()->attach($subset ? [$records[1]->id] : [$records[1]->id, $records[2]->id]);
-    $response = $this->patchJson('/api/admin/fertilizer-recommendations/'.$second->id.'/status', ['is_active' => true]);
-    $subset ? $response->assertOk() : $response->assertUnprocessable()->assertJsonValidationErrors('is_active');
-    expect($second->fresh()->is_active)->toBe($subset);
-})->with(['variety', 'season', 'region'])->with([false, true]);
-
-test('variety restrictions never outrank incomparable regional restrictions and identical applicability is rejected', function (bool $identical) {
-    recommendationAdmin($this, true);
-    $first = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $second = FertilizerRecommendation::factory()->verified()->withNutrients()->for($first->crop)->create();
-    $second->nutrients()->firstOrFail()->update(['recommended_quantity' => '90']);
-    if (! $identical) {
-        $variety = CropVariety::factory()->for($first->crop)->withNames()->create(['is_active' => true]);
-        $first->update(['variety_scope' => 'specific']);
-        $first->varieties()->attach($variety);
-        $second->update(['region_scope' => 'specific']);
-        $second->regions()->attach(recommendationDistrict());
-    }
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$second->id.'/status', ['is_active' => true])->assertUnprocessable()->assertJsonValidationErrors('is_active');
-    expect($second->fresh()->is_active)->toBeFalse();
-})->with([false, true]);
-
-test('separate general and soil only parents with identical applicability cannot both activate', function () {
-    recommendationAdmin($this, true);
-    useSoilStandards(['n_v1' => recommendationStandard()]);
-    $general = FertilizerRecommendation::factory()->active()->withNutrients()->create();
-    $soil = FertilizerRecommendation::factory()->verified()->for($general->crop)->create();
-    FertilizerRecommendationNutrient::factory()->for($soil)->create(recommendationSoilRow(quantity: '0'));
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$soil->id.'/status', ['is_active' => true])->assertUnprocessable()->assertJsonValidationErrors('is_active');
-    expect($soil->fresh()->is_active)->toBeFalse();
-    expect($general->nutrients()->sole()->recommended_quantity)->toBe('80.0000');
-    expect($soil->nutrients()->sole()->recommended_quantity)->toBe('0.0000');
-});
-
-test('explicit compatibility keeps elemental lab forms separate from oxide dose quantities', function (string $nutrient, string $parameter, string $oxide, string $element) {
-    recommendationAdmin($this);
-    $code = $parameter.'_fixture_'.$oxide.'_v1';
-    $standard = recommendationStandard(['parameter_code' => $parameter, 'compatible_nutrient_codes' => [$nutrient], 'reporting_basis' => 'available_'.$element]);
-    useSoilStandards([$code => $standard]);
-    $crop = Crop::factory()->published()->create();
-    $payload = recommendationPayload($crop, ['nutrients' => [recommendationSoilRow(standard: $code, code: $nutrient)]]);
-    $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()->assertJsonPath('data.nutrients.0.recommended_quantity', '80.0000');
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['nutrient_code' => $nutrient, 'recommended_quantity' => 80, 'soil_test_standard_code' => $code]);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath("data.resolved_standard_by_nutrient.{$nutrient}.soil_test.standard.code", $code)
-        ->assertJsonPath("data.resolved_standard_by_nutrient.{$nutrient}.soil_test.levels.1.range_label", '≥ 10 and < 20')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.available', false);
-    updateSoilStandard($code, ['nutrient_codes' => []]);
-    $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-})->with([['P2O5', 'phosphorus', 'p2o5', 'p'], ['K2O', 'potassium', 'k2o', 'k']]);
-
-/** The configuration and /options keys; the old soil-test standard shapes are gone from both. */
-const CONFIGURATION_KEYS = ['coverage_options', 'variety_scopes', 'season_scopes', 'region_scopes', 'irrigation_conditions', 'unit_codes', 'area_unit_codes',
-    'resolved_standard_by_nutrient', 'nutrient_codes', 'nutrient_groups', 'nutrients_by_group'];
-const REMOVED_CONFIGURATION_KEYS = ['soil_test_standards', 'soil_test_standards_catalog', 'soil_test_standards_by_nutrient', 'default_standard_code_by_nutrient',
-    'soil_statuses_by_nutrient', 'soil_test_nutrient_codes', 'soil_test_based_available', 'soil_test_based_unavailable_reason'];
-
-test('configuration and options return only the slim keys, and options keeps every nutrient for the composition editor', function (string $environment) {
-    recommendationAdmin($this);
-    $this->seed(SoilTestStandardSeeder::class);
-    app()->detectEnvironment(static fn (): string => $environment);
-    foreach (['configuration', 'options'] as $endpoint) {
-        $response = $this->getJson('/api/admin/fertilizer-recommendations/'.$endpoint)->assertOk();
-        expect(array_keys($response->json('data')))->toBe(CONFIGURATION_KEYS)
-            ->and(array_intersect(REMOVED_CONFIGURATION_KEYS, array_keys($response->json('data'))))->toBe([]);
-        foreach ($response->json('data.resolved_standard_by_nutrient') as $entry) {
-            expect(array_keys($entry))->toBe(['nutrient_code', 'soil_test'])
-                ->and(array_keys($entry['soil_test']))->toBe(['available', 'standard', 'levels', 'reason']);
-        }
-    }
-    // FertilizerEditor reads nutrient_codes (all 15, with OC) and nutrient_groups from /options.
-    $options = $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk();
-    expect(array_column($options->json('data.nutrient_codes'), 'value'))->toBe(['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg', 'OC'])
-        ->and($options->json('data.nutrient_codes.14'))->toBe(['value' => 'OC', 'label' => __('fertilizers.nutrient_codes.OC'),
-            'group' => 'organic', 'group_label' => __('fertilizers.nutrient_groups.organic')])
-        ->and(array_column($options->json('data.nutrient_groups'), 'value'))->toBe(['primary', 'secondary', 'micronutrient', 'organic'])
-        ->and(array_keys($options->json('data.resolved_standard_by_nutrient')))->not->toContain('OC');
-})->with(['local', 'testing', 'production']);
-
-test('configuration resolves only a sole linked standard per nutrient and leaves the global nutrient groups intact', function () {
-    recommendationAdmin($this);
-    useSoilStandards(['n_v1' => recommendationStandard()]);
-    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.standard.code', 'n_v1')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.P2O5.soil_test.available', false)
-        ->assertJsonCount(14, 'data.nutrient_codes')->assertJsonCount(4, 'data.nutrient_groups');
-    expect(array_column($configuration->json('data.nutrient_groups'), 'value'))->toBe(['primary', 'secondary', 'micronutrient', 'organic']);
-    addSoilStandards(['n_v2' => recommendationStandard()]);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test', ['available' => false, 'standard' => null, 'levels' => [],
-            'reason' => 'More than one active All India standard is linked to N.']);
-    $this->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()->assertJsonCount(15, 'data.nutrient_codes');
-});
-
-test('the seeded standards enable only N and K, in every environment', function (string $environment) {
-    recommendationAdmin($this);
-    $this->seed(SoilTestStandardSeeder::class);
-    app()->detectEnvironment(static fn (): string => $environment);
-    $resolved = $this->getJson('/api/admin/fertilizer-recommendations/configuration?include_unavailable=true')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.standard.code', 'nitrogen_in')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.K2O.soil_test.standard.code', 'potassium_in')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.P2O5.soil_test.available', false)
-        ->json('data.resolved_standard_by_nutrient');
-    expect(array_keys(array_filter($resolved, static fn (array $entry): bool => $entry['soil_test']['available'])))->toBe(['N', 'K2O']);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), [
-        'nutrients' => [recommendationSoilRow('deficient', 'sulphur_in', 'S', '2')],
-    ]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-})->with(['local', 'testing', 'production', 'staging']);
-
-test('reviewed production standards support creating and editing synthetic dose rows through the existing APIs', function () {
-    recommendationAdmin($this, true);
-    $this->seed(SoilTestStandardSeeder::class);
-    app()->detectEnvironment(static fn (): string => 'production');
-    $payload = recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [
-        recommendationSoilRow('low', 'nitrogen_in', 'N', '10'), recommendationSoilRow('medium', 'nitrogen_in', 'N', '5'), recommendationSoilRow('high', 'nitrogen_in', 'N', '0'),
-        recommendationSoilRow('low', 'potassium_in', 'K2O', '8'), recommendationSoilRow('medium', 'potassium_in', 'K2O', '4'), recommendationSoilRow('high', 'potassium_in', 'K2O', '0'),
-    ]]);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()->assertJsonCount(6, 'data.nutrients')
-        ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)
-        ->assertJsonPath('data.nutrients.2.recommended_quantity', '0.0000')->assertJsonPath('data.nutrients.5.recommended_quantity', '0.0000');
-    $id = $response->json('data.id');
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'nutrient_code' => 'K2O',
-        'soil_status' => 'high', 'soil_test_standard_code' => 'potassium_in', 'recommended_quantity' => 0]);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/verification-status', ['is_verified' => true])->assertOk();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/status', ['is_active' => true])->assertOk();
-    $payload['nutrients'][0]['recommended_quantity'] = '11';
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, $payload)->assertOk()
-        ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'nitrogen_in')->assertJsonPath('data.nutrients.0.recommended_quantity', '11.0000');
-    $this->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()->assertJsonCount(6, 'data.nutrients')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_available', true)->assertJsonPath('data.nutrients.3.soil_test_standard_available', true);
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'nutrient_code' => 'N',
-        'soil_status' => 'low', 'soil_test_standard_code' => 'nitrogen_in', 'recommended_quantity' => 11]);
-    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 6);
-});
-
-test('a standard label names its knowledge source, and saved records stay readable when the standard is deactivated', function () {
-    recommendationAdmin($this);
-    $source = KnowledgeSource::factory()->create(['title' => '2011 Manual']);
-    useSoilStandards(['n_v1' => recommendationStandard(['knowledge_source_id' => $source->id])]);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.N.soil_test.standard.code', 'n_v1');
-    $payload = recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [recommendationSoilRow()]]);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'Nitrogen (N) — 2011 Manual');
-    $id = $response->json('data.id');
-    updateSoilStandard('n_v1', ['is_active' => false]);
-    $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_label', 'नाइट्रोजन — 2011 Manual')
-        ->assertJsonPath('data.nutrients.0.soil_test_standard_available', false)->assertJsonPath('data.nutrients.0.recommended_quantity', '80.0000');
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'soil_test_standard_code' => 'n_v1', 'recommended_quantity' => 80]);
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, $payload)->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_test_standard_code');
-});
-
-test('a standard rating a status outside the configured status sets is not offered and its rows are refused', function () {
-    recommendationAdmin($this);
-    useSoilStandards(['n_v1' => recommendationStandard(), 'p_v1' => recommendationStandard(['parameter_code' => 'phosphorus', 'compatible_nutrient_codes' => ['P2O5'],
-        'reporting_basis' => 'available_p', 'classification_ranges' => [
-            ['status' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 10, 'max_operator' => '<'],
-            ['status' => 'very_high', 'min_value' => 10, 'min_operator' => '>=', 'max_value' => null, 'max_operator' => null],
-        ]])]);
-    expect(FertilizerRecommendationNutrient::soilStatuses())->toBe(['general', 'low', 'medium', 'high',
-        'acute_deficient', 'deficient', 'latent_deficient', 'marginally_sufficient', 'adequate']);
-    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.P2O5.soil_test', ['available' => false, 'standard' => null, 'levels' => [],
-            'reason' => 'No soil test standard is linked to P2O5.']);
-    expect(array_column($configuration->json('data.resolved_standard_by_nutrient.N.soil_test.levels'), 'status_code'))->toBe(['low', 'medium', 'high']);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [
-        recommendationSoilRow('very_high', 'p_v1', 'P2O5', '0'),
-    ]]))->assertUnprocessable()->assertJsonValidationErrors('nutrients.0.soil_status');
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-});
-
-test('the old standard ID field is rejected and a soil test row without a code gets the nutrient\'s active All India standard', function () {
-    recommendationAdmin($this);
-    $crop = Crop::factory()->published()->create();
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [[...recommendationNutrient(), 'soil_test_standard_id' => null]]]))
-        ->assertUnprocessable()->assertJsonValidationErrors('nutrients.0');
-    useSoilStandards(['n_v1' => recommendationStandard()]);
-    $row = recommendationSoilRow();
-    unset($row['soil_test_standard_code']);
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => [$row]]))
-        ->assertCreated()->assertJsonPath('data.nutrients.0.soil_test_standard_code', 'n_v1');
-});
-
-test('a soil test row without a code is refused when its nutrient has no active verified All India standard', function (string $nutrient, array $standard, string $reason) {
-    recommendationAdmin($this);
-    useSoilStandards(['zinc_in' => recommendationStandard(['parameter_code' => 'zinc', 'compatible_nutrient_codes' => ['Zn'], ...$standard])]);
-    $row = [...recommendationSoilRow(code: $nutrient), 'soil_test_standard_code' => null];
-    $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [$row]]))
-        ->assertUnprocessable()->assertJsonValidationErrors(['nutrients.0.soil_test_standard_code' => $reason]);
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-})->with([
-    'no standard names it' => ['K2O', [], 'No soil test standard is linked to K2O.'],
-    'inactive' => ['Zn', ['is_active' => false], 'The Zn standard is not active.'],
-    'unverified' => ['Zn', ['is_verified' => false, 'is_active' => false], 'The Zn standard is not verified.'],
-]);
-
-test('one parent saves general and soil guidance together and preserves matching nutrient IDs during editing', function () {
-    recommendationAdmin($this, true);
-    useSoilStandards(['n_v1' => recommendationStandard()]);
-    $payload = recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => [
-        recommendationNutrient(), recommendationSoilRow(quantity: '60'), recommendationSoilRow('medium', quantity: '30'), recommendationSoilRow('high', quantity: '0'),
-    ]]);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', $payload)->assertCreated()
-        ->assertJsonPath('data.has_general', true)->assertJsonPath('data.has_soil_test_based', true)->assertJsonCount(4, 'data.nutrients')
-        ->assertJsonMissingPath('data.recommendation_type')->assertJsonPath('data.nutrients.0.soil_test_standard_code', null)
-        ->assertJsonPath('data.nutrients.3.recommended_quantity', '0.0000');
-    $id = $response->json('data.id');
-    $originalIds = array_column($response->json('data.nutrients'), 'id', 'soil_status');
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/verification-status', ['is_verified' => true])->assertOk();
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id.'/status', ['is_active' => true])->assertOk();
-    $payload['nutrients'][0]['recommended_quantity'] = '0';
-    $payload['nutrients'] = [$payload['nutrients'][3], $payload['nutrients'][0], $payload['nutrients'][1]];
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, $payload)->assertOk()
-        ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)
-        ->assertJsonPath('data.has_general', true)->assertJsonPath('data.has_soil_test_based', true)->assertJsonCount(3, 'data.nutrients');
-    foreach (['general', 'low', 'high'] as $status) {
-        $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['id' => $originalIds[$status], 'fertilizer_recommendation_id' => $id, 'soil_status' => $status]);
-    }
-    $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['id' => $originalIds['medium']]);
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['id' => $originalIds['general'], 'soil_test_standard_code' => null, 'recommended_quantity' => 0]);
-    $this->postJson('/api/admin/fertilizer-recommendations/'.$id.'/duplicate')->assertCreated()
-        ->assertJsonPath('data.has_general', true)->assertJsonPath('data.has_soil_test_based', true)->assertJsonCount(3, 'data.nutrients');
-});
-
-test('coverage filters derive parent coverage in the database before pagination', function (string $coverage, int $total, bool $hasGeneral, bool $hasSoil) {
-    recommendationAdmin($this);
-    $general = FertilizerRecommendation::factory()->withNutrients()->create();
-    $soil = FertilizerRecommendation::factory()->create();
-    FertilizerRecommendationNutrient::factory()->for($soil)->create(recommendationSoilRow());
-    $both = FertilizerRecommendation::factory()->withNutrients()->create();
-    FertilizerRecommendationNutrient::factory()->for($both)->create(recommendationSoilRow());
-    $expected = match ($coverage) {
-        'general_only' => $general->id, 'soil_test_based_only' => $soil->id, default => $both->id,
-    };
-    $response = $this->getJson('/api/admin/fertilizer-recommendations?coverage='.$coverage.'&per_page=1')->assertOk()
-        ->assertJsonPath('pagination.total', $total)->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $expected)
-        ->assertJsonPath('data.0.has_general', $hasGeneral)->assertJsonPath('data.0.has_soil_test_based', $hasSoil);
-    if ($coverage === 'all') {
-        expect($response->json('pagination.next_page_url'))->toContain('coverage=all', 'per_page=1');
-    }
-    $configuration = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()->assertJsonMissingPath('data.recommendation_types');
-    expect(array_column($configuration->json('data.coverage_options'), 'value'))->toBe(['all', 'general_only', 'soil_test_based_only', 'both']);
-})->with([['all', 3, true, true], ['general_only', 1, true, false], ['soil_test_based_only', 1, false, true], ['both', 1, true, true]]);
-
-test('farmer guidance uses the complete specific plan and never fills its missing general rows from a broader plan', function (bool $hasGeneral) {
-    $user = User::factory()->create();
-    $farm = Farm::factory()->for($user)->inDistrict(recommendationDistrict())->create();
-    $crop = Crop::factory()->published('SelectionCrop', 'SelectionCropHindi')->create();
-    $variety = CropVariety::factory()->for($crop)->withNames()->create(['is_active' => true]);
-    $broad = FertilizerRecommendation::factory()->for($crop)->active()->create();
-    FertilizerRecommendationNutrient::factory()->for($broad)->create(recommendationNutrient('P2O5', '50'));
-    $specific = FertilizerRecommendation::factory()->for($crop)->active()->create(['variety_scope' => 'specific']);
-    $specific->varieties()->attach($variety);
-    FertilizerRecommendationNutrient::factory()->for($specific)->create(recommendationSoilRow(quantity: '10'));
-    if ($hasGeneral) {
-        FertilizerRecommendationNutrient::factory()->for($specific)->create(recommendationNutrient('N', '0'));
-    }
-    $this->withToken($user->createToken('farmer', ['frontend'])->plainTextToken);
-    $url = '/api/account/fertilizer-recommendations?'.http_build_query(['farm_id' => $farm->id, 'crop_id' => $crop->id, 'crop_variety_id' => $variety->id]);
-    $response = $this->getJson($url)->assertOk()->assertJsonPath('pagination.total', 1)->assertJsonPath('data.0.id', $specific->id)
-        ->assertJsonPath('data.0.has_general', $hasGeneral)->assertJsonPath('data.0.has_soil_test_based', true)
-        ->assertJsonCount($hasGeneral ? 1 : 0, 'data.0.nutrients')->assertJsonMissingPath('data.0.recommendation_type');
-    expect($response->json('data.0.guidance_warning'))->toBeString()->not->toBeEmpty();
-    if ($hasGeneral) {
-        $response->assertJsonPath('data.0.nutrients.0.soil_status', 'general')->assertJsonPath('data.0.nutrients.0.recommended_quantity', '0.0000');
-    } else {
-        $response->assertJsonPath('data.0.availability_status', 'unavailable');
-    }
-    $this->getJson($url.'&search=P2O5')->assertOk()->assertJsonPath('pagination.total', 0);
-})->with([false, true]);
-
-/** A synthetic approved zinc standard with the six ICAR level codes. Test data only; not an agricultural standard. @return array<string, mixed> */
-function recommendationZincStandard(array $overrides = []): array
-{
-    return recommendationStandard(['parameter_code' => 'zinc', 'compatible_nutrient_codes' => ['Zn'], 'unit_code' => 'mg_kg', 'reporting_basis' => 'extractable_zn',
-        'classification_ranges' => [
-            ['status' => 'acute_deficient', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 0.3, 'max_operator' => '<='],
-            ['status' => 'deficient', 'min_value' => 0.3, 'min_operator' => '>', 'max_value' => 0.6, 'max_operator' => '<='],
-            ['status' => 'latent_deficient', 'min_value' => 0.6, 'min_operator' => '>', 'max_value' => 0.9, 'max_operator' => '<='],
-            ['status' => 'marginally_sufficient', 'min_value' => 0.9, 'min_operator' => '>', 'max_value' => 1.2, 'max_operator' => '<='],
-            ['status' => 'adequate', 'min_value' => 1.2, 'min_operator' => '>', 'max_value' => 1.8, 'max_operator' => '<='],
-            ['status' => 'high', 'min_value' => 1.8, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null],
-        ], ...$overrides]);
+    $test->withToken(AdminUser::factory()->create(['is_super_user' => false])->createToken('test', ['admin'])->plainTextToken);
 }
 
 /**
- * The General Zn row and one soil-test row per level: status => quantity, null or '' for a blank level.
- * The standard code is left out, so the backend fills it in.
+ * An approved All India standard with low (< 280), medium (280–560) and high (> 560).
  *
- * @param  array<string, string|null>  $quantities
- * @return list<array<string, mixed>>
+ * @param  list<string>  $nutrientCodes
+ * @param  array<string, mixed>  $attributes
  */
-function recommendationZincRows(array $quantities, string $general = '5'): array
+function recommendationStandard(array $nutrientCodes = ['N'], array $attributes = []): SoilTestStandard
 {
-    $rows = [recommendationNutrient('Zn', $general)];
-    foreach ($quantities as $status => $quantity) {
-        $rows[] = [...recommendationSoilRow($status, 'zinc_in', 'Zn'), 'soil_test_standard_code' => null, 'recommended_quantity' => $quantity];
-    }
+    $standard = SoilTestStandard::factory()->approved()->create($attributes);
+    $standard->ranges()->createMany([
+        ['status_code' => 'low', 'min_value' => 0, 'min_operator' => '>=', 'max_value' => 280, 'max_operator' => '<', 'sort_order' => 0],
+        ['status_code' => 'medium', 'min_value' => 280, 'min_operator' => '>=', 'max_value' => 560, 'max_operator' => '<=', 'sort_order' => 1],
+        ['status_code' => 'high', 'min_value' => 560, 'min_operator' => '>', 'max_value' => null, 'max_operator' => null, 'sort_order' => 2],
+    ]);
+    $standard->syncNutrientCodes($nutrientCodes);
 
-    return $rows;
+    return $standard;
 }
 
-const ZINC_LEVELS = ['acute_deficient', 'deficient', 'latent_deficient', 'marginally_sufficient', 'adequate', 'high'];
+function recommendationState(string $name, bool $isActive = true): Region
+{
+    $india = Region::query()->firstWhere('region_type', 'country') ?? Region::factory()->withEnglishName('India')->create();
 
-test('the configuration gives each nutrient its linked standard and that standard\'s levels in order, with lights and range labels', function () {
-    recommendationAdmin($this);
-    useSoilStandards(['n_v1' => recommendationStandard(), 'zinc_in' => recommendationZincStandard()]);
-    $response = $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.nutrient_code', 'Zn')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.soil_test.available', true)
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.soil_test.reason', null)
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.soil_test.standard', ['code' => 'zinc_in',
-            'parameter_label' => __('soil_test.parameters.zinc.label'), 'method_label' => 'Fixture method', 'unit_label' => 'mg/kg'])
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.soil_test.levels.1', ['status_code' => 'deficient',
-            'name' => ['en' => 'Deficient', 'hi' => __('soil_test.statuses.deficient', [], 'hi')], 'light' => 'red', 'range_label' => '> 0.3 and ≤ 0.6']);
-    $levels = $response->json('data.resolved_standard_by_nutrient.Zn.soil_test.levels');
-    expect(array_column($levels, 'status_code'))->toBe(ZINC_LEVELS)
-        ->and(array_column($levels, 'light'))->toBe(['red', 'red', 'amber', 'amber', 'green', 'green'])
-        ->and(array_column($levels, 'range_label'))->toBe(['≥ 0 and ≤ 0.3', '> 0.3 and ≤ 0.6', '> 0.6 and ≤ 0.9', '> 0.9 and ≤ 1.2', '> 1.2 and ≤ 1.8', '> 1.8'])
-        ->and(array_column($response->json('data.resolved_standard_by_nutrient.N.soil_test.levels'), 'status_code'))->toBe(['low', 'medium', 'high']);
-    $this->withHeader('X-Locale', 'hi')->getJson('/api/admin/fertilizer-recommendations/options')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.soil_test.levels.4.range_label', '> 1.2 और ≤ 1.8')
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn.soil_test.levels.0.name.hi', __('soil_test.statuses.acute_deficient', [], 'hi'));
+    return Region::factory()->under($india)->withEnglishName($name)->create(['is_active' => $isActive]);
+}
+
+/**
+ * @param  array<string, mixed>  $levels
+ * @return array<string, mixed>
+ */
+function recommendedNutrient(string $code = 'N', string|int|float|null $general = 100, array $levels = []): array
+{
+    return ['nutrient_code' => $code, 'unit_code' => 'kg', 'area_unit_code' => 'ha', 'general_quantity' => $general, 'levels' => $levels];
+}
+
+/**
+ * @param  array<string, mixed>  $changes
+ * @return array<string, mixed>
+ */
+function recommendationPayload(Crop $crop, array $changes = []): array
+{
+    return ['crop_id' => $crop->id, 'variety_scope' => 'all', 'season_scope' => 'all', 'region_scope' => 'all',
+        'nutrients' => [recommendedNutrient()], ...$changes];
+}
+
+/** @param array<string, mixed> $changes */
+function createRecommendation(TestCase $test, Crop $crop, array $changes = []): FertilizerRecommendation
+{
+    $id = $test->postJson(RECOMMENDATIONS_URL, recommendationPayload($crop, $changes))->assertCreated()->json('data.id');
+
+    return FertilizerRecommendation::query()->findOrFail($id);
+}
+
+function recommendationAction(TestCase $test, FertilizerRecommendation $recommendation, string $action): TestResponse
+{
+    return $test->postJson(RECOMMENDATIONS_URL."/{$recommendation->id}/$action");
+}
+
+function activateRecommendation(TestCase $test, FertilizerRecommendation $recommendation): void
+{
+    recommendationAction($test, $recommendation, 'verify')->assertOk();
+    recommendationAction($test, $recommendation, 'activate')->assertOk();
+}
+
+/** @return array<string, mixed> the options entry of one nutrient */
+function nutrientOption(TestCase $test, string $code): array
+{
+    return collect($test->getJson(RECOMMENDATIONS_URL.'/options')->assertOk()->json('data.nutrients'))->firstWhere('code', $code);
+}
+
+describe('authorization', function () {
+    test('every endpoint refuses guests and farmers', function (string $method, string $path) {
+        $url = RECOMMENDATIONS_URL.str_replace('{id}', (string) FertilizerRecommendation::factory()->create()->id, $path);
+        $this->json($method, $url)->assertUnauthorized()
+            ->assertExactJson(['status' => false, 'data' => null, 'pagination' => null, 'message' => 'Unauthenticated.']);
+        $this->withToken(User::factory()->create()->createToken('test', ['frontend'])->plainTextToken);
+        $this->json($method, $url)->assertUnauthorized();
+    })->with([['GET', ''], ['GET', '/options'], ['POST', ''], ['GET', '/{id}'], ['PUT', '/{id}'], ['DELETE', '/{id}'],
+        ['POST', '/{id}/verify'], ['POST', '/{id}/unverify'], ['POST', '/{id}/activate'], ['POST', '/{id}/deactivate'], ['POST', '/{id}/duplicate']]);
+
+    test('an admin without manage-crops is forbidden', function () {
+        recommendationAdmin($this);
+        $recommendation = FertilizerRecommendation::factory()->create();
+        Gate::define('manage-crops', fn (Authenticatable $user): bool => false);
+        $this->getJson(RECOMMENDATIONS_URL)->assertForbidden();
+        $this->postJson(RECOMMENDATIONS_URL, [])->assertForbidden();
+        recommendationAction($this, $recommendation, 'verify')->assertForbidden();
+    });
 });
 
-test('a nutrient without a usable linked standard gets no levels and the reason', function (array $standards, string $reason) {
-    recommendationAdmin($this);
-    useSoilStandards($standards);
-    $this->getJson('/api/admin/fertilizer-recommendations/configuration')->assertOk()
-        ->assertJsonPath('data.resolved_standard_by_nutrient.Zn', ['nutrient_code' => 'Zn',
-            'soil_test' => ['available' => false, 'standard' => null, 'levels' => [], 'reason' => $reason]]);
-})->with([
-    'no standard' => [['n_v1' => recommendationStandard()], 'No soil test standard is linked to Zn.'],
-    'inactive' => [['zinc_in' => recommendationZincStandard(['is_active' => false])], 'The Zn standard is not active.'],
-    'unverified' => [['zinc_in' => recommendationZincStandard(['is_verified' => false, 'is_active' => false])], 'The Zn standard is not verified.'],
-    'two active' => [['zinc_in' => recommendationZincStandard(), 'zinc_v2' => recommendationZincStandard()], 'More than one active All India standard is linked to Zn.'],
-]);
+describe('options', function () {
+    beforeEach(fn () => recommendationAdmin($this));
 
-test('Zn saves one quantity per level of its standard; blank levels are not saved and 0 is kept as not needed', function () {
-    recommendationAdmin($this);
-    useSoilStandards(['zinc_in' => recommendationZincStandard()]);
-    $crop = Crop::factory()->published()->create();
-    // Sent out of level order: the groups still list the levels in the standard's order.
-    $all = array_reverse(array_combine(ZINC_LEVELS, ['10', '8', '6', '4', '0', '0']), true);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => recommendationZincRows($all)]))
-        ->assertCreated()->assertJsonCount(7, 'data.nutrients')->assertJsonCount(1, 'data.nutrient_groups')
-        ->assertJsonPath('data.nutrients.0.soil_status', 'general')->assertJsonPath('data.nutrients.1.soil_status', 'high')
-        ->assertJsonPath('data.nutrient_groups.0.nutrient_code', 'Zn')
-        ->assertJsonPath('data.nutrient_groups.0.general.recommended_quantity', '5.0000')
-        ->assertJsonPath('data.nutrient_groups.0.soil_test.standard.code', 'zinc_in')
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.1', fn (array $row): bool => $row['status_code'] === 'deficient'
-            && $row['status_name'] === ['en' => 'Deficient', 'hi' => __('soil_test.statuses.deficient', [], 'hi')] && $row['light'] === 'red'
-            && $row['recommended_quantity'] === '8.0000' && $row['stale'] === false && $row['stale_message'] === null);
-    $group = $response->json('data.nutrient_groups.0');
-    expect(array_column($group['soil_test_rows'], 'status_code'))->toBe(ZINC_LEVELS)
-        ->and(array_column($group['levels'], 'status_code'))->toBe(ZINC_LEVELS);
-    $id = $response->json('data.id');
-    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 7);
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'soil_status' => 'deficient', 'soil_test_standard_code' => 'zinc_in', 'recommended_quantity' => 8]);
+    test('a nutrient with an active verified standard shows its levels in range order', function () {
+        recommendationStandard(attributes: ['code' => 'nitrogen_in']);
+        expect(nutrientOption($this, 'N'))->toBe([
+            'code' => 'N', 'label' => 'Nitrogen (N)', 'group' => 'primary', 'group_label' => 'Primary Nutrients',
+            'soil_test' => [
+                'available' => true,
+                'standard' => ['code' => 'nitrogen_in', 'parameter_label' => 'Nitrogen (N)', 'method_label' => 'Alkaline permanganate', 'unit_label' => 'kg/ha'],
+                'levels' => [
+                    ['status_code' => 'low', 'label' => 'Low', 'light' => 'red', 'range_label' => '< 280'],
+                    ['status_code' => 'medium', 'label' => 'Medium', 'light' => 'amber', 'range_label' => '280–560'],
+                    ['status_code' => 'high', 'label' => 'High', 'light' => 'green', 'range_label' => '> 560'],
+                ],
+                'reason' => null,
+            ],
+        ]);
+    });
 
-    // Leaving levels blank: they are not saved, a saved one left blank is removed, 0 stays "not needed".
-    $some = ['acute_deficient' => '10', 'deficient' => '8', 'latent_deficient' => null, 'marginally_sufficient' => '', 'adequate' => '0', 'high' => null];
-    $response = $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, recommendationPayload($crop, ['nutrients' => recommendationZincRows($some)]))->assertOk();
-    expect(array_column($response->json('data.nutrient_groups.0.soil_test_rows'), 'status_code'))->toBe(['acute_deficient', 'deficient', 'adequate'])
-        ->and($response->json('data.nutrient_groups.0.levels'))->toHaveCount(6)
-        ->and($response->json('data.nutrient_groups.0.soil_test_rows.2.recommended_quantity'))->toBe('0.0000');
-    $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 4);
-    $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['soil_status' => 'latent_deficient']);
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'soil_status' => 'adequate', 'recommended_quantity' => 0]);
+    test('range labels keep inclusive bounds and decimals, and a light override wins', function () {
+        $standard = recommendationStandard();
+        $standard->ranges()->where('status_code', 'low')->update(['max_value' => 0.3, 'max_operator' => '<=', 'light_override' => 'grey']);
+        $standard->ranges()->where('status_code', 'medium')->update(['min_value' => 0.3, 'min_operator' => '>', 'max_value' => 1.25, 'max_operator' => '<']);
+        $standard->ranges()->where('status_code', 'high')->update(['min_value' => 1.25, 'min_operator' => '>=']);
+        $levels = nutrientOption($this, 'N')['soil_test']['levels'];
+        expect(array_column($levels, 'range_label'))->toBe(['≤ 0.3', '0.3–1.25', '≥ 1.25'])->and($levels[0]['light'])->toBe('grey');
+    });
+
+    test('a nutrient without a usable standard says why', function (Closure $arrange, string $reason) {
+        $arrange();
+        expect(nutrientOption($this, 'N')['soil_test'])->toBe(['available' => false, 'standard' => null, 'levels' => [], 'reason' => $reason]);
+    })->with([
+        'no link' => [fn () => recommendationStandard(['P2O5']), 'No soil test standard is linked to Nitrogen (N).'],
+        'unverified' => [fn () => recommendationStandard(attributes: ['is_verified' => false]), 'No active soil test standard for Nitrogen (N). Use the General quantity only.'],
+        'inactive' => [fn () => recommendationStandard(attributes: ['is_active' => false]), 'No active soil test standard for Nitrogen (N). Use the General quantity only.'],
+        'state standard only' => [fn () => recommendationStandard(attributes: ['region_scope' => 'specific']), 'No active soil test standard for Nitrogen (N). Use the General quantity only.'],
+        'two All India standards' => [function (): void {
+            recommendationStandard();
+            recommendationStandard();
+        }, 'More than one All India standard is linked to Nitrogen (N). Use the General quantity only.'],
+    ]);
+
+    test('an inactive second standard does not make the nutrient ambiguous', function () {
+        $standard = recommendationStandard();
+        recommendationStandard(attributes: ['is_active' => false]);
+        expect(nutrientOption($this, 'N')['soil_test']['standard']['code'])->toBe($standard->code);
+    });
+
+    test('nutrients follow the config order, with config groups and config lights', function () {
+        recommendationStandard(['N', 'Zn']);
+        $nutrients = $this->getJson(RECOMMENDATIONS_URL.'/options')->assertOk()->json('data.nutrients');
+        expect(array_column($nutrients, 'code'))->toBe(['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg']);
+        $lights = collect($nutrients)->pluck('soil_test.levels')->flatten(1)->pluck('light');
+        expect(array_column($nutrients, 'group'))->each->toBeIn(config('soil_test.fertilizers.groups'))
+            ->and($lights)->toHaveCount(6)->each->toBeIn(config('soil_test.lights'));
+        foreach (['Mo', 'Cl', 'Ni', 'Ca', 'Mg'] as $code) {
+            expect(collect($nutrients)->firstWhere('code', $code)['soil_test']['available'])->toBeFalse();
+        }
+    });
+
+    test('it lists only selectable crops, seasons and states, the sources and the units', function () {
+        $wheat = Crop::factory()->published()->create();
+        Crop::factory()->withNames('Hidden', 'छिपी')->create();
+        $rabi = Season::factory()->withNames()->create(['is_active' => true]);
+        Season::factory()->withNames('Kharif', 'खरीफ')->create();
+        $punjab = recommendationState('Punjab');
+        recommendationState('Old state', isActive: false);
+        Region::factory()->under($punjab)->withEnglishName('Ludhiana')->create();
+        $source = KnowledgeSource::factory()->create(['title' => 'Manual']);
+        $response = $this->getJson(RECOMMENDATIONS_URL.'/options')->assertOk()->assertJsonPath('pagination', null);
+        expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message'])
+            ->and(Arr::except($response->json('data'), 'nutrients'))->toBe([
+                'crops' => [['id' => $wheat->id, 'name' => 'Wheat']],
+                'seasons' => [['id' => $rabi->id, 'name' => 'Rabi']],
+                'states' => [['id' => $punjab->id, 'name' => 'Punjab']],
+                'irrigation_conditions' => [['code' => 'irrigated', 'label' => 'Irrigated'], ['code' => 'rainfed', 'label' => 'Rainfed']],
+                'knowledge_sources' => [['id' => $source->id, 'title' => 'Manual']],
+                'units' => [['code' => 'kg', 'label' => 'kg']],
+                'area_units' => [['code' => 'ha', 'label' => 'ha']],
+            ]);
+    });
+
+    test('labels and reasons follow the requested language', function () {
+        $this->withHeader('X-Locale', 'hi');
+        $response = $this->getJson(RECOMMENDATIONS_URL.'/options')->assertOk();
+        expect($response->json('data.irrigation_conditions.0.label'))->toBe('सिंचित')
+            ->and($response->json('data.nutrients.0.soil_test.reason'))->toEndWith('कोई मिट्टी जांच मानक जुड़ा नहीं है।');
+    });
 });
 
-test('Zn soil-test rows are refused for a level outside its standard, a repeated level, a blank General quantity or no quantity at all', function (Closure $rows, string $field, ?string $message) {
-    recommendationAdmin($this);
-    useSoilStandards(['n_v1' => recommendationStandard(), 'zinc_in' => recommendationZincStandard()]);
-    $response = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload(Crop::factory()->published()->create(), ['nutrients' => $rows()]))
-        ->assertUnprocessable()->assertJsonValidationErrors($field);
-    if ($message !== null) {
-        expect($response->json('errors')[$field])->toBe([$message]);
+test('English and Hindi have the same texts', function () {
+    $keys = fn (string $locale): array => array_keys(Arr::dot(require lang_path($locale.'/fertilizer_recommendations.php')));
+    expect($keys('hi'))->toBe($keys('en'));
+    foreach (['units' => 'recommendation_units', 'area_units' => 'recommendation_area_units'] as $group => $config) {
+        expect(array_keys(__('fertilizer_recommendations.'.$group)))->toBe(config('soil_test.fertilizers.'.$config));
     }
-    $this->assertDatabaseCount('fertilizer_recommendations', 0);
-})->with([
-    'a level of another standard' => [fn (): array => recommendationZincRows(['low' => '4']), 'nutrients.1.soil_status', null],
-    'an unknown level' => [fn (): array => recommendationZincRows(['excess' => '4']), 'nutrients.1.soil_status', null],
-    'a repeated level' => [fn (): array => [...recommendationZincRows(['deficient' => '4']), recommendationZincRows(['deficient' => '3'])[1]], 'nutrients.2.nutrient_code', null],
-    'a blank General quantity' => [fn (): array => recommendationZincRows(['deficient' => '4'], general: ''), 'nutrients.0.recommended_quantity', 'Enter the General quantity.'],
-    'only blank levels' => [fn (): array => array_slice(recommendationZincRows(['deficient' => null, 'high' => '']), 1), 'nutrients', 'Enter at least one quantity.'],
-]);
-
-test('changing a level quantity of a recommendation farmers use is still refused with 409', function () {
-    recommendationAdmin($this);
-    useSoilStandards(['zinc_in' => recommendationZincStandard()]);
-    $crop = Crop::factory()->published()->create();
-    $id = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, ['nutrients' => recommendationZincRows(['deficient' => '8', 'adequate' => '0'])]))
-        ->assertCreated()->json('data.id');
-    FarmCropCycle::factory()->create(['crop_id' => $crop->id])->fertilizerPlans()->create(['fertilizer_recommendation_id' => $id, 'quantity_unit_code' => 'kg']);
-    $url = '/api/admin/fertilizer-recommendations/'.$id;
-    $this->patchJson($url, recommendationPayload($crop, ['nutrients' => recommendationZincRows(['deficient' => '9', 'adequate' => '0'])]))->assertConflict();
-    $this->patchJson($url, recommendationPayload($crop, ['nutrients' => recommendationZincRows(['deficient' => '8', 'adequate' => null])]))->assertConflict();
-    // Blank levels that were never saved are no change.
-    $this->patchJson($url, recommendationPayload($crop, ['nutrients' => recommendationZincRows(['deficient' => '8', 'adequate' => '0', 'high' => null])]))->assertOk();
-    $this->assertDatabaseHas('fertilizer_recommendation_nutrients', ['fertilizer_recommendation_id' => $id, 'soil_status' => 'deficient', 'recommended_quantity' => 8]);
 });
 
-test('a saved row whose level left the standard, or whose standard is no longer the linked one, is returned as stale and removed by an update without it', function () {
-    recommendationAdmin($this);
-    useSoilStandards(['zinc_in' => recommendationZincStandard()]);
-    $crop = Crop::factory()->published()->create();
-    $id = $this->postJson('/api/admin/fertilizer-recommendations', recommendationPayload($crop, [
-        'nutrients' => recommendationZincRows(['deficient' => '8', 'latent_deficient' => '6', 'adequate' => '0'])]))->assertCreated()->json('data.id');
-    SoilTestStandard::query()->where('code', 'zinc_in')->sole()->ranges()->where('status_code', 'latent_deficient')->delete();
-    Once::flush();
+describe('create', function () {
+    beforeEach(function (): void {
+        recommendationAdmin($this);
+        $this->crop = Crop::factory()->published()->create();
+    });
 
-    $response = $this->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.2.status_code', 'latent_deficient')
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.2.stale', true)
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.2.stale_message', 'This level is no longer in the Zn standard. Review it.')
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.2.light', null)
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.0.stale', false);
-    expect(array_column($response->json('data.nutrient_groups.0.soil_test_rows'), 'status_code'))->toBe(['deficient', 'adequate', 'latent_deficient'])
-        ->and(array_column($response->json('data.nutrient_groups.0.levels'), 'status_code'))->not->toContain('latent_deficient');
-    $this->patchJson('/api/admin/fertilizer-recommendations/'.$id, recommendationPayload($crop, ['nutrients' => recommendationZincRows(['deficient' => '8', 'adequate' => '0'])]))
-        ->assertOk()->assertJsonCount(2, 'data.nutrient_groups.0.soil_test_rows')->assertJsonPath('data.nutrient_groups.0.soil_test_rows.1.stale', false);
+    test('it saves the applicability, one General row and one row per filled level, unverified and inactive', function () {
+        $standard = recommendationStandard();
+        $variety = CropVariety::factory()->for($this->crop)->withNames()->create(['is_active' => true]);
+        $season = Season::factory()->withNames()->create(['is_active' => true]);
+        $state = recommendationState('Rajasthan');
+        $source = KnowledgeSource::factory()->create(['title' => 'Manual']);
+        $response = $this->postJson(RECOMMENDATIONS_URL, recommendationPayload($this->crop, [
+            'variety_scope' => 'specific', 'crop_variety_ids' => [$variety->id],
+            'season_scope' => 'specific', 'season_ids' => [$season->id],
+            'region_scope' => 'specific', 'region_ids' => [$state->id],
+            'irrigation_condition' => 'irrigated', 'knowledge_source_id' => $source->id,
+            'nutrients' => [recommendedNutrient('N', '100.5', ['low' => 120, 'medium' => null, 'high' => 0]), recommendedNutrient('Mo', 1)],
+        ]))->assertCreated()->assertJsonPath('message', __('fertilizer_recommendations.created'))->assertJsonMissingPath('data.warnings');
 
-    // A replacement standard: the rows of the old one are stale until the admin reviews them.
-    updateSoilStandard('zinc_in', ['is_active' => false]);
-    addSoilStandards(['zinc_v2' => recommendationZincStandard()]);
-    $this->getJson('/api/admin/fertilizer-recommendations/'.$id)->assertOk()
-        ->assertJsonPath('data.nutrient_groups.0.soil_test.standard.code', 'zinc_v2')
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.0.stale', true)
-        ->assertJsonPath('data.nutrient_groups.0.soil_test_rows.0.stale_message', 'This row uses zinc_in, which is no longer the Zn standard. Review it.')
-        ->assertJsonPath('data.nutrient_groups.0.general.stale', false);
+        expect($response->json('data'))->toMatchArray([
+            'crop' => ['id' => $this->crop->id, 'name' => 'Wheat'],
+            'variety_scope' => 'specific', 'varieties' => [['id' => $variety->id, 'name' => 'HD 2967']],
+            'season_scope' => 'specific', 'seasons' => [['id' => $season->id, 'name' => 'Rabi']],
+            'region_scope' => 'specific', 'regions' => [['id' => $state->id, 'name' => 'Rajasthan']],
+            'irrigation_condition' => ['code' => 'irrigated', 'label' => 'Irrigated'],
+            'knowledge_source' => ['id' => $source->id, 'title' => 'Manual'],
+            'is_verified' => false, 'is_active' => false,
+        ]);
+        $rows = FertilizerRecommendationNutrient::query()->orderBy('id')->get()
+            ->map(fn (FertilizerRecommendationNutrient $row): array => array_values($row->only($row->getFillable())))->all();
+        expect($rows)->toBe([
+            ['N', 'general', null, '100.5000', 'kg', 'ha'],
+            ['N', 'low', $standard->code, '120.0000', 'kg', 'ha'],
+            ['N', 'high', $standard->code, '0.0000', 'kg', 'ha'],
+            ['Mo', 'general', null, '1.0000', 'kg', 'ha'],
+        ]);
+    });
+
+    test('invalid nutrients are refused', function (array $nutrients, string $field, string $message) {
+        recommendationStandard();
+        $this->postJson(RECOMMENDATIONS_URL, recommendationPayload($this->crop, ['nutrients' => $nutrients]))->assertUnprocessable()
+            ->assertJsonValidationErrors([$field => $message]);
+        $this->assertDatabaseCount('fertilizer_recommendations', 0);
+        $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 0);
+    })->with([
+        'no nutrient' => [fn () => [], 'nutrients', 'Add at least one nutrient.'],
+        'General missing' => [fn () => [recommendedNutrient('N', null)], 'nutrients.0.general_quantity', 'Enter the General quantity.'],
+        'General negative' => [fn () => [recommendedNutrient('N', -1)], 'nutrients.0.general_quantity', 'at least 0'],
+        'five decimals' => [fn () => [recommendedNutrient('N', '1.00001')], 'nutrients.0.general_quantity', 'decimal'],
+        'level negative' => [fn () => [recommendedNutrient('N', 1, ['low' => -1])], 'nutrients.0.levels.low', 'at least 0'],
+        'duplicate nutrient' => [fn () => [recommendedNutrient(), recommendedNutrient()], 'nutrients.1.nutrient_code', 'Each nutrient can be added only once.'],
+        'not a dose nutrient' => [fn () => [recommendedNutrient('OC')], 'nutrients.0.nutrient_code', 'invalid'],
+        'other unit' => [fn () => [[...recommendedNutrient(), 'unit_code' => 'g']], 'nutrients.0.unit_code', 'invalid'],
+        'other area unit' => [fn () => [[...recommendedNutrient(), 'area_unit_code' => 'acre']], 'nutrients.0.area_unit_code', 'invalid'],
+        'level not in the standard' => [fn () => [recommendedNutrient('N', 1, ['adequate' => 5])], 'nutrients.0.levels.adequate', 'This level is not in the current soil test standard of Nitrogen (N).'],
+        'General sent as a level' => [fn () => [recommendedNutrient('N', 1, ['general' => 5])], 'nutrients.0.levels.general', 'This level is not in the current soil test standard of Nitrogen (N).'],
+        'level without a standard' => [fn () => [recommendedNutrient('Mo', 1, ['low' => 5])], 'nutrients.0.levels.low', 'No soil test standard is linked to Molybdenum (Mo).'],
+    ]);
+
+    test('invalid applicability is refused', function (Closure $changes, string $field, string $message) {
+        $this->postJson(RECOMMENDATIONS_URL, recommendationPayload($this->crop, $changes()))->assertUnprocessable()
+            ->assertJsonValidationErrors([$field => $message]);
+    })->with([
+        'unpublished crop' => [fn () => ['crop_id' => Crop::factory()->create()->id], 'crop_id', 'Choose an available crop.'],
+        'variety of another crop' => [fn () => ['variety_scope' => 'specific', 'crop_variety_ids' => [CropVariety::factory()->create(['is_active' => true])->id]],
+            'crop_variety_ids.0', 'Choose an active variety of the selected crop.'],
+        'no variety chosen' => [fn () => ['variety_scope' => 'specific'], 'crop_variety_ids', 'Choose at least one variety, or apply to all varieties.'],
+        'inactive season' => [fn () => ['season_scope' => 'specific', 'season_ids' => [Season::factory()->create()->id]], 'season_ids.0', 'Choose an active season.'],
+        'seasons with scope all' => [fn () => ['season_ids' => [Season::factory()->create(['is_active' => true])->id]], 'season_ids', 'Remove the seasons, or apply to specific seasons.'],
+        'a district' => [fn () => ['region_scope' => 'specific', 'region_ids' => [Region::factory()->under(recommendationState('Punjab'))->create()->id]],
+            'region_ids.0', 'Choose an active state.'],
+        'unknown irrigation' => [fn () => ['irrigation_condition' => 'flooded'], 'irrigation_condition', 'invalid'],
+        'unknown source' => [fn () => ['knowledge_source_id' => 999], 'knowledge_source_id', 'invalid'],
+        'publication flags' => [fn () => ['is_verified' => true], 'is_verified', 'This field is not accepted.'],
+    ]);
+
+    test('a failure while saving leaves no partial rows', function () {
+        recommendationStandard();
+        FertilizerRecommendationNutrient::creating(function (FertilizerRecommendationNutrient $row): void {
+            throw_if($row->soil_status === 'low', RuntimeException::class, 'Write failed.');
+        });
+        $this->postJson(RECOMMENDATIONS_URL, recommendationPayload($this->crop, ['nutrients' => [recommendedNutrient('N', 1, ['low' => 2])]]))->assertServerError();
+        $this->assertDatabaseCount('fertilizer_recommendations', 0);
+        $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 0);
+    });
+});
+
+describe('update', function () {
+    beforeEach(function (): void {
+        recommendationAdmin($this);
+        $this->crop = Crop::factory()->published()->create();
+        $this->standard = recommendationStandard();
+        $this->nutrients = [recommendedNutrient('N', 100, ['low' => 120, 'medium' => 80]), recommendedNutrient('Mo', 1)];
+        $this->recommendation = createRecommendation($this, $this->crop, ['nutrients' => $this->nutrients]);
+        activateRecommendation($this, $this->recommendation);
+        $this->save = fn (array $changes = []): TestResponse => $this->putJson(RECOMMENDATIONS_URL."/{$this->recommendation->id}",
+            recommendationPayload($this->crop, ['nutrients' => $this->nutrients, ...$changes]));
+    });
+
+    test('a scientific change resets verified and active', function (Closure $changes) {
+        ($this->save)($changes())->assertOk()->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false);
+        $this->assertDatabaseHas('fertilizer_recommendations', ['id' => $this->recommendation->id, 'is_verified' => false, 'is_active' => false]);
+    })->with([
+        'crop' => [fn () => ['crop_id' => Crop::factory()->published('Rice', 'धान')->create()->id]],
+        'variety' => [fn () => ['variety_scope' => 'specific', 'crop_variety_ids' => [CropVariety::factory()->create(['crop_id' => Crop::query()->value('id'), 'is_active' => true])->id]]],
+        'season' => [fn () => ['season_scope' => 'specific', 'season_ids' => [Season::factory()->create(['is_active' => true])->id]]],
+        'state' => [fn () => ['region_scope' => 'specific', 'region_ids' => [recommendationState('Punjab')->id]]],
+        'irrigation' => [fn () => ['irrigation_condition' => 'rainfed']],
+        'General quantity' => [fn () => ['nutrients' => [recommendedNutrient('N', 101, ['low' => 120, 'medium' => 80]), recommendedNutrient('Mo', 1)]]],
+        'level quantity' => [fn () => ['nutrients' => [recommendedNutrient('N', 100, ['low' => 121, 'medium' => 80]), recommendedNutrient('Mo', 1)]]],
+        'level cleared' => [fn () => ['nutrients' => [recommendedNutrient('N', 100, ['low' => 120, 'medium' => null]), recommendedNutrient('Mo', 1)]]],
+        'nutrient removed' => [fn () => ['nutrients' => [recommendedNutrient('N', 100, ['low' => 120, 'medium' => 80])]]],
+    ]);
+
+    test('an unchanged save or a source-only change keeps verified and active', function () {
+        ($this->save)(['nutrients' => [recommendedNutrient('Mo', '1.0000'), recommendedNutrient('N', '100.00', ['medium' => '80.0', 'low' => '120'])]])
+            ->assertOk()->assertJsonPath('data.is_active', true);
+        $source = KnowledgeSource::factory()->create(['title' => 'Manual']);
+        ($this->save)(['knowledge_source_id' => $source->id])->assertOk()
+            ->assertJsonPath('data.knowledge_source.id', $source->id)->assertJsonPath('data.is_verified', true)->assertJsonPath('data.is_active', true);
+    });
+
+    test('removing only stale rows keeps verified and active', function () {
+        $this->standard->ranges()->where('status_code', 'medium')->delete();
+        ($this->save)(['nutrients' => [recommendedNutrient('N', 100, ['low' => 120]), recommendedNutrient('Mo', 1)]])->assertOk()
+            ->assertJsonPath('data.is_verified', true)->assertJsonPath('data.is_active', true)->assertJsonCount(1, 'data.nutrients.0.saved_levels');
+        $this->assertDatabaseMissing('fertilizer_recommendation_nutrients', ['soil_status' => 'medium']);
+    });
+
+    test('entering a level again under a new standard is a scientific change', function () {
+        $this->standard->forceFill(['is_active' => false])->save();
+        $new = recommendationStandard();
+        ($this->save)()->assertOk()->assertJsonPath('data.is_verified', false)
+            ->assertJsonPath('data.nutrients.0.saved_levels.0.standard_code', $new->code)->assertJsonPath('data.nutrients.0.saved_levels.0.stale', false);
+    });
+
+    test('a saved crop, variety or state that became inactive can be kept', function () {
+        $variety = CropVariety::factory()->for($this->crop)->create(['is_active' => true]);
+        $state = recommendationState('Punjab');
+        $scopes = ['variety_scope' => 'specific', 'crop_variety_ids' => [$variety->id], 'region_scope' => 'specific', 'region_ids' => [$state->id]];
+        ($this->save)($scopes)->assertOk();
+        $variety->update(['is_active' => false]);
+        $state->forceFill(['is_active' => false])->save();
+        $this->crop->forceFill(['is_active' => false])->save();
+        ($this->save)($scopes)->assertOk();
+    });
+
+    test('a refused level changes nothing', function () {
+        ($this->save)(['irrigation_condition' => 'rainfed', 'nutrients' => [recommendedNutrient('N', 5, ['adequate' => 5])]])->assertUnprocessable();
+        $this->assertDatabaseHas('fertilizer_recommendations', ['id' => $this->recommendation->id, 'irrigation_condition' => null, 'is_active' => true]);
+        $this->assertDatabaseCount('fertilizer_recommendation_nutrients', 4);
+    });
+});
+
+describe('read', function () {
+    beforeEach(function (): void {
+        recommendationAdmin($this);
+        $this->crop = Crop::factory()->published()->create();
+    });
+
+    test('the detail shows every current level, flags stale rows and counts only current ones', function () {
+        $standard = recommendationStandard();
+        $recommendation = createRecommendation($this, $this->crop, ['nutrients' => [recommendedNutrient('N', 100, ['low' => 120, 'medium' => 0]), recommendedNutrient('Mo', 1)]]);
+        $url = RECOMMENDATIONS_URL."/{$recommendation->id}";
+        $response = $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.nutrients.0.general_quantity', '100')
+            ->assertJsonPath('data.nutrients.0.coverage', ['label' => 'General + 2/3', 'general_plus' => ['filled' => 2, 'total' => 3]])
+            ->assertJsonPath('data.nutrients.1.coverage', ['label' => 'General only', 'general_plus' => null])
+            ->assertJsonPath('data.nutrients.1.levels', []);
+        expect(array_column($response->json('data.nutrients.0.levels'), 'quantity', 'status_code'))->toBe(['low' => '120', 'medium' => '0', 'high' => null]);
+
+        $standard->ranges()->where('status_code', 'medium')->delete();
+        $response = $this->getJson($url)->assertOk()->assertJsonPath('data.nutrients.0.coverage.general_plus', ['filled' => 1, 'total' => 2]);
+        expect(array_column($response->json('data.nutrients.0.saved_levels'), 'stale', 'status_code'))->toBe(['low' => false, 'medium' => true]);
+
+        $standard->forceFill(['is_active' => false])->save();
+        recommendationStandard();
+        $response = $this->getJson($url)->assertOk()->assertJsonPath('data.nutrients.0.coverage.general_plus', null);
+        expect(array_column($response->json('data.nutrients.0.levels'), 'quantity'))->toBe([null, null, null])
+            ->and(array_column($response->json('data.nutrients.0.saved_levels'), 'stale'))->toBe([true, true]);
+    });
+
+    test('an unknown recommendation is not found', function () {
+        $this->getJson(RECOMMENDATIONS_URL.'/999')->assertNotFound()->assertJsonPath('status', false);
+    });
+
+    test('the list summarises applicability and coverage', function () {
+        recommendationStandard();
+        $states = array_map(fn (string $name): int => recommendationState($name)->id, ['Punjab', 'Haryana', 'Bihar', 'Assam']);
+        createRecommendation($this, $this->crop, ['region_scope' => 'specific', 'region_ids' => $states, 'irrigation_condition' => 'rainfed',
+            'nutrients' => [recommendedNutrient('N', 100, ['low' => 120, 'medium' => 80]), recommendedNutrient('Mo', 1)]]);
+        $response = $this->getJson(RECOMMENDATIONS_URL)->assertOk()->assertJsonPath('pagination.total', 1);
+        expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message'])
+            ->and(Arr::except($response->json('data.0'), ['id', 'updated_at']))->toBe([
+                'crop' => ['id' => $this->crop->id, 'name' => 'Wheat'],
+                'applicability' => ['varieties' => 'All varieties', 'seasons' => 'All seasons', 'regions' => 'Punjab, Haryana, Bihar +1 more', 'irrigation' => 'Rainfed'],
+                'nutrient_count' => 2,
+                'coverage' => ['label' => '1 with soil test levels, 1 General only', 'with_levels' => 1, 'general_only' => 1],
+                'is_verified' => false, 'is_active' => false,
+            ]);
+    });
+
+    test('the list filters by crop, verified, active and coverage, and paginates', function () {
+        $standard = recommendationStandard();
+        $rice = Crop::factory()->published('Rice', 'धान')->create();
+        $withLevels = createRecommendation($this, $this->crop, ['nutrients' => [recommendedNutrient('N', 1, ['low' => 2])]])->id;
+        $general = createRecommendation($this, $rice);
+        activateRecommendation($this, $general);
+        $ids = fn (string $query): array => $this->getJson(RECOMMENDATIONS_URL.'?'.$query)->assertOk()->json('data.*.id');
+        expect($ids('crop_id='.$rice->id))->toBe([$general->id])
+            ->and($ids('is_verified=0'))->toBe([$withLevels])
+            ->and($ids('is_active=1'))->toBe([$general->id])
+            ->and($ids('coverage=with_levels'))->toBe([$withLevels])
+            ->and($ids('coverage=general_only'))->toBe([$general->id]);
+        $this->getJson(RECOMMENDATIONS_URL.'?per_page=1')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('pagination.total', 2)->assertJsonPath('pagination.last_page', 2);
+        $this->getJson(RECOMMENDATIONS_URL.'?coverage=other')->assertUnprocessable();
+
+        $standard->forceFill(['is_active' => false])->save();
+        expect($ids('coverage=with_levels'))->toBe([])->and($ids('coverage=general_only'))->toHaveCount(2);
+    });
+});
+
+describe('actions', function () {
+    beforeEach(function (): void {
+        recommendationAdmin($this);
+        $this->crop = Crop::factory()->published()->create();
+    });
+
+    test('verify and activate are separate, and unverify also deactivates', function () {
+        $recommendation = createRecommendation($this, $this->crop);
+        recommendationAction($this, $recommendation, 'activate')->assertUnprocessable()
+            ->assertJsonValidationErrors(['is_active' => 'Verify the recommendation before activating it.']);
+        recommendationAction($this, $recommendation, 'verify')->assertOk()->assertJsonPath('data.is_verified', true)->assertJsonPath('data.is_active', false);
+        recommendationAction($this, $recommendation, 'activate')->assertOk()->assertJsonPath('data.is_active', true)->assertJsonPath('data.warnings', []);
+        recommendationAction($this, $recommendation, 'deactivate')->assertOk()->assertJsonPath('data.is_active', false)->assertJsonPath('data.is_verified', true);
+        recommendationAction($this, $recommendation, 'activate')->assertOk();
+        recommendationAction($this, $recommendation, 'unverify')->assertOk()->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false);
+    });
+
+    test('an exact duplicate of an active recommendation cannot be activated', function () {
+        $states = [recommendationState('Punjab')->id, recommendationState('Bihar')->id];
+        $scope = ['region_scope' => 'specific', 'irrigation_condition' => 'irrigated'];
+        $active = createRecommendation($this, $this->crop, [...$scope, 'region_ids' => $states]);
+        activateRecommendation($this, $active);
+        $same = createRecommendation($this, $this->crop, [...$scope, 'region_ids' => array_reverse($states), 'nutrients' => [recommendedNutrient('Zn', 5)]]);
+        recommendationAction($this, $same, 'verify')->assertOk();
+        recommendationAction($this, $same, 'activate')->assertUnprocessable()
+            ->assertJsonValidationErrors(['is_active' => "Active recommendation #{$active->id} already has exactly the same crop"]);
+        recommendationAction($this, $active, 'deactivate')->assertOk();
+        recommendationAction($this, $same, 'activate')->assertOk();
+    });
+
+    test('a partial overlap activates with warnings; no overlap and another crop give none', function () {
+        [$punjab, $bihar] = [recommendationState('Punjab')->id, recommendationState('Bihar')->id];
+        $inStates = fn (int ...$ids): array => ['region_scope' => 'specific', 'region_ids' => $ids];
+        $active = createRecommendation($this, $this->crop, $inStates($punjab));
+        activateRecommendation($this, $active);
+        activateRecommendation($this, createRecommendation($this, Crop::factory()->published('Rice', 'धान')->create()));
+        $separate = createRecommendation($this, $this->crop, $inStates($bihar));
+        recommendationAction($this, $separate, 'verify')->assertOk();
+        recommendationAction($this, $separate, 'activate')->assertOk()->assertJsonPath('data.warnings', []);
+        $wider = createRecommendation($this, $this->crop, ['irrigation_condition' => 'rainfed']);
+        recommendationAction($this, $wider, 'verify')->assertOk();
+        recommendationAction($this, $wider, 'activate')->assertOk()->assertJsonPath('data.warnings', array_map(
+            fn (int $id): string => __('fertilizer_recommendations.warnings.overlap', ['id' => $id]), [$active->id, $separate->id]));
+    });
+
+    test('a duplicate copies everything and starts unverified and inactive', function () {
+        recommendationStandard();
+        $original = createRecommendation($this, $this->crop, ['region_scope' => 'specific', 'region_ids' => [recommendationState('Punjab')->id],
+            'knowledge_source_id' => KnowledgeSource::factory()->create()->id, 'nutrients' => [recommendedNutrient('N', 100, ['low' => 120])]]);
+        activateRecommendation($this, $original);
+        $copy = recommendationAction($this, $original, 'duplicate')->assertCreated()
+            ->assertJsonPath('data.is_verified', false)->assertJsonPath('data.is_active', false)->json('data');
+        $ignored = ['id', 'is_verified', 'is_active', 'created_at', 'updated_at'];
+        $source = $this->getJson(RECOMMENDATIONS_URL."/{$original->id}")->assertJsonPath('data.is_active', true)->json('data');
+        expect($copy['id'])->not->toBe($original->id)->and(Arr::except($copy, $ignored))->toBe(Arr::except($source, $ignored));
+    });
+
+    test('delete removes an unused inactive recommendation with its rows', function () {
+        $recommendation = createRecommendation($this, $this->crop, ['region_scope' => 'specific', 'region_ids' => [recommendationState('Punjab')->id]]);
+        activateRecommendation($this, $recommendation);
+        $url = RECOMMENDATIONS_URL."/{$recommendation->id}";
+        $this->deleteJson($url)->assertUnprocessable()->assertJsonValidationErrors(['is_active' => 'Deactivate the recommendation before deleting it.']);
+        recommendationAction($this, $recommendation, 'deactivate')->assertOk();
+        $this->deleteJson($url)->assertOk()->assertExactJson(['status' => true, 'data' => null, 'pagination' => null, 'message' => __('fertilizer_recommendations.deleted')]);
+        foreach (['fertilizer_recommendations', 'fertilizer_recommendation_nutrients', 'fertilizer_recommendation_regions'] as $table) {
+            $this->assertDatabaseCount($table, 0);
+        }
+    });
+
+    test('a recommendation used by a farmer plan cannot be deleted', function () {
+        $recommendation = createRecommendation($this, $this->crop);
+        DB::statement('PRAGMA defer_foreign_keys = ON');
+        $planId = DB::table('farm_crop_fertilizer_plans')->insertGetId(['farm_crop_cycle_id' => 1, 'custom_name' => 'Urea',
+            'fertilizer_recommendation_id' => $recommendation->id, 'quantity_unit_code' => 'kg', 'created_at' => now(), 'updated_at' => now()]);
+        $this->deleteJson(RECOMMENDATIONS_URL."/{$recommendation->id}")->assertUnprocessable()
+            ->assertJsonValidationErrors(['id' => 'A farmer plan uses this recommendation, so it cannot be deleted.']);
+        $this->assertDatabaseHas('fertilizer_recommendations', ['id' => $recommendation->id]);
+        DB::table('farm_crop_fertilizer_plans')->where('id', $planId)->delete();
+    });
+
+    test('a knowledge source in use cannot be deleted', function () {
+        $source = KnowledgeSource::factory()->create(['is_active' => false]);
+        createRecommendation($this, $this->crop, ['knowledge_source_id' => $source->id]);
+        $this->deleteJson("/api/admin/knowledge-sources/{$source->id}")->assertConflict();
+        $this->assertDatabaseHas('knowledge_sources', ['id' => $source->id]);
+    });
 });

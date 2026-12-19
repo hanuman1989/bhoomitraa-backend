@@ -590,7 +590,7 @@ test('prefetched source attachments preserve exclusion rules without database qu
     }
 });
 
-test('missing source relationships are diagnosed without creating estimates or activities', function () {
+test('stages and activities without knowledge sources are kept with an empty citation', function () {
     $context = smartPreviewContext();
     $stage = smartPreviewStage($context);
     $activity = smartPreviewActivity($context);
@@ -601,13 +601,11 @@ test('missing source relationships are diagnosed without creating estimates or a
 
         $result = app(FarmerSmartTimelineGenerator::class)->generate(smartPreviewInput($context));
 
-        expect($result['growth_stages'])->toBe([]);
-        expect($result['activities'])->toBe([]);
-        $warnings = collect($result['warnings'])->whereIn('code', ['STAGE_TIMELINE_INELIGIBLE', 'ACTIVITY_TEMPLATE_INELIGIBLE']);
-        expect($warnings)->toHaveCount(2);
-        foreach ($warnings as $warning) {
-            expect($warning['context']->reason)->toBe('source_missing');
-        }
+        expect($result['growth_stages'])->toHaveCount(1);
+        expect($result['growth_stages'][0])->toMatchArray(['stage_timeline_id' => $stage->id, 'source_id' => null, 'source_ids' => [], 'source' => null]);
+        expect($result['activities'])->toHaveCount(1);
+        expect($result['activities'][0])->toMatchArray(['template_id' => $activity->id, 'source_id' => null, 'source_ids' => [], 'source' => null]);
+        expect(collect($result['warnings'])->whereIn('code', ['STAGE_TIMELINE_INELIGIBLE', 'ACTIVITY_TEMPLATE_INELIGIBLE'])->all())->toBe([]);
     } finally {
         $stage->knowledgeSources()->sync([$context['source']->id]);
         $activity->knowledgeSources()->sync([$context['source']->id]);
