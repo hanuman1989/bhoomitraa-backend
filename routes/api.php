@@ -278,6 +278,8 @@ Route::prefix('account')->name('account.')->group(function (): void {
         });
         Route::get('crop-activities/{activity}/smart-actions/crop-details', [FarmCropSmartActionController::class, 'cropDetails'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.crop-details');
+        Route::get('crop-activities/{activity}/soil-report', [FarmCropSmartActionController::class, 'soilReport'])
+            ->whereNumber('activity')->name('crop-activities.soil-report');
         Route::get('crop-activities/{activity}/smart-actions/sowing-planting-method', [SowingMethodSmartActionController::class, 'show'])
             ->whereNumber('activity')->name('crop-activities.smart-actions.sowing-planting-method');
         Route::put('crop-activities/{activity}/smart-actions/sowing-planting-method', [SowingMethodSmartActionController::class, 'update'])

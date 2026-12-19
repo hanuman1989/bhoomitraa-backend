@@ -103,11 +103,39 @@ final class SoilTestParameters
      */
     private static function reference(Collection $standards, ?int $stateId): ?SoilTestStandard
     {
+        return self::approvedTier($standards, $stateId)->first() ?? $standards->firstWhere('region_scope', 'all');
+    }
+
+    /**
+     * The approved standards of the first tier that has any: the state's, else All India's, lowest id
+     * first. The Soil Report rates a value only against these, never against an unapproved one.
+     *
+     * @param  Collection<int, SoilTestStandard>  $standards  one parameter's standards, lowest id first
+     * @return Collection<int, SoilTestStandard>
+     */
+    private static function approvedTier(Collection $standards, ?int $stateId): Collection
+    {
         $approved = $standards->filter(fn (SoilTestStandard $standard): bool => $standard->is_verified && $standard->is_active);
-        $ofState = $stateId === null ? null : $approved->first(fn (SoilTestStandard $standard): bool => $standard->region_scope === 'specific'
+        $ofState = $stateId === null ? collect() : $approved->filter(fn (SoilTestStandard $standard): bool => $standard->region_scope === 'specific'
             && $standard->regions->contains('id', $stateId));
 
-        return $ofState ?? $approved->firstWhere('region_scope', 'all') ?? $standards->firstWhere('region_scope', 'all');
+        return ($ofState->isNotEmpty() ? $ofState : $approved->where('region_scope', 'all'))->values();
+    }
+
+    /**
+     * The parameter's approved standards for rating a value in the state (Soil Test options order).
+     *
+     * @return Collection<int, SoilTestStandard>
+     */
+    public static function ratingStandards(string $code, ?int $stateId): Collection
+    {
+        return self::approvedTier(self::standards()->where('parameter_code', $code)->values(), $stateId);
+    }
+
+    /** One standard by its code, with its ranges, from the same per-request list. */
+    public static function standard(string $standardCode): ?SoilTestStandard
+    {
+        return self::standards()->firstWhere('code', $standardCode);
     }
 
     /**

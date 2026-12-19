@@ -13,6 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -61,11 +62,14 @@ class SoilTestService
     /**
      * The report shown when the dialog opens: this crop's newest report, else the newest applicable
      * whole-farm report, else the newest applicable report of another crop with the same area.
-     * It is never copied, so several crops can show the same farm report.
+     * It is never copied, so several crops can show the same farm report. `$usable` keeps only some
+     * reports in the same order (the Soil Report uses reports with confirmed results).
+     *
+     * @param  (Closure(SoilTest): bool)|null  $usable
      */
-    public function displayed(SoilAssessmentContext $context): ?SoilTest
+    public function displayed(SoilAssessmentContext $context, ?Closure $usable = null): ?SoilTest
     {
-        $reports = $this->reports($context)->get();
+        $reports = $this->reports($context)->get()->when($usable !== null, fn (Collection $reports): Collection => $reports->filter($usable));
         $applicable = fn (string $scope): ?SoilTest => $reports->first(
             fn (SoilTest $test): bool => $test->area_scope === $scope && self::areaMatch($context, $test) === 'applicable');
 

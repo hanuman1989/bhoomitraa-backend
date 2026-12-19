@@ -153,6 +153,26 @@ return [
     'idempotency_hours' => 24,
 
     /*
+     * The farmer Soil Report (SoilReportBuilder), built live on every read and never saved.
+     *
+     * `unit_equivalents`: a reported unit that is the same unit as a standard's (1 ppm = 1 mg/kg). It
+     * is a name, never a conversion; any other unit difference makes the value not comparable.
+     * `comparable_bases`: per standard basis, the lab bases that state the same form (P is available
+     * P; P₂O₅ is not). A result without a basis is compared.
+     * `rounding`: decimals of a nutrient quantity (kg/ha) and of a product quantity (kg).
+     * `max_products`: products listed per nutrient, highest content first.
+     * `material_treatment_types`: treatments that apply a material, so their amount is asked of an
+     * expert (no treatment stores a verified amount). A treatment with linked fertilizers is one too.
+     */
+    'report' => [
+        'unit_equivalents' => ['ppm' => 'mg_kg'],
+        'comparable_bases' => ['available_p' => ['p'], 'available_k' => ['k']],
+        'rounding' => ['nutrient' => 1, 'product' => 0],
+        'max_products' => 3,
+        'material_treatment_types' => ['organic', 'biological', 'nutrient', 'soil_amendment', 'chemical', 'remediation'],
+    ],
+
+    /*
      * Reading values from an uploaded report (SoilTestExtractor): Tesseract only, offline, through
      * mayaram/laravel-ocr. It only proposes candidates; the farmer checks them in the results form.
      * Turn it on once Tesseract and its Hindi data (`hin`) are installed. A scanned PDF also needs

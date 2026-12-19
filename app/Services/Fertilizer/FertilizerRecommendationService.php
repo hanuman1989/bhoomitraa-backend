@@ -184,25 +184,10 @@ final class FertilizerRecommendationService
                 'status_code' => $range->status_code,
                 'label' => __('soil_test.statuses.'.$range->status_code),
                 'light' => $range->light(),
-                'range_label' => $this->rangeLabel($range),
+                'range_label' => $range->label(),
             ])->all(),
             'reason' => null,
         ];
-    }
-
-    /** "< 280", "280–560" or "> 560". A minimum of 0 is left out, because values are never negative. */
-    private function rangeLabel(SoilTestStandardRange $range): string
-    {
-        $min = SoilTestStandardRange::number($range->min_value);
-        $max = SoilTestStandardRange::number($range->max_value);
-        if ($max === null) {
-            return ($range->min_operator === '>' ? '> ' : '≥ ').$min;
-        }
-        if ($min === null || $min === '0') {
-            return ($range->max_operator === '<' ? '< ' : '≤ ').$max;
-        }
-
-        return $min.'–'.$max;
     }
 
     /**

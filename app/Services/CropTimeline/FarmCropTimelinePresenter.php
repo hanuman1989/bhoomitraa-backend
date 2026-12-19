@@ -14,6 +14,7 @@ use App\Models\FarmCropExpense;
 use App\Models\FarmCropLabour;
 use App\Models\FarmCropPhoto;
 use App\Models\Season;
+use App\Services\SoilReport\SoilReportBuilder;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -39,7 +40,7 @@ class FarmCropTimelinePresenter
 
     private string $otherLocale;
 
-    public function __construct()
+    public function __construct(private SoilReportBuilder $soilReports)
     {
         $this->today = CarbonImmutable::now(config('crop_timeline.timezone'))->toDateString();
         $this->locale = app()->getLocale();
@@ -368,6 +369,8 @@ class FarmCropTimelinePresenter
                 ->all(),
             'smart_actions' => $smartActions->all(),
             'tools_remaining' => $remaining,
+            // Only under Soil Assessment or Soil Test; the builder builds it once per crop cycle.
+            ...(SoilReportBuilder::showsReport($template->smart_actions) ? ['soil_report_summary' => $this->soilReports->summary($cycle)] : []),
         ];
     }
 

@@ -51,6 +51,21 @@ class SoilTestStandardRange extends Model
         ];
     }
 
+    /** "< 280", "280–560" or "> 560". A minimum of 0 is left out, because values are never negative. */
+    public function label(): string
+    {
+        $min = self::number($this->min_value);
+        $max = self::number($this->max_value);
+        if ($max === null) {
+            return ($this->min_operator === '>' ? '> ' : '≥ ').$min;
+        }
+        if ($min === null || $min === '0') {
+            return ($this->max_operator === '<' ? '< ' : '≤ ').$max;
+        }
+
+        return $min.'–'.$max;
+    }
+
     public static function number(int|float|string|null $value): ?string
     {
         return $value === null ? null : (string) BigDecimal::of((string) $value)->strippedOfTrailingZeros();
