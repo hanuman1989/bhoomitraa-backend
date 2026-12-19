@@ -168,12 +168,15 @@ class CropStageTimeline extends Model
         $regions = Region::query()->whereIn('id', $regionIds)->orderBy('id')
             ->when($lockRelationships, fn (Builder $query): Builder => $query->lockForUpdate())
             ->get(['id', 'region_type', 'is_active'])->keyBy('id');
+        $savedDistrictIds = ! $this->is_active && $regions->contains('is_active', false) ? $this->resolveRegionIds([]) : [];
         foreach ($regionIds as $index => $id) {
             $region = $regions->get($id);
             if ($region === null || $region->region_type !== 'district') {
                 $errors['region_ids.'.$index] = ['Select an existing district.'];
             } elseif ($this->is_active && ! $region->is_active) {
                 $errors['region_ids.'.$index] = ['Selected districts must be active before publication.'];
+            } elseif (! $region->is_active && ! in_array($id, $savedDistrictIds, true)) {
+                $errors['region_ids.'.$index] = ['Newly selected districts must be active.'];
             }
         }
 
@@ -233,22 +236,19 @@ class CropStageTimeline extends Model
     }
 
     /**
-     * A null variety/season or all-region coverage intersects every restriction.
-     * Different day ranges still compete for the same applicability.
-     *
+     * @param  list<int>  $varietyIds
+     * @param  list<int>  $seasonIds
      * @param  list<int>  $regionIds
      */
-    public function overlappingActiveTimeline(array $regionIds, bool $lock = false): ?self
+    public function overlappingActiveTimeline(array $varietyIds, array $seasonIds, array $regionIds): ?self
     {
         $query = self::query()->where('crop_stage_id', $this->crop_stage_id)->where('is_active', true)
             ->when($this->exists, fn (Builder $query): Builder => $query->whereKeyNot($this->id));
-        $varietyIds = $this->resolveVarietyIds([]);
         if ($this->variety_scope === 'specific') {
             $query->where(fn (Builder $query): Builder => $query
                 ->where('variety_scope', 'all')
                 ->orWhereHas('varieties', fn (Builder $varieties): Builder => $varieties->whereIn('crop_varieties.id', $varietyIds)));
         }
-        $seasonIds = $this->resolveSeasonIds([]);
         if ($this->season_scope === 'specific') {
             $query->where(fn (Builder $query): Builder => $query
                 ->where('season_scope', 'all')
@@ -259,7 +259,40 @@ class CropStageTimeline extends Model
                 ->orWhereHas('regions', fn (Builder $regions): Builder => $regions->whereIn('regions.id', $regionIds)));
         }
 
-        return $query->orderBy('id')->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first(['id']);
+        return $query->orderBy('id')->lockForUpdate()->first(['id']);
+    }
+
+    /**
+     * Called after write validation locks the destination stage.
+     *
+     * @param  list<int>  $varietyIds
+     * @param  list<int>  $seasonIds
+     * @param  list<int>  $regionIds
+     */
+    public function duplicateApplicability(array $varietyIds, array $seasonIds, array $regionIds): ?self
+    {
+        $query = self::query()->where('crop_stage_id', $this->crop_stage_id)
+            ->when($this->exists, fn (Builder $query): Builder => $query->whereKeyNot($this->id));
+        $coverageChanged = ! $this->exists || $this->isDirty('crop_stage_id');
+
+        foreach ([
+            ['variety_scope', 'varieties', $varietyIds, $this->resolveVarietyIds(...)],
+            ['season_scope', 'seasons', $seasonIds, $this->resolveSeasonIds(...)],
+            ['region_scope', 'regions', $regionIds, $this->resolveRegionIds(...)],
+        ] as [$scope, $relation, $ids, $savedIds]) {
+            $query->where($scope, $this->{$scope});
+            $coverageChanged = $coverageChanged || $this->isDirty($scope);
+            if ($this->{$scope} === 'specific') {
+                $query->has($relation, '=', count($ids))
+                    ->whereHas($relation, fn (Builder $related): Builder => $related->whereKey($ids), '=', count($ids));
+                if (! $coverageChanged) {
+                    $saved = $savedIds([]);
+                    $coverageChanged = count($saved) !== count($ids) || array_diff($ids, $saved) !== [];
+                }
+            }
+        }
+
+        return $coverageChanged ? $query->orderBy('id')->lockForUpdate()->first(['id']) : null;
     }
 
     /** Inspect actual dependencies, including cascades, so history is never removed. */

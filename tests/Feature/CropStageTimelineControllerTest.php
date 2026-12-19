@@ -287,18 +287,35 @@ test('district selections reject non-district geographic levels', function (stri
     $this->assertDatabaseCount('crop_stage_timelines', 0);
 })->with(['country', 'state', 'subdistrict', 'village']);
 
-test('all scope rejects nonempty selections and specific scope rejects duplicate district IDs', function (string $scope, string $field) {
+test('all region scope rejects nonempty district selections', function () {
     $admin = AdminUser::factory()->create();
     $context = timelineContext();
     $district = timelineDistrict();
 
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->postJson('/api/admin/crop-stage-timelines', timelinePayload($context, [
-            'region_scope' => $scope, 'region_ids' => $scope === 'all' ? [$district->id] : [$district->id, $district->id],
-        ]))->assertUnprocessable()->assertJsonValidationErrors($field);
+            'region_scope' => 'all', 'region_ids' => [$district->id],
+        ]))->assertUnprocessable()->assertJsonValidationErrors('region_ids');
 
     $this->assertDatabaseCount('crop_stage_timelines', 0);
-})->with(['all scope' => ['all', 'region_ids'], 'duplicates' => ['specific', 'region_ids.0']]);
+});
+
+test('repeated selection IDs are saved once per relationship', function () {
+    $context = timelineContext();
+    $district = timelineDistrict();
+    $token = AdminUser::factory()->create()->createToken('test', ['admin'])->plainTextToken;
+
+    $this->withToken($token)->postJson('/api/admin/crop-stage-timelines', timelinePayload($context, [
+        'region_scope' => 'specific', 'region_ids' => [$district->id, (string) $district->id],
+        'crop_variety_ids' => [$context['variety']->id, $context['variety']->id],
+        'season_ids' => [$context['season']->id, $context['season']->id],
+        'knowledge_source_ids' => [$context['source']->id, $context['source']->id],
+    ]))->assertCreated()
+        ->assertJsonPath('data.region_ids', [$district->id])
+        ->assertJsonPath('data.crop_variety_ids', [$context['variety']->id])
+        ->assertJsonPath('data.season_ids', [$context['season']->id])
+        ->assertJsonPath('data.knowledge_source_ids', [$context['source']->id]);
+});
 
 test('unsigned integer boundaries do not introduce an arbitrary agricultural day limit', function () {
     $admin = AdminUser::factory()->create();
@@ -468,18 +485,87 @@ test('drafts may retain inactive districts but publication rejects them', functi
     $admin = AdminUser::factory()->superUser()->create();
     $context = timelineContext(published: true);
     $district = timelineDistrict();
-    $district->update(['is_active' => false]);
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
 
     $response = $this->withToken($token)->postJson('/api/admin/crop-stage-timelines', timelinePayload($context, [
         'region_scope' => 'specific', 'region_ids' => [$district->id],
     ]))->assertCreated()->assertJsonPath('data.is_active', false);
+    $timelineId = $response->json('data.id');
+    $district->update(['is_active' => false]);
 
-    $this->withToken($token)->patchJson('/api/admin/crop-stage-timelines/'.$response->json('data.id').'/status', ['is_active' => true])
+    $this->withToken($token)->patchJson('/api/admin/crop-stage-timelines/'.$timelineId, [
+        'region_ids' => [$district->id], 'days_after_sowing_max' => 12,
+    ])->assertOk()->assertJsonPath('data.region_ids', [$district->id]);
+
+    $this->withToken($token)->patchJson('/api/admin/crop-stage-timelines/'.$timelineId.'/status', ['is_active' => true])
         ->assertUnprocessable()->assertJsonValidationErrors('region_ids.0');
 
     $this->assertDatabaseHas('crop_stage_timeline_regions', ['crop_stage_timeline_id' => $response->json('data.id'), 'region_id' => $district->id]);
 });
+
+test('draft creation and updates return 422 for newly selected inactive districts', function () {
+    $context = timelineContext();
+    $timeline = timelineRecord($context);
+    $district = timelineDistrict();
+    $district->update(['is_active' => false]);
+    $selection = ['region_scope' => 'specific', 'region_ids' => [$district->id]];
+    $token = AdminUser::factory()->create()->createToken('test', ['admin'])->plainTextToken;
+
+    $this->withToken($token)->postJson('/api/admin/crop-stage-timelines', timelinePayload($context, $selection))
+        ->assertUnprocessable()->assertJsonValidationErrors('region_ids.0');
+    $this->withToken($token)->patchJson('/api/admin/crop-stage-timelines/'.$timeline->id, $selection)
+        ->assertUnprocessable()->assertJsonValidationErrors('region_ids.0');
+    $this->assertDatabaseCount('crop_stage_timeline_regions', 0);
+});
+
+test('individual saves reject exact coverage in any order and keep distinct drafts independent', function () {
+    $context = timelineContext();
+    $variety = CropVariety::factory()->for($context['crop'])->create();
+    $season = Season::factory()->create();
+    $district = timelineDistrict();
+    $otherDistrict = timelineDistrict('Other district', $district->parent);
+    $token = AdminUser::factory()->create()->createToken('test', ['admin'])->plainTextToken;
+    $endpoint = '/api/admin/crop-stage-timelines';
+    $payload = timelinePayload($context, [
+        'crop_variety_ids' => [$context['variety']->id, $variety->id],
+        'season_ids' => [$context['season']->id, $season->id],
+        'region_scope' => 'specific', 'region_ids' => [$district->id, $otherDistrict->id],
+    ]);
+
+    $first = $this->withToken($token)->postJson($endpoint, $payload)->assertCreated()->assertJsonPath('data.is_active', false)->json('data.id');
+    $reordered = array_replace($payload, [
+        'crop_variety_ids' => array_reverse($payload['crop_variety_ids']),
+        'season_ids' => array_reverse($payload['season_ids']),
+        'region_ids' => array_reverse($payload['region_ids']),
+        'knowledge_source_ids' => [], 'days_after_sowing_max' => 30,
+    ]);
+    $this->withToken($token)->postJson($endpoint, $reordered)->assertConflict();
+    $second = $this->withToken($token)->postJson($endpoint, array_replace($payload, ['region_ids' => [$district->id]]))
+        ->assertCreated()->assertJsonPath('data.is_active', false)->json('data.id');
+    $this->withToken($token)->patchJson($endpoint.'/'.$second, ['region_ids' => $payload['region_ids']])->assertConflict();
+    $this->withToken($token)->patchJson($endpoint.'/'.$second, ['days_after_sowing_max' => 20])->assertOk();
+    $this->withToken($token)->patchJson($endpoint.'/'.$first, ['region_ids' => $reordered['region_ids']])->assertOk();
+
+    $this->assertDatabaseCount('crop_stage_timelines', 2);
+    $this->assertDatabaseHas('crop_stage_timelines', ['id' => $first, 'days_after_sowing_max' => 10, 'is_active' => false]);
+    $this->assertDatabaseHas('crop_stage_timelines', ['id' => $second, 'days_after_sowing_max' => 20, 'is_active' => false]);
+    $this->assertDatabaseMissing('crop_stage_timeline_regions', ['crop_stage_timeline_id' => $second, 'region_id' => $otherDistrict->id]);
+});
+
+test('active edits check the submitted varieties and seasons for overlapping coverage', function (string $key) {
+    $context = timelineContext(published: true);
+    $existing = timelineRecord($context, ['is_active' => true]);
+    $isVariety = $key === 'crop_variety_ids';
+    $original = $isVariety ? $context['variety'] : $context['season'];
+    $other = $isVariety ? CropVariety::factory()->for($context['crop'])->create(['is_active' => true])
+        : Season::factory()->create(['is_active' => true]);
+    $candidate = timelineRecord($context, ['is_active' => true, ($isVariety ? 'crop_variety_id' : 'season_id') => $other->id]);
+    $token = AdminUser::factory()->superUser()->create()->createToken('test', ['admin'])->plainTextToken;
+
+    $this->withToken($token)->patchJson('/api/admin/crop-stage-timelines/'.$candidate->id, [$key => [$other->id, $original->id]])
+        ->assertConflict()->assertJsonPath('message', 'Active timeline '.$existing->id.' has overlapping stage, variety, season, and geographic coverage. Deactivate or revise the conflicting rule before publication.');
+    expect(($isVariety ? $candidate->varieties() : $candidate->seasons())->sole()->id)->toBe($other->id);
+})->with(['crop_variety_ids', 'season_ids']);
 
 test('publication rejects invalid stored day ranges and region scope inconsistencies', function (array $attributes, string $field) {
     $admin = AdminUser::factory()->superUser()->create();
