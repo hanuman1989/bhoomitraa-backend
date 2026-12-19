@@ -103,7 +103,8 @@ final class FertilizerGuidance
             : __('soil_report.general_amount');
         $perHa = BigDecimal::of((string) $row->recommended_quantity);
         $forField = $hectares === null ? null : $perHa->multipliedBy($hectares);
-        $listed = array_map(fn (Fertilizer $fertilizer): array => $this->product($fertilizer, $code, $perHa, $forField), $products[$code] ?? []);
+        $units = self::units($row);
+        $listed = array_map(fn (Fertilizer $fertilizer): array => $this->product($fertilizer, $code, $perHa, $forField, $units), $products[$code] ?? []);
 
         return [
             'code' => $code,
@@ -113,8 +114,7 @@ final class FertilizerGuidance
             'message' => $listed === [] ? __('soil_report.no_product') : null,
             'per_ha' => self::round($perHa, 'nutrient'),
             'for_field' => $forField === null ? null : self::round($forField, 'nutrient'),
-            'unit' => $row->unit_code,
-            'area_unit' => $row->area_unit_code,
+            ...$units,
             'basis' => $basis,
             'products' => $listed,
         ];
@@ -191,8 +191,24 @@ final class FertilizerGuidance
         return $products;
     }
 
-    /** @return array<string, mixed> */
-    private function product(Fertilizer $fertilizer, string $code, BigDecimal $perHa, ?BigDecimal $forField): array
+    /**
+     * The quantity unit and area unit of a recommendation row, with their labels (lang fertilizer_recommendations).
+     *
+     * @return array{unit: string, unit_label: string, area_unit: string, area_unit_label: string}
+     */
+    private static function units(FertilizerRecommendationNutrient $row): array
+    {
+        return ['unit' => $row->unit_code, 'unit_label' => __("fertilizer_recommendations.units.{$row->unit_code}"),
+            'area_unit' => $row->area_unit_code, 'area_unit_label' => __("fertilizer_recommendations.area_units.{$row->area_unit_code}")];
+    }
+
+    /**
+     * A product's amount is in the nutrient row's units (kg per ha).
+     *
+     * @param  array{unit: string, unit_label: string, area_unit: string, area_unit_label: string}  $units
+     * @return array<string, mixed>
+     */
+    private function product(Fertilizer $fertilizer, string $code, BigDecimal $perHa, ?BigDecimal $forField, array $units): array
     {
         $content = self::content($fertilizer, $code);
         $share = BigDecimal::of((string) $content->content_value)->dividedBy(100, 10, RoundingMode::HALF_UP);
@@ -209,6 +225,7 @@ final class FertilizerGuidance
             'note' => $solid ? null : __('soil_report.ask_expert_amount'),
             'per_ha' => $solid ? $amount($perHa) : null,
             'for_field' => $solid && $forField !== null ? $amount($forField) : null,
+            ...$units,
             'also' => $fertilizer->nutrients->where('nutrient_code', '!=', $code)->values()
                 ->map(fn (FertilizerNutrient $other): array => ['code' => $other->nutrient_code, 'short_label' => self::shortLabel($other->nutrient_code),
                     'content' => SoilTestStandardRange::number($other->content_value), 'content_unit' => $other->content_unit_code,

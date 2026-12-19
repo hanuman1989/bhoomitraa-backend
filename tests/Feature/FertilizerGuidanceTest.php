@@ -124,7 +124,9 @@ test('products: percent_ww maths, liquids ask an expert, other nutrients listed 
             'content_unit_label' => '% w/w',
             'also' => [['code' => 'N', 'short_label' => 'Nitrogen', 'content' => '18', 'content_unit' => 'percent_ww', 'content_unit_label' => '% w/w']]])
         ->and($phosphate['products'][2])->toMatchArray(['state' => 'ask_expert', 'per_ha' => null, 'for_field' => null, 'content_unit_label' => '% w/v'])
-        ->and($phosphate)->toMatchArray(['per_ha' => '60.0', 'for_field' => '48.6', 'state' => 'ok'])
+        ->and($phosphate)->toMatchArray(['per_ha' => '60.0', 'for_field' => '48.6', 'state' => 'ok',
+            'unit' => 'kg', 'unit_label' => 'kg', 'area_unit' => 'ha', 'area_unit_label' => 'ha'])
+        ->and($phosphate['products'][0])->toMatchArray(['unit' => 'kg', 'unit_label' => 'kg', 'area_unit' => 'ha', 'area_unit_label' => 'ha'])
         // DAP's nitrogen is not subtracted from the nitrogen quantity.
         ->and($nutrients['N'])->toMatchArray(['per_ha' => '100.0', 'state' => 'ok'])
         ->and($nutrients['K2O'])->toMatchArray(['per_ha' => '40.0', 'for_field' => '32.4', 'state' => 'no_product', 'products' => []]);

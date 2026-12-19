@@ -404,7 +404,10 @@ class SoilReportBuilder
                     'level' => $nutrient['basis']['level']['code'] ?? null,
                     'same_standard_as_soil_test' => $nutrient['basis']['same_standard_as_soil_test'],
                     'per_ha' => $nutrient['per_ha'],
-                    'unit' => $nutrient['unit'].'/'.$nutrient['area_unit'],
+                    'unit' => $nutrient['unit'],
+                    'unit_label' => $nutrient['unit_label'],
+                    'area_unit' => $nutrient['area_unit'],
+                    'area_unit_label' => $nutrient['area_unit_label'],
                 ])->values()->all(),
             ])->values()->all();
     }

@@ -71,7 +71,7 @@ test('basis and the what-to-do order for none, assessment and both', function ()
         ->and($both['fertilizer']['nutrients'][0]['basis']['code'])->toBe('soil_test')
         ->and(collect($both['technical'])->firstWhere('code', 'phosphorus'))->toMatchArray(['standard_code' => 'phosphorus_in', 'level' => 'low',
             'quantity_basis' => [['nutrient_code' => 'P2O5', 'basis' => 'soil_test', 'standard_code' => 'phosphorus_in', 'level' => 'low',
-                'same_standard_as_soil_test' => true, 'per_ha' => '80.0', 'unit' => 'kg/ha']]]);
+                'same_standard_as_soil_test' => true, 'per_ha' => '80.0', 'unit' => 'kg', 'unit_label' => 'kg', 'area_unit' => 'ha', 'area_unit_label' => 'ha']]]);
 });
 
 test('a soil test alone gives basis test with every parameter in the soil test section', function () {
@@ -113,7 +113,7 @@ test('a report without confirmed results is not used', function () {
 
 test('labels follow the request locale', function () {
     reportLabValues($this, $this->setup);
-    reportRecommendation($this->cycle, ['N' => ['100', []]]);
+    reportRecommendation($this->cycle, ['N' => ['100', []], 'P2O5' => ['60', ['low' => '80']]]);
     reportFertilizer('Liquid NZ', ['N' => ['200', 'g_per_l'], 'Zn' => ['50', 'g_per_l']]);
     $product = 'data.fertilizer.nutrients.0.products.0';
 
@@ -122,12 +122,22 @@ test('labels follow the request locale', function () {
         ->assertJsonPath('data.basis.label', 'सिर्फ़ मिट्टी जांच')
         ->assertJsonPath('data.todo.0.title', 'खेत का हाल बताएँ')
         ->assertJsonPath("$product.content_unit_label", 'ग्राम/लीटर')
-        ->assertJsonPath("$product.also.0.content_unit_label", 'ग्राम/लीटर');
+        ->assertJsonPath("$product.also.0.content_unit_label", 'ग्राम/लीटर')
+        ->assertJsonPath('data.fertilizer.nutrients.0.unit_label', 'किलो')
+        ->assertJsonPath('data.fertilizer.nutrients.0.area_unit_label', 'हेक्टेयर')
+        ->assertJsonPath("$product.unit_label", 'किलो')
+        ->assertJsonPath("$product.area_unit_label", 'हेक्टेयर')
+        ->assertJsonPath('data.technical.2.code', 'phosphorus')
+        ->assertJsonPath('data.technical.2.quantity_basis.0.unit_label', 'किलो')
+        ->assertJsonPath('data.technical.2.quantity_basis.0.area_unit_label', 'हेक्टेयर');
     $this->getJson(reportUrl($this->setup['activity']->id))->assertOk()
         ->assertJsonPath('message', 'Soil report retrieved successfully.')
         ->assertJsonPath('data.basis.label', 'Soil test only')
         ->assertJsonPath("$product.content_unit_label", 'g/L')
-        ->assertJsonPath("$product.also.0.content_unit_label", 'g/L');
+        ->assertJsonPath("$product.also.0.content_unit_label", 'g/L')
+        ->assertJsonPath('data.fertilizer.nutrients.0.unit_label', 'kg')
+        ->assertJsonPath("$product.area_unit_label", 'ha')
+        ->assertJsonPath('data.technical.2.quantity_basis.0.unit_label', 'kg');
 });
 
 test('another farmer\'s activity and an activity without the soil smart actions are 404', function () {

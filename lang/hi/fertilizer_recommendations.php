@@ -13,7 +13,7 @@ return [
     'activated' => 'उर्वरक सिफ़ारिश सफलतापूर्वक सक्रिय हुई।',
     'deactivated' => 'उर्वरक सिफ़ारिश सफलतापूर्वक निष्क्रिय हुई।',
 
-    'units' => ['kg' => 'किग्रा'],
+    'units' => ['kg' => 'किलो'],
     'area_units' => ['ha' => 'हेक्टेयर'],
     'irrigation_conditions' => ['irrigated' => 'सिंचित', 'rainfed' => 'वर्षा आधारित'],
 
