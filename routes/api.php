@@ -322,6 +322,7 @@ Route::prefix('account')->name('account.')->group(function (): void {
                 Route::get('history', 'history')->name('history.index');
                 Route::get('reports/{soilTest}', 'showReport')->whereNumber('soilTest')->name('reports.show');
                 Route::patch('reports/{soilTest}/results', 'updateResults')->whereNumber('soilTest')->name('reports.results.update');
+                Route::post('reports/{soilTest}/extraction', 'readReport')->whereNumber('soilTest')->name('reports.extraction.store');
                 Route::post('reports/{soilTest}/files', 'storeFiles')->whereNumber('soilTest')->name('reports.files.store');
                 Route::get('reports/{soilTest}/files/{file}', 'showFile')->whereNumber('soilTest')->whereUuid('file')->name('reports.files.show');
             });

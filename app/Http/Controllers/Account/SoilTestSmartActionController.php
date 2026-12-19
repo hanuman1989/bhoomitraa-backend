@@ -90,6 +90,27 @@ class SoilTestSmartActionController extends Controller
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.results_saved');
     }
 
+    /**
+     * Reads the report's file in this request (Tesseract) and returns the report with its
+     * `extraction`: the candidates for the results form, or the failure. Usage is not recorded.
+     */
+    public function readReport(Request $request, string $activity, string $soilTest): JsonResponse
+    {
+        if (! app()->runningInConsole()) {
+            set_time_limit((int) config('soil_test.extraction.request_time_limit'));
+        }
+        [$context, $test, $ran] = $this->soilTests->read($this->userId($request), $activity, $soilTest);
+        $message = match (true) {
+            ! $ran => 'soil_test.messages.extraction_already_read',
+            $test->extraction_status === 'failed' => 'soil_test.messages.extraction_failed',
+            default => 'soil_test.messages.extraction_read',
+        };
+
+        return response()->json(['status' => true,
+            'data' => (new SoilTestDetailResource($test, $context, $this->soilTests->displayed($context)?->id))->resolve($request),
+            'pagination' => null, 'message' => __($message)]);
+    }
+
     public function storeFiles(StoreSoilTestFilesRequest $request, string $activity, string $soilTest): JsonResponse
     {
         [$record, $context, $test] = $this->soilTests->addFiles($this->userId($request), $activity, $soilTest, $request->validated(),

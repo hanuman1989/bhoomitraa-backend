@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * (`soil_test_results`). It belongs to the farm; `farm_crop_cycle_id` records the crop it was
  * saved on and `area_snapshot` that crop's area. `area_scope` is where the sample came from
  * (`farm`, `crop_area` or `unknown`). Admin review metadata remains separate.
+ *
+ * `extraction_*` is the report's reading (SoilTestExtractor): `extraction_status` is
+ * `not_requested`, `review_required` (candidates wait for the farmer), `failed` or `completed`
+ * (the farmer saved the results). `extraction_result` holds the candidates with their
+ * `attempt_id` and the `file_id` they were read from.
  */
 class SoilTest extends Model
 {
@@ -31,6 +36,9 @@ class SoilTest extends Model
             'sample_depth_from_cm' => 'decimal:2',
             'sample_depth_to_cm' => 'decimal:2',
             'reviewed_at' => 'immutable_datetime',
+            'extraction_result' => 'array',
+            'extracted_at' => 'immutable_datetime',
+            'extraction_attempts' => 'integer',
         ];
     }
 

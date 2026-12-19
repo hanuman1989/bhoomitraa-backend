@@ -25,7 +25,7 @@ final class SoilTestParameters
     private const SIGNS = ['<=' => 'lte', '≤' => 'lte', '>=' => 'gte', '≥' => 'gte', '<' => 'lt', '>' => 'gt', '~' => 'approx', '≈' => 'approx'];
 
     /** Words a lab writes for a result without a number. They are stored as text, never as 0. */
-    private const QUALITATIVE = ['trace', 'not detected', 'nd', 'bdl', 'below detection limit'];
+    public const QUALITATIVE = ['trace', 'not detected', 'nd', 'bdl', 'below detection limit'];
 
     /** @return list<string> */
     public static function codes(): array
@@ -203,7 +203,7 @@ final class SoilTestParameters
     }
 
     /** The largest value allowed: the parameter's own limit (pH 14), 100 for a percentage, else the general limit. */
-    private static function max(string $code, ?string $unit): int|float
+    public static function max(string $code, ?string $unit): int|float
     {
         return config("soil_test.parameters.$code.max") ?? ($unit === 'percent' ? 100 : config('soil_test.max_value'));
     }

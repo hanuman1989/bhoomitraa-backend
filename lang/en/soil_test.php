@@ -93,12 +93,17 @@ return [
         'files_added' => 'Report files added.',
         'history_retrieved' => 'Soil test history retrieved successfully.',
         'report_retrieved' => 'Soil test report retrieved successfully.',
+        'extraction_read' => 'Values read from the report. Check them before saving.',
+        'extraction_already_read' => 'This report was already read. Check the values before saving.',
+        'extraction_failed' => 'We could not read the values from this report.',
     ],
 
     'conflicts' => [
         'read_only' => 'This crop is no longer active, so its soil test reports cannot be changed.',
         'stale_revision' => 'This report was changed. Reload to see the latest.',
         'idempotency' => 'This request was already sent with different details. Reload and try again.',
+        'extraction_busy' => 'This report is being read. Wait a moment and try again.',
+        'stale_extraction' => 'These values were read from an older version of the report. Reload and check them again.',
     ],
 
     'validation' => [
@@ -123,7 +128,43 @@ return [
         'shared_confirmation' => 'This report is also shown for other crops on your farm. Confirm the change to save it.',
         'results_required' => 'Change at least one test result.',
         'expected_updated_at' => 'Reload the report and try again.',
+        'extraction_attempt_id' => 'Reload the report and try again.',
         'filter' => 'Choose All, Farm or Crop reports.',
         'idempotency_key' => 'Send an Idempotency-Key header containing a UUID.',
+    ],
+
+    // Reading values from an uploaded report (SoilTestExtractor).
+    'extraction' => [
+        'statuses' => [
+            'not_requested' => 'Not read',
+            'review_required' => 'Check the values',
+            'failed' => 'Could not read',
+            'completed' => 'Values confirmed',
+        ],
+        'reasons' => [
+            'disabled' => 'Reading reports is not available right now.',
+            'no_file' => 'This report has no file to read.',
+            'too_many_files' => 'Only a report with one photo or one PDF can be read.',
+            'unsupported_file' => 'Only a JPG or PNG photo or a PDF can be read.',
+            'file_too_large' => 'The file is too large to read.',
+            'too_many_pages' => 'Only a PDF of up to 2 pages can be read.',
+            'already_read' => 'This report was already read.',
+            'retries_exhausted' => 'This report could not be read. Enter the values yourself.',
+        ],
+        'errors' => [
+            'ocr_unavailable' => 'Reading this file is not available right now.',
+            'unreadable' => 'The text in this file could not be read.',
+            'no_values_found' => 'No test values were found in this file.',
+            'timeout' => 'Reading this file took too long.',
+            'unsupported_file' => 'This file type cannot be read.',
+        ],
+        'warnings' => [
+            'unit_unrecognized' => 'The unit could not be read. Choose the unit shown in the report.',
+            'value_range' => 'The report shows a range here. Enter the measured value.',
+            'value_out_of_range' => 'This value looks too high. Check it against the report.',
+            'value_conflict' => 'The report shows different values for this parameter. Enter the right one.',
+            'files_changed' => 'The report files changed, so the values read earlier were removed.',
+        ],
+        'failed_message' => 'We could not read the values. Enter them from the report yourself.',
     ],
 ];

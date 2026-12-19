@@ -151,4 +151,88 @@ return [
 
     // A repeated Idempotency-Key within this time returns the first result instead of a second report.
     'idempotency_hours' => 24,
+
+    /*
+     * Reading values from an uploaded report (SoilTestExtractor): Tesseract only, offline, through
+     * mayaram/laravel-ocr. It only proposes candidates; the farmer checks them in the results form.
+     * Turn it on once Tesseract and its Hindi data (`hin`) are installed. A scanned PDF also needs
+     * Imagick with Ghostscript, and the package reads only its first page.
+     *
+     * `request_time_limit` (seconds) bounds the read request; the package does not apply its own
+     * Tesseract timeout. `max_retries` is the number of extra reads after a failed one.
+     *
+     * `parameters`: the printed names of each parameter (Hindi and English), matched as whole words,
+     * case-insensitive. `symbols` (N, P, K…) match only in brackets "(N)" or at the start of a row
+     * before its value, as a lone letter is too common. `bases`: printed text that states a
+     * reporting basis; it is kept only when the parameter allows that basis. `units`: printed text
+     * for each unit code; a unit is kept only when the parameter allows it.
+     * `not_reported` marks a value the lab did not give. Text from a `section_end` marker on (the
+     * recommendation area) and lines with a `skip_line` marker (fertilizer products, personal data)
+     * are never read. A `range_marker` starts the reference range, which is not a value.
+     */
+    'extraction' => [
+        'enabled' => (bool) env('SOIL_TEST_OCR_ENABLED', false),
+        'language' => env('TESSERACT_LANGUAGE', 'hin+eng'),
+        'max_files' => 1,
+        'max_pages' => 2,
+        'max_kb' => 10240,
+        // WebP is not read by the package.
+        'mime_types' => ['image/jpeg', 'image/png', 'application/pdf'],
+        'max_retries' => 2,
+        'request_time_limit' => (int) env('SOIL_TEST_OCR_REQUEST_TIME_LIMIT', 90),
+        'lock_seconds' => 120,
+
+        'parameters' => [
+            'soil_ph' => ['aliases' => ['Soil pH', 'pH', 'पीएच', 'पी.एच.', 'पी एच', 'मृदा अभिक्रिया']],
+            'electrical_conductivity' => ['aliases' => ['Electrical Conductivity', 'EC', 'E.C.', 'विद्युत चालकता', 'ई.सी.', 'ईसी']],
+            'organic_carbon' => ['aliases' => ['Organic Carbon', 'OC', 'O.C.', 'जैविक कार्बन', 'कार्बनिक कार्बन']],
+            'nitrogen' => ['aliases' => ['Available Nitrogen', 'Nitrogen', 'उपलब्ध नाइट्रोजन', 'नाइट्रोजन', 'नत्रजन'], 'symbols' => ['N']],
+            'phosphorus' => ['aliases' => ['Available Phosphorus', 'Phosphorus', 'P2O5', 'उपलब्ध फास्फोरस', 'उपलब्ध फॉस्फोरस', 'फास्फोरस', 'फॉस्फोरस'],
+                'symbols' => ['P']],
+            'potassium' => ['aliases' => ['Available Potassium', 'Potassium', 'Potash', 'K2O', 'उपलब्ध पोटाश', 'उपलब्ध पोटैशियम', 'पोटाश', 'पोटैशियम', 'पोटेशियम'],
+                'symbols' => ['K']],
+            'sulphur' => ['aliases' => ['Available Sulphur', 'Sulphur', 'Sulfur', 'गंधक', 'सल्फर'], 'symbols' => ['S']],
+            'zinc' => ['aliases' => ['Zinc', 'Zn', 'जस्ता', 'जिंक']],
+            'iron' => ['aliases' => ['Iron', 'Fe', 'लोहा', 'आयरन']],
+            'copper' => ['aliases' => ['Copper', 'Cu', 'तांबा', 'ताँबा', 'कॉपर']],
+            'manganese' => ['aliases' => ['Manganese', 'Mn', 'मैंगनीज', 'मैंगनीज़']],
+            'boron' => ['aliases' => ['Boron', 'बोरॉन', 'बोरोन'], 'symbols' => ['B']],
+        ],
+
+        'bases' => [
+            'p2o5' => ['P2O5'],
+            'k2o' => ['K2O'],
+        ],
+
+        'units' => [
+            'kg_ha' => ['kg/ha', 'kg / ha', 'kg/hectare', 'किग्रा/हेक्टेयर', 'कि.ग्रा./हेक्टेयर', 'किग्रा/हे', 'कि.ग्रा./हे.', 'किलो/हेक्टेयर'],
+            'mg_kg' => ['mg/kg', 'मिग्रा/किग्रा', 'मि.ग्रा./कि.ग्रा.'],
+            'g_kg' => ['g/kg', 'ग्रा/किग्रा'],
+            'ppm' => ['ppm', 'पीपीएम'],
+            'percent' => ['%', 'percent', 'प्रतिशत'],
+            'ds_m' => ['dS/m', 'ds/m', 'डेसी सीमेंस/मीटर', 'डेसीसीमेंस/मी'],
+            'ms_cm' => ['mS/cm', 'mmhos/cm', 'mmho/cm'],
+            'us_cm' => ['µS/cm', 'μS/cm', 'uS/cm'],
+        ],
+
+        'not_reported' => ['उपलब्ध नहीं है', 'उपलब्ध नहीं', 'N/A', 'NA', 'Not Available', 'Not Tested', '-', '–', '—'],
+        'range_markers' => ['श्रेणी', 'सामान्य', 'Normal', 'Range', 'Optimum'],
+        'section_end' => ['संस्तुति', 'सिफारिश', 'अनुशंसा', 'Recommendation', 'Recommendations'],
+        'skip_line' => ['उर्वरक', 'Fertilizer', 'Fertiliser', 'DAP', 'Urea', 'यूरिया', 'MOP', 'SSP', 'FYM', 'Gypsum', 'जिप्सम', 'गोबर',
+            'किसान', 'कृषक', 'Farmer', 'पिता', 'Father', 'मोबाइल', 'Mobile', 'Phone', 'फोन', 'पता', 'Address', 'आधार', 'Aadhaar', 'Aadhar',
+            'खसरा', 'Khasra', 'Survey', 'सर्वे', 'GPS', 'अक्षांश', 'देशांतर', 'Latitude', 'Longitude', 'ग्राम', 'Village', 'तहसील', 'Tehsil'],
+
+        // Report details, read as printed. A date in the future is dropped.
+        'metadata' => [
+            'test_date' => ['परीक्षण की तिथि', 'परीक्षण तिथि', 'परीक्षण दिनांक', 'जांच की तिथि', 'जाँच की तिथि', 'विश्लेषण की तिथि',
+                'Date of Testing', 'Date of Analysis', 'Testing Date', 'Test Date', 'Analysis Date'],
+            'laboratory_name' => ['प्रयोगशाला का नाम', 'प्रयोगशाला', 'Laboratory Name', 'Name of Laboratory', 'Laboratory', 'Lab Name'],
+            'report_number' => ['मृदा स्वास्थ्य कार्ड संख्या', 'कार्ड संख्या', 'रिपोर्ट संख्या', 'रिपोर्ट नं', 'Soil Health Card No', 'Card No',
+                'Report Number', 'Report No'],
+        ],
+        'months' => [
+            'जनवरी' => 1, 'फरवरी' => 2, 'मार्च' => 3, 'अप्रैल' => 4, 'मई' => 5, 'जून' => 6, 'जुलाई' => 7, 'अगस्त' => 8,
+            'सितंबर' => 9, 'सितम्बर' => 9, 'अक्टूबर' => 10, 'नवंबर' => 11, 'नवम्बर' => 11, 'दिसंबर' => 12, 'दिसम्बर' => 12,
+        ],
+    ],
 ];

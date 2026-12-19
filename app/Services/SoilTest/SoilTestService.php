@@ -33,12 +33,15 @@ use Throwable;
  * - The farm, crop and area come from the server, never from the request. A new report's sample
  *   area is `unknown`: uploading from a crop does not show where the sample came from (SRS §8.2).
  * - Report files are stored privately; results are entered and confirmed by the farmer.
+ * - A report with one eligible file may be read once (SoilTestExtractor): the candidates wait on
+ *   the report until the farmer saves the results with their `extraction_attempt_id`. Reading
+ *   records no usage.
  */
 class SoilTestService
 {
     public const ACTION = 'soil_test';
 
-    public function __construct(private SoilAssessmentContextResolver $contexts) {}
+    public function __construct(private SoilAssessmentContextResolver $contexts, private SoilTestExtractor $extractor) {}
 
     /** @return array{0: FarmCropActivity, 1: SoilAssessmentContext} */
     public function context(int $userId, string $activityId, bool $lock = false): array
@@ -175,10 +178,17 @@ class SoilTestService
                 throw new SmartActionConflictException('stale_revision', __('soil_test.conflicts.stale_revision'));
             }
             $this->ensureConfirmed($context, $test, (bool) ($input['confirm_shared_correction'] ?? false));
-            $this->saveResults($test, $input['results']);
+            $attemptId = $input['extraction_attempt_id'] ?? null;
+            if ($attemptId !== null && ($test->extraction_status !== 'review_required' || ($test->extraction_result['attempt_id'] ?? null) !== $attemptId)) {
+                throw new SmartActionConflictException('stale_extraction', __('soil_test.conflicts.stale_extraction'));
+            }
+            $this->saveResults($test, $input['results'], $attemptId === null ? null : $test->extraction_result);
             // A report keeps a file or at least one result (SRS §11.1).
             if ($test->fileRefs() === [] && ! $test->results()->exists()) {
                 throw ValidationException::withMessages(['results' => [__('soil_test.validation.required')]]);
+            }
+            if ($attemptId !== null) {
+                $test->forceFill(['extraction_status' => 'completed']);
             }
             $test->touch();
             $this->recordUse($activity);
@@ -209,7 +219,13 @@ class SoilTestService
                     if (count($test->fileRefs()) + count($files) > $max) {
                         throw ValidationException::withMessages(['files' => [__('soil_test.validation.file_limit', ['max' => $max])]]);
                     }
-                    $test->forceFill(['report_files' => [...$test->fileRefs(), ...$this->putFiles($context, $files, $paths)]])->save();
+                    $test->forceFill(['report_files' => [...$test->fileRefs(), ...$this->putFiles($context, $files, $paths)]]);
+                    // Candidates read from the old file no longer describe the report.
+                    if (in_array($test->extraction_status, ['review_required', 'failed'], true)) {
+                        $test->forceFill(['extraction_status' => 'not_requested', 'extraction_result' => ['warnings' => [['code' => 'files_changed']]],
+                            'extraction_error' => null, 'extraction_attempts' => 0]);
+                    }
+                    $test->save();
                     $this->recordUse($activity);
                 });
             } catch (Throwable $exception) {
@@ -221,6 +237,93 @@ class SoilTestService
         });
 
         return $this->saved($userId, $activityId, (int) $testId);
+    }
+
+    /**
+     * Reads the report's file in this request and stores the candidates on the report. A report
+     * already read from the same file returns the stored reading without OCR. A shared report needs
+     * no confirmation: reading changes no result. Returns the report and whether OCR ran.
+     *
+     * @return array{0: SoilAssessmentContext, 1: SoilTest, 2: bool}
+     */
+    public function read(int $userId, string $activityId, string $testId): array
+    {
+        [, $context] = $this->writableContext($userId, $activityId);
+        $test = $this->find($context, $testId);
+        $lock = Cache::lock('soil-test-extraction:'.$test->id, (int) config('soil_test.extraction.lock_seconds'));
+        if (! $lock->get()) {
+            throw new SmartActionConflictException('extraction_busy', __('soil_test.conflicts.extraction_busy'));
+        }
+
+        try {
+            $test->refresh();
+            $file = $test->fileRefs()[0] ?? null;
+            if (in_array($test->extraction_status, ['review_required', 'completed'], true)
+                && ($test->extraction_result['file_id'] ?? null) === ($file['id'] ?? false)) {
+                return [$context, $test, false];
+            }
+            $reason = self::extractionBlocker($test);
+            if ($reason !== null) {
+                throw ValidationException::withMessages(['extraction' => [__("soil_test.extraction.reasons.$reason")]]);
+            }
+
+            $path = Storage::disk(config('soil_test.files.disk'))->path($file['storage_key']);
+            $result = $this->extractor->extract($path, $context->farm->state_id);
+            $read = $result['status'] === 'read';
+            // Reading changes no result, so the report's version (`updated_at`) stays.
+            $test->timestamps = false;
+            $test->forceFill([
+                'extraction_status' => $read ? 'review_required' : 'failed',
+                'extraction_result' => ['file_id' => $file['id'], 'attempt_id' => $read ? (string) Str::uuid() : null,
+                    ...Arr::only($result, ['candidates', 'not_reported', 'metadata', 'warnings'])],
+                'extraction_model' => 'tesseract:'.config('soil_test.extraction.language'),
+                'extraction_error' => $result['error'],
+                'extracted_at' => now(),
+                'extraction_attempts' => $test->extraction_attempts + 1,
+            ])->save();
+            $test->timestamps = true;
+        } finally {
+            $lock->release();
+        }
+
+        return [$context, $this->find($context, $testId), true];
+    }
+
+    /**
+     * Why the report cannot be read now, or null when it can: `disabled`, `no_file`,
+     * `too_many_files`, `unsupported_file`, `file_too_large`, `too_many_pages`, `already_read`
+     * or `retries_exhausted`.
+     */
+    public static function extractionBlocker(SoilTest $test): ?string
+    {
+        $config = config('soil_test.extraction');
+        $files = $test->fileRefs();
+        $file = $files[0] ?? null;
+
+        return match (true) {
+            ! $config['enabled'] => 'disabled',
+            $file === null => 'no_file',
+            count($files) > $config['max_files'] => 'too_many_files',
+            ! in_array($file['mime_type'], $config['mime_types'], true) => 'unsupported_file',
+            ($file['size'] ?? 0) > $config['max_kb'] * 1024 => 'file_too_large',
+            in_array($test->extraction_status, ['review_required', 'completed'], true) => 'already_read',
+            $test->extraction_status === 'failed' && $test->extraction_attempts > $config['max_retries'] => 'retries_exhausted',
+            $file['mime_type'] === 'application/pdf' && self::pdfPages($file) > $config['max_pages'] => 'too_many_pages',
+            default => null,
+        };
+    }
+
+    /**
+     * The pages of a stored PDF, counted from its page objects. 0 when they cannot be counted
+     * (compressed object streams); the package then reads what it can.
+     *
+     * @param  array{storage_key: string}  $file
+     */
+    private static function pdfPages(array $file): int
+    {
+        $disk = Storage::disk(config('soil_test.files.disk'));
+
+        return $disk->exists($file['storage_key']) ? (int) preg_match_all('#/Type\s*/Page(?![a-zA-Z])#', (string) $disk->get($file['storage_key'])) : 0;
     }
 
     /**
@@ -258,19 +361,52 @@ class SoilTestService
      * get `confirmed_at`; results not in the request keep their state, and a parameter left out is
      * not tested (never zero).
      *
+     * With the reading being confirmed (`$extraction`), a value equal to its candidate is
+     * `ocr_extracted`, a changed one `ocr_corrected`, one without a candidate `manual`; each keeps
+     * the attempt and, for a candidate, what was read (`source_reference`).
+     *
      * @param  array<string, array<string, mixed>>  $results
+     * @param  array<string, mixed>|null  $extraction  the report's `extraction_result`
      */
-    private function saveResults(SoilTest $test, array $results): void
+    private function saveResults(SoilTest $test, array $results, ?array $extraction = null): void
     {
         $confirmedAt = now();
+        $candidates = collect($extraction['candidates'] ?? [])->filter(fn (array $candidate): bool => $candidate['reported_value'] !== null)
+            ->keyBy('parameter_code');
         foreach ($results as $code => $result) {
             if (filter_var($result['remove'] ?? false, FILTER_VALIDATE_BOOL)) {
                 $test->results()->where('parameter_code', $code)->delete();
 
                 continue;
             }
-            self::writeResult($test, $code, $result, ['entry_source' => 'manual', 'source_reference' => null, 'confirmed_at' => $confirmedAt]);
+            $candidate = $candidates->get($code);
+            $provenance = ['entry_source' => 'manual', 'source_reference' => null, 'confirmed_at' => $confirmedAt];
+            if ($extraction !== null) {
+                $provenance['source_reference'] = ['extraction_attempt_id' => $extraction['attempt_id']];
+            }
+            if ($candidate !== null) {
+                $read = Arr::only($candidate, ['reported_value', 'unit_code', 'reporting_basis', 'test_method']);
+                $provenance['entry_source'] = self::sameAsRead($code, $result, $read) ? 'ocr_extracted' : 'ocr_corrected';
+                $provenance['source_reference'] += ['read' => $read, 'evidence' => $candidate['evidence'], 'page' => $candidate['page']];
+            }
+            self::writeResult($test, $code, $result, $provenance);
         }
+    }
+
+    /**
+     * Whether the farmer kept the candidate as read: the same value, unit, basis and method.
+     *
+     * @param  array<string, mixed>  $result
+     * @param  array<string, mixed>  $read
+     */
+    private static function sameAsRead(string $code, array $result, array $read): bool
+    {
+        $unit = SoilTestParameters::isUnitless($code) ? 'unitless' : ($result['unit_code'] ?? null);
+
+        return SoilTestParameters::clean($result['reported_value']) === SoilTestParameters::clean((string) $read['reported_value'])
+            && $unit === (SoilTestParameters::isUnitless($code) ? 'unitless' : $read['unit_code'])
+            && ($result['reporting_basis'] ?? null) === $read['reporting_basis']
+            && ($result['test_method'] ?? null) === $read['test_method'];
     }
 
     /** @return array{0: FarmCropActivity, 1: SoilAssessmentContext, 2: SoilTest} the fresh state after a write */
