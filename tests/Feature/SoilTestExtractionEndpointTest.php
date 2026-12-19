@@ -20,6 +20,8 @@ beforeEach(function () {
     $this->travelTo('2026-12-19 06:00:00');
     Storage::fake('private');
     config()->set('soil_test.extraction.enabled', true);
+    // Fake photos are tiny; the size limit has its own test.
+    config()->set('soil_test.extraction.min_pixels', 0);
 });
 
 /** Saves a report with the given files and returns its detail from the save response. */
@@ -125,6 +127,42 @@ test('a disabled, ineligible or busy report is not read', function () {
     config()->set('soil_test.extraction.enabled', false);
     soilTestRead($this, $setup, $photo['id'])->assertUnprocessable()->assertJsonValidationErrors('extraction');
     expect(SoilTest::query()->findOrFail($photo['id'])->extraction_status)->toBe('not_requested');
+});
+
+test('a photo below the minimum size is not read', function () {
+    config()->set('soil_test.extraction.min_pixels', 3000000);
+    $setup = soilTestSetup($this);
+    LaravelOcr::shouldReceive('extract')->never();
+
+    $small = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg', 1600, 1128)]);
+    expect($small['extraction'])->toMatchArray(['available' => false, 'reason' => 'image_too_small',
+        'reason_label' => 'The photo is too small to read. Take a closer, sharper photo of the report.']);
+    soilTestRead($this, $setup, $small['id'])->assertUnprocessable()
+        ->assertJsonValidationErrors(['extraction' => 'The photo is too small to read. Take a closer, sharper photo of the report.']);
+    expect(SoilTest::query()->findOrFail($small['id'])->extraction_status)->toBe('not_requested');
+
+    expect(soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.png', 2000, 1500)])['extraction'])
+        ->toMatchArray(['available' => true, 'reason' => null]);
+    // A PDF has no pixel size to check.
+    expect(soilTestExtractionReport($this, $setup, [soilTestRealPdf()])['extraction']['available'])->toBeTrue();
+
+    $this->withHeader('Accept-Language', 'hi');
+    expect(soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg', 100, 100)])['extraction']['reason_label'])
+        ->toBe('फ़ोटो पढ़ने के लिए बहुत छोटी है। रिपोर्ट की पास से और साफ़ फ़ोटो लें।');
+});
+
+test('an unclear photo fails as low_quality and keeps no candidates', function () {
+    $setup = soilTestSetup($this);
+    $report = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg')]);
+    LaravelOcr::shouldReceive('extract')->once()->andReturn(['text' => soilTestUnitlessCardText()]);
+
+    $extraction = soilTestRead($this, $setup, $report['id'])->assertOk()->json('data.extraction');
+
+    expect($extraction)->toMatchArray(['status' => 'failed', 'error' => 'low_quality', 'candidates' => [], 'attempt_id' => null,
+        'error_message' => 'The photo is not clear enough. Please fill in the values yourself.']);
+    $test = SoilTest::query()->findOrFail($report['id']);
+    expect($test->extraction_error)->toBe('low_quality');
+    expect($test->extraction_result['candidates'])->toBe([]);
 });
 
 test('another farmer gets 404 and a read-only crop gets 409', function () {

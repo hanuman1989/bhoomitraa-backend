@@ -148,6 +148,7 @@ return [
             'unsupported_file' => 'Only a JPG or PNG photo or a PDF can be read.',
             'file_too_large' => 'The file is too large to read.',
             'too_many_pages' => 'Only a PDF of up to 2 pages can be read.',
+            'image_too_small' => 'The photo is too small to read. Take a closer, sharper photo of the report.',
             'already_read' => 'This report was already read.',
             'retries_exhausted' => 'This report could not be read. Enter the values yourself.',
         ],
@@ -157,6 +158,7 @@ return [
             'no_values_found' => 'No test values were found in this file.',
             'timeout' => 'Reading this file took too long.',
             'unsupported_file' => 'This file type cannot be read.',
+            'low_quality' => 'The photo is not clear enough. Please fill in the values yourself.',
         ],
         'warnings' => [
             'unit_unrecognized' => 'The unit could not be read. Choose the unit shown in the report.',

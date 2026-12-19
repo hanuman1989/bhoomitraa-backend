@@ -60,11 +60,12 @@ test('an English lab report skips ratings and reference ranges, keeps only print
     // The method is kept because it is printed and offered; the basis is not printed, so it stays empty.
     expect($candidates['phosphorus'])->toMatchArray(['reported_value' => '18.5', 'test_method' => 'olsen', 'reporting_basis' => null]);
     expect($candidates['nitrogen']['test_method'])->toBeNull();
-    // An unknown unit is never guessed.
-    expect($candidates['potassium'])->toMatchArray(['reported_value' => '210', 'unit_code' => null, 'reading_status' => 'clear']);
+    // An unknown unit is never guessed, and a number without one is ambiguous.
+    expect($candidates['potassium'])->toMatchArray(['reported_value' => '210', 'unit_code' => null, 'reading_status' => 'ambiguous']);
     // A range is ambiguous: no value is picked.
     expect($candidates['sulphur'])->toMatchArray(['reported_value' => null, 'reading_status' => 'ambiguous']);
-    expect($candidates['boron'])->toMatchArray(['reported_value' => 'BDL', 'unit_code' => null]);
+    // A word has no unit to read: it stays clear.
+    expect($candidates['boron'])->toMatchArray(['reported_value' => 'BDL', 'unit_code' => null, 'reading_status' => 'clear']);
     expect($result['not_reported'])->toBe(['iron']);
     expect($result['warnings'])->toBe([
         ['code' => 'unit_unrecognized', 'parameter_code' => 'potassium'],
@@ -82,7 +83,7 @@ test('conflicting values, values outside the limits and units not allowed are fl
     expect($candidates['nitrogen'])->toMatchArray(['reported_value' => '260', 'unit_code' => 'kg_ha', 'reading_status' => 'clear']);
     expect($candidates['organic_carbon'])->toMatchArray(['reported_value' => '120', 'unit_code' => 'percent', 'reading_status' => 'ambiguous']);
     // Zinc is not measured in kg/ha: the unit is left empty.
-    expect($candidates['zinc'])->toMatchArray(['reported_value' => '0.6', 'unit_code' => null]);
+    expect($candidates['zinc'])->toMatchArray(['reported_value' => '0.6', 'unit_code' => null, 'reading_status' => 'ambiguous']);
     expect($candidates['phosphorus'])->toMatchArray(['reported_value' => '22', 'reporting_basis' => 'p2o5']);
     expect($result['warnings'])->toBe([
         ['code' => 'value_conflict', 'parameter_code' => 'soil_ph'],
@@ -112,16 +113,86 @@ test('empty text is unreadable and text without values finds nothing', function 
         ->toMatchArray(['status' => 'failed', 'error' => 'no_values_found', 'candidates' => []]);
 });
 
-test('extract reads the file with the configured language and parses the text', function () {
+test('numbers without a recognized unit are ambiguous, pH and values with units stay clear', function () {
+    $result = $this->extractor->parse(soilTestPartlyUnitlessText());
+    $candidates = soilTestCandidates($result);
+
+    expect($result['status'])->toBe('read');
+    expect(collect($candidates)->map(fn (array $candidate): string => $candidate['reading_status'])->all())->toBe([
+        'soil_ph' => 'clear', 'organic_carbon' => 'clear', 'nitrogen' => 'clear', 'zinc' => 'ambiguous', 'copper' => 'ambiguous',
+    ]);
+    // The value is still offered for the farmer to check.
+    expect($candidates['zinc'])->toMatchArray(['reported_value' => '0.64', 'unit_code' => null]);
+    expect($result['warnings'])->toBe([
+        ['code' => 'unit_unrecognized', 'parameter_code' => 'zinc'],
+        ['code' => 'unit_unrecognized', 'parameter_code' => 'copper'],
+    ]);
+});
+
+test('a read where more than half of the values have no unit fails as low_quality and keeps no candidates', function () {
+    expect($this->extractor->parse(soilTestUnitlessCardText()))->toMatchArray(['status' => 'failed', 'error' => 'low_quality',
+        'candidates' => [], 'not_reported' => [], 'warnings' => []]);
+
+    // Exactly half is still read.
+    expect($this->extractor->parse("Nitrogen 210 kg/ha\nOrganic Carbon 0.45 %\nZinc 0.64\nCopper 0.60"))->toMatchArray(['status' => 'read']);
+
+    config()->set('soil_test.extraction.max_unitless_share', 0.3);
+    expect($this->extractor->parse(soilTestPartlyUnitlessText()))->toMatchArray(['status' => 'failed', 'error' => 'low_quality']);
+});
+
+test('extract reads a photo from a grayscale, enlarged copy with the configured language and psm, and deletes the copy', function () {
     Storage::fake('private');
-    config()->set('soil_test.extraction.language', 'hin+eng');
-    $path = Storage::disk('private')->path(Storage::disk('private')->putFileAs('scans', UploadedFile::fake()->image('card.png'), 'card.png'));
-    LaravelOcr::shouldReceive('extract')->once()->with($path, ['language' => 'hin+eng'])->andReturn(['text' => soilTestHindiCardText()]);
+    config()->set(['soil_test.extraction.language' => 'hin+eng', 'soil_test.extraction.psm' => 4]);
+    $disk = Storage::disk('private');
+    $disk->makeDirectory('scans');
+    $path = $disk->path('scans/card.jpg');
+    $red = imagecreatetruecolor(400, 300);
+    imagefill($red, 0, 0, imagecolorallocate($red, 220, 30, 30));
+    imagejpeg($red, $path);
+    $prepared = null;
+    LaravelOcr::shouldReceive('extract')->once()->with(Mockery::on(function (string $file) use ($path, &$prepared): bool {
+        $prepared = $file;
+        $image = imagecreatefrompng($file);
+        $pixel = imagecolorsforindex($image, imagecolorat($image, 10, 10));
+
+        return $file !== $path && str_ends_with($file, '.png') && getimagesize($file)[0] === 1000 && getimagesize($file)[1] === 750
+            && $pixel['red'] === $pixel['green'] && $pixel['green'] === $pixel['blue'] && $pixel['red'] > 0;
+    }), ['language' => 'hin+eng', 'psm' => 4])->andReturn(['text' => soilTestHindiCardText()]);
 
     $result = $this->extractor->extract($path);
 
     expect($result['status'])->toBe('read');
     expect(count($result['candidates']))->toBe(10);
+    expect($prepared)->not->toBeNull();
+    expect(file_exists($prepared))->toBeFalse();
+    expect(file_exists($path))->toBeTrue();
+});
+
+test('the enlarged copy is capped at the maximum width and deleted when OCR fails', function () {
+    Storage::fake('private');
+    config()->set(['soil_test.extraction.upscale' => 2.5, 'soil_test.extraction.max_width' => 600]);
+    $disk = Storage::disk('private');
+    $path = $disk->path($disk->putFileAs('scans', UploadedFile::fake()->image('card.png', 400, 200), 'card.png'));
+    $prepared = null;
+    LaravelOcr::shouldReceive('extract')->once()->andReturnUsing(function (string $file) use (&$prepared): never {
+        $prepared = [$file, getimagesize($file)[0]];
+
+        throw new RuntimeException('Broken image.');
+    });
+
+    expect($this->extractor->extract($path))->toMatchArray(['status' => 'failed', 'error' => 'unreadable']);
+    expect($prepared[1])->toBe(600);
+    expect(file_exists($prepared[0]))->toBeFalse();
+});
+
+test('a PDF is read as stored, without preparing an image', function () {
+    Storage::fake('private');
+    config()->set('soil_test.extraction.language', 'hin+eng');
+    $disk = Storage::disk('private');
+    $pdf = $disk->path($disk->putFileAs('scans', soilTestRealPdf(), 'card.pdf'));
+    LaravelOcr::shouldReceive('extract')->once()->with($pdf, ['language' => 'hin+eng', 'psm' => 6])->andReturn(['text' => soilTestEnglishReportText()]);
+
+    expect($this->extractor->extract($pdf)['status'])->toBe('read');
 });
 
 test('extract turns OCR errors into failure codes', function () {

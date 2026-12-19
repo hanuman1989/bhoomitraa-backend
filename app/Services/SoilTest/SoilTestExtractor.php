@@ -3,6 +3,8 @@
 namespace App\Services\SoilTest;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
 use Mayaram\LaravelOcr\Facades\LaravelOcr;
 use Throwable;
 
@@ -15,6 +17,9 @@ use Throwable;
  * - Units, bases and methods come only from what is printed, and only when the state-aware
  *   options allow them; nothing is guessed. Ranges, conflicts and values outside the limits are
  *   `ambiguous` and never averaged or picked.
+ * - Photos are read from a grayscale, enlarged copy. A number without a recognized unit (pH
+ *   excepted) is `ambiguous`; when more than half of the candidates have none, the read fails as
+ *   `low_quality` and keeps no candidates.
  * - Reference ranges, ratings, the recommendation area and personal details are never read.
  *
  * Result: `{status: read|failed, error, candidates, not_reported, metadata, warnings}`.
@@ -31,6 +36,7 @@ final class SoilTestExtractor
 
     /**
      * OCRs the file (image or PDF) and parses its text. OCR errors become a failure code, never an exception.
+     * A photo is read from a prepared copy, deleted afterwards.
      *
      * @return array<string, mixed>
      */
@@ -44,12 +50,21 @@ final class SoilTestExtractor
             return self::failed('unsupported_file');
         }
 
+        $prepared = null;
         try {
-            $ocr = LaravelOcr::extract($path, ['language' => config('soil_test.extraction.language')]);
+            $prepared = $extension === 'pdf' ? null : self::prepared($path);
+            $ocr = LaravelOcr::extract($prepared ?? $path, [
+                'language' => config('soil_test.extraction.language'),
+                'psm' => (int) config('soil_test.extraction.psm'),
+            ]);
         } catch (Throwable $exception) {
             report($exception);
 
             return self::failed(self::errorCode($exception, $extension));
+        } finally {
+            if ($prepared !== null && is_file($prepared)) {
+                unlink($prepared);
+            }
         }
 
         return $this->parse((string) ($ocr['text'] ?? ''), $stateId);
@@ -101,6 +116,13 @@ final class SoilTestExtractor
         if ($candidates === []) {
             return self::failed('no_values_found');
         }
+        $unitless = array_filter($candidates, self::missingUnit(...));
+        if (count($unitless) > count($candidates) * (float) config('soil_test.extraction.max_unitless_share')) {
+            return self::failed('low_quality');
+        }
+        foreach (array_keys($unitless) as $index) {
+            $candidates[$index]['reading_status'] = 'ambiguous';
+        }
 
         return [
             'status' => 'read',
@@ -111,6 +133,36 @@ final class SoilTestExtractor
             'metadata' => self::metadata($lines),
             'warnings' => $warnings,
         ];
+    }
+
+    /**
+     * A grayscale PNG copy of the photo, enlarged by `upscale` up to `max_width` pixels, in the
+     * temporary directory. Small printed text is read far better this way; contrast and
+     * sharpening made it worse.
+     */
+    private static function prepared(string $path): string
+    {
+        $image = ImageManager::gd()->read($path)->greyscale();
+        $width = min((int) round($image->width() * (float) config('soil_test.extraction.upscale')), (int) config('soil_test.extraction.max_width'));
+        if ($width > $image->width()) {
+            $image->scale(width: $width);
+        }
+        $target = sys_get_temp_dir().DIRECTORY_SEPARATOR.'soil-test-ocr-'.Str::uuid().'.png';
+        $image->toPng()->save($target);
+
+        return $target;
+    }
+
+    /**
+     * A number read without a recognized unit, for a parameter that has units. Values left empty
+     * (ranges, conflicts) and words ("BDL") are not counted.
+     *
+     * @param  array<string, mixed>  $candidate
+     */
+    private static function missingUnit(array $candidate): bool
+    {
+        return $candidate['unit_code'] === null && $candidate['reported_value'] !== null
+            && (SoilTestParameters::parse($candidate['reported_value'])['numeric_value'] ?? null) !== null;
     }
 
     /** @return array<string, mixed> */

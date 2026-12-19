@@ -199,6 +199,15 @@ return [
         // WebP is not read by the package.
         'mime_types' => ['image/jpeg', 'image/png', 'application/pdf'],
         'max_retries' => 2,
+        // A photo with fewer pixels (width × height) is not read: its text is too small for Tesseract.
+        'min_pixels' => 3000000,
+        // Photos are converted to grayscale and enlarged by this factor (up to max_width pixels) before reading.
+        'upscale' => 2.5,
+        'max_width' => 4000,
+        // Tesseract page segmentation mode: 6 reads the page as one block of text.
+        'psm' => 6,
+        // A read where more than this share of the candidates have no recognized unit fails as low_quality.
+        'max_unitless_share' => 0.5,
         'request_time_limit' => (int) env('SOIL_TEST_OCR_REQUEST_TIME_LIMIT', 90),
         'lock_seconds' => 120,
 

@@ -56,7 +56,8 @@ class SoilTestDetailResource extends SoilTestResource
             'reason' => $reason,
             'reason_label' => $reason === null ? null : __("soil_test.extraction.reasons.$reason"),
             'error' => $status === 'failed' ? $test->extraction_error : null,
-            'error_message' => $status === 'failed' ? __('soil_test.extraction.failed_message') : null,
+            'error_message' => $status === 'failed'
+                ? __($test->extraction_error === 'low_quality' ? 'soil_test.extraction.errors.low_quality' : 'soil_test.extraction.failed_message') : null,
             'attempt_id' => $review ? $result['attempt_id'] : null,
             'candidates' => $review ? $result['candidates'] : [],
             'not_reported' => $review ? $result['not_reported'] : [],

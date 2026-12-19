@@ -84,3 +84,32 @@ function soilTestMixedReportText(): string
     Available Phosphorus P2O5 22 kg/ha
     TEXT;
 }
+
+/** A blurred photo read: numbers without units next to their names, as on a crumpled multi-card Soil Health Card. */
+function soilTestUnitlessCardText(): string
+{
+    return <<<'TEXT'
+    मृदा स्वास्थ्य कार्ड
+    पीएच 8.40
+    जैविक कार्बन 08
+    फास्फोरस 0
+    पोटाश 0
+    सल्फर 68
+    जिंक 775
+    आयरन 5.00 ppm
+    कॉपर 070
+    TEXT;
+}
+
+/** A partly clear read: pH, two values with units and two without. */
+function soilTestPartlyUnitlessText(): string
+{
+    return <<<'TEXT'
+    Soil Health Card
+    pH 7.8
+    Available Nitrogen 210 kg/ha
+    Organic Carbon 0.45 %
+    Zinc 0.64
+    Copper 0.60
+    TEXT;
+}

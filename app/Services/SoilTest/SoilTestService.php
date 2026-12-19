@@ -295,8 +295,8 @@ class SoilTestService
 
     /**
      * Why the report cannot be read now, or null when it can: `disabled`, `no_file`,
-     * `too_many_files`, `unsupported_file`, `file_too_large`, `too_many_pages`, `already_read`
-     * or `retries_exhausted`.
+     * `too_many_files`, `unsupported_file`, `file_too_large`, `too_many_pages`, `image_too_small`,
+     * `already_read` or `retries_exhausted`.
      */
     public static function extractionBlocker(SoilTest $test): ?string
     {
@@ -313,8 +313,23 @@ class SoilTestService
             in_array($test->extraction_status, ['review_required', 'completed'], true) => 'already_read',
             $test->extraction_status === 'failed' && $test->extraction_attempts > $config['max_retries'] => 'retries_exhausted',
             $file['mime_type'] === 'application/pdf' && self::pdfPages($file) > $config['max_pages'] => 'too_many_pages',
+            $file['mime_type'] !== 'application/pdf' && self::imagePixels($file) < $config['min_pixels'] => 'image_too_small',
             default => null,
         };
+    }
+
+    /**
+     * Width × height of a stored photo. PHP_INT_MAX when it cannot be measured; the reading then
+     * decides.
+     *
+     * @param  array{storage_key: string}  $file
+     */
+    private static function imagePixels(array $file): int
+    {
+        $disk = Storage::disk(config('soil_test.files.disk'));
+        $size = $disk->exists($file['storage_key']) ? rescue(fn (): array|false => getimagesize($disk->path($file['storage_key'])), false, false) : false;
+
+        return $size === false ? PHP_INT_MAX : $size[0] * $size[1];
     }
 
     /**
