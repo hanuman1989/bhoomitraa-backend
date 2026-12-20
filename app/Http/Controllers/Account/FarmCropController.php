@@ -380,7 +380,7 @@ class FarmCropController extends Controller
     /** @return array<string|int, mixed> */
     private function cardRelationships(): array
     {
-        return ['farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'crop.category.translations', 'cropVariety.translations', 'season.translations', 'seed.translations'];
+        return ['farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'crop.category.translations', 'cropVariety.translations', 'season.translations'];
     }
 
     private function ownedCycle(Request $request, string $id): FarmCropCycle

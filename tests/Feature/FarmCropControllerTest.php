@@ -99,7 +99,7 @@ test('activates after crop selection and boundary only and creates no seed soil 
     $this->postJson('/api/account/farm-crops/'.$ready['id'].'/finalize', ['revision' => 2])->assertOk()->assertJsonPath('data.revision', 3);
 
     $this->assertDatabaseHas('farm_crop_cycles', ['id' => $ready['id'], 'status' => 'active', 'revision' => 3, 'completed_step' => 3,
-        'sowing_method' => null, 'seed_id' => null, 'seed_quantity' => null]);
+        'sowing_method' => null]);
     foreach (['farmer_soil_assessments', 'farmer_soil_assessment_results', 'soil_tests', 'farm_crop_fertilizer_plans', 'farm_crop_yield_estimates'] as $table) {
         $this->assertDatabaseCount($table, 0);
     }
@@ -226,13 +226,12 @@ test('keeps the review current when the farmer changes only the display locale',
         ->assertJsonPath('data.wizard_progress.boundary', 'completed');
 });
 
-test('normalizes former six-step crops and preserves seed fertilizer and current soil assessment records when edited', function () {
+test('normalizes former six-step crops and preserves fertilizer and current soil assessment records when edited', function () {
     $context = cropManagerContext();
     $cycle = FarmCropCycle::factory()->for($context['farm'])->create([
         'crop_id' => $context['crop']->id, 'crop_variety_id' => $context['variety']->id, 'season_id' => $context['season']->id,
         'created_by' => $context['user']->id, 'status' => 'active', 'revision' => 6, 'completed_step' => 6,
-        'sowing_method' => 'broadcasting', 'sowing_date' => '2026-11-01', 'seed_source' => 'farm_saved', 'seed_quantity' => '25',
-        'seed_quantity_unit' => 'kg', 'boundary_source' => 'manual_area', 'cultivated_area' => '1', 'area_unit' => 'hectare',
+        'sowing_method' => 'broadcasting', 'sowing_date' => '2026-11-01', 'boundary_source' => 'manual_area', 'cultivated_area' => '1', 'area_unit' => 'hectare',
         'wizard_progress' => ['crop_selection' => 'completed', 'boundary' => 'completed', 'seed_sowing' => 'completed',
             'soil_assessment' => 'skipped', 'fertilizer_planning' => 'completed'],
         'planning_snapshot' => ['seed' => ['maturity' => ['maturity_status' => 'unavailable']], 'expenses' => ['known_subtotal' => '100.00']],
@@ -251,8 +250,7 @@ test('normalizes former six-step crops and preserves seed fertilizer and current
         ->assertJsonPath('data.next_step', 3);
     $this->postJson('/api/account/farm-crops/'.$cycle->id.'/finalize', ['revision' => 7])->assertOk()->assertJsonPath('data.completed_step', 3);
 
-    $this->assertDatabaseHas('farm_crop_cycles', ['id' => $cycle->id, 'sowing_method' => 'broadcasting',
-        'seed_source' => 'farm_saved', 'seed_quantity' => 25, 'seed_quantity_unit' => 'kg']);
+    $this->assertDatabaseHas('farm_crop_cycles', ['id' => $cycle->id, 'sowing_method' => 'broadcasting']);
     expect(FarmCropCycle::findOrFail($cycle->id)->sowing_date->toDateString())->toBe('2026-11-10');
     $this->assertModelExists($assessment);
     $this->assertModelExists($result);

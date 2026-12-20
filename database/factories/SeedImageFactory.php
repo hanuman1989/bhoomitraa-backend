@@ -19,7 +19,7 @@ class SeedImageFactory extends Factory
     public function definition(): array
     {
         return [
-            'seed_id' => Seed::factory(), 'image_path' => 'seeds/example.jpg', 'alt_text' => null, 'sort_order' => 1,
+            'seed_id' => Seed::factory(), 'image_path' => 'seeds/example.jpg', 'sort_order' => 1,
         ];
     }
 }

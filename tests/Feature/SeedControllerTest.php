@@ -4,10 +4,12 @@ use App\Models\AdminUser;
 use App\Models\Crop;
 use App\Models\CropVariety;
 use App\Models\Seed;
+use App\Models\SeedImage;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -16,7 +18,7 @@ uses(LazilyRefreshDatabase::class);
 /** @return array<string, mixed> */
 function seedBasicPayload(array $overrides = []): array
 {
-    return array_replace(['crop_id' => Crop::factory()->published()->create()->id, 'slug' => 'mustard-seed',
+    return array_replace(['crop_id' => Crop::factory()->published()->create()->id,
         'material_type' => 'seed', 'treatment_status' => 'untreated', 'default_unit_code' => 'kg',
         'translations' => ['en' => ['name' => 'Mustard seed'], 'hi' => ['name' => 'सरसों बीज']]], $overrides);
 }
@@ -29,11 +31,11 @@ function seedAdminToken(): string
 test('creates seed translations and images together and updates supplied fields without replacing omitted locales', function () {
     Storage::fake('public');
     $payload = seedBasicPayload(['is_active' => true, 'sort_order' => 4, 'thousand_unit_weight_g' => '40.984',
-        'images' => ['front' => UploadedFile::fake()->image('seed.png')], 'alt_texts' => ['new:front' => 'Front']]);
+        'images' => ['front' => UploadedFile::fake()->image('seed.png')]]);
     $created = $this->withToken(seedAdminToken())->post('/api/admin/seeds', $payload, ['Accept' => 'application/json'])
         ->assertCreated()->assertJsonPath('data.translations.hi.name', 'सरसों बीज')
         ->assertJsonPath('data.is_active', true)->assertJsonPath('data.thousand_unit_weight_g', '40.984')
-        ->assertJsonPath('data.images.0.alt_text', 'Front');
+        ->assertJsonMissingPath('data.slug')->assertJsonMissingPath('data.images.0.alt_text');
     expect(array_keys($created->json()))->toBe(['status', 'data', 'pagination', 'message']);
     $id = $created->json('data.id');
     $seed = Seed::findOrFail($id);
@@ -74,8 +76,8 @@ test('seed writes reject invalid retained fields and removed fields with 422', f
     expect($response->json('errors')[$field][0])->toBeString()->not->toBe('');
     $this->assertDatabaseCount('seeds', 0);
 })->with([
-    'missing crop' => [['crop_id' => null], 'crop_id'], 'missing slug' => [['slug' => null], 'slug'],
-    'slug length' => [['slug' => str_repeat('a', 221)], 'slug'], 'invalid slug' => [['slug' => 'Bad Slug'], 'slug'],
+    'missing crop' => [['crop_id' => null], 'crop_id'],
+    'removed slug' => [['slug' => 'mustard-seed'], 'slug'], 'removed alt text' => [['alt_texts' => ['new:front' => 'Front']], 'alt_texts'],
     'producer length' => [['producer_name' => str_repeat('x', 201)], 'producer_name'],
     'brand length' => [['brand_name' => str_repeat('x', 151)], 'brand_name'],
     'unknown material' => [['material_type' => 'other'], 'material_type'],
@@ -116,13 +118,90 @@ test('a variety must belong to the crop on both create and update', function () 
         ->assertUnprocessable()->assertJsonValidationErrors('crop_variety_id');
 });
 
-test('slug uniqueness includes soft-deleted seeds and permits the same unchanged slug on update', function () {
+test('updates reject slug and alt text as unknown fields and records are addressed by id', function () {
     $seed = Seed::factory()->withTranslations()->create();
-    $this->withToken(seedAdminToken())->patchJson('/api/admin/seeds/'.$seed->id, ['slug' => $seed->slug])->assertOk();
-    $this->deleteJson('/api/admin/seeds/'.$seed->id)->assertOk();
-    $this->assertSoftDeleted($seed);
-    $this->postJson('/api/admin/seeds', seedBasicPayload(['slug' => $seed->slug]))->assertUnprocessable()->assertJsonValidationErrors('slug');
+    $this->withToken(seedAdminToken())->patchJson('/api/admin/seeds/'.$seed->id, ['slug' => 'new-slug'])
+        ->assertUnprocessable()->assertJsonValidationErrors('slug');
+    $this->postJson('/api/admin/seeds/'.$seed->id.'/images', ['alt_texts' => []])->assertUnprocessable()->assertJsonValidationErrors('alt_texts');
+    $this->getJson('/api/admin/seeds/'.$seed->id)->assertOk()->assertJsonPath('data.id', $seed->id)->assertJsonMissingPath('data.slug')
+        ->assertJsonMissingPath('data.deleted_at');
+});
+
+test('deleting an inactive seed removes it with its translations image rows and files', function () {
+    Storage::fake('public');
+    $seed = Seed::factory()->withTranslations()->create();
+    $image = SeedImage::factory()->for($seed)->create(['image_path' => 'seeds/'.$seed->id.'/front.jpg']);
+    Storage::disk('public')->put($image->image_path, 'front');
+    $this->withToken(seedAdminToken())->deleteJson('/api/admin/seeds/'.$seed->id)->assertOk()
+        ->assertExactJson(['status' => true, 'data' => null, 'pagination' => null, 'message' => 'Seed deleted successfully.']);
+    $this->assertModelMissing($seed);
+    $this->assertDatabaseCount('seed_translations', 0);
+    $this->assertDatabaseCount('seed_images', 0);
+    Storage::disk('public')->assertMissing($image->image_path);
     $this->getJson('/api/admin/seeds/'.$seed->id)->assertNotFound();
+});
+
+test('a refused or rolled-back delete keeps the seed and its files', function () {
+    Storage::fake('public');
+    $seed = Seed::factory()->active()->create();
+    $image = SeedImage::factory()->for($seed)->create(['image_path' => 'seeds/'.$seed->id.'/front.jpg']);
+    Storage::disk('public')->put($image->image_path, 'front');
+    $this->withToken(seedAdminToken())->deleteJson('/api/admin/seeds/'.$seed->id)->assertConflict();
+    $seed->update(['is_active' => false]);
+    DB::beginTransaction();
+    $this->deleteJson('/api/admin/seeds/'.$seed->id)->assertOk();
+    DB::rollBack();
+    $this->assertModelExists($seed);
+    $this->assertModelExists($image);
+    Storage::disk('public')->assertExists($image->image_path);
+});
+
+test('seed calculator readiness reports blocking issues and the viability warning', function (string $kind, array $issues) {
+    $crop = Crop::factory()->published()->create();
+    $state = ['crop_id' => $crop->id, 'is_active' => true, 'material_type' => 'seed', 'default_unit_code' => 'kg',
+        'thousand_unit_weight_g' => '40.000', 'germination_reference_pct' => '85.00'];
+    $state = match ($kind) {
+        'ready' => $state, 'no weight' => [...$state, 'thousand_unit_weight_g' => null],
+        'no viability' => [...$state, 'germination_reference_pct' => null], 'inactive' => [...$state, 'is_active' => false],
+        'count material' => [...$state, 'material_type' => 'sapling', 'default_unit_code' => 'count', 'thousand_unit_weight_g' => null,
+            'germination_reference_pct' => null],
+        default => $state,
+    };
+    $seed = Seed::factory()->withTranslations()->create($state);
+    match ($kind) {
+        'inactive crop' => $crop->update(['is_active' => false]),
+        'inactive category' => $crop->category()->update(['is_active' => false]),
+        'inactive variety' => $seed->update(['crop_variety_id' => CropVariety::factory()->for($crop)->create(['is_active' => false])->id]),
+        default => null,
+    };
+    $ready = array_diff($issues, ['viability_missing']) === [];
+    $this->withToken(seedAdminToken())->getJson('/api/admin/seeds/'.$seed->id)->assertOk()
+        ->assertJsonPath('data.calculator_ready', $ready)->assertJsonPath('data.calculator_issues', $issues);
+    $response = $this->getJson('/api/admin/seeds')->assertOk()->assertJsonPath('data.0.calculator_ready', $ready)
+        ->assertJsonPath('data.0.calculator_issues', $issues);
+    expect(array_keys($response->json('data.0.calculator_issue_labels') ?? []))->toBe($issues);
+})->with([
+    'ready' => ['ready', []], 'no weight' => ['no weight', ['weight_missing']],
+    'no viability' => ['no viability', ['viability_missing']], 'inactive' => ['inactive', ['inactive']],
+    'inactive crop' => ['inactive crop', ['crop_unpublished']], 'inactive category' => ['inactive category', ['crop_unpublished']],
+    'inactive variety' => ['inactive variety', ['crop_unpublished']], 'count material' => ['count material', []],
+]);
+
+test('seed readiness adds no queries per listed seed', function () {
+    $token = seedAdminToken();
+    $count = function () use ($token): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->withToken($token)->getJson('/api/admin/seeds')->assertOk();
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+    Seed::factory()->active()->create();
+    $count(); // The first request also resolves the token.
+    $one = $count();
+    Seed::factory()->active()->count(4)->create();
+    expect($count())->toBe($one);
 });
 
 test('ordinary active admins can publish and deactivate without seed verification', function () {
@@ -131,7 +210,7 @@ test('ordinary active admins can publish and deactivate without seed verificatio
     $this->deleteJson('/api/admin/seeds/'.$seed->id)->assertConflict();
     $this->patchJson('/api/admin/seeds/'.$seed->id.'/status', ['is_active' => false])->assertOk();
     $this->deleteJson('/api/admin/seeds/'.$seed->id)->assertOk();
-    $this->assertSoftDeleted($seed);
+    $this->assertModelMissing($seed);
 });
 
 test('seed listing sorts before pagination and searches names brands and producers with literal wildcard escaping', function () {

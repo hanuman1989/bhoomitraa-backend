@@ -10,15 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\JoinClause;
 
 class Seed extends Model
 {
     /** @use HasFactory<SeedFactory> */
     use HasFactory;
-
-    use SoftDeletes;
 
     public const MATERIAL_TYPES = SeedOptions::MATERIALS;
 
@@ -28,7 +25,7 @@ class Seed extends Model
 
     public const MAX_IMAGES = 8;
 
-    protected $fillable = ['crop_id', 'crop_variety_id', 'slug', 'producer_name', 'brand_name', 'material_type',
+    protected $fillable = ['crop_id', 'crop_variety_id', 'producer_name', 'brand_name', 'material_type',
         'treatment_status', 'default_unit_code', 'thousand_unit_weight_g', 'germination_reference_pct', 'sort_order', 'is_active'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
@@ -81,10 +78,16 @@ class Seed extends Model
         })->select('seeds.*')->selectRaw('COALESCE(requested_translation.name, default_translation.name) as localized_name');
     }
 
+    /** Active seeds whose crop, crop category and (when set) variety farmers can see. */
     public function scopePublished(Builder $query): void
     {
-        $query->where('seeds.is_active', true)
-            ->whereHas('crop', fn (Builder $crop): Builder => $crop->where('is_active', true)->whereHas('category', fn (Builder $category): Builder => $category->where('is_active', true)))
+        $query->where('seeds.is_active', true)->withPublishedCrop();
+    }
+
+    /** The crop half of the published rule, so an inactive seed can still report its crop state. */
+    public function scopeWithPublishedCrop(Builder $query): void
+    {
+        $query->whereHas('crop', fn (Builder $crop): Builder => $crop->where('is_active', true)->whereHas('category', fn (Builder $category): Builder => $category->where('is_active', true)))
             ->where(fn (Builder $query): Builder => $query->whereNull('crop_variety_id')->orWhereHas('cropVariety',
                 fn (Builder $variety): Builder => $variety->where('is_active', true)->whereColumn('crop_varieties.crop_id', 'seeds.crop_id')));
     }

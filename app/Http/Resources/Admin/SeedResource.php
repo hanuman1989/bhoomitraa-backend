@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Models\Seed;
 use App\Models\SeedTranslation;
 use App\Services\SeedOptions;
 use Illuminate\Http\Request;
@@ -13,10 +14,14 @@ class SeedResource extends JsonResource
     {
         $translation = $this->resource->translation();
         $detail = $this->resource->relationLoaded('images');
+        // The list sets crop_published for the whole page; a single record asks once.
+        $cropPublished = $this->resource->getAttribute('crop_published')
+            ?? Seed::query()->withPublishedCrop()->whereKey($this->id)->exists();
 
         return ['id' => $this->id, 'seed_id' => $this->id,
             ...$this->resource->only($this->resource->getFillable()),
             ...SeedOptions::labels($this->material_type, $this->treatment_status, $this->default_unit_code),
+            ...SeedOptions::calculatorReadiness($this->resource, $cropPublished),
             'name' => $translation?->name, 'description' => $this->when($detail, fn (): ?string => $translation?->description),
             'crop_name' => $this->whenLoaded('crop', fn (): ?string => $this->crop?->translatedName()),
             'crop_color' => $this->whenLoaded('crop', fn (): ?string => $this->crop?->crop_color),

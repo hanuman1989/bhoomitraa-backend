@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Seed;
+
 class SeedOptions
 {
     public const MATERIALS = ['seed', 'seedling', 'sapling', 'grafted_sapling', 'tissue_culture_plant', 'cutting',
@@ -11,9 +13,10 @@ class SeedOptions
 
     public const TREATMENTS = ['untreated', 'treated', 'unknown'];
 
-    public const SOURCES = ['catalogue', 'farm_saved', 'local', 'other', 'unknown'];
-
     public const UNITS = ['g', 'kg', 'quintal', 'count'];
+
+    /** Issues that stop the Seed Calculator from using a seed. `viability_missing` is only a warning. */
+    public const CALCULATOR_BLOCKING_ISSUES = ['inactive', 'crop_unpublished', 'weight_missing'];
 
     public static function basis(string $material): string
     {
@@ -70,7 +73,27 @@ class SeedOptions
         unset($material);
 
         return ['material_types' => $materials, 'treatment_statuses' => $list(self::TREATMENTS, 'treatments'),
-            'seed_sources' => $list(self::SOURCES, 'sources'), 'quantity_units' => array_map(static fn (array $unit): array => [...$unit, 'quantity_basis' => $unit['value'] === 'count' ? 'count' : 'weight'], $list(self::UNITS, 'units')),
+            'quantity_units' => array_map(static fn (array $unit): array => [...$unit, 'quantity_basis' => $unit['value'] === 'count' ? 'count' : 'weight'], $list(self::UNITS, 'units')),
             'supported_locales' => config('languages.supported'), 'default_locale' => config('languages.default')];
+    }
+
+    /**
+     * Whether the Seed Calculator can use this seed. $cropPublished is the crop half of Seed::scopePublished().
+     *
+     * @return array{calculator_ready: bool, calculator_issues: list<string>, calculator_issue_labels: object}
+     */
+    public static function calculatorReadiness(Seed $seed, bool $cropPublished): array
+    {
+        $weight = self::basis($seed->material_type) === 'weight';
+        $issues = array_keys(array_filter([
+            'inactive' => ! $seed->is_active,
+            'crop_unpublished' => ! $cropPublished,
+            'weight_missing' => $weight && $seed->thousand_unit_weight_g === null,
+            'viability_missing' => $weight && $seed->germination_reference_pct === null,
+        ]));
+
+        return ['calculator_ready' => array_intersect($issues, self::CALCULATOR_BLOCKING_ISSUES) === [],
+            'calculator_issues' => $issues,
+            'calculator_issue_labels' => (object) array_combine($issues, array_map(fn (string $code): string => __('seeds.calculator_issues.'.$code), $issues))];
     }
 }

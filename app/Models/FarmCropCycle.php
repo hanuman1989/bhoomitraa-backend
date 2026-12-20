@@ -32,10 +32,10 @@ class FarmCropCycle extends Model
     public const HARVEST_FIELDS = ['expected_harvest_date', 'expected_harvest_date_min', 'expected_harvest_date_max'];
 
     /**
-     * Seed and sowing-method values captured by the former six-step wizard. They are no longer
-     * written by the crop wizard but stay fillable so pending edits and history round-trip intact.
+     * The sowing method captured by the former six-step wizard. The crop wizard no longer writes it,
+     * but it stays fillable so pending edits and history round-trip intact.
      */
-    public const LEGACY_FIELDS = ['sowing_method', 'seed_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes'];
+    public const LEGACY_FIELDS = ['sowing_method'];
 
     public const BOUNDARY_FIELDS = ['boundary_source', 'cultivated_area', 'area_unit', 'latitude', 'longitude', 'gps_accuracy_m'];
 
@@ -51,8 +51,8 @@ class FarmCropCycle extends Model
     protected function casts(): array
     {
         return ['farm_id' => 'integer', 'crop_id' => 'integer', 'crop_variety_id' => 'integer', 'season_id' => 'integer',
-            'seed_id' => 'integer', 'revision' => 'integer', 'completed_step' => 'integer',
-            'seed_quantity' => 'decimal:4', 'cultivated_area' => 'decimal:8', 'latitude' => 'decimal:7', 'longitude' => 'decimal:7',
+            'revision' => 'integer', 'completed_step' => 'integer',
+            'cultivated_area' => 'decimal:8', 'latitude' => 'decimal:7', 'longitude' => 'decimal:7',
             'gps_accuracy_m' => 'decimal:2', 'wizard_progress' => 'array', 'planning_snapshot' => 'array', 'boundary_geojson' => 'array',
             'sowing_date' => 'immutable_date:Y-m-d', 'expected_harvest_date' => 'immutable_date:Y-m-d',
             'expected_harvest_date_min' => 'immutable_date:Y-m-d', 'expected_harvest_date_max' => 'immutable_date:Y-m-d',
@@ -83,11 +83,6 @@ class FarmCropCycle extends Model
     public function season(): BelongsTo
     {
         return $this->belongsTo(Season::class);
-    }
-
-    public function seed(): BelongsTo
-    {
-        return $this->belongsTo(Seed::class)->withTrashed();
     }
 
     public function sowingMethod(): BelongsTo

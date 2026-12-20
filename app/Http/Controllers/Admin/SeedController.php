@@ -17,7 +17,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use PDOException;
 
@@ -56,6 +55,11 @@ class SeedController extends Controller
             }
             $seeds = $query->orderBy('seeds.sort_order')->orderBy('localized_name')->orderBy('seeds.id')
                 ->paginate($request->integer('per_page', 15))->appends(Arr::except($filters, ['page']));
+            // One query for the whole page: which rows have a crop (and variety) that farmers can see.
+            $published = Seed::query()->withPublishedCrop()->whereKey($seeds->getCollection()->modelKeys())->pluck('id')->all();
+            foreach ($seeds as $seed) {
+                $seed->setAttribute('crop_published', in_array($seed->id, $published, true));
+            }
         } catch (QueryException|PDOException $exception) {
             return $this->databaseFailure($exception, 'Unable to retrieve seeds. Please try again later.');
         }
@@ -109,11 +113,7 @@ class SeedController extends Controller
 
     public function destroy(Seed $seed): JsonResponse
     {
-        DB::transaction(function () use ($seed): void {
-            $seed = Seed::query()->lockForUpdate()->findOrFail($seed->id);
-            abort_if($seed->is_active, 409, 'Deactivate the seed before deleting it.');
-            $seed->delete();
-        });
+        $this->manager->delete($seed);
 
         return response()->json(['status' => true, 'data' => null, 'pagination' => null, 'message' => 'Seed deleted successfully.']);
     }

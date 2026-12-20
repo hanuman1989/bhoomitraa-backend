@@ -16,6 +16,6 @@ class SeedImageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return ['id' => $this->id, 'image_url' => Storage::disk(config('filesystems.seed_images_disk'))->url($this->image_path),
-            'alt_text' => $this->alt_text, 'sort_order' => $this->sort_order];
+            'sort_order' => $this->sort_order];
     }
 }

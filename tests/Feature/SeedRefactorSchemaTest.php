@@ -14,6 +14,24 @@ beforeEach(function (): void {
 });
 
 /** @return list<string> */
+function seedCalculatorCleanupMigrations(): array
+{
+    return [
+        '2026_12_20_100000_drop_seed_columns_from_farm_crop_cycles.php',
+        '2026_12_20_100001_drop_slug_and_soft_delete_from_seeds.php',
+        '2026_12_20_100002_drop_alt_text_from_seed_images.php',
+    ];
+}
+
+/** Roll the 20 Dec cleanup back so the 2 Dec refactor migrations run against the schema they were written for. */
+function rollBackSeedCalculatorCleanup(): void
+{
+    foreach (array_reverse(seedCalculatorCleanupMigrations()) as $file) {
+        (require database_path('migrations/'.$file))->down();
+    }
+}
+
+/** @return list<string> */
 function seedRefactorMigrations(): array
 {
     return [
@@ -26,21 +44,22 @@ function seedRefactorMigrations(): array
     ];
 }
 
-test('final schema has exactly three seed tables and the retained cycle fields and indexes', function () {
-    $columns = Schema::getColumnListing('seeds');
-    expect($columns)->toEqualCanonicalizing(['id', 'crop_id', 'crop_variety_id', 'slug', 'producer_name', 'brand_name',
+test('final schema has exactly three seed tables and no seed columns on farmer crops', function () {
+    expect(Schema::getColumnListing('seeds'))->toEqualCanonicalizing(['id', 'crop_id', 'crop_variety_id', 'producer_name', 'brand_name',
         'material_type', 'treatment_status', 'default_unit_code', 'thousand_unit_weight_g', 'germination_reference_pct',
-        'sort_order', 'is_active', 'created_at', 'updated_at', 'deleted_at']);
+        'sort_order', 'is_active', 'created_at', 'updated_at']);
     expect(Schema::getColumnListing('seed_translations'))->toEqualCanonicalizing(['id', 'seed_id', 'locale', 'name', 'description', 'created_at', 'updated_at']);
-    expect(Schema::getColumnListing('seed_images'))->toEqualCanonicalizing(['id', 'seed_id', 'image_path', 'alt_text', 'sort_order', 'created_at', 'updated_at']);
+    expect(Schema::getColumnListing('seed_images'))->toEqualCanonicalizing(['id', 'seed_id', 'image_path', 'sort_order', 'created_at', 'updated_at']);
     foreach (['crop_seed_rate_regions', 'seed_price_regions', 'crop_seed_rates', 'seed_prices', 'seed_lots'] as $table) {
         expect(Schema::hasTable($table))->toBeFalse();
     }
-    expect(Schema::hasColumn('farm_crop_cycles', 'seed_lot_id'))->toBeFalse();
-    foreach (['seed_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes'] as $column) {
-        expect(Schema::hasColumn('farm_crop_cycles', $column))->toBeTrue();
+    foreach (['seed_lot_id', 'seed_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes'] as $column) {
+        expect(Schema::hasColumn('farm_crop_cycles', $column))->toBeFalse();
     }
+    expect(collect(Schema::getForeignKeys('farm_crop_cycles'))->pluck('foreign_table'))->not->toContain('seeds');
     expect(Schema::hasIndex('seeds', ['crop_id', 'crop_variety_id', 'is_active']))->toBeTrue();
+    expect(Schema::hasIndex('seeds', ['material_type']))->toBeTrue();
+    expect(collect(Schema::getIndexes('seeds'))->pluck('columns')->flatten())->not->toContain('slug');
     expect(Schema::hasIndex('seed_translations', ['seed_id', 'locale'], 'unique'))->toBeTrue();
     expect(Schema::hasIndex('seed_images', ['seed_id', 'sort_order', 'id']))->toBeTrue();
     $seed = Seed::factory()->withTranslations()->create();
@@ -51,6 +70,7 @@ test('final schema has exactly three seed tables and the retained cycle fields a
 });
 
 test('incremental migrations convert old weights and codes and preserve lot notes cycle fields and JSON history', function () {
+    rollBackSeedCalculatorCleanup();
     foreach (array_reverse(seedRefactorMigrations()) as $file) {
         (require database_path('migrations/'.$file))->down();
     }
@@ -86,10 +106,43 @@ test('database constraints reject invalid seed property writes independently of 
 })->with([['thousand_unit_weight_g', 0.0], ['thousand_unit_weight_g', -1.0], ['germination_reference_pct', 0.0], ['germination_reference_pct', 101.0]]);
 
 test('ambiguous legacy codes stop normalization without partially changing other rows', function () {
-    $first = Seed::factory()->create(['material_type' => 'grafted_plant', 'default_unit_code' => 'plant']);
-    Seed::factory()->create(['material_type' => 'other', 'default_unit_code' => 'kg']);
+    rollBackSeedCalculatorCleanup();
+    $first = Seed::factory()->create(['slug' => 'grafted', 'material_type' => 'grafted_plant', 'default_unit_code' => 'plant']);
+    Seed::factory()->create(['slug' => 'other', 'material_type' => 'other', 'default_unit_code' => 'kg']);
     $migration = require database_path('migrations/2026_12_02_075831_normalize_seed_registry_codes.php');
     expect(fn () => $migration->up())->toThrow(RuntimeException::class);
     expect($first->fresh()->material_type)->toBe('grafted_plant');
     expect($first->fresh()->default_unit_code)->toBe('plant');
+});
+
+test('the cleanup migrations drop the seed columns and keep seeds translations images and CHECKs', function () {
+    rollBackSeedCalculatorCleanup();
+    expect(Schema::hasColumns('seeds', ['slug', 'deleted_at']))->toBeTrue();
+    expect(Schema::hasColumn('seed_images', 'alt_text'))->toBeTrue();
+    $seed = Seed::factory()->withTranslations()->create(['slug' => 'kept-seed']);
+    $seed->images()->create(['image_path' => 'seeds/'.$seed->id.'/a.jpg', 'sort_order' => 1]);
+    $cycle = FarmCropCycle::factory()->create();
+    DB::table('farm_crop_cycles')->where('id', $cycle->id)->update(['seed_id' => $seed->id, 'seed_source' => 'catalogue',
+        'seed_quantity' => 12.5, 'seed_quantity_unit' => 'kg', 'seed_notes' => 'Old']);
+    $before = Arr::except((array) DB::table('farm_crop_cycles')->where('id', $cycle->id)->first(),
+        ['seed_id', 'seed_source', 'seed_quantity', 'seed_quantity_unit', 'seed_notes']);
+    foreach (seedCalculatorCleanupMigrations() as $file) {
+        (require database_path('migrations/'.$file))->up();
+    }
+    expect((array) DB::table('farm_crop_cycles')->where('id', $cycle->id)->first())->toBe($before);
+    $this->assertDatabaseHas('seed_translations', ['seed_id' => $seed->id, 'locale' => 'en']);
+    $this->assertDatabaseHas('seed_images', ['seed_id' => $seed->id, 'image_path' => 'seeds/'.$seed->id.'/a.jpg']);
+    expect(fn () => DB::table('seeds')->where('id', $seed->id)->update(['germination_reference_pct' => 0]))->toThrow(QueryException::class);
+    // Farmer crops no longer block a seed delete.
+    DB::table('seeds')->where('id', $seed->id)->delete();
+    $this->assertDatabaseCount('seed_images', 0);
+});
+
+test('the slug migration refuses to run while soft-deleted seeds exist', function () {
+    rollBackSeedCalculatorCleanup();
+    $seed = Seed::factory()->create(['slug' => 'trashed']);
+    DB::table('seeds')->where('id', $seed->id)->update(['deleted_at' => now()->format('Y-m-d H:i:s.u')]);
+    $migration = require database_path('migrations/2026_12_20_100001_drop_slug_and_soft_delete_from_seeds.php');
+    expect(fn () => $migration->up())->toThrow(RuntimeException::class, '1 soft-deleted seed(s) exist');
+    expect(Schema::hasColumn('seeds', 'slug'))->toBeTrue();
 });
