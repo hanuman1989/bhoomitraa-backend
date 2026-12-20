@@ -32,17 +32,21 @@ class CropController extends Controller
             'is_active' => ['sometimes', 'boolean'],
             'ai_diagnosis_enabled' => ['sometimes', 'boolean'],
             'is_recommendate' => ['sometimes', 'boolean'],
+            'season_id' => ['sometimes', 'nullable', 'integer', 'min:1', Rule::exists('seasons', 'id')],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
         try {
             $query = Crop::query()->withLocalizedName()
                 ->with(['category.translations' => fn (HasMany $translations): HasMany => $translations
-                    ->whereIn('locale', array_unique([app()->getLocale(), config('languages.default')]))]);
+                    ->whereIn('locale', array_unique([app()->getLocale(), config('languages.default')])), ...Crop::seasonsInMasterOrder()]);
             foreach (['category_id', 'is_active', 'ai_diagnosis_enabled', 'is_recommendate'] as $filter) {
                 if (array_key_exists($filter, $filters)) {
                     $query->where('crops.'.$filter, $filters[$filter]);
                 }
+            }
+            if (($filters['season_id'] ?? null) !== null) {
+                $query->whereHas('seasons', fn (Builder $seasons): Builder => $seasons->whereKey($filters['season_id']));
             }
             $keyword = trim($filters['keyword'] ?? '');
             if ($keyword !== '') {
@@ -57,7 +61,7 @@ class CropController extends Controller
             }
             $crops = $query->orderBy('default_translation.name')->orderBy('crops.id')
                 ->paginate($request->integer('per_page', 15))->appends($request->only([
-                    'keyword', 'category_id', 'is_active', 'ai_diagnosis_enabled', 'is_recommendate', 'per_page',
+                    'keyword', 'category_id', 'is_active', 'ai_diagnosis_enabled', 'is_recommendate', 'season_id', 'per_page',
                 ]));
         } catch (QueryException|PDOException $exception) {
             return $this->databaseFailure($exception, 'Unable to retrieve crops. Please try again later.');
@@ -98,7 +102,7 @@ class CropController extends Controller
 
     public function show(Crop $crop): JsonResponse
     {
-        $crop->load(['translations', 'category.translations']);
+        $crop->load(['translations', 'category.translations', ...Crop::seasonsInMasterOrder()]);
 
         return response()->json([
             'status' => true,
@@ -178,8 +182,9 @@ class CropController extends Controller
         try {
             return DB::transaction(function () use ($request, $crop, $disk, &$path): Crop {
                 $crop = ($crop ?? new Crop)->saveWithTranslations(
-                    $request->safe()->except(['translations', 'image']),
+                    $request->safe()->except(['translations', 'image', 'season_ids']),
                     $request->validated('translations', []),
+                    $request->submittedSeasonIds(),
                 );
                 if ($request->hasFile('image')) {
                     $file = $request->file('image');

@@ -20,6 +20,7 @@ class StoreCropRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->normalizeSeasonIds();
         if ($this->route('crop') instanceof Crop) {
             return;
         }
@@ -46,6 +47,8 @@ class StoreCropRequest extends FormRequest
             'translations.*' => ['required', 'array:name,description'],
             'translations.*.name' => ['required', 'string', 'max:255'],
             'translations.*.description' => ['sometimes', 'nullable', 'string', 'max:65535'],
+            'season_ids' => ['sometimes', 'array', 'list'],
+            'season_ids.*' => ['bail', 'integer', 'distinct:strict', Rule::exists('seasons', 'id')],
         ];
         foreach (Crop::REQUIRED_LOCALES as $locale) {
             $rules['translations.'.$locale] = ['required', 'array:name,description'];
@@ -59,7 +62,7 @@ class StoreCropRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            $allowed = [...(new Crop)->getFillable(), 'translations', 'image', '_method'];
+            $allowed = [...(new Crop)->getFillable(), 'translations', 'image', 'season_ids', '_method'];
             foreach (array_diff(array_keys($this->all()), $allowed) as $field) {
                 $validator->errors()->add($field, 'The '.$field.' field is not allowed.');
             }
@@ -72,12 +75,42 @@ class StoreCropRequest extends FormRequest
             $existing = $this->route('crop');
             $crop = $existing instanceof Crop ? clone $existing : new Crop;
             $crop->fill(Arr::only($validator->getData(), $crop->getFillable()));
-            foreach ($crop->activationErrors($validator->getData()['translations'] ?? []) as $field => $messages) {
+            foreach ($crop->activationErrors($validator->getData()['translations'] ?? [], seasonIds: $this->submittedSeasonIds()) as $field => $messages) {
                 foreach ($messages as $message) {
                     $validator->errors()->add($field, $message);
                 }
             }
         }];
+    }
+
+    /**
+     * The validated season IDs, or null when the request leaves the crop's mapping unchanged.
+     *
+     * @return list<int>|null
+     */
+    public function submittedSeasonIds(): ?array
+    {
+        return $this->exists('season_ids') ? array_map('intval', $this->input('season_ids')) : null;
+    }
+
+    /**
+     * Multipart bodies cannot carry an empty array, so a present but empty `season_ids` value
+     * means "clear the selection". An absent key means "keep the current mapping".
+     */
+    private function normalizeSeasonIds(): void
+    {
+        if (! $this->exists('season_ids')) {
+            return;
+        }
+        $seasonIds = $this->input('season_ids');
+        if ($seasonIds === null || $seasonIds === '' || $seasonIds === []) {
+            $this->merge(['season_ids' => []]);
+        } elseif (is_array($seasonIds)) {
+            $this->merge(['season_ids' => array_map(
+                fn (mixed $seasonId): mixed => is_string($seasonId) && ctype_digit($seasonId) ? (int) $seasonId : $seasonId,
+                $seasonIds,
+            )]);
+        }
     }
 
     /** @return array<string, string> */

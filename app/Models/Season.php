@@ -59,6 +59,11 @@ class Season extends Model
         return $this->hasMany(SeasonTranslation::class);
     }
 
+    public function crops(): BelongsToMany
+    {
+        return $this->belongsToMany(Crop::class, 'crop_seasons', 'season_id', 'crop_id');
+    }
+
     public function cropActivityTemplates(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -116,6 +121,12 @@ class Season extends Model
         })->select('seasons.*')
             ->selectRaw('COALESCE(requested_translation.name, default_translation.name) as localized_name')
             ->selectRaw('CASE WHEN requested_translation.id IS NOT NULL THEN requested_translation.description ELSE default_translation.description END as localized_description');
+    }
+
+    /** Match the admin Season Master listing order: localized name, then ID. */
+    public function scopeInMasterOrder(Builder $query): void
+    {
+        $query->withLocalizedName()->orderBy('localized_name')->orderBy('seasons.id');
     }
 
     /** Limit new selections without hiding inactive seasons from historical relationships. */

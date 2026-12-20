@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Admin;
 
 use App\Models\CropTranslation;
+use App\Models\Season;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +28,15 @@ class CropResource extends JsonResource
             'is_active' => $this->is_active,
             'ai_diagnosis_enabled' => $this->ai_diagnosis_enabled,
             'is_recommendate' => $this->is_recommendate,
+            'season_ids' => $this->whenLoaded('seasons', fn (): array => $this->seasons
+                ->map(fn (Season $season): int => $season->id)->values()->all()),
+            'seasons' => $this->whenLoaded('seasons', fn (): array => $this->seasons->map(fn (Season $season): array => [
+                'id' => $season->id,
+                'slug' => $season->slug,
+                'name' => $season->getAttribute('localized_name') ?? $season->translatedName(),
+                'is_active' => $season->is_active,
+                'icon' => $season->icon,
+            ])->values()->all()),
             'name' => array_key_exists('localized_name', $this->resource->getAttributes())
                 ? $this->localized_name : $this->resource->translatedName(),
             'translations' => $this->when($admin && $this->resource->relationLoaded('translations'), fn (): object => (object) $this->translations
