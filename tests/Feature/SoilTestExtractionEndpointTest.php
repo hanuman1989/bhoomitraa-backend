@@ -41,10 +41,12 @@ test('the save response says whether the report can be read', function () {
     expect(soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg')])['extraction'])
         ->toMatchArray(['available' => true, 'status' => 'not_requested', 'reason' => null, 'candidates' => [], 'attempt_id' => null]);
     expect(soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.webp')])['extraction'])
-        ->toMatchArray(['available' => false, 'reason' => 'unsupported_file', 'reason_label' => 'Only a JPG or PNG photo or a PDF can be read.']);
+        ->toMatchArray(['available' => true, 'reason' => null]);
     expect(soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')])['extraction']['reason'])
         ->toBe('too_many_files');
-    expect(soilTestExtractionReport($this, $setup, [soilTestRealPdf(3)])['extraction']['reason'])->toBe('too_many_pages');
+    // A file saved with results is kept even when it cannot be read.
+    $withResults = soilTestCreate($this, $setup['url'], ['files' => [soilTestRealPdf(3)], 'results' => ['soil_ph' => ['reported_value' => '7']]]);
+    expect($withResults->assertCreated()->json('data.report.extraction.reason'))->toBe('too_many_pages');
     expect(soilTestExtractionReport($this, $setup, [soilTestRealPdf(2)])['extraction']['available'])->toBeTrue();
 
     config()->set('soil_test.extraction.enabled', false);
@@ -95,6 +97,8 @@ test('a failed reading keeps the report, can be retried up to the limit and then
     $setup = soilTestSetup($this);
     $report = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg')]);
     LaravelOcr::shouldReceive('extract')->twice()->andReturn(['text' => '']);
+    // Past the discard window, so the failed first reading keeps the report.
+    $this->travel(31)->minutes();
 
     $failed = soilTestRead($this, $setup, $report['id'])->assertOk()
         ->assertJsonPath('message', 'We could not read the values from this report.')->json('data.extraction');
@@ -111,12 +115,12 @@ test('a failed reading keeps the report, can be retried up to the limit and then
 
 test('a disabled, ineligible or busy report is not read', function () {
     $setup = soilTestSetup($this);
-    $webp = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.webp')]);
+    $two = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')]);
     $manual = soilTestCreate($this, $setup['url'], ['results' => ['soil_ph' => ['reported_value' => '7']]])->json('data.report');
     $photo = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg')]);
     LaravelOcr::shouldReceive('extract')->never();
 
-    soilTestRead($this, $setup, $webp['id'])->assertUnprocessable()->assertJsonValidationErrors(['extraction' => 'Only a JPG or PNG photo or a PDF can be read.']);
+    soilTestRead($this, $setup, $two['id'])->assertUnprocessable()->assertJsonValidationErrors(['extraction' => 'Only a report with one photo or one PDF can be read.']);
     soilTestRead($this, $setup, $manual['id'])->assertUnprocessable()->assertJsonValidationErrors(['extraction' => 'This report has no file to read.']);
 
     $lock = Cache::lock("soil-test-extraction:{$photo['id']}", 120);
@@ -134,7 +138,9 @@ test('a photo below the minimum size is not read', function () {
     $setup = soilTestSetup($this);
     LaravelOcr::shouldReceive('extract')->never();
 
-    $small = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg', 1600, 1128)]);
+    // Saved with a result, the small photo is kept but cannot be read.
+    $small = soilTestCreate($this, $setup['url'], ['files' => [UploadedFile::fake()->image('card.jpg', 1600, 1128)],
+        'results' => ['soil_ph' => ['reported_value' => '7']]])->assertCreated()->json('data.report');
     expect($small['extraction'])->toMatchArray(['available' => false, 'reason' => 'image_too_small',
         'reason_label' => 'The photo is too small to read. Take a closer, sharper photo of the report.']);
     soilTestRead($this, $setup, $small['id'])->assertUnprocessable()
@@ -147,7 +153,8 @@ test('a photo below the minimum size is not read', function () {
     expect(soilTestExtractionReport($this, $setup, [soilTestRealPdf()])['extraction']['available'])->toBeTrue();
 
     $this->withHeader('Accept-Language', 'hi');
-    expect(soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg', 100, 100)])['extraction']['reason_label'])
+    expect(soilTestCreate($this, $setup['url'], ['files' => [UploadedFile::fake()->image('card.jpg', 100, 100)],
+        'results' => ['soil_ph' => ['reported_value' => '7']]])->json('data.report.extraction.reason_label'))
         ->toBe('फ़ोटो पढ़ने के लिए बहुत छोटी है। रिपोर्ट की पास से और साफ़ फ़ोटो लें।');
 });
 
@@ -155,6 +162,8 @@ test('an unclear photo fails as low_quality and keeps no candidates', function (
     $setup = soilTestSetup($this);
     $report = soilTestExtractionReport($this, $setup, [UploadedFile::fake()->image('card.jpg')]);
     LaravelOcr::shouldReceive('extract')->once()->andReturn(['text' => soilTestUnitlessCardText()]);
+    // Past the discard window, so the report stays (a fresh upload is deleted: SoilTestDiscardTest).
+    $this->travel(31)->minutes();
 
     $extraction = soilTestRead($this, $setup, $report['id'])->assertOk()->json('data.extraction');
 

@@ -7,6 +7,7 @@ use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Models\FarmCropEditDraft;
 use App\Models\SoilTest;
+use App\Services\CropTimeline\SmartActionUsage;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
 use Closure;
@@ -42,10 +43,15 @@ use Throwable;
  *   does not start the activity.
  * - A report can be deleted completely (destroy()): its row, results and reading, then its files
  *   that nothing else lists. The activity status stays: it records what the farmer did.
+ * - A just-saved upload whose first reading shows it is not a clear soil test report (read()) is
+ *   deleted the same way, and the activity its save started goes back to pending.
  */
 class SoilTestService
 {
     public const ACTION = 'soil_test';
+
+    /** Reading errors that show the file is not a clear soil test report (not a technical failure). */
+    public const DISCARD_ERRORS = ['unreadable', 'no_values_found', 'low_quality'];
 
     public function __construct(private SoilAssessmentContextResolver $contexts, private SoilTestExtractor $extractor) {}
 
@@ -170,10 +176,8 @@ class SoilTestService
                 if ($expectedUpdatedAt !== self::version($test)) {
                     throw new SmartActionConflictException('stale_revision', __('soil_test.conflicts.stale_revision'));
                 }
-                $test->results()->delete();
-                $test->delete();
 
-                return $test->fileRefs();
+                return $this->deleteReport($test);
             });
         } finally {
             $lock->release();
@@ -240,7 +244,14 @@ class SoilTestService
                         'area_scope' => 'unknown', 'area_snapshot' => $context->areaSnapshot,
                         'report_files' => $this->putFiles($context, $files, $paths) ?: null])->save();
                     $this->saveResults($test, $input['results'] ?? []);
+                    $starts = $activity->tracksStatus() && $activity->status === 'pending';
                     $activity->markRecordAdded();
+                    if ($starts && $test->fileRefs() !== []) {
+                        // If the first reading shows the upload is not a soil test report, it is deleted
+                        // and this start undone (read()).
+                        $test->forceFill(['extraction_result' => ['started_activity' => ['id' => $activity->id,
+                            'started_at' => $activity->refresh()->started_at?->format('Y-m-d H:i:s')]]])->save();
+                    }
 
                     return $test->id;
                 });
@@ -336,7 +347,11 @@ class SoilTestService
      * already read from the same file returns the stored reading without OCR. A shared report needs
      * no confirmation: reading changes no result. Returns the report and whether OCR ran.
      *
-     * @return array{0: SoilAssessmentContext, 1: SoilTest, 2: bool}
+     * A reading that shows the file is not a clear soil test report (DISCARD_ERRORS) deletes a
+     * just-saved upload (discardable()) instead of storing the failure: the report is null and the
+     * fourth value is the error. Technical failures (OCR unavailable, timeout) are stored as before.
+     *
+     * @return array{0: SoilAssessmentContext, 1: ?SoilTest, 2: bool, 3: ?string}
      */
     public function read(int $userId, string $activityId, string $testId): array
     {
@@ -352,7 +367,7 @@ class SoilTestService
             $file = $test->fileRefs()[0] ?? null;
             if (in_array($test->extraction_status, ['review_required', 'completed'], true)
                 && ($test->extraction_result['file_id'] ?? null) === ($file['id'] ?? false)) {
-                return [$context, $test, false];
+                return [$context, $test, false, null];
             }
             $reason = self::extractionBlocker($test);
             if ($reason !== null) {
@@ -361,6 +376,9 @@ class SoilTestService
 
             $path = Storage::disk(config('soil_test.files.disk'))->path($file['storage_key']);
             $result = $this->extractor->extract($path, $context->farm->state_id);
+            if (in_array($result['error'], self::DISCARD_ERRORS, true) && $this->discard($userId, $activityId, $testId)) {
+                return [$context, null, true, $result['error']];
+            }
             $read = $result['status'] === 'read';
             // Reading changes no result, so the report's version (`updated_at`) stays.
             $test->timestamps = false;
@@ -378,7 +396,78 @@ class SoilTestService
             $lock->release();
         }
 
-        return [$context, $this->find($context, $testId), true];
+        return [$context, $this->find($context, $testId), true, null];
+    }
+
+    /**
+     * Deletes a just-saved upload whose first reading failed (discardable()) and puts back the
+     * activity status its save started. False when the report does not qualify; it is then kept.
+     */
+    private function discard(int $userId, string $activityId, string $testId): bool
+    {
+        $files = DB::transaction(function () use ($userId, $activityId, $testId): ?array {
+            [, $context] = $this->writableContext($userId, $activityId);
+            $test = $this->lockReport($context, $testId);
+            if (! self::discardable($context, $test)) {
+                return null;
+            }
+            $files = $this->deleteReport($test);
+            $this->undoActivityStart($test->extraction_result['started_activity'] ?? null);
+
+            return $files;
+        });
+        if ($files === null) {
+            return false;
+        }
+        $this->deleteUnusedFiles((int) $testId, $files);
+
+        return true;
+    }
+
+    /**
+     * A report that may be deleted after a failed reading: never read before, without results,
+     * deletable from this crop, and saved within `discard_within_minutes`. An older file-only report
+     * may have been kept on purpose, so it stays.
+     */
+    private static function discardable(SoilAssessmentContext $context, SoilTest $test): bool
+    {
+        return $test->extraction_status === 'not_requested' && $test->extraction_attempts === 0
+            && ! $test->results()->exists() && self::deleteBlocker($context, $test) === null
+            && $test->created_at->greaterThanOrEqualTo(now()->subMinutes((int) config('soil_test.extraction.discard_within_minutes')));
+    }
+
+    /**
+     * Puts the activity a deleted upload's save started back to pending, only while nothing else has
+     * changed it (the reopen rule): still in progress since that same moment, with no note,
+     * and none of its record-saving smart actions used. A status the farmer set any other way stays.
+     *
+     * @param  array{id: int, started_at: ?string}|null  $started  the report's `extraction_result.started_activity`
+     */
+    private function undoActivityStart(?array $started): void
+    {
+        $activity = $started === null ? null : FarmCropActivity::query()->with(['template', 'cycle'])->lockForUpdate()->find($started['id']);
+        if ($activity === null || $activity->status !== 'in_progress' || $activity->started_at?->format('Y-m-d H:i:s') !== $started['started_at']) {
+            return;
+        }
+        $hasRecords = $activity->notes()->exists()
+            || app(SmartActionUsage::class)->forCycle($activity->cycle, $activity->template->smart_actions ?? []) !== [];
+        if (! $hasRecords) {
+            $activity->forceFill(['status' => 'pending', 'started_at' => null])->save();
+        }
+    }
+
+    /**
+     * Deletes the report's results and row (its reading is in the row). Call inside a transaction,
+     * then deleteUnusedFiles() with the returned files after commit.
+     *
+     * @return list<array{id: string, storage_key: string}>
+     */
+    private function deleteReport(SoilTest $test): array
+    {
+        $test->results()->delete();
+        $test->delete();
+
+        return $test->fileRefs();
     }
 
     /**
@@ -400,37 +489,49 @@ class SoilTestService
             ($file['size'] ?? 0) > $config['max_kb'] * 1024 => 'file_too_large',
             in_array($test->extraction_status, ['review_required', 'completed'], true) => 'already_read',
             $test->extraction_status === 'failed' && $test->extraction_attempts > $config['max_retries'] => 'retries_exhausted',
-            $file['mime_type'] === 'application/pdf' && self::pdfPages($file) > $config['max_pages'] => 'too_many_pages',
-            $file['mime_type'] !== 'application/pdf' && self::imagePixels($file) < $config['min_pixels'] => 'image_too_small',
-            default => null,
+            default => self::fileBlocker($file['mime_type'], (int) ($file['size'] ?? 0), self::storedPath($file)),
         };
     }
 
     /**
-     * Width × height of a stored photo. PHP_INT_MAX when it cannot be measured; the reading then
-     * decides.
-     *
-     * @param  array{storage_key: string}  $file
+     * Why one readable file cannot be read, from its content, or null: `file_too_large`,
+     * `too_many_pages` (PDF) or `image_too_small` (photo). Shared by a stored report file and an
+     * upload (StoreSoilTestRequest refuses a single file-only upload that cannot be read).
      */
-    private static function imagePixels(array $file): int
+    public static function fileBlocker(string $mimeType, int $bytes, ?string $path): ?string
+    {
+        $config = config('soil_test.extraction');
+
+        return match (true) {
+            $bytes > $config['max_kb'] * 1024 => 'file_too_large',
+            $mimeType === 'application/pdf' => self::pdfPages($path) > $config['max_pages'] ? 'too_many_pages' : null,
+            default => self::imagePixels($path) < $config['min_pixels'] ? 'image_too_small' : null,
+        };
+    }
+
+    /** @param  array{storage_key: string}  $file */
+    private static function storedPath(array $file): ?string
     {
         $disk = Storage::disk(config('soil_test.files.disk'));
-        $size = $disk->exists($file['storage_key']) ? rescue(fn (): array|false => getimagesize($disk->path($file['storage_key'])), false, false) : false;
+
+        return $disk->exists($file['storage_key']) ? $disk->path($file['storage_key']) : null;
+    }
+
+    /** Width × height of a photo. PHP_INT_MAX when it cannot be measured; the reading then decides. */
+    private static function imagePixels(?string $path): int
+    {
+        $size = $path === null ? false : rescue(fn (): array|false => getimagesize($path), false, false);
 
         return $size === false ? PHP_INT_MAX : $size[0] * $size[1];
     }
 
     /**
-     * The pages of a stored PDF, counted from its page objects. 0 when they cannot be counted
-     * (compressed object streams); the package then reads what it can.
-     *
-     * @param  array{storage_key: string}  $file
+     * The pages of a PDF, counted from its page objects. 0 when they cannot be counted (compressed
+     * object streams); the package then reads what it can.
      */
-    private static function pdfPages(array $file): int
+    private static function pdfPages(?string $path): int
     {
-        $disk = Storage::disk(config('soil_test.files.disk'));
-
-        return $disk->exists($file['storage_key']) ? (int) preg_match_all('#/Type\s*/Page(?![a-zA-Z])#', (string) $disk->get($file['storage_key'])) : 0;
+        return $path === null ? 0 : (int) preg_match_all('#/Type\s*/Page(?![a-zA-Z])#', (string) file_get_contents($path));
     }
 
     /**

@@ -97,6 +97,7 @@ return [
         'extraction_already_read' => 'This report was already read. Check the values before saving.',
         'extraction_failed' => 'We could not read the values from this report.',
         'deleted' => 'Soil test report deleted.',
+        'discarded' => 'This file does not look like a clear soil test report, so it was not saved.',
     ],
 
     'conflicts' => [
@@ -156,7 +157,7 @@ return [
             'disabled' => 'Reading reports is not available right now.',
             'no_file' => 'This report has no file to read.',
             'too_many_files' => 'Only a report with one photo or one PDF can be read.',
-            'unsupported_file' => 'Only a JPG or PNG photo or a PDF can be read.',
+            'unsupported_file' => 'Only a JPG, PNG or WebP photo or a PDF can be read.',
             'file_too_large' => 'The file is too large to read.',
             'too_many_pages' => 'Only a PDF of up to 2 pages can be read.',
             'image_too_small' => 'The photo is too small to read. Take a closer, sharper photo of the report.',

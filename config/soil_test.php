@@ -196,8 +196,7 @@ return [
         'max_files' => 1,
         'max_pages' => 2,
         'max_kb' => 10240,
-        // WebP is not read by the package.
-        'mime_types' => ['image/jpeg', 'image/png', 'application/pdf'],
+        'mime_types' => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
         'max_retries' => 2,
         // A photo with fewer pixels (width × height) is not read: its text is too small for Tesseract.
         'min_pixels' => 3000000,
@@ -210,6 +209,9 @@ return [
         'max_unitless_share' => 0.5,
         'request_time_limit' => (int) env('SOIL_TEST_OCR_REQUEST_TIME_LIMIT', 90),
         'lock_seconds' => 120,
+        // A report whose first reading shows it is not a clear soil test report is deleted only when
+        // it was saved this recently (a fresh upload); older file-only reports are kept.
+        'discard_within_minutes' => 30,
 
         'parameters' => [
             'soil_ph' => ['aliases' => ['Soil pH', 'pH', 'पीएच', 'पी.एच.', 'पी एच', 'मृदा अभिक्रिया']],

@@ -29,7 +29,7 @@ final class SoilTestExtractor
     /** A number with an optional comparison sign, as SoilTestParameters::parse() reads it. */
     private const NUMBER = '(?:<=|>=|≤|≥|<|>|~|≈)?\s*(?:\d+(?:\.\d+)?|\.\d+)';
 
-    private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'pdf'];
+    private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
 
     private const ENGLISH_MONTHS = ['jan' => 1, 'feb' => 2, 'mar' => 3, 'apr' => 4, 'may' => 5, 'jun' => 6,
         'jul' => 7, 'aug' => 8, 'sep' => 9, 'oct' => 10, 'nov' => 11, 'dec' => 12];

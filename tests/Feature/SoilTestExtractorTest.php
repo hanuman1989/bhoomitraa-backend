@@ -185,6 +185,25 @@ test('the enlarged copy is capped at the maximum width and deleted when OCR fail
     expect(file_exists($prepared[0]))->toBeFalse();
 });
 
+test('a WebP photo is read from a PNG copy like a JPG or PNG', function () {
+    Storage::fake('private');
+    $disk = Storage::disk('private');
+    $disk->makeDirectory('scans');
+    $path = $disk->path('scans/card.webp');
+    $image = imagecreatetruecolor(400, 300);
+    imagefill($image, 0, 0, imagecolorallocate($image, 20, 120, 40));
+    imagewebp($image, $path);
+    $prepared = null;
+    LaravelOcr::shouldReceive('extract')->once()->with(Mockery::on(function (string $file) use (&$prepared): bool {
+        $prepared = $file;
+
+        return str_ends_with($file, '.png') && getimagesize($file)['mime'] === 'image/png' && getimagesize($file)[0] === 1000;
+    }), Mockery::any())->andReturn(['text' => soilTestEnglishReportText()]);
+
+    expect($this->extractor->extract($path)['status'])->toBe('read');
+    expect(file_exists($prepared))->toBeFalse();
+});
+
 test('a PDF is read as stored, without preparing an image', function () {
     Storage::fake('private');
     config()->set('soil_test.extraction.language', 'hin+eng');
@@ -199,7 +218,6 @@ test('extract turns OCR errors into failure codes', function () {
     Storage::fake('private');
     $disk = Storage::disk('private');
     $image = $disk->path($disk->putFileAs('scans', UploadedFile::fake()->image('card.jpg'), 'card.jpg'));
-    $webp = $disk->path($disk->putFileAs('scans', UploadedFile::fake()->image('card.webp'), 'card.webp'));
 
     LaravelOcr::shouldReceive('extract')->once()->andThrow(new OCRException('Tesseract extraction failed: Error! The command "tesseract" was not found.'));
     expect($this->extractor->extract($image))->toMatchArray(['status' => 'failed', 'error' => 'ocr_unavailable']);
@@ -210,8 +228,9 @@ test('extract turns OCR errors into failure codes', function () {
     LaravelOcr::shouldReceive('extract')->once()->andThrow(new OCRException('Tesseract extraction failed: The process timed out.'));
     expect($this->extractor->extract($image))->toMatchArray(['status' => 'failed', 'error' => 'timeout']);
 
-    // WebP is not read by the package, and a missing file never reaches OCR.
-    expect($this->extractor->extract($webp))->toMatchArray(['status' => 'failed', 'error' => 'unsupported_file']);
+    // A text file is not read, and a missing file never reaches OCR.
+    $text = $disk->path($disk->put('scans/card.txt', 'N 245') ? 'scans/card.txt' : '');
+    expect($this->extractor->extract($text))->toMatchArray(['status' => 'failed', 'error' => 'unsupported_file']);
     expect($this->extractor->extract($disk->path('scans/missing.jpg')))->toMatchArray(['status' => 'failed', 'error' => 'unreadable']);
 });
 

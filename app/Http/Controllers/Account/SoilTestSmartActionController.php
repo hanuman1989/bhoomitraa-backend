@@ -100,7 +100,15 @@ class SoilTestSmartActionController extends Controller
         if (! app()->runningInConsole()) {
             set_time_limit((int) config('soil_test.extraction.request_time_limit'));
         }
-        [$context, $test, $ran] = $this->soilTests->read($this->userId($request), $activity, $soilTest);
+        [$context, $test, $ran, $discarded] = $this->soilTests->read($this->userId($request), $activity, $soilTest);
+        if ($test === null) {
+            [$record, $context] = $this->soilTests->context($this->userId($request), $activity);
+
+            return response()->json(['status' => false,
+                'data' => ['deleted' => true, ...$this->mutation($request, $record, $context, 'all')],
+                'pagination' => null, 'message' => __('soil_test.messages.discarded'),
+                'errors' => ['extraction' => [$discarded]]], 422);
+        }
         $message = match (true) {
             ! $ran => 'soil_test.messages.extraction_already_read',
             $test->extraction_status === 'failed' => 'soil_test.messages.extraction_failed',
@@ -128,13 +136,27 @@ class SoilTestSmartActionController extends Controller
     public function destroy(DestroySoilTestRequest $request, string $activity, string $soilTest): JsonResponse
     {
         [$record, $context] = $this->soilTests->destroy($this->userId($request), $activity, $soilTest, $request->validated('expected_updated_at'));
-        $page = $this->soilTests->history($context, $request->validated('filter', 'all'), 1);
 
-        return response()->json(['status' => true, 'data' => [
+        return response()->json(['status' => true,
+            'data' => $this->mutation($request, $record, $context, $request->validated('filter', 'all')),
+            'pagination' => null, 'message' => __('soil_test.messages.deleted')]);
+    }
+
+    /**
+     * The state after a report is deleted, so the dialog and timeline redraw: the activity, the
+     * dialog payload and the first history page of `$filter` with its total.
+     *
+     * @return array<string, mixed>
+     */
+    private function mutation(Request $request, FarmCropActivity $record, SoilAssessmentContext $context, string $filter): array
+    {
+        $page = $this->soilTests->history($context, $filter, 1);
+
+        return [
             ...(new FarmCropActivityResource($record))->resolve($request),
             'soil_test' => $this->payload($request, $record, $context),
             'history' => ['items' => $this->historyItems($request, $context, $page), 'pagination' => ['total' => $page->total()]],
-        ], 'pagination' => null, 'message' => __('soil_test.messages.deleted')]);
+        ];
     }
 
     /** Streams one report file to its owner: inline, with its stored type, never cached or sniffed. */
