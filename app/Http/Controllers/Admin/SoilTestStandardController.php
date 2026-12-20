@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreSoilTestStandardRequest;
 use App\Http\Requests\Admin\UpdateSoilTestStandardRequest;
 use App\Http\Resources\Admin\SoilTestStandardResource;
-use App\Models\FertilizerRecommendationNutrient;
+use App\Models\FertilizerNutrient;
 use App\Models\KnowledgeSource;
 use App\Models\Region;
 use App\Models\SoilTestStandard;
@@ -75,15 +75,16 @@ class SoilTestStandardController extends Controller
                 'statuses' => config("soil_test.parameters.$code.statuses"),
                 'nutrient_code' => config("soil_test.parameters.$code.nutrient_code"),
             ], SoilTestParameters::codes()),
-            'methods' => collect(config('soil_test.methods'))->map(fn (array $method, string $code): array => ['code' => $code, 'label' => $method['label']])->values()->all(),
+            'methods' => array_map(fn (string $method): array => $label('methods', $method), array_keys(config('soil_test.methods'))),
             'statuses' => collect(config('soil_test.statuses'))->sortBy('order')->map(fn (array $status, string $code): array => ['code' => $code,
                 'name' => ['en' => __("soil_test.statuses.$code", [], 'en'), 'hi' => __("soil_test.statuses.$code", [], 'hi')],
                 'light' => $status['light'], 'order' => $status['order']])->values()->all(),
             'lights' => config('soil_test.lights'),
+            'scientific_fields' => SoilTestStandardService::SCIENTIFIC_FIELDS,
             'region_scopes' => SoilTestStandard::REGION_SCOPES,
             'states' => Region::query()->withLocalizedName()->where('region_type', 'state')->where('is_active', true)
                 ->orderBy('localized_name')->get()->map(fn (Region $region): array => ['id' => $region->id, 'name' => $region->localized_name])->all(),
-            'nutrients' => array_map(fn (string $code): array => ['code' => $code, 'label' => __("fertilizers.nutrient_codes.$code")], FertilizerRecommendationNutrient::doseCodes()),
+            'nutrients' => array_map(fn (string $code): array => ['code' => $code, 'label' => __("fertilizers.nutrient_codes.$code")], FertilizerNutrient::doseCodes()),
             'knowledge_sources' => KnowledgeSource::query()->orderBy('title')->get(['id', 'title'])->toArray(),
         ];
 
@@ -102,27 +103,18 @@ class SoilTestStandardController extends Controller
         return $this->respond($standard, 'created', 201, warnings: $this->standards->warnings($standard));
     }
 
-    /** Warns, never blocks, when the change leaves recommendation rows on levels the ranges no longer have. */
     public function update(UpdateSoilTestStandardRequest $request, SoilTestStandard $soilTestStandard): JsonResponse
     {
-        $levelUsage = $this->standards->levelUsage($soilTestStandard);
         $standard = $this->standards->update($soilTestStandard, $request->validated());
 
-        return $this->respond($standard, 'updated', warnings: $this->standards->warnings($standard, $levelUsage), withImpact: true);
+        return $this->respond($standard, 'updated', warnings: $this->standards->warnings($standard));
     }
 
     public function destroy(SoilTestStandard $soilTestStandard): JsonResponse
     {
-        $impact = $this->standards->impact($soilTestStandard);
         $this->standards->delete($soilTestStandard);
 
-        return response()->json(['status' => true, 'data' => ['impact' => $impact], 'pagination' => null, 'message' => __('soil_test_standards.deleted')]);
-    }
-
-    /** The fertilizer recommendations that use this standard, for the admin before changing it. */
-    public function impact(SoilTestStandard $soilTestStandard): JsonResponse
-    {
-        return response()->json(['status' => true, 'data' => $this->standards->impact($soilTestStandard), 'pagination' => null, 'message' => __('soil_test_standards.impact')]);
+        return response()->json(['status' => true, 'data' => null, 'pagination' => null, 'message' => __('soil_test_standards.deleted')]);
     }
 
     public function verify(SoilTestStandard $soilTestStandard): JsonResponse
@@ -132,7 +124,7 @@ class SoilTestStandardController extends Controller
 
     public function unverify(SoilTestStandard $soilTestStandard): JsonResponse
     {
-        return $this->respond($this->standards->unverify($soilTestStandard), 'unverified', withImpact: true);
+        return $this->respond($this->standards->unverify($soilTestStandard), 'unverified');
     }
 
     public function activate(SoilTestStandard $soilTestStandard): JsonResponse
@@ -142,19 +134,16 @@ class SoilTestStandardController extends Controller
 
     public function deactivate(SoilTestStandard $soilTestStandard): JsonResponse
     {
-        return $this->respond($this->standards->deactivate($soilTestStandard), 'deactivated', withImpact: true);
+        return $this->respond($this->standards->deactivate($soilTestStandard), 'deactivated');
     }
 
     /** @param list<string>|null $warnings */
-    private function respond(SoilTestStandard $standard, string $message, int $httpStatus = 200, ?array $warnings = null, bool $withImpact = false): JsonResponse
+    private function respond(SoilTestStandard $standard, string $message, int $httpStatus = 200, ?array $warnings = null): JsonResponse
     {
         $standard->load($this->displayRelations());
         $resource = new SoilTestStandardResource($standard);
         if ($warnings !== null) {
             $resource->withWarnings($warnings);
-        }
-        if ($withImpact) {
-            $resource->withImpact($this->standards->impact($standard));
         }
 
         return response()->json(['status' => true, 'data' => $resource, 'pagination' => null, 'message' => __('soil_test_standards.'.$message)], $httpStatus);

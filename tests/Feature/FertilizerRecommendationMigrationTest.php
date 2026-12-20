@@ -417,3 +417,25 @@ test('historical snapshots referring to another recommendation do not block an u
         expect(json_decode(DB::table('test_other_snapshots')->value('snapshot'), true))->toBe(['historical' => ['fertilizer_recommendation_id' => 99]]);
     }, $mysql);
 })->with(['SQLite' => false, 'MariaDB' => true]);
+
+test('knowledge source migration adds a nullable protected source and rolls back without losing records', function () {
+    withLegacyFertilizerSchema(function (): void {
+        insertLegacyFertilizerRecommendation();
+        foreach (['2026_12_07_103556_upgrade_fertilizer_recommendations_manager', '2026_12_07_124039_replace_fertilizer_recommendation_standard_id_with_code',
+            '2026_12_08_092029_merge_fertilizer_recommendation_guidance'] as $file) {
+            (require database_path('migrations/'.$file.'.php'))->up();
+        }
+        $columns = Schema::getColumnListing('fertilizer_recommendations');
+        $parent = (array) DB::table('fertilizer_recommendations')->where('id', 5)->first();
+        $migration = require database_path('migrations/2026_12_16_124452_add_knowledge_source_id_to_fertilizer_recommendations_table.php');
+        $migration->up();
+        expect(DB::table('fertilizer_recommendations')->where('id', 5)->value('knowledge_source_id'))->toBeNull();
+        DB::table('fertilizer_recommendations')->where('id', 5)->update(['knowledge_source_id' => 1]);
+        expect(fn () => DB::table('knowledge_sources')->where('id', 1)->delete())->toThrow(QueryException::class);
+        $migration->down();
+        expect(Schema::getColumnListing('fertilizer_recommendations'))->toBe($columns)
+            ->and((array) DB::table('fertilizer_recommendations')->where('id', 5)->first())->toEqual($parent)
+            ->and(DB::table('fertilizer_recommendation_nutrients')->where('fertilizer_recommendation_id', 5)->count())->toBe(1)
+            ->and(DB::table('knowledge_sources')->where('id', 1)->delete())->toBe(1);
+    }, getenv('FERTILIZER_RECOMMENDATION_MYSQL_CONCURRENCY') === '1');
+});

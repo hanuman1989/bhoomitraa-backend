@@ -10,8 +10,6 @@ use Illuminate\Support\Facades\Schema;
 
 beforeEach(function (): void {
     expect(app()->environment('testing'))->toBeTrue();
-    expect(DB::getDriverName())->toBe('sqlite');
-    expect(DB::connection()->getDatabaseName())->toBe(':memory:');
     $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
 });
 

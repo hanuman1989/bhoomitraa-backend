@@ -8,7 +8,6 @@ use App\Http\Resources\Account\FarmCropLayoutResource;
 use App\Http\Resources\Account\FieldLayoutOptionResource;
 use App\Models\CropFieldLayout;
 use App\Models\FarmCropActivity;
-use App\Models\FarmCropActivitySmartAction;
 use App\Models\FarmCropCycle;
 use App\Models\FarmCropLayout;
 use App\Models\SowingMethod;
@@ -91,7 +90,7 @@ class FieldLayoutService
     }
 
     /**
-     * Saves the crop's plan in one transaction: checks, calculation, the context copy, usage. The
+     * Saves the crop's plan in one transaction: checks, calculation and the context copy. The
      * activity may start; it is never completed and the timeline is never regenerated.
      *
      * @param  array{crop_field_layout_id: int, configuration: array, notes?: ?string, revision: int}  $input
@@ -132,7 +131,6 @@ class FieldLayoutService
                 'notes' => $input['notes'] ?? null, 'revision' => $plan->revision + 1,
             ])->save();
 
-            $activity->recordSmartActionUse(self::ACTION);
             $activity->markRecordAdded();
 
             return $activity;
@@ -153,8 +151,8 @@ class FieldLayoutService
 
     /**
      * Removes the crop's plan because its sowing method changed: the plan was made for the old
-     * method, so the farmer saves a new one. The action's "used" mark goes too, so it counts as
-     * remaining again. Call inside the sowing method's saving transaction.
+     * method, so the farmer saves a new one. Without a plan the action is no longer used, so it
+     * counts as remaining again. Call inside the sowing method's saving transaction.
      *
      * @return list<string> the labels of the removed plans
      */
@@ -163,9 +161,6 @@ class FieldLayoutService
         $removed = $this->dependentPlans($cycle);
         if ($removed !== []) {
             FarmCropLayout::query()->where('farm_crop_cycle_id', $cycle->id)->delete();
-            FarmCropActivitySmartAction::query()->where('action', self::ACTION)
-                ->whereIn('farm_crop_activity_id', FarmCropActivity::query()->where('farm_crop_cycle_id', $cycle->id)->select('id'))
-                ->delete();
         }
 
         return $removed;

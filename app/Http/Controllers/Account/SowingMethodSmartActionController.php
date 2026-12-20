@@ -38,7 +38,7 @@ class SowingMethodSmartActionController extends Controller
     }
 
     /**
-     * Saves the chosen method and marks the smart action used, in one transaction. A different
+     * Saves the chosen method and starts a pending activity, in one transaction. A different
      * method removes the plans made for the old one (Field Layout & Spacing), and the farmer saves
      * them again. Returns the activity change for the timeline, the refreshed dialog payload as
      * `sowing_method`, and `removed_plans` (their labels). The activity is never completed and the
@@ -63,7 +63,6 @@ class SowingMethodSmartActionController extends Controller
             $removedPlans = $cycle->sowing_method === $code ? [] : $this->fieldLayouts->removeDependentPlans($cycle);
 
             $cycle->update(['sowing_method' => $code]);
-            $record->recordSmartActionUse(self::ACTION);
             $record->markRecordAdded();
 
             return [$record->setRelation('cycle', $cycle), $removedPlans];

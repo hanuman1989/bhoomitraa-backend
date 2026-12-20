@@ -2,28 +2,19 @@
 
 namespace App\Http\Resources\Account;
 
-use App\Models\FarmerSoilReport;
-use App\Services\SoilAssessment\SoilAssessmentContext;
-use App\Services\SoilReport\SoilReportPresenter;
+use App\Models\FarmCropActivity;
+use App\Services\SoilReport\SoilReportBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * One full Soil Report as prototype v7 shows it: what it is made from, the three counts, the soil,
- * every problem with its treatments, the fertilizer guidance, the next steps and the Listen text,
- * in English and Hindi (SoilReportPresenter).
- */
+/** The farmer Soil Report of an activity's crop cycle, built live and display-ready in the request locale. */
 class SoilReportResource extends JsonResource
 {
-    /** @param  SoilAssessmentContext|null  $context  the crop or farm it was opened from; null for its own assessment's */
-    public function __construct(FarmerSoilReport $report, private ?SoilAssessmentContext $context = null)
-    {
-        parent::__construct($report);
-    }
-
-    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        return app(SoilReportPresenter::class)->report($this->resource, $this->context);
+        /** @var FarmCropActivity $activity */
+        $activity = $this->resource;
+
+        return app(SoilReportBuilder::class)->build($activity->cycle);
     }
 }

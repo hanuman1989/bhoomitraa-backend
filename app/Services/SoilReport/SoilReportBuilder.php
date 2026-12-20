@@ -2,346 +2,464 @@
 
 namespace App\Services\SoilReport;
 
+use App\Models\FarmCropCycle;
 use App\Models\FarmerSoilAssessment;
-use App\Models\FarmerSoilAssessmentResult;
-use App\Models\Fertilizer;
 use App\Models\SoilAssessmentType;
 use App\Models\SoilProblem;
+use App\Models\SoilProblemTreatment;
 use App\Models\SoilTest;
 use App\Models\SoilTestResult;
-use App\Models\SoilTreatment;
+use App\Services\SoilAssessment\SoilAssessmentAnswerAdapter;
 use App\Services\SoilAssessment\SoilAssessmentContext;
+use App\Services\SoilAssessment\SoilAssessmentContextResolver;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
+use App\Services\SoilAssessment\SoilAssessmentService;
 use App\Services\SoilProblemRules\SoilProblemRuleEvaluator;
-use App\Services\SoilTest\SoilTestClassifier;
 use App\Services\SoilTest\SoilTestParameters;
-use Brick\Math\BigDecimal;
+use App\Services\SoilTest\SoilTestService;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 /**
- * Assembles the report snapshot from the evidence (an assessment and/or a soil test), the findings,
- * their treatments and the fertilizer guidance. Pure assembly: every text is copied in both
- * languages so later admin edits never change a saved version. Images are stored as paths and
- * turned into URLs when the report is read.
+ * The farmer Soil Report of one crop cycle, built live on every read and never saved: the latest
+ * applicable completed Soil Assessment and the latest applicable Soil Test with confirmed results
+ * (both, either or neither), the lab values rated against approved standards, the problems the
+ * verified rules find with their treatments, fertilizer guidance and a "what to do" list.
+ *
+ * The full report (build) and the timeline summary (summary) come from one build per crop cycle, so
+ * a timeline with several soil activities builds the report once.
  */
 class SoilReportBuilder
 {
-    /**
-     * 4: treatments carry an expert `alert` instead of `advisory`; only the texts the report shows are kept.
-     * 3: the evidence context, the soil test, findings' sources and lab evidence, and fertilizer guidance.
-     * 2: every treatment has `advisory` and its full content; version 1 stored `locked` and only a summary for it.
-     */
-    public const SNAPSHOT_VERSION = 4;
+    /** Activities with one of these smart actions show the report. */
+    public const ACTIONS = [SoilAssessmentContextResolver::ACTION, SoilTestService::ACTION];
 
-    /** A lab result the farmer has not confirmed yet: shown, never used. */
-    public const PENDING = 'pending';
+    public const ROUTE = 'account.crop-activities.soil-report';
 
-    /** Cache key of the daily check that the configured precaution slugs exist. */
-    public const PRECAUTION_SLUGS_CACHE_KEY = 'soil_report.precaution_slugs_check';
-
+    /** Problems sort by their stored priority first. */
     private const PRIORITY_ORDER = ['critical', 'high', 'medium', 'low'];
 
-    private const EVIDENCE_ORDER = ['lab_supported', 'reported', 'suspected', SoilProblemRuleEvaluator::REQUIRES_CONFIRMATION];
+    /** @var array<string, array<string, mixed>> the report per crop cycle and locale, built once */
+    private array $reports = [];
 
-    private const PROBLEM_CONTENT = ['short_description', 'possible_causes', 'crop_impact', 'identification_signs', 'confirmation_guidance'];
+    public function __construct(
+        private SoilAssessmentContextResolver $contexts,
+        private SoilAssessmentService $assessments,
+        private SoilTestService $soilTests,
+        private SoilAssessmentAnswerAdapter $answers,
+        private SoilProblemRuleEvaluator $evaluator,
+        private SoilTestRating $rating,
+        private FertilizerGuidance $fertilizer,
+    ) {}
 
-    private const TREATMENT_CONTENT = ['short_description', 'application_guidance', 'precautions'];
-
-    /**
-     * Display order: priority (critical first), then evidence (lab supported, reported, suspected,
-     * requires confirmation), then name.
-     *
-     * @template TFinding of array{soil_problem_id: int, evidence: string}
-     *
-     * @param  list<TFinding>  $findings
-     * @param  Collection<int, SoilProblem>  $problems  keyed by id, with translations
-     * @return list<TFinding>
-     */
-    public function orderFindings(array $findings, Collection $problems): array
+    /** @param list<string>|null $smartActions */
+    public static function showsReport(?array $smartActions): bool
     {
-        $key = function (array $finding) use ($problems): array {
-            $problem = $problems->get($finding['soil_problem_id']);
+        return array_intersect(self::ACTIONS, $smartActions ?? []) !== [];
+    }
 
-            return [$this->rank(self::PRIORITY_ORDER, $problem?->default_priority), $this->rank(self::EVIDENCE_ORDER, $finding['evidence']),
-                mb_strtolower((string) SoilReportText::field($problem?->translations ?? collect(), 'name')[config('languages.default')]),
-                $finding['soil_problem_id']];
-        };
-        usort($findings, fn (array $first, array $second): int => $key($first) <=> $key($second));
-
-        return $findings;
+    /** @return array<string, mixed> */
+    public function build(FarmCropCycle $cycle): array
+    {
+        return $this->reports[$cycle->id.':'.app()->getLocale()] ??= $this->make($cycle);
     }
 
     /**
-     * @param  array<string, mixed>|null  $lab  from lab(); null without a soil test
-     * @param  array{findings: list<array<string, mixed>>, not_evaluated: list<array{missing_categories: list<string>}>}  $evaluation  findings in display order
-     * @param  Collection<int, SoilProblem>  $problems  keyed by id, with translations
-     * @param  array{available: bool, groups: list<list<array<string, mixed>>>, treatments: array<int, array<string, mixed>>}  $recommendations
-     * @param  array<string, mixed>  $fertilizer  from SoilFertilizerGuidance
-     * @return array<string, mixed>
+     * The timeline card, or null when the report has nothing to show (basis `none`: no completed
+     * Soil Assessment and no Soil Test with confirmed results). The full report is always built.
+     *
+     * @return array<string, mixed>|null
      */
-    public function build(SoilAssessmentContext $context, ?FarmerSoilAssessment $assessment, ?array $lab, array $evaluation,
-        Collection $problems, array $recommendations, array $fertilizer): array
+    public function summary(FarmCropCycle $cycle): ?array
     {
-        $catalog = SoilAssessmentOptions::catalog();
-        $options = $catalog->keyBy('id');
-        $missing = $assessment === null ? [] : array_merge([], ...array_column($evaluation['not_evaluated'], 'missing_categories'));
-        $findings = $evaluation['findings'];
-        $this->warnMissingPrecautionSlugs();
+        $report = $this->build($cycle);
+        if ($report['basis']['code'] === 'none') {
+            return null;
+        }
+        $problems = array_values(array_filter($report['problems'], fn (array $problem): bool => ! $problem['ruled_out']));
+        $noAssessment = $report['assessment'] === null;
 
         return [
-            'version' => self::SNAPSHOT_VERSION,
-            'context' => [
-                'farm_id' => $context->farm->id,
-                'farm_crop_cycle_id' => $context->cycle?->id,
-                'area_scope' => $context->areaScope,
-                'cultivated_area' => $context->areaSnapshot['cultivated_area'],
-                'area_unit' => $context->areaSnapshot['area_unit'],
+            'basis' => $report['basis']['code'],
+            'basis_label' => $report['basis']['label'],
+            'sentence' => __('soil_report.summary_basis.'.$report['basis']['code']),
+            'evidence' => $report['evidence'],
+            'counts' => [
+                'problems' => $noAssessment && $problems === [] ? null : count($problems),
+                'treatments' => $noAssessment && $problems === [] ? null : array_sum(array_map(fn (array $problem): int => count($problem['treatments']), $problems)),
+                'nutrients' => $report['fertilizer']['status'] === 'ok' ? count($report['fertilizer']['nutrients']) : null,
+                'test_values' => $report['soil_test'] === null ? null
+                    : count(array_filter($report['soil_test']['parameters'], fn (array $parameter): bool => $parameter['state'] !== 'not_tested')),
             ],
-            'assessment' => $assessment === null ? null : [
-                'id' => $assessment->id,
-                'assessed_at' => $assessment->assessed_at->toIso8601String(),
-                'area_scope' => $assessment->area_scope,
-                'area_label' => SoilReportText::lang("soil_assessment.areas.{$assessment->area_scope}"),
-                'answers' => array_map(fn (string $category): array => $this->answer($assessment, $category, $catalog), SoilAssessmentType::CATEGORIES),
-            ],
-            'lab' => $lab,
-            'findings' => array_map(fn (array $finding, int $index): array => $this->finding($finding, $problems->get($finding['soil_problem_id']),
-                $options, $recommendations['groups'][$index] ?? []), $findings, array_keys($findings)),
-            'treatments' => array_map(fn (array $entry): array => $this->treatment($entry), $recommendations['treatments']),
-            'missing_categories' => array_values(array_intersect(SoilAssessmentType::CATEGORIES, $missing)),
-            'treatments_available' => $recommendations['available'],
-            'fertilizer' => $fertilizer,
+            'first_action' => $report['todo'][0] ?? null,
+            'updated_at' => $report['updated_at'],
+            'report_route' => self::ROUTE,
         ];
     }
 
-    /**
-     * Writes one warning when a urea or lime slug configured for the fertilizer precautions
-     * (config soil_report) is not in the database: the precautions would then miss that product
-     * or treatment. The check runs at most once a day (cached), and the warning is written only
-     * when the check runs. What the farmer sees does not change.
-     */
-    private function warnMissingPrecautionSlugs(): void
+    /** @return array<string, mixed> */
+    private function make(FarmCropCycle $cycle): array
     {
-        Cache::remember(self::PRECAUTION_SLUGS_CACHE_KEY, now()->addDay(), function (): array {
-            $missing = array_filter([
-                'urea_fertilizer_slugs' => $this->missingSlugs(Fertilizer::query(), config('soil_report.urea_fertilizer_slugs')),
-                'lime_treatment_slugs' => $this->missingSlugs(SoilTreatment::query(), config('soil_report.lime_treatment_slugs')),
-            ]);
-            if ($missing !== []) {
-                Log::warning('Soil report precaution slugs are missing from the database.', $missing);
-            }
-
-            return $missing;
-        });
-    }
-
-    /**
-     * @param  Builder<Fertilizer|SoilTreatment>  $query
-     * @param  list<string>  $slugs
-     * @return list<string>
-     */
-    private function missingSlugs(Builder $query, array $slugs): array
-    {
-        return array_values(array_diff($slugs, $query->whereIn('slug', $slugs)->pluck('slug')->all()));
-    }
-
-    /**
-     * The soil test as the report shows it: each result as written; confirmed ones rated against
-     * the standard for the farm's state or All India (SoilTestClassifier), unconfirmed ones
-     * pending. A sample of unknown area saved on this crop stands for the report's own area.
-     *
-     * Each rated result keeps its matched `range`, and `standards` keeps the definition of every
-     * standard a value was compared with, so a saved report keeps its meaning after an admin edits
-     * the standard.
-     *
-     * @param  list<int>  $regionIds  the farm's region chain (village up to country)
-     * @return array<string, mixed>
-     */
-    public function lab(SoilTest $test, string $areaScope, array $regionIds): array
-    {
-        $order = array_flip(SoilTestParameters::codes());
-        $sample = $test->results->sortBy(fn (SoilTestResult $result): int => $order[$result->parameter_code] ?? PHP_INT_MAX)->values()
-            ->map(fn (SoilTestResult $result): array => $this->measured($result))->all();
-        $results = array_map(fn (array $measured): array => [...$measured, ...($measured['confirmed']
-            ? SoilTestClassifier::classify($measured, ['region_ids' => $regionIds])
-            : ['state' => self::PENDING, 'status' => null, 'standard_code' => null, 'reason' => null, 'range' => null])], $sample);
-        $codes = array_values(array_unique(array_filter(array_column($results, 'standard_code'))));
-
-        return [
-            'soil_test_id' => $test->id,
-            'test_date' => $test->test_date?->toDateString(),
-            'area_scope' => $test->area_scope === 'unknown' ? $areaScope : $test->area_scope,
-            'results' => $results,
-            'standards' => array_combine($codes, array_map(SoilTestClassifier::definition(...), $codes)),
-        ];
-    }
-
-    /**
-     * The report basis, as stored in `farmer_soil_reports.basis`: what evidence was used. A soil test
-     * counts only when at least one of its confirmed values could be rated.
-     *
-     * @param  array<string, mixed>  $snapshot
-     * @return 'combined'|'assessment'|'soil_test'|'none'
-     */
-    public static function basis(array $snapshot): string
-    {
-        $assessed = ($snapshot['assessment'] ?? null) !== null;
-        $tested = collect($snapshot['lab']['results'] ?? [])->contains('state', SoilTestClassifier::CLASSIFIED);
-
-        return match (true) {
-            $assessed && $tested => 'combined',
-            $assessed => 'assessment',
-            $tested => 'soil_test',
+        $cycle->loadMissing(['farm', 'crop.translations', 'cropVariety.translations', 'season.translations']);
+        $context = $this->contexts->forCycle($cycle);
+        $assessment = $this->assessments->latestApplicable($context);
+        $test = $this->soilTests->displayed($context, fn (SoilTest $test): bool => $test->results->contains(fn (SoilTestResult $result): bool => $result->confirmed_at !== null));
+        $results = $test?->results->whereNotNull('confirmed_at')->keyBy('parameter_code');
+        $stateId = $cycle->farm->state_id;
+        $ratings = [];
+        foreach (SoilTestParameters::codes() as $code) {
+            $ratings[$code] = $this->rating->rate($code, $results?->get($code), $stateId);
+        }
+        $problems = $this->problems($assessment, $ratings);
+        $fertilizer = $this->fertilizer->forCycle($cycle, $results, $ratings);
+        $basis = match (true) {
+            $assessment !== null && $test !== null => 'both',
+            $test !== null => 'test',
+            $assessment !== null => 'assessment',
             default => 'none',
         };
-    }
-
-    /**
-     * One question and the farmer's answer, e.g. Soil Problems: "Hard Soil, Subsoil Hardpan".
-     *
-     * @param  Collection<int, SoilAssessmentType>  $catalog
-     * @return array<string, mixed>
-     */
-    private function answer(FarmerSoilAssessment $assessment, string $category, Collection $catalog): array
-    {
-        $chosen = $assessment->results->where('assessment_type', $category)
-            ->map(fn (FarmerSoilAssessmentResult $row): ?SoilAssessmentType => $catalog->first(fn (SoilAssessmentType $option): bool => $row->soil_assessment_type_id !== null
-                ? $option->id === $row->soil_assessment_type_id
-                : $option->assessment_type === $category && $option->slug === $row->other_type))
-            ->filter()->values();
 
         return [
-            'category' => $category,
-            'label' => SoilReportText::lang("soil_assessment.steps.$category"),
-            'value' => $chosen->isEmpty() ? SoilReportText::lang('soil_assessment.not_answered')
-                : SoilReportText::join($chosen->map(fn (SoilAssessmentType $option): array => SoilReportText::field($option->translations, 'title'))->all()),
-            'option_ids' => $chosen->pluck('id')->all(),
+            'context' => $this->context($cycle, $fertilizer['area']),
+            'basis' => ['code' => $basis, 'label' => __("soil_report.bases.$basis"), 'sentence' => __("soil_report.basis_sentences.$basis")],
+            'evidence' => [
+                'assessment' => $this->evidence($assessment?->assessed_at, $assessment !== null, $assessment?->id, 'assessed'),
+                'soil_test' => $test?->test_date !== null ? $this->evidence($test->test_date, true, $test->id, 'test_date', false)
+                    : $this->evidence($test?->created_at, $test !== null, $test?->id, 'uploaded'),
+            ],
+            'todo' => $this->todo($assessment !== null, $test !== null, $problems, $fertilizer),
+            'assessment' => $assessment === null ? null : $this->assessment($context, $assessment),
+            'soil_test' => $test === null ? null : $this->soilTest($context, $test, $results, $ratings),
+            'problems' => $problems,
+            'fertilizer' => $this->fertilizerSection($fertilizer),
+            'technical' => $this->technical($results, $ratings, $fertilizer),
+            'updated_at' => $this->updatedAt($assessment, $results),
         ];
     }
 
     /**
-     * A result as written, without any rating.
+     * The problems the verified rules find from the answers and the rated lab values, in priority
+     * order; a problem the soil test rules out stays last, without treatments.
      *
-     * @return array<string, mixed>
+     * @param  array<string, array<string, mixed>>  $ratings
+     * @return list<array<string, mixed>>
      */
-    private function measured(SoilTestResult $result): array
+    private function problems(?FarmerSoilAssessment $assessment, array $ratings): array
     {
-        return [
-            'parameter_code' => $result->parameter_code,
-            'reported_value' => $result->reported_value,
-            'numeric_value' => $result->numeric_value === null ? null : (string) BigDecimal::of($result->numeric_value)->stripTrailingZeros(),
-            'qualifier' => $result->qualifier,
-            'unit_code' => $result->unit_code,
-            'reporting_basis' => $result->reporting_basis,
-            'test_method' => $result->test_method,
-            'confirmed' => $result->confirmed_at !== null,
-        ];
+        $labStatuses = collect($ratings)->where('state', 'rated')
+            ->map(fn (array $rating): array => ['status' => $rating['level']['code'], 'standard_code' => $rating['standard_code']])->all();
+        $findings = $this->evaluator->evaluate($assessment === null ? [] : $this->answers->answers($assessment), $labStatuses)['findings'];
+        if ($findings === []) {
+            return [];
+        }
+        $problemIds = array_column($findings, 'soil_problem_id');
+        $problems = SoilProblem::query()->with('translations')->findMany($problemIds)->keyBy('id');
+        $links = SoilProblemTreatment::query()->whereIn('soil_problem_id', $problemIds)
+            ->where('verification_status', 'verified')->where('is_active', true)
+            ->whereHas('soilTreatment', fn (Builder $treatments): Builder => $treatments->published())
+            ->with(['soilTreatment.translations', 'soilTreatment' => fn ($query) => $query->withExists('fertilizers')])
+            ->orderBy('sort_order')->orderBy('id')->get()->groupBy('soil_problem_id');
+        $options = SoilAssessmentOptions::catalog()->keyBy('id');
+
+        return collect($findings)
+            ->map(fn (array $finding): array => $this->problem($finding, $problems[$finding['soil_problem_id']], $links->get($finding['soil_problem_id'], collect()), $options))
+            ->sortBy([
+                fn (array $a, array $b): int => $a['ruled_out'] <=> $b['ruled_out'],
+                fn (array $a, array $b): int => self::rank(self::PRIORITY_ORDER, $a['priority']) <=> self::rank(self::PRIORITY_ORDER, $b['priority']),
+                fn (array $a, array $b): int => $a['sort_order'] <=> $b['sort_order'],
+                fn (array $a, array $b): int => $a['id'] <=> $b['id'],
+            ])->values()->all();
     }
 
     /**
-     * @param  array{soil_problem_id: int, evidence: string, evidence_all: list<string>, matched_rules: list<array<string, mixed>>, supporting_option_ids: list<int>, supporting_lab: list<array<string, string>>, contradicting_lab: list<array<string, mixed>>, sources: list<string>}  $finding
-     * @param  Collection<int, SoilAssessmentType>  $options  keyed by id
-     * @param  list<array<string, mixed>>  $groups
+     * @param  array<string, mixed>  $finding
+     * @param  Collection<int, SoilProblemTreatment>  $links
+     * @param  Collection<int, SoilAssessmentType>  $options
      * @return array<string, mixed>
      */
-    private function finding(array $finding, SoilProblem $problem, Collection $options, array $groups): array
+    private function problem(array $finding, SoilProblem $problem, Collection $links, Collection $options): array
     {
+        $ruledOut = $finding['evidence'] === SoilProblemRuleEvaluator::REQUIRES_CONFIRMATION;
+        $evidence = array_values(array_filter([
+            in_array('assessment', $finding['sources'], true) ? 'from_assessment' : null,
+            ! $ruledOut && $finding['evidence'] === 'suspected' ? 'needs_check' : null,
+            ! $ruledOut && $finding['evidence'] === 'lab_supported' ? 'confirmed_by_test' : null,
+            $ruledOut ? 'ruled_out_by_test' : null,
+        ]));
+        $said = collect($finding['supporting_option_ids'])->map(fn (int $id): ?string => $options->get($id)?->translation()?->title)->filter()->implode(', ');
+        $treatments = $ruledOut ? [] : $links
+            ->filter(fn (SoilProblemTreatment $link): bool => array_intersect($link->allowed_evidence ?? [], $finding['evidence_all']) !== [])
+            ->map(fn (SoilProblemTreatment $link): array => $this->treatment($link))->values()->all();
+
         return [
-            'soil_problem_id' => $problem->id,
-            'slug' => $problem->slug,
-            'name' => SoilReportText::field($problem->translations, 'name'),
-            'type' => $problem->problem_type,
+            'id' => $problem->id,
+            'name' => $problem->translation()?->name,
             'priority' => $problem->default_priority,
-            'evidence' => $finding['evidence'],
-            'evidence_all' => $finding['evidence_all'],
-            'matched_rules' => $finding['matched_rules'],
-            'supporting_options' => collect($finding['supporting_option_ids'])->map(fn (int $id): ?SoilAssessmentType => $options->get($id))->filter()
-                ->map(fn (SoilAssessmentType $option): array => ['id' => $option->id, 'category' => $option->assessment_type,
-                    'name' => SoilReportText::field($option->translations, 'title')])->values()->all(),
-            'supporting_lab' => $finding['supporting_lab'],
-            // Classified values that disagree with every soil-test rule of the problem (evidence `requires_confirmation`).
-            'contradicting_lab' => $finding['contradicting_lab'],
-            'sources' => $finding['sources'],
-            'content' => $this->texts($problem->translations, self::PROBLEM_CONTENT),
-            'treatment_groups' => $groups,
+            'sort_order' => $problem->sort_order,
+            'from' => $said === '' ? null : __('soil_report.problem_from', ['answers' => $said]),
+            'evidence' => $evidence,
+            'evidence_labels' => array_map(fn (string $code): string => __("soil_report.evidence.$code"), $evidence),
+            'ruled_out' => $ruledOut,
+            'reason' => match (true) {
+                $ruledOut => __('soil_report.problem_reasons.ruled_out', ['values' => self::labValues($finding['contradicting_lab'])]),
+                in_array('confirmed_by_test', $evidence, true) => __('soil_report.problem_reasons.confirmed', ['values' => self::labValues($finding['supporting_lab'])]),
+                in_array('needs_check', $evidence, true) => __('soil_report.problem_reasons.needs_check'),
+                default => null,
+            },
+            'treatments' => $treatments,
         ];
     }
 
-    /**
-     * SHA-256 of the snapshot with associative keys sorted at every level and list order kept. The
-     * snapshot holds no build time, so the same answers and knowledge give the same hash.
-     *
-     * @param  array<string, mixed>  $snapshot
-     */
-    public function canonicalHash(array $snapshot): string
+    /** @return array<string, mixed> */
+    private function treatment(SoilProblemTreatment $link): array
     {
-        return hash('sha256', json_encode($this->canonical($snapshot), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
-    }
-
-    private function canonical(mixed $value): mixed
-    {
-        if (! is_array($value)) {
-            return $value;
-        }
-        $value = array_map(fn (mixed $item): mixed => $this->canonical($item), $value);
-        if (! array_is_list($value)) {
-            ksort($value, SORT_STRING);
-        }
-
-        return $value;
-    }
-
-    /**
-     * Full content, images and products for every treatment; one to check first carries its `alert`.
-     *
-     * @param  array{treatment: SoilTreatment, alert: ?string, owner_finding_index: int, helps_problem_ids: list<int>}  $entry
-     * @return array<string, mixed>
-     */
-    private function treatment(array $entry): array
-    {
-        $treatment = $entry['treatment'];
+        $treatment = $link->soilTreatment;
+        $material = in_array($treatment->treatment_type, config('soil_test.report.material_treatment_types'), true) || $treatment->fertilizers_exists;
 
         return [
             'id' => $treatment->id,
-            'slug' => $treatment->slug,
-            'name' => SoilReportText::field($treatment->translations, 'name'),
-            'timing' => ['application_timing' => $treatment->application_timing, 'application_days' => $treatment->application_days],
-            'requires_soil_test' => $treatment->requires_soil_test,
-            'requires_expert_review' => $treatment->requires_expert_review,
-            'alert' => $entry['alert'],
-            'content' => $this->texts($treatment->translations, self::TREATMENT_CONTENT),
-            'images' => $treatment->images->pluck('image')->values()->all(),
-            // Product options only, never quantities.
-            'fertilizer_options' => $treatment->fertilizers->map(fn (Fertilizer $fertilizer): array => ['id' => $fertilizer->id, 'slug' => $fertilizer->slug,
-                'name' => SoilReportText::field($fertilizer->translations, 'name'), 'image' => $fertilizer->primaryImage?->image_path])->values()->all(),
-            'owner_finding_index' => $entry['owner_finding_index'],
-            'helps_problem_ids' => $entry['helps_problem_ids'],
+            'name' => $treatment->translation()?->name,
+            'short_description' => $treatment->translation()?->short_description,
+            'type' => $treatment->treatment_type,
+            'role' => $link->recommendation_type,
+            'role_label' => __("soil_report.treatment_roles.{$link->recommendation_type}"),
+            'timing' => $treatment->application_timing,
+            'timing_label' => __("soil_treatments.timings.{$treatment->application_timing}"),
+            'timing_days' => $treatment->application_days,
+            'requires_soil_test' => (bool) $treatment->requires_soil_test,
+            'requires_expert_review' => (bool) $treatment->requires_expert_review,
+            'amount_note' => $material ? 'ask_expert' : null,
+            'amount_note_label' => $material ? __('soil_report.ask_expert_amount') : null,
         ];
     }
 
     /**
-     * @param  Collection<int, mixed>  $translations
-     * @param  list<string>  $fields
-     * @return array<string, array<string, ?string>>
+     * Missing evidence, the first treatment of each certain problem, then the fertilizer steps (D5).
+     *
+     * @param  list<array<string, mixed>>  $problems
+     * @param  array<string, mixed>  $fertilizer
+     * @return list<array{code: string, title: string, subtitle: string}>
      */
-    private function texts(Collection $translations, array $fields): array
+    private function todo(bool $hasAssessment, bool $hasTest, array $problems, array $fertilizer): array
     {
-        $texts = [];
-        foreach ($fields as $field) {
-            $texts[$field] = SoilReportText::field($translations, $field);
+        $item = fn (string $code, string $title, string $subtitle): array => ['code' => $code, 'title' => $title, 'subtitle' => $subtitle];
+        $todo = [];
+        if (! $hasAssessment) {
+            $todo[] = $item('assessment', __('soil_report.todo.assessment.title'), __('soil_report.todo.assessment.subtitle'));
+        }
+        if (! $hasTest) {
+            $todo[] = $item('soil_test', __('soil_report.todo.soil_test.title'), __('soil_report.todo.soil_test.subtitle'));
+        }
+        foreach ($problems as $problem) {
+            if (! $problem['ruled_out'] && ! in_array('needs_check', $problem['evidence'], true) && $problem['treatments'] !== []) {
+                $todo[] = $item('treatment', (string) $problem['treatments'][0]['name'], (string) $problem['name']);
+            }
+        }
+        if ($fertilizer['status'] === 'no_recommendation') {
+            $todo[] = $item('no_recommendation', __('soil_report.todo.no_recommendation.title'), __('soil_report.todo.no_recommendation.subtitle'));
+        }
+        $withProducts = array_filter($fertilizer['nutrients'], fn (array $nutrient): bool => $nutrient['state'] === 'ok');
+        if ($withProducts !== []) {
+            $todo[] = $item('apply', __('soil_report.todo.apply.title', ['nutrients' => implode(', ', array_column($withProducts, 'short_label'))]),
+                __('soil_report.todo.apply.subtitle'));
+        }
+        foreach ($fertilizer['nutrients'] as $nutrient) {
+            if ($nutrient['state'] === 'no_product') {
+                $todo[] = $item('no_product', __('soil_report.todo.no_product.title', ['nutrient' => $nutrient['short_label']]),
+                    __('soil_report.todo.no_product.subtitle'));
+            }
         }
 
-        return $texts;
+        return $todo;
     }
 
-    /** @param  list<string>  $order */
-    private function rank(array $order, ?string $value): int
+    /**
+     * @param  array<string, mixed>  $area
+     * @return array<string, mixed>
+     */
+    private function context(FarmCropCycle $cycle, array $area): array
     {
-        $position = array_search($value, $order, true);
+        return [
+            'crop_cycle_id' => $cycle->id,
+            'crop' => $cycle->crop?->translatedName(),
+            'variety' => $cycle->cropVariety?->translatedName(),
+            'season' => $cycle->season?->translatedName(),
+            'farm' => $cycle->farm->name,
+            'place' => collect([$cycle->farm->village, ...collect($cycle->farm->regionContext()['applicable_regions'] ?? [])
+                ->reject(fn (array $region): bool => $region['region_type'] === 'country')->pluck('name')])->filter()->unique()->implode(', ') ?: null,
+            'area' => $area['value'],
+            'area_unit' => $area['unit'],
+            'area_unit_label' => $area['unit_label'],
+            'area_hectares' => $area['hectares'] === null ? null : (string) round((float) $area['hectares'], 4),
+            'area_reason' => $area['reason'],
+        ];
+    }
 
-        return $position === false ? count($order) : $position;
+    /**
+     * One evidence chip. `date_source`: `assessed`, `test_date` (printed on the report) or `uploaded`
+     * (a report without a test date shows when it was added); null while the evidence is missing.
+     *
+     * @return array{done: bool, id: ?int, date: ?string, label: ?string, date_source: ?string}
+     */
+    private function evidence(?CarbonInterface $date, bool $done, ?int $id, string $source, bool $moment = true): array
+    {
+        $day = $date === null ? null : ($moment ? $this->local($date) : CarbonImmutable::instance($date));
+
+        return ['done' => $done, 'id' => $id, 'date' => $day?->toDateString(), 'label' => $day === null ? null : $this->date($day, false),
+            'date_source' => $done ? $source : null];
+    }
+
+    /** @return array<string, mixed> */
+    private function assessment(SoilAssessmentContext $context, FarmerSoilAssessment $assessment): array
+    {
+        $stored = $assessment->answers();
+
+        return [
+            'id' => $assessment->id,
+            'date' => $this->local($assessment->assessed_at)->toDateString(),
+            'date_label' => $this->date($assessment->assessed_at),
+            'origin' => $context->origin($assessment),
+            'answers' => array_map(fn (string $field): array => ['field' => $field, 'question' => __("soil_assessment.steps.$field"),
+                'answer' => SoilAssessmentOptions::answer($field, $stored[$field])['label']], SoilAssessmentOptions::fields()),
+        ];
+    }
+
+    /**
+     * @param  Collection<string, SoilTestResult>  $results
+     * @param  array<string, array<string, mixed>>  $ratings
+     * @return array<string, mixed>
+     */
+    private function soilTest(SoilAssessmentContext $context, SoilTest $test, Collection $results, array $ratings): array
+    {
+        return [
+            'id' => $test->id,
+            'test_date' => $test->test_date?->toDateString(),
+            'date_label' => $test->test_date === null ? null : $this->date($test->test_date, false),
+            'laboratory_name' => $test->laboratory_name,
+            'origin' => SoilTestService::origin($context, $test),
+            'parameters' => array_map(function (string $code) use ($results, $ratings): array {
+                $result = $results->get($code);
+                $rating = $ratings[$code];
+
+                return [
+                    'code' => $code,
+                    'label' => __("soil_test.parameters.$code.label"),
+                    'short_label' => __("soil_test.parameters.$code.short"),
+                    'value' => $result?->reported_value,
+                    'unit_code' => $result?->unit_code,
+                    'unit_label' => $result === null || $result->unit_code === null || $result->unit_code === 'unitless' ? null : __("soil_test.units.{$result->unit_code}"),
+                    'reporting_basis' => $result?->reporting_basis,
+                    'test_method' => $result?->test_method,
+                    'state' => $rating['state'],
+                    'state_label' => __("soil_report.states.{$rating['state']}"),
+                    'reason' => $rating['reason'],
+                    'reason_label' => $rating['reason'] === null ? null : __("soil_report.reasons.{$rating['reason']}"),
+                    'level' => $rating['level'],
+                    'standard_code' => $rating['standard_code'],
+                ];
+            }, SoilTestParameters::codes()),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $fertilizer
+     * @return array<string, mixed>
+     */
+    private function fertilizerSection(array $fertilizer): array
+    {
+        return [
+            'status' => $fertilizer['status'],
+            'message' => $fertilizer['status'] === 'ok' ? null : __('soil_report.no_recommendation'),
+            'recommendation_id' => $fertilizer['recommendation_id'],
+            'area_reason' => $fertilizer['area']['reason'],
+            'area_reason_label' => $fertilizer['area']['reason'] === null ? null : __("soil_report.area_reasons.{$fertilizer['area']['reason']}"),
+            'nutrients' => $fertilizer['nutrients'],
+        ];
+    }
+
+    /**
+     * Per tested parameter: its method, the standard of the soil test section, and for a nutrient
+     * parameter the standard, level and quantity the fertilizer amount used (both when they differ).
+     *
+     * @param  Collection<string, SoilTestResult>|null  $results
+     * @param  array<string, array<string, mixed>>  $ratings
+     * @param  array<string, mixed>  $fertilizer
+     * @return list<array<string, mixed>>
+     */
+    private function technical(?Collection $results, array $ratings, array $fertilizer): array
+    {
+        if ($results === null) {
+            return [];
+        }
+        $quantities = collect($fertilizer['nutrients'])->filter(fn (array $nutrient): bool => $nutrient['basis']['parameter_code'] !== null)
+            ->groupBy(fn (array $nutrient): string => $nutrient['basis']['parameter_code']);
+
+        return collect(SoilTestParameters::codes())->filter(fn (string $code): bool => $results->has($code))
+            ->map(fn (string $code): array => [
+                'code' => $code,
+                'label' => __("soil_test.parameters.$code.label"),
+                'value' => $results[$code]->reported_value,
+                'unit_label' => in_array($results[$code]->unit_code, [null, 'unitless'], true) ? null : __("soil_test.units.{$results[$code]->unit_code}"),
+                'method' => $results[$code]->test_method,
+                'standard_code' => $ratings[$code]['standard_code'],
+                'level' => $ratings[$code]['level']['code'] ?? null,
+                'quantity_basis' => $quantities->get($code, collect())->map(fn (array $nutrient): array => [
+                    'nutrient_code' => $nutrient['code'],
+                    'basis' => $nutrient['basis']['code'],
+                    'standard_code' => $nutrient['basis']['standard_code'],
+                    'level' => $nutrient['basis']['level']['code'] ?? null,
+                    'same_standard_as_soil_test' => $nutrient['basis']['same_standard_as_soil_test'],
+                    'per_ha' => $nutrient['per_ha'],
+                    'unit' => $nutrient['unit'],
+                    'unit_label' => $nutrient['unit_label'],
+                    'area_unit' => $nutrient['area_unit'],
+                    'area_unit_label' => $nutrient['area_unit_label'],
+                ])->values()->all(),
+            ])->values()->all();
+    }
+
+    /**
+     * The newest evidence: the assessment date or the latest confirmation of a lab value.
+     *
+     * @param  Collection<string, SoilTestResult>|null  $results
+     * @return array{date: string, label: string}|null
+     */
+    private function updatedAt(?FarmerSoilAssessment $assessment, ?Collection $results): ?array
+    {
+        $dates = array_filter([$assessment?->assessed_at, $results?->max('confirmed_at')]);
+        if ($dates === []) {
+            return null;
+        }
+        $newest = collect($dates)->map(fn (CarbonInterface $date): CarbonImmutable => CarbonImmutable::instance($date))->max();
+
+        return ['date' => $this->local($newest)->toDateString(), 'label' => $this->date($newest)];
+    }
+
+    /** @param list<array{parameter_code: string, status: string}> $values */
+    private static function labValues(array $values): string
+    {
+        return collect($values)->map(fn (array $value): string => __("soil_test.parameters.{$value['parameter_code']}.short")
+            .': '.__("soil_test.statuses.{$value['status']}"))->implode(', ');
+    }
+
+    /** "2 Dec 2026"; a date without a time (`$moment` false) is never moved to another day. */
+    private function date(CarbonInterface $date, bool $moment = true): string
+    {
+        return ($moment ? $this->local($date) : CarbonImmutable::instance($date))->locale(app()->getLocale())->translatedFormat('j M Y');
+    }
+
+    private function local(CarbonInterface $date): CarbonImmutable
+    {
+        return CarbonImmutable::instance($date)->setTimezone(config('crop_timeline.timezone'));
+    }
+
+    /** @param list<string> $order */
+    private static function rank(array $order, ?string $value): int
+    {
+        $index = array_search($value, $order, true);
+
+        return $index === false ? count($order) : $index;
     }
 }

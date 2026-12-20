@@ -3,24 +3,25 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Account\ConfirmSoilTestExtractionRequest;
+use App\Http\Requests\Account\DestroySoilTestRequest;
 use App\Http\Requests\Account\SoilTestHistoryRequest;
 use App\Http\Requests\Account\StoreSoilTestFilesRequest;
 use App\Http\Requests\Account\StoreSoilTestRequest;
 use App\Http\Requests\Account\UpdateSoilTestResultsRequest;
 use App\Http\Resources\Account\FarmCropActivityResource;
 use App\Http\Resources\Account\SoilTestDetailResource;
-use App\Http\Resources\Account\SoilTestExtractionResource;
 use App\Http\Resources\Account\SoilTestResource;
 use App\Http\Resources\Account\SoilTestSmartActionResource;
 use App\Models\FarmCropActivity;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
-use App\Services\SoilTest\Extraction\SoilTestExtractionService;
+use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -30,7 +31,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SoilTestSmartActionController extends Controller
 {
-    public function __construct(private SoilTestService $soilTests, private SoilTestExtractionService $extractions) {}
+    public function __construct(private SoilTestService $soilTests) {}
+
+    /** The parameters to enter, with the units, bases and methods ordered by the state's standards. */
+    public function options(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'state_id' => ['nullable', 'integer', Rule::exists('regions', 'id')->where('region_type', 'state')],
+        ]);
+        $stateId = isset($filters['state_id']) ? (int) $filters['state_id'] : null;
+
+        return response()->json(['status' => true, 'data' => ['parameters' => SoilTestParameters::definitions($stateId)], 'pagination' => null,
+            'message' => __('soil_test.messages.options_retrieved')]);
+    }
 
     public function show(Request $request, string $activity): JsonResponse
     {
@@ -44,7 +57,6 @@ class SoilTestSmartActionController extends Controller
     {
         [$record, $context, $test] = $this->soilTests->create($this->userId($request), $activity, $request->validated(),
             $request->file('files', []), $request->validated('idempotency_key'));
-        $test = $this->extractions->startAfterUpload($this->userId($request), $activity, (string) $test->id);
 
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.created', 201);
     }
@@ -52,11 +64,10 @@ class SoilTestSmartActionController extends Controller
     public function history(SoilTestHistoryRequest $request, string $activity): JsonResponse
     {
         [, $context] = $this->soilTests->context($this->userId($request), $activity);
-        $displayedId = $this->soilTests->displayed($context)?->id;
         $page = $this->soilTests->history($context, $request->validated('filter', 'all'))->appends($request->only('filter'));
 
         return response()->json(['status' => true,
-            'data' => $page->getCollection()->map(fn (SoilTest $test): array => (new SoilTestResource($test, $context, $displayedId))->resolve($request))->all(),
+            'data' => $this->historyItems($request, $context, $page),
             'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(),
                 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(),
                 'next_page_url' => $page->nextPageUrl(), 'prev_page_url' => $page->previousPageUrl()],
@@ -80,46 +91,72 @@ class SoilTestSmartActionController extends Controller
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.results_saved');
     }
 
+    /**
+     * Reads the report's file in this request (Tesseract) and returns the report with its
+     * `extraction`: the candidates for the results form, or the failure. The activity is not started.
+     */
+    public function readReport(Request $request, string $activity, string $soilTest): JsonResponse
+    {
+        if (! app()->runningInConsole()) {
+            set_time_limit((int) config('soil_test.extraction.request_time_limit'));
+        }
+        [$context, $test, $ran, $discarded] = $this->soilTests->read($this->userId($request), $activity, $soilTest);
+        if ($test === null) {
+            [$record, $context] = $this->soilTests->context($this->userId($request), $activity);
+
+            return response()->json(['status' => false,
+                'data' => ['deleted' => true, ...$this->mutation($request, $record, $context, 'all')],
+                'pagination' => null, 'message' => __('soil_test.messages.discarded'),
+                'errors' => ['extraction' => [$discarded]]], 422);
+        }
+        $message = match (true) {
+            ! $ran => 'soil_test.messages.extraction_already_read',
+            $test->extraction_status === 'failed' => 'soil_test.messages.extraction_failed',
+            default => 'soil_test.messages.extraction_read',
+        };
+
+        return response()->json(['status' => true,
+            'data' => (new SoilTestDetailResource($test, $context, $this->soilTests->displayed($context)?->id))->resolve($request),
+            'pagination' => null, 'message' => __($message)]);
+    }
+
     public function storeFiles(StoreSoilTestFilesRequest $request, string $activity, string $soilTest): JsonResponse
     {
         [$record, $context, $test] = $this->soilTests->addFiles($this->userId($request), $activity, $soilTest, $request->validated(),
             $request->file('files', []), $request->validated('idempotency_key'));
-        $test = $this->extractions->startAfterUpload($this->userId($request), $activity, (string) $test->id);
 
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.files_added');
     }
 
-    public function extractionStatus(Request $request, string $activity, string $soilTest): JsonResponse
+    /**
+     * Deletes a report completely. Returns the activity change for the timeline (its
+     * `soil_report_summary` is rebuilt from the reports that remain), the refreshed dialog payload as
+     * `soil_test`, and the first page of the requested history list with its total as `history`.
+     */
+    public function destroy(DestroySoilTestRequest $request, string $activity, string $soilTest): JsonResponse
     {
-        [$record, $context] = $this->soilTests->context($this->userId($request), $activity);
-        $test = $this->soilTests->find($context, $soilTest);
+        [$record, $context] = $this->soilTests->destroy($this->userId($request), $activity, $soilTest, $request->validated('expected_updated_at'));
 
-        return response()->json(['status' => true, 'data' => (new SoilTestExtractionResource($test, $context->canWrite()))->resolve($request),
-            'pagination' => null, 'message' => __('soil_test_extraction.messages.status_retrieved')]);
+        return response()->json(['status' => true,
+            'data' => $this->mutation($request, $record, $context, $request->validated('filter', 'all')),
+            'pagination' => null, 'message' => __('soil_test.messages.deleted')]);
     }
 
-    public function requestExtraction(Request $request, string $activity, string $soilTest): JsonResponse
+    /**
+     * The state after a report is deleted, so the dialog and timeline redraw: the activity, the
+     * dialog payload and the first history page of `$filter` with its total.
+     *
+     * @return array<string, mixed>
+     */
+    private function mutation(Request $request, FarmCropActivity $record, SoilAssessmentContext $context, string $filter): array
     {
-        $test = $this->extractions->request($this->userId($request), $activity, $soilTest);
+        $page = $this->soilTests->history($context, $filter, 1);
 
-        return response()->json(['status' => true, 'data' => (new SoilTestExtractionResource($test, true))->resolve($request),
-            'pagination' => null, 'message' => __('soil_test_extraction.messages.started')], 202);
-    }
-
-    public function confirmExtraction(ConfirmSoilTestExtractionRequest $request, string $activity, string $soilTest): JsonResponse
-    {
-        [$record, $context, $test] = $this->extractions->confirm(
-            $this->userId($request),
-            $activity,
-            $soilTest,
-            $request->validated(),
-        );
-
-        return response()->json(['status' => true, 'data' => [
-            'extraction' => (new SoilTestExtractionResource($test, $context->canWrite()))->resolve($request),
-            'report' => (new SoilTestDetailResource($test, $context, $this->soilTests->displayed($context)?->id))->resolve($request),
-            'activity_id' => (string) $record->id,
-        ], 'pagination' => null, 'message' => __('soil_test_extraction.messages.confirmed')]);
+        return [
+            ...(new FarmCropActivityResource($record))->resolve($request),
+            'soil_test' => $this->payload($request, $record, $context),
+            'history' => ['items' => $this->historyItems($request, $context, $page), 'pagination' => ['total' => $page->total()]],
+        ];
     }
 
     /** Streams one report file to its owner: inline, with its stored type, never cached or sniffed. */
@@ -143,7 +180,7 @@ class SoilTestSmartActionController extends Controller
     }
 
     /**
-     * A successful write: the activity change for the timeline (status, usage, tools remaining), the
+     * A successful write: the activity change for the timeline (status, used actions, tools remaining), the
      * refreshed dialog payload as `soil_test`, and the saved report in full as `report`. `$message`
      * is the translation key of the message.
      */
@@ -156,6 +193,16 @@ class SoilTestSmartActionController extends Controller
             'soil_test' => $payload,
             'report' => (new SoilTestDetailResource($test, $context, $payload['displayed_report']['id'] ?? null))->resolve($request),
         ], 'pagination' => null, 'message' => __($message)], $status);
+    }
+
+    /** @return list<array<string, mixed>> the history items of one page, with the delete fields */
+    private function historyItems(Request $request, SoilAssessmentContext $context, LengthAwarePaginator $page): array
+    {
+        $displayedId = $this->soilTests->displayed($context)?->id;
+        $sharedWith = $this->soilTests->sharedWith($context);
+
+        return $page->getCollection()->map(fn (SoilTest $test): array => (new SoilTestResource($test, $context, $displayedId, $sharedWith))->resolve($request))
+            ->values()->all();
     }
 
     private function userId(Request $request): int

@@ -18,6 +18,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -43,9 +44,9 @@ function activityTemplateContext(bool $published = false): array
 function activityTemplatePayload(array $context, array $overrides = []): array
 {
     return array_replace([
-        'crop_id' => $context['crop']->id, 'crop_variety_id' => $context['variety']->id,
+        'crop_id' => $context['crop']->id, 'variety_scope' => 'specific', 'crop_variety_ids' => [$context['variety']->id],
         'category_id' => $context['category']->id, 'crop_stage_id' => $context['stage']->id,
-        'season_id' => $context['season']->id, 'source_id' => $context['source']->id,
+        'season_scope' => 'specific', 'season_ids' => [$context['season']->id], 'knowledge_source_ids' => [$context['source']->id],
         'schedule_type' => 'after_sowing', 'start_offset_days' => 0, 'end_offset_days' => 10,
         'region_scope' => 'all', 'region_ids' => [],
         'translations' => [
@@ -58,9 +59,14 @@ function activityTemplatePayload(array $context, array $overrides = []): array
 /** @param array<string, mixed> $context */
 function activityTemplateRecord(array $context, array $overrides = []): CropActivityTemplate
 {
-    return CropActivityTemplate::factory()->for($context['crop'], 'crop')->for($context['category'], 'category')
-        ->for($context['season'], 'season')->for($context['source'], 'source')->withTitles('Inspect field conditions', 'खेत की स्थिति की जाँच करें')
-        ->create(array_replace(['crop_variety_id' => $context['variety']->id, 'crop_stage_id' => $context['stage']->id], $overrides));
+    $template = CropActivityTemplate::factory()->for($context['crop'], 'crop')->for($context['category'], 'category')
+        ->withTitles('Inspect field conditions', 'खेत की स्थिति की जाँच करें')
+        ->create(array_replace(['variety_scope' => 'specific', 'season_scope' => 'specific', 'crop_stage_id' => $context['stage']->id], $overrides));
+    $template->varieties()->attach($context['variety']);
+    $template->seasons()->attach($context['season']);
+    $template->knowledgeSources()->attach($context['source']);
+
+    return $template;
 }
 
 function activityTemplateDistrict(string $name = 'Jaipur', ?Region $state = null): Region
@@ -125,7 +131,7 @@ test('admins create inactive templates with medium priority and all configured t
         ->postJson('/api/admin/crop-activity-templates', $payload)->assertCreated()
         ->assertJsonPath('data.is_active', false)->assertJsonPath('data.priority', 'medium')
         ->assertJsonPath('data.title', 'Inspect field conditions')->assertJsonPath('data.crop_name', 'Wheat')
-        ->assertJsonPath('data.category_name', 'Crop monitoring')->assertJsonPath('data.source_title', 'Illustrative test publication')
+        ->assertJsonPath('data.category_name', 'Crop monitoring')->assertJsonPath('data.knowledge_sources.0.title', 'Illustrative test publication')
         ->assertJsonPath('data.region_ids', [$district->id, $second->id])
         ->assertJsonPath('data.translations.hi.title', 'खेत की स्थिति की जाँच करें')
         ->assertJsonPath('data.translations.gu.description', null)->assertJsonPath('data.translations.gu.instructions', null)
@@ -133,16 +139,17 @@ test('admins create inactive templates with medium priority and all configured t
         ->assertJsonPath('pagination', null)->assertJsonPath('data.publication_warnings', []);
 
     expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message']);
-    $this->assertDatabaseHas('crop_activity_templates', ['id' => $response->json('data.id'), 'crop_id' => $context['crop']->id, 'season_id' => $context['season']->id, 'is_active' => false, 'priority' => 'medium']);
+    $this->assertDatabaseHas('crop_activity_templates', ['id' => $response->json('data.id'), 'crop_id' => $context['crop']->id, 'season_scope' => 'specific', 'is_active' => false, 'priority' => 'medium']);
+    $this->assertDatabaseHas('crop_activity_template_seasons', ['crop_activity_template_id' => $response->json('data.id'), 'season_id' => $context['season']->id]);
     $this->assertDatabaseCount('crop_activity_template_translations', 3);
     $this->assertDatabaseCount('crop_activity_template_regions', 2);
     $template = CropActivityTemplate::findOrFail($response->json('data.id'));
     expect($template->crop->is($context['crop']))->toBeTrue();
-    expect($template->cropVariety->is($context['variety']))->toBeTrue();
+    expect($template->varieties->sole()->is($context['variety']))->toBeTrue();
     expect($template->category->is($context['category']))->toBeTrue();
     expect($template->cropStage->is($context['stage']))->toBeTrue();
-    expect($template->season->is($context['season']))->toBeTrue();
-    expect($template->source->is($context['source']))->toBeTrue();
+    expect($template->seasons->sole()->is($context['season']))->toBeTrue();
+    expect($template->knowledgeSources->sole()->is($context['source']))->toBeTrue();
     expect($template->translations->first()->cropActivityTemplate->is($template))->toBeTrue();
     expect($district->cropActivityTemplates->modelKeys())->toBe([$template->id]);
 });
@@ -175,11 +182,12 @@ test('general templates allow null variety and stage and zero length after sowin
 
     $response = $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->postJson('/api/admin/crop-activity-templates', activityTemplatePayload($context, [
-            'crop_variety_id' => null, 'crop_stage_id' => null, 'start_offset_days' => 0, 'end_offset_days' => 0,
-        ]))->assertCreated()->assertJsonPath('data.crop_variety_name', null)->assertJsonPath('data.crop_stage_name', null)
+            'variety_scope' => 'all', 'crop_variety_ids' => [], 'crop_stage_id' => null, 'start_offset_days' => 0, 'end_offset_days' => 0,
+        ]))->assertCreated()->assertJsonPath('data.varieties', [])->assertJsonPath('data.crop_stage_name', null)
         ->assertJsonPath('data.region_ids', [])->assertJsonPath('data.start_offset_days', 0)->assertJsonPath('data.end_offset_days', 0);
 
-    $this->assertDatabaseHas('crop_activity_templates', ['id' => $response->json('data.id'), 'crop_variety_id' => null, 'crop_stage_id' => null]);
+    $this->assertDatabaseHas('crop_activity_templates', ['id' => $response->json('data.id'), 'variety_scope' => 'all', 'crop_stage_id' => null]);
+    $this->assertDatabaseCount('crop_activity_template_varieties', 0);
     $this->assertDatabaseCount('crop_activity_template_regions', 0);
 });
 
@@ -188,7 +196,7 @@ test('template creation reports missing fields using the standard nested validat
 
     $response = $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->postJson('/api/admin/crop-activity-templates', [])->assertUnprocessable()
-        ->assertJsonValidationErrors(['crop_id', 'category_id', 'season_id', 'source_id', 'schedule_type', 'start_offset_days', 'end_offset_days', 'region_scope'])
+        ->assertJsonValidationErrors(['crop_id', 'category_id', 'variety_scope', 'season_scope', 'schedule_type', 'region_scope'])
         ->assertJsonValidationErrors([
             'translations.en.title' => 'The English activity title is required.',
             'translations.hi.title' => 'The Hindi activity title is required.',
@@ -196,6 +204,10 @@ test('template creation reports missing fields using the standard nested validat
 
     expect(array_keys($response->json()))->toBe(['status', 'data', 'pagination', 'message', 'errors']);
     $this->assertDatabaseCount('crop_activity_templates', 0);
+
+    $payload = Arr::except(activityTemplatePayload(activityTemplateContext()), ['season_ids', 'start_offset_days', 'end_offset_days']);
+    $this->postJson('/api/admin/crop-activity-templates', $payload)->assertUnprocessable()
+        ->assertJsonValidationErrors(['season_ids', 'start_offset_days', 'end_offset_days']);
 });
 
 test('invalid template create payloads return 422 without partial writes', function (array $overrides, string $field) {
@@ -307,7 +319,7 @@ test('template patches preserve omitted metadata translations and districts whil
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
 
     $this->withToken($token)->patchJson($path, [
-        'priority' => 'high', 'source_id' => $source->id, 'end_offset_days' => 20,
+        'priority' => 'high', 'knowledge_source_ids' => [$source->id], 'end_offset_days' => 20,
         'translations' => ['en' => ['title' => 'Updated activity'], 'hi' => ['description' => 'नया विवरण'], 'gu' => ['title' => 'ઉદાહરણ કાર્ય']],
     ])->assertOk()->assertJsonPath('data.is_active', false)->assertJsonPath('data.region_ids', [$district->id])
         ->assertJsonPath('data.translations.en.instructions', 'Illustrative test instructions.')
@@ -317,7 +329,8 @@ test('template patches preserve omitted metadata translations and districts whil
         ->assertJsonPath('data.instructions', null)->assertJsonPath('data.translations.en.title', 'Updated activity')
         ->assertJsonPath('data.translations.gu.title', 'ઉદાહરણ કાર્ય')->assertJsonPath('data.region_ids', [$district->id]);
 
-    $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'crop_id' => $context['crop']->id, 'priority' => 'high', 'source_id' => $source->id, 'end_offset_days' => 20, 'is_active' => false]);
+    $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'crop_id' => $context['crop']->id, 'priority' => 'high', 'end_offset_days' => 20, 'is_active' => false]);
+    expect($template->knowledgeSources()->allRelatedIds()->all())->toBe([$source->id]);
     $this->assertDatabaseCount('crop_activity_template_translations', 3);
     $this->assertDatabaseHas('crop_activity_template_regions', ['crop_activity_template_id' => $template->id, 'region_id' => $district->id]);
 });
@@ -375,10 +388,11 @@ test('templates cannot be reassigned to another crop after creation', function (
     $otherCrop = Crop::factory()->published()->create();
 
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
-        ->patchJson('/api/admin/crop-activity-templates/'.$template->id, ['crop_id' => $otherCrop->id, 'crop_variety_id' => null, 'crop_stage_id' => null])
+        ->patchJson('/api/admin/crop-activity-templates/'.$template->id, ['crop_id' => $otherCrop->id, 'variety_scope' => 'all', 'crop_variety_ids' => [], 'crop_stage_id' => null])
         ->assertUnprocessable()->assertJsonValidationErrors('crop_id');
 
-    $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'crop_id' => $context['crop']->id, 'crop_variety_id' => $context['variety']->id, 'crop_stage_id' => $context['stage']->id]);
+    $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'crop_id' => $context['crop']->id, 'variety_scope' => 'specific', 'crop_stage_id' => $context['stage']->id]);
+    expect($template->varieties()->allRelatedIds()->all())->toBe([$context['variety']->id]);
 });
 
 test('retained inactive districts survive unrelated draft edits but cannot be newly added', function () {
@@ -449,9 +463,9 @@ test('template publication rejects inactive related catalogue records', function
 
     $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'is_active' => false]);
 })->with([
-    'crop' => ['crop', 'crop_id'], 'variety' => ['variety', 'crop_variety_id'],
+    'crop' => ['crop', 'crop_id'], 'variety' => ['variety', 'crop_variety_ids.0'],
     'category' => ['category', 'category_id'], 'stage' => ['stage', 'crop_stage_id'],
-    'season' => ['season', 'season_id'], 'source' => ['source', 'source_id'],
+    'season' => ['season', 'season_ids.0'], 'source' => ['source', 'knowledge_source_ids.0'],
 ]);
 
 test('template publication requires verified sources with a usable reference', function (string $status, bool $usableReference) {
@@ -465,7 +479,7 @@ test('template publication requires verified sources with a usable reference', f
 
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->patchJson('/api/admin/crop-activity-templates/'.$template->id.'/status', ['is_active' => true])
-        ->assertUnprocessable()->assertJsonValidationErrors('source_id');
+        ->assertUnprocessable()->assertJsonValidationErrors('knowledge_source_ids.0');
 
     $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'is_active' => false]);
 })->with([
@@ -534,7 +548,7 @@ test('active template edits recheck source eligibility and preserve approved con
 
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->patchJson('/api/admin/crop-activity-templates/'.$template->id, $payload)->assertUnprocessable()
-        ->assertJsonValidationErrors($change === 'source' ? 'source_id' : 'translations.hi.instructions');
+        ->assertJsonValidationErrors($change === 'source' ? 'knowledge_source_ids.0' : 'translations.hi.instructions');
 
     $this->assertDatabaseHas('crop_activity_templates', ['id' => $template->id, 'priority' => 'medium', 'is_active' => true]);
     $this->assertDatabaseHas('crop_activity_template_translations', ['crop_activity_template_id' => $template->id, 'locale' => 'hi', 'instructions' => 'परीक्षण के उदाहरण निर्देश।']);
@@ -607,23 +621,43 @@ test('potential template overlap checks honor every scope and scheduling dimensi
             break;
         case 'different-crop':
             $candidate->crop_id = Crop::factory()->published()->create()->id;
-            $candidate->crop_variety_id = null;
+            $candidate->variety_scope = 'all';
+            $candidate->varieties()->detach();
             $candidate->crop_stage_id = null;
             break;
         case 'different-category':
             $candidate->category_id = ActivityCategory::factory()->published()->create()->id;
             break;
         case 'different-season':
-            $candidate->season_id = Season::factory()->withNames()->create(['is_active' => true])->id;
+            $candidate->seasons()->sync([Season::factory()->withNames()->create(['is_active' => true])->id]);
+            break;
+        case 'generic-season':
+            $candidate->season_scope = 'all';
+            $candidate->seasons()->detach();
+            break;
+        case 'season-with-generic':
+            $existing->update(['season_scope' => 'all']);
+            $existing->seasons()->detach();
+            break;
+        case 'shared-season':
+            $candidate->seasons()->attach(Season::factory()->withNames()->create(['is_active' => true]));
             break;
         case 'different-variety':
-            $candidate->crop_variety_id = CropVariety::factory()->for($context['crop'])->withNames()->create(['is_active' => true])->id;
+            $candidate->varieties()->sync([CropVariety::factory()->for($context['crop'])->withNames()->create(['is_active' => true])->id]);
             break;
         case 'different-stage':
             $candidate->crop_stage_id = CropStage::factory()->for($context['crop'])->withNames()->create(['is_active' => true, 'sequence' => 2])->id;
             break;
         case 'generic-variety':
-            $candidate->crop_variety_id = null;
+            $candidate->variety_scope = 'all';
+            $candidate->varieties()->detach();
+            break;
+        case 'variety-with-generic':
+            $existing->update(['variety_scope' => 'all']);
+            $existing->varieties()->detach();
+            break;
+        case 'shared-variety':
+            $candidate->varieties()->attach(CropVariety::factory()->for($context['crop'])->withNames()->create(['is_active' => true]));
             break;
         case 'generic-stage':
             $candidate->crop_stage_id = null;
@@ -667,6 +701,9 @@ test('potential template overlap checks honor every scope and scheduling dimensi
     'later window' => ['later-window', false], 'touching window' => ['touching-window', true],
     'all includes specific' => ['all-with-specific', true], 'specific intersects all' => ['specific-with-all', true],
     'intersecting districts' => ['intersecting-districts', true], 'disjoint districts' => ['disjoint-districts', false],
+    'specific variety with all varieties' => ['variety-with-generic', true], 'shared variety' => ['shared-variety', true],
+    'general season' => ['generic-season', true], 'specific season with all seasons' => ['season-with-generic', true],
+    'shared season' => ['shared-season', true],
 ]);
 
 test('template preview resolves every catalogue label and translated content using locale headers', function (array $headers, array $expected) {
@@ -695,11 +732,11 @@ test('template preview resolves every catalogue label and translated content usi
         $response->assertJsonPath('data.'.$field, $value);
     }
 })->with([
-    'English default' => [[], ['title' => 'Inspect field conditions', 'crop_name' => 'Wheat', 'crop_variety_name' => 'Example variety', 'category_name' => 'Crop monitoring', 'crop_stage_name' => 'Example stage', 'season_name' => 'Rabi', 'source_title' => 'English reference', 'regions.0.name' => 'Jaipur']],
-    'Hindi locale header' => [['X-Locale' => 'hi'], ['title' => 'खेत की स्थिति की जाँच करें', 'crop_name' => 'गेहूँ', 'crop_variety_name' => 'उदाहरण किस्म', 'category_name' => 'फसल निगरानी', 'crop_stage_name' => 'उदाहरण अवस्था', 'season_name' => 'रबी', 'source_title' => 'हिन्दी संदर्भ', 'regions.0.name' => 'जयपुर']],
-    'Hindi language header' => [['Accept-Language' => 'hi'], ['title' => 'खेत की स्थिति की जाँच करें', 'category_name' => 'फसल निगरानी', 'source_title' => 'हिन्दी संदर्भ']],
-    'configured Gujarati' => [['X-Locale' => 'gu'], ['title' => 'ખેતર તપાસો', 'description' => 'ગુજરાતી વર્ણન', 'instructions' => 'ગુજરાતી સૂચનાઓ', 'crop_name' => 'ઘઉં', 'crop_variety_name' => 'ઉદાહરણ જાત', 'category_name' => 'પાક નિરીક્ષણ', 'crop_stage_name' => 'ઉદાહરણ અવસ્થા', 'season_name' => 'રબી', 'source_title' => 'ગુજરાતી સંદર્ભ', 'regions.0.name' => 'જયપુર']],
-    'locale header precedence' => [['X-Locale' => 'en', 'Accept-Language' => 'hi'], ['title' => 'Inspect field conditions', 'source_title' => 'English reference']],
+    'English default' => [[], ['title' => 'Inspect field conditions', 'crop_name' => 'Wheat', 'varieties.0.name' => 'Example variety', 'category_name' => 'Crop monitoring', 'crop_stage_name' => 'Example stage', 'seasons.0.name' => 'Rabi', 'knowledge_sources.0.title' => 'English reference', 'regions.0.name' => 'Jaipur']],
+    'Hindi locale header' => [['X-Locale' => 'hi'], ['title' => 'खेत की स्थिति की जाँच करें', 'crop_name' => 'गेहूँ', 'varieties.0.name' => 'उदाहरण किस्म', 'category_name' => 'फसल निगरानी', 'crop_stage_name' => 'उदाहरण अवस्था', 'seasons.0.name' => 'रबी', 'knowledge_sources.0.title' => 'हिन्दी संदर्भ', 'regions.0.name' => 'जयपुर']],
+    'Hindi language header' => [['Accept-Language' => 'hi'], ['title' => 'खेत की स्थिति की जाँच करें', 'category_name' => 'फसल निगरानी', 'knowledge_sources.0.title' => 'हिन्दी संदर्भ']],
+    'configured Gujarati' => [['X-Locale' => 'gu'], ['title' => 'ખેતર તપાસો', 'description' => 'ગુજરાતી વર્ણન', 'instructions' => 'ગુજરાતી સૂચનાઓ', 'crop_name' => 'ઘઉં', 'varieties.0.name' => 'ઉદાહરણ જાત', 'category_name' => 'પાક નિરીક્ષણ', 'crop_stage_name' => 'ઉદાહરણ અવસ્થા', 'seasons.0.name' => 'રબી', 'knowledge_sources.0.title' => 'ગુજરાતી સંદર્ભ', 'regions.0.name' => 'જયપુર']],
+    'locale header precedence' => [['X-Locale' => 'en', 'Accept-Language' => 'hi'], ['title' => 'Inspect field conditions', 'knowledge_sources.0.title' => 'English reference']],
 ]);
 
 test('template previews use English fallback and never expose knowledge source attachments', function () {
@@ -712,9 +749,9 @@ test('template previews use English fallback and never expose knowledge source a
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->withHeader('X-Locale', 'gu')
         ->getJson('/api/admin/crop-activity-templates/'.$template->id)->assertOk()
         ->assertJsonPath('data.title', 'Inspect field conditions')->assertJsonPath('data.crop_name', 'Wheat')
-        ->assertJsonPath('data.source_title', 'Illustrative test publication')
-        ->assertJsonPath('data.source.reference_identifier', $context['source']->reference_identifier)
-        ->assertJsonMissingPath('data.source.attachments')->assertJsonMissingPath('data.source.file_path')
+        ->assertJsonPath('data.knowledge_sources.0.title', 'Illustrative test publication')
+        ->assertJsonPath('data.knowledge_sources.0.reference_identifier', $context['source']->reference_identifier)
+        ->assertJsonMissingPath('data.knowledge_sources.0.attachments')->assertJsonMissingPath('data.knowledge_sources.0.file_path')
         ->assertDontSee('private/source-evidence.pdf', false);
 });
 
@@ -743,7 +780,9 @@ test('template list filters isolate each related record priority and status', fu
     $admin = AdminUser::factory()->create();
     $context = activityTemplateContext();
     $target = activityTemplateRecord($context, ['priority' => 'high', 'is_active' => true]);
-    CropActivityTemplate::factory()->withTitles('Other activity')->create();
+    $other = CropActivityTemplate::factory()->withTitles('Other activity')->create(['variety_scope' => 'specific', 'season_scope' => 'specific']);
+    $other->varieties()->sync([CropVariety::factory()->for($other->crop)->withNames()->create()->id]);
+    $other->seasons()->sync([Season::factory()->withNames()->create()->id]);
     $filters = [
         'crop_id' => $context['crop']->id, 'crop_variety_id' => $context['variety']->id,
         'category_id' => $context['category']->id, 'crop_stage_id' => $context['stage']->id,
@@ -767,7 +806,8 @@ test('template list pagination uses newest then ID ordering and keeps only allow
         ->getJson('/api/admin/crop-activity-templates?'.http_build_query([...$query, 'locale' => 'hi', 'ignored' => 1]))
         ->assertOk()->assertJsonPath('data.0.id', $newest->id)->assertJsonPath('data.0.title', 'खेत की स्थिति की जाँच करें')
         ->assertJsonPath('data.0.crop_name', 'गेहूँ')->assertJsonPath('data.0.category_name', 'फसल निगरानी')
-        ->assertJsonMissingPath('data.0.translations')->assertJsonMissingPath('data.0.region_ids')
+        ->assertJsonPath('data.0.translation_titles', ['en' => 'Inspect field conditions', 'hi' => 'खेत की स्थिति की जाँच करें'])
+        ->assertJsonPath('data.0.region_ids', [])->assertJsonMissingPath('data.0.translations')
         ->assertJsonMissingPath('data.0.regions')->assertJsonMissingPath('data.0.instructions')
         ->assertJsonPath('pagination.total', 3)->assertJsonPath('pagination.current_page', 1)->assertJsonPath('pagination.last_page', 3);
 
@@ -819,10 +859,12 @@ test('template list resources load each related catalogue once and never fetch r
             $queries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from "'.$table.'"'));
             expect($queries)->toHaveCount(1);
         }
-        foreach (['regions', 'crop_activity_template_translations'] as $table) {
-            $queries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from "'.$table.'"'));
-            expect($queries)->toHaveCount(0);
-        }
+        $from = fn (string $table): array => collect(DB::getQueryLog())->pluck('query')
+            ->filter(fn (string $query): bool => str_contains($query, 'from "'.$table.'"'))->values()->all();
+        expect($from('regions'))->toBe([]);
+        expect($from('crop_activity_template_translations'))->toHaveCount(1);
+        expect($from('crop_activity_template_translations')[0])
+            ->toStartWith('select "crop_activity_template_id", "locale", "title" from "crop_activity_template_translations"');
     } finally {
         DB::disableQueryLog();
         DB::flushQueryLog();

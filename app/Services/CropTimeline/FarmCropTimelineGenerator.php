@@ -2,9 +2,13 @@
 
 namespace App\Services\CropTimeline;
 
+use App\Models\CropActivityTemplate;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Services\FarmerSmartTimelineGenerator;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +25,7 @@ class FarmCropTimelineGenerator
         'UNSUPPORTED_SCHEDULE_TYPE', 'DATE_RANGE_UNSUPPORTED', 'STAGE_WINDOW_NOT_AVAILABLE',
     ];
 
-    public function __construct(private FarmerSmartTimelineGenerator $resolver) {}
+    public function __construct(private FarmerSmartTimelineGenerator $resolver, private SmartActionUsage $usage) {}
 
     /** @return array{cycle: FarmCropCycle, created: bool, skipped: int} */
     public function generate(int $userId, int $cycleId): array
@@ -96,5 +100,58 @@ class FarmCropTimelineGenerator
             }
             $activity->save();
         }
+    }
+
+    /**
+     * Moves the activities generated from a template to its new timing after an admin changed it
+     * (offsets, schedule type or basis, or stage). Runs inside the template save's transaction.
+     * Planned and current dates both follow, with the generator's own calculation, but only for an
+     * activity nobody has touched: its crop is active, it is pending and never started, it was not
+     * rescheduled (current dates equal planned dates), it has no notes, expenses, labour or photos,
+     * and none of its smart actions is used. Every other activity keeps its dates. An activity
+     * rescheduled and later put back on exactly its planned dates counts as untouched.
+     * The section follows the template's stage on its own (FarmCropTimelinePresenter).
+     *
+     * @return int the number of activities moved
+     */
+    public function followTemplateSchedule(CropActivityTemplate $template): int
+    {
+        $moved = 0;
+        FarmCropActivity::query()->where('crop_activity_template_id', $template->id)
+            ->where('status', 'pending')->whereNull('started_at')
+            ->whereColumn('start_date', 'planned_start_date')->whereColumn('end_date', 'planned_end_date')
+            ->whereHas('cycle', fn (Builder $cycle): Builder => $cycle->where('status', 'active')->whereNotNull('sowing_date')->whereNotNull('timeline_generated_at'))
+            ->whereDoesntHave('notes')->whereDoesntHave('expenses')->whereDoesntHave('labours')->whereDoesntHave('photos')
+            ->with('cycle')->lockForUpdate()
+            ->chunkById(200, function (Collection $activities) use ($template, &$moved): void {
+                foreach ($activities as $activity) {
+                    $dates = $this->templateDates($template, $activity->cycle);
+                    if ($dates === null || ($template->smart_actions ?? []) !== [] && $this->usage->forCycle($activity->cycle, $template->smart_actions) !== []) {
+                        continue;
+                    }
+                    $activity->forceFill(['planned_start_date' => $dates['start_date'], 'planned_end_date' => $dates['end_date'],
+                        'start_date' => $dates['start_date'], 'end_date' => $dates['end_date']]);
+                    if ($activity->isDirty()) {
+                        $activity->save();
+                        $moved++;
+                    }
+                }
+            });
+
+        return $moved;
+    }
+
+    /**
+     * A template's dates on one crop: its sowing date, expected harvest date and the stage windows
+     * saved with its timeline. Null when they cannot be computed; the activity then keeps its dates.
+     *
+     * @return array{start_date: string, end_date: string}|null
+     */
+    private function templateDates(CropActivityTemplate $template, FarmCropCycle $cycle): ?array
+    {
+        $day = fn (?CarbonImmutable $date): ?CarbonImmutable => $date === null ? null : CarbonImmutable::createFromFormat('!Y-m-d', $date->toDateString(), 'UTC');
+        $windows = collect($cycle->planning_snapshot['timeline']['stages'] ?? [])->keyBy('crop_stage_id');
+
+        return $this->resolver->dates($template, $day($cycle->sowing_date), $day($cycle->expected_harvest_date_min), $windows);
     }
 }

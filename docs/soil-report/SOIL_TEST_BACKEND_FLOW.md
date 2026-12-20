@@ -1,3 +1,5 @@
+Removed on 15 Dec 2026; kept as reference for the rebuild.
+
 # Bhoomitraa Soil Test Report — Backend Flow
 
 The **Soil Test** smart action captures a farmer's laboratory report. The farmer can type readings, upload report files for local OCR, or attach files and enter readings in one request. Manual readings are confirmed when saved. OCR candidates become measurements after the farmer reviews and confirms them.

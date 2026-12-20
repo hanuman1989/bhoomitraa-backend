@@ -97,7 +97,10 @@ test('generates the timeline once from the existing resolver and skips templates
         ->assertJsonPath('data.generated', true)->assertJsonPath('data.skipped', 1)
         ->assertJsonPath('data.alert.show', true)->assertJsonPath('data.stats.activities', 4)
         ->assertJsonPath('data.stats.total_tasks', 3)->assertJsonPath('data.stats.growth_stages', 1);
-    expect(array_column($first->json('data.sections'), 'type'))->toBe(['before_sowing', 'before_sowing', 'growth_stage', 'after_harvest']);
+    // All before-sowing activities share one section.
+    expect(array_column($first->json('data.sections'), 'type'))->toBe(['before_sowing', 'growth_stage', 'after_harvest']);
+    expect(array_column($first->json('data.sections'), 'key'))->toBe(['before_sowing', 'growth_stage:'.$context['stage']->id, 'after_harvest']);
+    expect(count($first->json('data.sections.0.activities')))->toBe(2);
 
     $before = cropTimelineActivity($id, $templates['before']);
     expect([$before->start_date->toDateString(), $before->end_date->toDateString()])->toBe(['2026-10-22', '2026-10-30']);
@@ -148,6 +151,14 @@ test('returns display-ready sections, current stage, labels and placeholder reco
     expect($data['stats'])->toBe(['growth_stages' => 1, 'activities' => 4, 'due_now' => 1, 'late' => 1, 'completed' => 0, 'total_tasks' => 3, 'total_expenses' => '0.00']);
     expect($data['crop'])->toMatchArray(['sowing_date' => '2026-11-01', 'sowing_date_label' => '1 Nov 2026',
         'expected_harvest_label' => '9 Feb – 1 Mar 2027', 'days' => ['label' => 'Days after sowing', 'value' => 'Day 23']]);
+});
+
+test('the timeline crop carries the state of its farm', function () {
+    $id = cropTimelineActiveCrop($this, cropTimelineContext());
+    $stateId = FarmCropCycle::query()->findOrFail($id)->farm->state_id;
+
+    expect($stateId)->toBeInt();
+    $this->getJson("/api/account/farm-crops/$id/timeline")->assertOk()->assertJsonPath('data.crop.state_id', $stateId);
 });
 
 test('returns expenses linked to timeline activities with counts and category details', function () {

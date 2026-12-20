@@ -5,7 +5,7 @@ namespace App\Services\SoilProblemRules;
 use App\Models\SoilAssessmentType;
 use App\Models\SoilProblemRule;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
-use App\Services\SoilTest\SoilTestClassifier;
+use App\Services\SoilTest\SoilTestParameters;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -150,7 +150,7 @@ class RuleConditionValidator
     {
         $errors = [];
         $seen = [];
-        $statuses = SoilTestClassifier::ruleStatuses();
+        $statuses = SoilTestParameters::ruleStatuses();
         foreach ($conditions['groups'] as $groupIndex => $group) {
             foreach ($group['conditions'] as $position => $leaf) {
                 $key = "conditions.groups.$groupIndex.conditions.$position";
@@ -184,7 +184,7 @@ class RuleConditionValidator
 
     /**
      * @param  array<string, mixed>  $leaf
-     * @param  array<string, list<string>>  $statuses  rule statuses per parameter (SoilTestClassifier)
+     * @param  array<string, list<string>>  $statuses  rule statuses per parameter (SoilTestParameters)
      * @param  array<int|string, bool>  $seen
      */
     private function labLeafError(array $leaf, array $statuses, array &$seen): ?string

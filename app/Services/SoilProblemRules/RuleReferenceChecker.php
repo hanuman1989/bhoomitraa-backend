@@ -4,7 +4,7 @@ namespace App\Services\SoilProblemRules;
 
 use App\Models\SoilAssessmentType;
 use App\Models\SoilProblemRule;
-use App\Services\SoilTest\SoilTestClassifier;
+use App\Services\SoilTest\SoilTestParameters;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,7 +31,7 @@ class RuleReferenceChecker
                 $reasons[] = __('soil_problem_rules.warnings.option_inactive', ['name' => $option->translation('en')?->title ?? $option->slug]);
             }
         }
-        $statuses = $rule->labConditions() === [] ? [] : SoilTestClassifier::ruleStatuses();
+        $statuses = $rule->labConditions() === [] ? [] : SoilTestParameters::ruleStatuses();
         foreach ($rule->labConditions() as $leaf) {
             if (! in_array($leaf['value'], $statuses[$leaf['parameter_code']] ?? [], true)) {
                 $reasons[] = __('soil_problem_rules.warnings.soil_test_unavailable', ['condition' => RuleExpressionFormatter::labLabel($leaf, 'en')]);

@@ -29,11 +29,6 @@ class FarmCropFertilizerPlan extends Model
         return $this->belongsTo(Fertilizer::class);
     }
 
-    public function recommendation(): BelongsTo
-    {
-        return $this->belongsTo(FertilizerRecommendation::class, 'fertilizer_recommendation_id');
-    }
-
     public function price(): BelongsTo
     {
         return $this->belongsTo(FertilizerPrice::class, 'fertilizer_price_id');

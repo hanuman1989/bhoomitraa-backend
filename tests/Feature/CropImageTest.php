@@ -4,7 +4,6 @@ use App\Models\AdminUser;
 use App\Models\Crop;
 use App\Models\CropCategory;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
@@ -12,8 +11,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
-/** Physical cleanup must be exercised through real outermost commits. */
-uses(DatabaseMigrations::class);
+/** Physical cleanup must be exercised through real outermost commits; forward-only migrations prohibit DatabaseMigrations teardown. */
+beforeEach(function (): void {
+    $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
+});
 
 function cropImageFile(string $extension = 'jpg'): UploadedFile
 {

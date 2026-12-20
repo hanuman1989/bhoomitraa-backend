@@ -14,51 +14,56 @@ class FertilizerNutrient extends Model
     /** @use HasFactory<FertilizerNutrientFactory> */
     use HasFactory;
 
-    public const CODES = ['N', 'P2O5', 'K2O', 'S', 'Zn', 'Fe', 'Mn', 'Cu', 'B', 'Mo', 'Cl', 'Ni', 'Ca', 'Mg', 'OC'];
+    /** @return list<string> every nutrient code, in display order (config/soil_test.php) */
+    public static function codes(): array
+    {
+        return array_keys(config('soil_test.fertilizers.nutrients'));
+    }
 
-    /** Display order of the nutrient groups; labels live in lang/{locale}/fertilizers.php. */
-    public const GROUPS = ['primary', 'secondary', 'micronutrient', 'organic'];
+    /** Organic carbon is a soil property, not a fertilizer nutrient dose. @return list<string> */
+    public static function doseCodes(): array
+    {
+        return array_values(array_diff(self::codes(), config('soil_test.fertilizers.non_dose')));
+    }
 
-    /**
-     * The group of every nutrient code: the single definition, never stored in the database.
-     *
-     * @var array<string, string>
-     */
-    public const CODE_GROUPS = [
-        'N' => 'primary', 'P2O5' => 'primary', 'K2O' => 'primary',
-        'S' => 'secondary', 'Ca' => 'secondary', 'Mg' => 'secondary',
-        'Zn' => 'micronutrient', 'Fe' => 'micronutrient', 'Mn' => 'micronutrient', 'Cu' => 'micronutrient',
-        'B' => 'micronutrient', 'Mo' => 'micronutrient', 'Cl' => 'micronutrient', 'Ni' => 'micronutrient',
-        'OC' => 'organic',
-    ];
-
-    public const CONTENT_UNITS = ['percent_ww', 'percent_wv', 'g_per_l'];
+    /** @return list<string> */
+    public static function contentUnits(): array
+    {
+        return config('soil_test.fertilizers.content_units');
+    }
 
     /**
      * @param  list<string>|null  $codes
      * @return array{
      *     nutrient_codes: list<array<string, string>>,
      *     nutrient_groups: list<array{value: string, label: string}>,
-     *     nutrients_by_group: array<string, list<array<string, string>>>
+     *     nutrients_by_group: array<string, list<array<string, string>>>,
+     *     content_units: list<array{value: string, label: string}>
      * }
      */
     public static function options(?array $codes = null): array
     {
+        $codeGroups = config('soil_test.fertilizers.nutrients');
+        $groupCodes = config('soil_test.fertilizers.groups');
         $groups = array_map(static fn (string $group): array => [
             'value' => $group, 'label' => __('fertilizers.nutrient_groups.'.$group),
-        ], self::GROUPS);
+        ], $groupCodes);
         $nutrients = array_map(static fn (string $code): array => [
             'value' => $code,
             'label' => __('fertilizers.nutrient_codes.'.$code),
-            'group' => self::CODE_GROUPS[$code],
-            'group_label' => __('fertilizers.nutrient_groups.'.self::CODE_GROUPS[$code]),
-        ], array_values(array_intersect(self::CODES, $codes ?? self::CODES)));
-        $byGroup = array_fill_keys(self::GROUPS, []);
+            'group' => $codeGroups[$code],
+            'group_label' => __('fertilizers.nutrient_groups.'.$codeGroups[$code]),
+        ], array_values(array_intersect(self::codes(), $codes ?? self::codes())));
+        $byGroup = array_fill_keys($groupCodes, []);
         foreach ($nutrients as $nutrient) {
             $byGroup[$nutrient['group']][] = $nutrient;
         }
+        $contentUnits = array_map(static fn (string $unit): array => [
+            'value' => $unit, 'label' => __('fertilizers.content_units.'.$unit),
+        ], self::contentUnits());
 
-        return ['nutrient_codes' => $nutrients, 'nutrient_groups' => $groups, 'nutrients_by_group' => $byGroup];
+        return ['nutrient_codes' => $nutrients, 'nutrient_groups' => $groups, 'nutrients_by_group' => $byGroup,
+            'content_units' => $contentUnits];
     }
 
     protected $fillable = ['nutrient_code', 'content_value', 'content_unit_code'];

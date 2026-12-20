@@ -150,6 +150,7 @@ abstract class SoilDataSeeder extends Seeder
                 $translations = $record[$translationKey];
                 unset($record[$translationKey]);
                 $master = $modelClass::query()->firstOrNew(['slug' => $record['slug']]);
+
                 if (! $master->exists) {
                     $master->forceFill($record)->save();
                     $counts[$masterLabel]['created']++;

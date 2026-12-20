@@ -14,9 +14,7 @@ use App\Models\FarmCropExpense;
 use App\Models\FarmCropLabour;
 use App\Models\FarmCropPhoto;
 use App\Models\Season;
-use App\Services\SoilAssessment\SoilAssessmentContextResolver;
-use App\Services\SoilReport\SoilReportPresenter;
-use App\Services\SoilTest\SoilTestService;
+use App\Services\SoilReport\SoilReportBuilder;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -42,13 +40,10 @@ class FarmCropTimelinePresenter
 
     private string $otherLocale;
 
-    /** Smart actions that show the crop's Soil report summary. */
-    private const SOIL_REPORT_ACTIONS = [SoilAssessmentContextResolver::ACTION, SoilTestService::ACTION];
+    /** @var array<string, CarbonImmutable|null> the cycle's used record-saving actions (SmartActionUsage), set by timeline() */
+    private array $usedActions = [];
 
-    /** @var array<int, array<string, mixed>> the Soil report summary per crop cycle, built once */
-    private array $soilReportSummaries = [];
-
-    public function __construct(private SoilAssessmentContextResolver $soilContexts, private SoilReportPresenter $soilReports)
+    public function __construct(private SoilReportBuilder $soilReports, private SmartActionUsage $usage)
     {
         $this->today = CarbonImmutable::now(config('crop_timeline.timezone'))->toDateString();
         $this->locale = app()->getLocale();
@@ -60,7 +55,7 @@ class FarmCropTimelinePresenter
     {
         $cycle->load([
             'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations', 'seed.translations',
-            'activities.template.translations', 'activities.template.category.translations', 'activities.smartActionUses',
+            'activities.template.translations', 'activities.template.category.translations',
             'activities.notes' => fn (HasMany $notes): HasMany => $notes->orderByDesc('note_date')->orderByDesc('id'),
             'activities.expenses' => fn (HasMany $expenses): HasMany => $expenses->with('attachments')
                 ->orderByDesc('expense_date')->orderByDesc('id'),
@@ -83,6 +78,8 @@ class FarmCropTimelinePresenter
         $sowingDay = $cycle->sowing_date === null ? null : $this->days($cycle->sowing_date, $this->today);
         $current = $sowingDay === null || $sowingDay < 0 ? null
             : $stages->first(fn (array $stage): bool => $stage['start_day'] !== null && $stage['start_day'] <= $sowingDay && $stage['end_day'] >= $sowingDay);
+        // Once per crop cycle: only the actions some activity offers are looked up.
+        $this->usedActions = $this->usage->forCycle($cycle, $activities->flatMap(fn (FarmCropActivity $activity): array => $activity->template->smart_actions ?? [])->unique());
 
         $sections = [];
         foreach ($activities as $activity) {
@@ -225,14 +222,17 @@ class FarmCropTimelinePresenter
         ])->sortBy([['sequence', 'asc'], ['crop_stage_id', 'asc']])->values();
     }
 
-    /** Before-sowing and after-harvest activities are one section each; after-sowing activities group by growth stage. */
+    /**
+     * All before-sowing activities form one section, as do all after-harvest ones; after-sowing
+     * activities group by their template's growth stage (stage-less ones by their planned start).
+     */
     private function sectionFor(FarmCropCycle $cycle, FarmCropActivity $activity, Collection $stages): array
     {
         $type = $activity->template->schedule_type;
         if ($type === 'before_sowing' || $type === 'after_harvesting') {
             $kind = $type === 'before_sowing' ? 'before_sowing' : 'after_harvest';
 
-            return ['key' => $kind.':'.$activity->id, 'type' => $kind, 'stage' => null, 'items' => []];
+            return ['key' => $kind, 'type' => $kind, 'stage' => null, 'items' => []];
         }
         $stageId = $activity->template->crop_stage_id;
         if ($stageId === null && $cycle->sowing_date !== null) {
@@ -318,21 +318,25 @@ class FarmCropTimelinePresenter
         $tracks = $activity->tracksStatus();
         $flags = collect(self::FLAGS)->mapWithKeys(fn (string $flag): array => [$flag => (bool) $template->{$flag}])->all();
         $records = ['notes' => $activity->notes->count(), 'expenses' => $activity->expenses->count(), 'labour' => $activity->labours->count(), 'photos' => $activity->photos->count()];
-        // Usage is recorded only when a required action saves its record (e.g. Soil Assessment finalize).
-        $uses = $activity->smartActionUses->keyBy('action');
+        // A record-saving action is used while its data exists for the crop (SmartActionUsage), with
+        // that data's date when one is known. Information-only actions are never used.
         $smartActions = collect(CropActivityTemplate::sortSmartActions($template->smart_actions ?? []))
             ->filter(fn (mixed $key): bool => is_string($key) && array_key_exists($key, config('crop_timeline.smart_actions')))
-            ->values()->map(fn (string $key): array => [
-                'key' => $key, 'label' => __("crop_timeline.smart_actions.$key.label"),
-                'description' => __("crop_timeline.smart_actions.$key.description"),
-                'icon' => config("crop_timeline.smart_actions.$key.icon"), 'tone' => config("crop_timeline.smart_actions.$key.tone"),
-                'required' => (bool) config("crop_timeline.smart_actions.$key.required"),
-                'used_at_label' => $uses->has($key) ? $this->date($this->local($uses[$key]->used_at), false) : null,
-                ...(in_array($key, self::SOIL_REPORT_ACTIONS, true) ? ['soil_report_summary' => $this->soilReportSummary($cycle)] : []),
-            ]);
-        // Only required (record-saving) actions count as remaining; information-only actions never do.
-        $remaining = $smartActions->filter(fn (array $action): bool => (bool) config("crop_timeline.smart_actions.{$action['key']}.required")
-            && $action['used_at_label'] === null)->count();
+            ->values()->map(function (string $key): array {
+                $required = (bool) config("crop_timeline.smart_actions.$key.required");
+                $used = $required && array_key_exists($key, $this->usedActions);
+
+                return [
+                    'key' => $key, 'label' => __("crop_timeline.smart_actions.$key.label"),
+                    'description' => __("crop_timeline.smart_actions.$key.description"),
+                    'icon' => config("crop_timeline.smart_actions.$key.icon"), 'tone' => config("crop_timeline.smart_actions.$key.tone"),
+                    'required' => $required,
+                    'used' => $used,
+                    'used_at_label' => $used && $this->usedActions[$key] !== null ? $this->date($this->usedActions[$key], false) : null,
+                ];
+            });
+        // The activity's own record-saving actions that are not used, also those not built yet.
+        $remaining = $smartActions->filter(fn (array $action): bool => $action['required'] && ! $action['used'])->count();
         $category = $template->category;
         $categoryIcon = $this->categoryIcon($template);
 
@@ -378,18 +382,24 @@ class FarmCropTimelinePresenter
                 ->all(),
             'smart_actions' => $smartActions->all(),
             'tools_remaining' => $remaining,
+            // Only under Soil Assessment or Soil Test, and only once there is an assessment or a
+            // confirmed soil test; the builder builds it once per crop cycle.
+            ...$this->soilReportSummary($template->smart_actions, $cycle),
         ];
     }
 
     /**
-     * The crop's Soil report summary under Soil Assessment and Soil Test: the same report the farmer
-     * opens (saved or built now), also without any evidence yet. Built once per crop cycle.
+     * `soil_report_summary` for an activity under Soil Assessment or Soil Test, or nothing when the
+     * activity has neither action or the report has no basis yet.
      *
-     * @return array<string, mixed>
+     * @param  list<string>|null  $smartActions
+     * @return array{soil_report_summary?: array<string, mixed>}
      */
-    private function soilReportSummary(FarmCropCycle $cycle): array
+    private function soilReportSummary(?array $smartActions, FarmCropCycle $cycle): array
     {
-        return $this->soilReportSummaries[$cycle->id] ??= $this->soilReports->contextSummary($this->soilContexts->forCycle($cycle));
+        $summary = SoilReportBuilder::showsReport($smartActions) ? $this->soilReports->summary($cycle) : null;
+
+        return $summary === null ? [] : ['soil_report_summary' => $summary];
     }
 
     /** @return array<string, mixed> */
@@ -406,7 +416,7 @@ class FarmCropTimelinePresenter
             'name' => $cycle->crop?->translatedName(), 'other_name' => $this->otherName($cycle->crop),
             'image' => $cycle->crop?->image === null ? null : Storage::disk(config('filesystems.crop_images_disk'))->url($cycle->crop->image),
             'variety' => $cycle->cropVariety?->translatedName(), 'season' => $cycle->season?->translatedName(),
-            'farm' => $farm?->name,
+            'farm' => $farm?->name, 'state_id' => $farm?->state_id,
             'area_label' => $cycle->cultivated_area === null ? null
                 : rtrim(rtrim((string) $cycle->cultivated_area, '0'), '.').' '.($unit === null ? $cycle->area_unit : ($this->locale === 'hi' ? $unit['label_hi'] : $unit['label'])),
             'location' => collect([$farm?->village, ...$location])->filter()->unique()->implode(', ') ?: null,

@@ -1,3 +1,5 @@
+Removed on 15 Dec 2026; kept as reference for the rebuild.
+
 # Soil Report API — Read flow and versioning
 
 This document describes how Laravel reads an assessment's saved Soil Report and how the crop and farm Soil Health Report endpoints select a saved report or build one live. The original lab document and captured readings belong to the separate [Soil Test smart action](SOIL_TEST_BACKEND_FLOW.md).

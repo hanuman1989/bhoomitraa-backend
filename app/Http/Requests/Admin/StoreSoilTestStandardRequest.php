@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Models\FertilizerRecommendationNutrient;
+use App\Models\FertilizerNutrient;
 use App\Models\SoilTestStandard;
 use App\Models\SoilTestStandardRange;
 use App\Services\SoilTest\SoilTestParameters;
@@ -45,7 +45,7 @@ class StoreSoilTestStandardRequest extends FormRequest
             'knowledge_source_id' => ['nullable', 'integer', Rule::exists('knowledge_sources', 'id')],
             'review_notes' => ['nullable', 'string', 'max:5000'],
             'nutrient_codes' => ['present', 'array', 'list', ...($hasNutrient ? [] : ['max:0'])],
-            'nutrient_codes.*' => ['required', 'string', 'distinct', Rule::in(FertilizerRecommendationNutrient::doseCodes())],
+            'nutrient_codes.*' => ['required', 'string', 'distinct', Rule::in(FertilizerNutrient::doseCodes())],
             'ranges' => ['required', 'array', 'list', 'min:1'],
             'ranges.*' => ['required', 'array:status_code,min_value,min_operator,max_value,max_operator,light_override'],
             'ranges.*.status_code' => ['required', 'string', 'distinct', Rule::in($parameter['statuses'] ?? [])],

@@ -23,7 +23,7 @@ class UpdateAdminUserPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+            'password' => ['required', 'string', 'min:12', 'max:255', 'confirmed'],
         ];
     }
 }

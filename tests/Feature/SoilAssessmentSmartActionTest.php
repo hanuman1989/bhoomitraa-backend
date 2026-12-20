@@ -5,6 +5,7 @@ use App\Models\FarmerSoilAssessment;
 use App\Models\SoilAssessmentType;
 use App\Models\User;
 use App\Services\SoilAssessment\SoilContextService;
+use Carbon\CarbonImmutable;
 use Database\Seeders\SoilAssessmentTypeSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -140,7 +141,7 @@ test('changed crop or farm area never overwrites the shared draft original snaps
     $this->assertDatabaseMissing('farmer_soil_assessments', ['id' => $draft['id']]);
 });
 
-test('finalize completes the same header once and preserves existing activity usage behavior', function () {
+test('finalize completes the same header once; the action is used from the assessment, with its date', function () {
     $setup = soilAssessmentSetup($this);
     $draft = soilAssessmentAnswer($this, $setup['url'], soilAssessmentFull());
     $saved = $this->postJson("{$setup['url']}/drafts/{$draft['id']}/finalize", ['revision' => $draft['revision']])->assertOk()
@@ -148,9 +149,11 @@ test('finalize completes the same header once and preserves existing activity us
     $this->assertDatabaseHas('farmer_soil_assessments', ['id' => $draft['id'], 'setup_status' => 'completed', 'completed_step' => 6]);
     $this->assertDatabaseCount('farmer_soil_assessments', 1);
     $this->travel(1)->days();
-    $this->postJson("{$setup['url']}/drafts/{$draft['id']}/finalize", ['revision' => $draft['revision']])->assertOk()
-        ->assertJsonPath('data.soil_assessment.assessed_at', $saved['assessed_at']);
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $again = $this->postJson("{$setup['url']}/drafts/{$draft['id']}/finalize", ['revision' => $draft['revision']])->assertOk()
+        ->assertJsonPath('data.soil_assessment.assessed_at', $saved['assessed_at'])->json('data.activity');
+    $assessedOn = CarbonImmutable::parse($saved['assessed_at'])->setTimezone(config('crop_timeline.timezone'))->format('j M');
+    expect(collect($again['smart_actions'])->firstWhere('key', 'soil_assessment'))->toMatchArray(['used' => true, 'used_at_label' => $assessedOn]);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
     $this->getJson($setup['url'])->assertJsonPath('data.state', 'saved')->assertJsonPath('data.draft', null);
 });
 
@@ -329,7 +332,7 @@ test('the farm manager finalizes without a crop and never records activity usage
     $draft = soilAssessmentAnswer($this, $farm['url'], soilAssessmentFull());
     expect($draft)->toMatchArray(['crop_id' => null, 'farm_crop_cycle_id' => null, 'farm_id' => $farm['farm']->id]);
     $saved = $this->postJson("{$farm['url']}/drafts/{$draft['id']}/finalize", ['revision' => $draft['revision']])->assertOk()->json('data');
-    expect(array_keys($saved))->toBe(['soil_assessment', 'report']);
+    expect(array_keys($saved))->toBe(['soil_assessment']);
     expect($saved['soil_assessment'])->toMatchArray(['id' => $draft['id'], 'area_scope' => 'farm', 'origin' => 'farm']);
     $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });

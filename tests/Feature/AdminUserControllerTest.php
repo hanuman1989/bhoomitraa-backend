@@ -416,6 +416,17 @@ test('missing admin creation fields return 422 and create no account', function 
     $this->assertDatabaseCount('admin_users', 1);
 });
 
+test('admin creation rejects an eleven character password', function () {
+    $actingAdmin = AdminUser::factory()->create();
+
+    $this->withToken($actingAdmin->createToken('test', ['admin'])->plainTextToken)->postJson('/api/admin/admin-users', [
+        'first_name' => 'New', 'last_name' => 'Admin', 'email' => 'new@example.com',
+        'password' => str_repeat('a', 11), 'password_confirmation' => str_repeat('a', 11),
+    ])->assertUnprocessable()->assertJsonValidationErrors(['password' => 'The password field must be at least 12 characters.']);
+
+    $this->assertDatabaseCount('admin_users', 1);
+});
+
 test('invalid admin creation fields return 422 and do not persist', function (array $changes, string $field) {
     $actingAdmin = AdminUser::factory()->create();
     $token = $actingAdmin->createToken('test', ['admin'])->plainTextToken;

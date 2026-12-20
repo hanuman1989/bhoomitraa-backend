@@ -478,12 +478,12 @@ test('equal crop names and sequence values use stage IDs as a stable tie breaker
     expect($first->id)->toBeLessThan($second->id);
 });
 
-test('stage pagination defaults to fifteen and empty pages have nullable bounds', function () {
+test('stage pagination defaults to twenty and empty pages have nullable bounds', function () {
     $admin = AdminUser::factory()->create();
     CropStage::factory()->withNames()->create();
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
 
-    $this->withToken($token)->getJson('/api/admin/crop-stages')->assertOk()->assertJsonPath('pagination.per_page', 15);
+    $this->withToken($token)->getJson('/api/admin/crop-stages')->assertOk()->assertJsonPath('pagination.per_page', 20);
     $this->withToken($token)->getJson('/api/admin/crop-stages?page=2&per_page=1')
         ->assertOk()->assertJsonPath('data', [])->assertJsonPath('pagination.total', 1)
         ->assertJsonPath('pagination.from', null)->assertJsonPath('pagination.to', null);

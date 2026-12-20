@@ -7,7 +7,6 @@ use App\Models\SoilTest;
 use App\Models\SoilTestResult;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentOptions;
-use App\Services\SoilTest\Extraction\SoilTestExtractionService;
 use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
 use Carbon\CarbonImmutable;
@@ -19,12 +18,16 @@ use Illuminate\Support\Collection;
  * One soil test report as a summary, for the report shown in the dialog and for history items:
  * where it came from, its dates, area, lab, files and primary results, seen from the current crop.
  * Labels are in the request language, with the other language beside the source and area.
+ * A history item (`$sharedWith` given, from SoilTestService::sharedWith()) also says whether this
+ * crop can delete it, why not, and how many other crops of the farm show it.
  *
  * @property SoilTest $resource
  */
 class SoilTestResource extends JsonResource
 {
-    public function __construct(SoilTest $resource, protected SoilAssessmentContext $context, protected ?int $displayedId = null)
+    /** @param  array<int, int>|null  $sharedWith  report id → other crops showing it; null leaves out the delete fields */
+    public function __construct(SoilTest $resource, protected SoilAssessmentContext $context, protected ?int $displayedId = null,
+        protected ?array $sharedWith = null)
     {
         parent::__construct($resource);
     }
@@ -73,7 +76,26 @@ class SoilTestResource extends JsonResource
             'results_count' => $results->count(),
             'primary_results' => $primary->map(fn (SoilTestResult $result): array => SoilTestParameters::present($result))->values()->all(),
             'has_more_results' => $results->count() > $primary->count(),
-            'extraction' => SoilTestExtractionService::overview($test, $this->context->canWrite()),
+            ...($this->sharedWith === null ? [] : $this->deletion()),
+        ];
+    }
+
+    /**
+     * `updated_at` is the version a delete sends back as `expected_updated_at`, as in the full report.
+     *
+     * @return array{updated_at: string, can_delete: bool, delete_blocker: ?string, delete_blocker_label: ?string, delete_warning: ?string}
+     */
+    private function deletion(): array
+    {
+        $blocker = SoilTestService::deleteBlocker($this->context, $this->resource);
+        $sharedWith = $blocker === null ? $this->sharedWith[$this->resource->id] ?? 0 : 0;
+
+        return [
+            'updated_at' => SoilTestService::version($this->resource),
+            'can_delete' => $blocker === null,
+            'delete_blocker' => $blocker,
+            'delete_blocker_label' => $blocker === null ? null : __("soil_test.delete_blockers.$blocker"),
+            'delete_warning' => $sharedWith > 0 ? trans_choice('soil_test.delete_warning', $sharedWith, ['count' => $sharedWith]) : null,
         ];
     }
 

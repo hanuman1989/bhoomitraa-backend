@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CropActivityTemplate;
+use App\Services\CropTimeline\FarmCropTimelineGenerator;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -21,6 +22,8 @@ class CropActivityTemplateWriter
     public const SCHEDULE_FIELDS = ['crop_stage_id', 'schedule_type', 'schedule_basis', 'start_offset_days', 'end_offset_days'];
 
     public const VERSION_CONFLICT_MESSAGE = 'The crop activity template was changed by another request. Reload it and try again.';
+
+    public function __construct(private FarmCropTimelineGenerator $timelines) {}
 
     /**
      * Validate the effective state a create or patch would produce, without persisting it.
@@ -134,6 +137,10 @@ class CropActivityTemplateWriter
                 throw ValidationException::withMessages($errors);
             }
             $template->save();
+            if (! $template->wasRecentlyCreated && $template->wasChanged(self::SCHEDULE_FIELDS)) {
+                // Farmer timelines follow the new timing in the same transaction, except activities already touched.
+                $this->timelines->followTemplateSchedule($template);
+            }
             foreach ($data['translations'] ?? [] as $locale => $translation) {
                 $template->translations()->updateOrCreate(['locale' => $locale], $translation);
             }

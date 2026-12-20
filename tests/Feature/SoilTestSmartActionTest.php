@@ -2,9 +2,7 @@
 
 use App\Models\FarmCropCycle;
 use App\Models\SoilTest;
-use App\Models\SoilTestStandard;
 use App\Services\SoilAssessment\SoilContextService;
-use Database\Seeders\SoilTestStandardSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +19,7 @@ beforeEach(function () {
     Storage::fake('private');
 });
 
-test('the read payload has the header, permissions, the 12 parameters and upload limits, and no report yet', function () {
-    // The method choices come from the seeded standards of each parameter, approved or not.
-    $this->seed(SoilTestStandardSeeder::class);
+test('the read payload has the header, permissions and upload limits, no parameters and no report yet', function () {
     $setup = soilTestSetup($this);
 
     $data = $this->getJson($setup['url'])->assertOk()->assertJsonPath('message', 'Soil test retrieved successfully.')->json('data');
@@ -35,47 +31,13 @@ test('the read payload has the header, permissions, the 12 parameters and upload
     expect($data['upload_limits'])->toBe(['mime_types' => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
         'extensions' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'], 'max_files' => 10, 'max_file_kb' => 10240]);
 
-    $parameters = collect($data['parameters'])->keyBy('code');
-    expect($parameters->keys()->all())->toBe(['soil_ph', 'electrical_conductivity', 'organic_carbon', 'nitrogen', 'phosphorus', 'potassium',
-        'sulphur', 'zinc', 'iron', 'copper', 'manganese', 'boron']);
-    expect($parameters->where('group', 'primary')->count())->toBe(6);
-    // pH is unitless: no unit choice.
-    expect($parameters['soil_ph'])->toMatchArray(['label' => 'Soil pH', 'other_label' => 'मिट्टी का पीएच', 'short_label' => 'pH',
-        'icon' => 'FlaskConicalIcon', 'symbol' => null, 'unitless' => true, 'units' => [], 'default_unit' => null, 'max' => 14]);
-    expect($parameters['electrical_conductivity']['units'])->toBe([['code' => 'ds_m', 'label' => 'dS/m'], ['code' => 'ms_cm', 'label' => 'mS/cm'], ['code' => 'us_cm', 'label' => 'µS/cm']]);
-    expect(array_column($parameters['organic_carbon']['units'], 'code'))->toBe(['percent', 'g_kg']);
-    expect($parameters['potassium'])->toMatchArray(['label' => 'Potassium (K)', 'other_label' => 'पोटैशियम', 'symbol' => 'K', 'default_unit' => 'kg_ha',
-        // The bases a lab may print, then the basis the standards use; the methods of the parameter's standards to choose from.
-        'basis_options' => [['code' => 'k', 'label' => 'K (elemental)'], ['code' => 'k2o', 'label' => 'K₂O'], ['code' => 'available_k', 'label' => 'Available K']],
-        'method_options' => [['code' => 'neutral_ammonium_acetate', 'label' => 'Neutral ammonium acetate']]]);
-    expect($parameters['nitrogen'])->toMatchArray(['basis_options' => [['code' => 'available_n', 'label' => 'Available N']],
-        'method_options' => [['code' => 'alkaline_permanganate', 'label' => 'Alkaline permanganate']]]);
-    expect($parameters['phosphorus']['other_label'])->toBe('फास्फोरस');
-    // Methods come from every standard of the parameter, approved or not: zinc's standard is not
-    // verified yet, its method is still offered, and the lab's own text is still accepted.
-    expect($parameters['zinc'])->toMatchArray(['group' => 'more', 'default_unit' => 'ppm',
-        'basis_options' => [['code' => 'extractable_zn', 'label' => 'Extractable Zn']], 'method_options' => [['code' => 'dtpa', 'label' => 'DTPA']]]);
+    expect($data)->not->toHaveKey('parameters');
     // Reading records nothing.
     $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 
     $hindi = $this->getJson($setup['url'], ['X-Locale' => 'hi'])->assertOk()->json('data');
-    expect($hindi['parameters'][0])->toMatchArray(['label' => 'मिट्टी का पीएच', 'other_label' => 'Soil pH']);
     expect($hindi['context']['area_label'])->toBe('1 हेक्टेयर');
     expect($hindi['subtitle'])->toStartWith('मिट्टी जांच की व्यवस्था के लिए · ');
-});
-
-test('the method choices are every standard\'s method of the parameter, verified or not, active or not, each once', function () {
-    $phosphorus = ['parameter_code' => 'phosphorus', 'unit_code' => 'kg_ha', 'reporting_basis' => 'available_p'];
-    SoilTestStandard::factory()->create([...$phosphorus, 'test_method' => 'olsen']);
-    SoilTestStandard::factory()->create([...$phosphorus, 'test_method' => 'olsen', 'is_verified' => true]);
-    SoilTestStandard::factory()->create([...$phosphorus, 'test_method' => 'bray_1', 'is_verified' => true, 'is_active' => true]);
-    $setup = soilTestSetup($this);
-
-    $parameters = collect($this->getJson($setup['url'])->assertOk()->json('data.parameters'))->keyBy('code');
-
-    expect(array_column($parameters['phosphorus']['method_options'], 'code'))->toBe(['olsen', 'bray_1'])
-        ->and($parameters['phosphorus']['method_options'][0]['label'])->toBe('Olsen (sodium bicarbonate)')
-        ->and($parameters['soil_ph']['method_options'])->toBe([]);
 });
 
 test('another farmer gets 404 and a template without the action gets 422', function () {
@@ -96,7 +58,8 @@ test('uploading photos and a PDF saves one report with every page, records usage
         ->assertCreated()->assertJsonPath('message', 'Soil test report saved.')->json('data');
 
     expect($data['activity'])->toMatchArray(['id' => $setup['activity']->id, 'status' => 'in_progress', 'tools_remaining' => 0]);
-    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test']['used_at_label'])->toBe('24 Nov');
+    // Used from the report itself, dated by its test date.
+    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test'])->toMatchArray(['used' => true, 'used_at_label' => '15 Nov']);
     $report = $data['report'];
     expect($report)->toMatchArray(['source_key' => 'current_crop', 'source_label' => 'Current Crop Soil Test Report',
         'test_date' => '2026-11-15', 'test_date_label' => '15 Nov 2026', 'date_known' => true, 'laboratory_name' => 'Example Soil Testing Lab',
@@ -122,7 +85,7 @@ test('uploading photos and a PDF saves one report with every page, records usage
     }
     // A file-only report has no result rows.
     $this->assertDatabaseCount('soil_test_results', 0);
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('manual entry saves only the values given, as written, and never stores a missing value or zero', function () {
@@ -288,10 +251,11 @@ test('a shared report needs confirmation to correct, keeps its crop, and a new c
         ->assertUnprocessable()->assertJsonValidationErrors('confirm_shared_correction');
 
     $this->travel(1)->seconds();
-    $this->patchJson("{$second['url']}/reports/{$report['id']}/results", [...$body, 'confirm_shared_correction' => true])->assertOk();
+    $corrected = $this->patchJson("{$second['url']}/reports/{$report['id']}/results", [...$body, 'confirm_shared_correction' => true])->assertOk()->json('data');
     expect(SoilTest::query()->findOrFail($report['id'])->only(['farm_crop_cycle_id', 'area_scope']))->toBe(['farm_crop_cycle_id' => $setup['cycle_id'], 'area_scope' => 'farm']);
-    // Correcting the shared report marks the action used on the crop that corrected it.
-    expect(DB::table('farm_crop_activity_smart_actions')->where('farm_crop_activity_id', $second['activity']->id)->count())->toBe(1);
+    // The crop that shows the farm report has the action used; nothing is stored for it.
+    expect(collect($corrected['activity']['smart_actions'])->keyBy('key')['soil_test'])->toMatchArray(['used' => true, 'used_at_label' => '24 Nov']);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('files can be added to a manual report and are shown only to the owner; a failed save deletes the stored files', function () {
@@ -340,10 +304,10 @@ test('a repeated Idempotency-Key returns the first report; the key with differen
         ->assertConflict()->assertJsonPath('errors.reload', ['idempotency']);
 
     $this->assertDatabaseCount('soil_tests', 1);
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
-test('reads never record usage; writes record it once and never complete the activity', function () {
+test('reads change nothing; a saved report makes the action used and never completes the activity', function () {
     $setup = soilTestSetup($this);
     $this->getJson($setup['url'])->assertOk();
     $this->getJson("{$setup['url']}/history")->assertOk();
@@ -357,8 +321,9 @@ test('reads never record usage; writes record it once and never complete the act
         'results' => ['soil_ph' => ['reported_value' => '6.8']]])->assertOk()->json('data');
 
     expect($data['activity']['status'])->toBe('in_progress');
-    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test']['used_at_label'])->toBe('25 Nov');
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    // Without a test date, the day the report was saved; a later change does not move it.
+    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test'])->toMatchArray(['used' => true, 'used_at_label' => '24 Nov']);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('a completed crop keeps its reports readable and every write is a 409', function () {

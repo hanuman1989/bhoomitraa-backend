@@ -4,7 +4,9 @@ namespace App\Http\Requests\Account;
 
 use App\Models\User;
 use App\Services\SoilTest\SoilTestParameters;
+use App\Services\SoilTest\SoilTestService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Validator;
 
 /**
@@ -42,7 +44,12 @@ class StoreSoilTestRequest extends FormRequest
         ];
     }
 
-    /** At least one file or result, and a sample is not collected after it was tested. */
+    /**
+     * At least one file or result, and a sample is not collected after it was tested. While report
+     * reading is on, a single file saved without results must be readable (SoilTestService::fileBlocker()):
+     * a file that is too large, a PDF with too many pages or a too-small photo is refused and nothing
+     * is saved. Several files, or a file with results, save as before.
+     */
     public function after(): array
     {
         return [function (Validator $validator): void {
@@ -54,7 +61,26 @@ class StoreSoilTestRequest extends FormRequest
             if (is_string($tested) && is_string($sampled) && $sampled > $tested) {
                 $validator->errors()->add('sample_collected_at', __('soil_test.validation.sample_date'));
             }
+            $reason = $this->unreadableUpload();
+            if ($reason !== null && ! $validator->errors()->hasAny(['files', 'files.0'])) {
+                $validator->errors()->add('files', __("soil_test.extraction.reasons.$reason"));
+            }
         }];
+    }
+
+    /** Why the only file of a file-only upload cannot be read, while reading is on; otherwise null. */
+    private function unreadableUpload(): ?string
+    {
+        $files = $this->file('files', []);
+        if (! config('soil_test.extraction.enabled') || ! is_array($files) || count($files) !== 1
+            || (array) $this->input('results', []) !== [] || ! $files[0] instanceof UploadedFile || ! $files[0]->isValid()) {
+            return null;
+        }
+        $mimeType = (string) $files[0]->getMimeType();
+
+        return in_array($mimeType, config('soil_test.extraction.mime_types'), true)
+            ? SoilTestService::fileBlocker($mimeType, (int) $files[0]->getSize(), $files[0]->getRealPath() ?: null)
+            : null;
     }
 
     public function messages(): array

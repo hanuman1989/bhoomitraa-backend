@@ -113,7 +113,8 @@ test('farmer saves trusted master density and usable area while preview and read
         ->assertJsonPath('data.field_layout.plan.calculation_result.values.planting_units_with_extra', 94500);
     $plan = FarmCropLayout::sole();
     $this->assertDatabaseHas('farm_crop_layouts', ['id' => $plan->id, 'revision' => 1]);
-    $this->assertDatabaseHas('farm_crop_activity_smart_actions', ['farm_crop_activity_id' => $setup['activity']->id, 'action' => 'field_layout_spacing']);
+    // Nothing is stored for the action's "used" state.
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
     $saved = $plan->calculation_result;
     $master->update(['configuration' => ['units_per_m2' => 20, 'gap_filling_pct' => 5]]);
     $this->getJson($setup['url'])->assertOk()->assertJsonPath('data.plan.is_stale', false)->assertJsonPath('data.plan.template_changed', true)

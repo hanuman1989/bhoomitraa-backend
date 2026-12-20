@@ -82,14 +82,14 @@ test('localized administration resolves requested text and English fallback befo
     CropCategoryTranslation::factory()->for($third)->create(['locale' => 'hi', 'name' => 'Charlie']);
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
 
-    $this->withToken($token)->getJson('/api/admin/crop-categories?locale=hi')
+    $this->withToken($token)->withHeader('X-Locale', 'hi')->getJson('/api/admin/crop-categories')
         ->assertOk()->assertJsonPath('data.0.id', $first->id)->assertJsonPath('data.0.name', 'Alpha')
         ->assertJsonPath('data.1.id', $second->id)->assertJsonPath('data.1.name', 'Beta')
         ->assertJsonPath('data.2.id', $third->id)->assertJsonPath('data.2.name', 'Charlie')
         ->assertJsonPath('pagination.total', 3);
-    $this->withToken($token)->getJson('/api/admin/crop-categories?locale=hi&keyword=Alpha')
+    $this->withToken($token)->getJson('/api/admin/crop-categories?keyword=Alpha')
         ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $first->id);
-    $this->withToken($token)->getJson('/api/admin/crop-categories?locale=hi&keyword=Zulu')
+    $this->withToken($token)->getJson('/api/admin/crop-categories?keyword=Zulu')
         ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $first->id);
 });
 
@@ -116,8 +116,9 @@ test('publication loads the requested locale with English fallback and excludes 
         CropCategoryTranslation::factory()->for($category)->create(['locale' => 'hi', 'name' => 'अनाज']);
     }
     CropCategoryTranslation::factory()->for($category)->create(['locale' => 'fr', 'name' => 'Céréales']);
+    app()->setLocale('hi');
 
-    $published = CropCategory::query()->published('hi')->sole();
+    $published = CropCategory::query()->published()->sole();
 
     expect($published->localized_name)->toBe($expected);
     expect($published->translatedName('hi'))->toBe($expected);
@@ -133,7 +134,8 @@ test('unsupported publication locales fall back to English', function () {
 test('publication resources expose resolved names without full translation maps or extra queries', function () {
     $category = CropCategory::factory()->published()->create();
     $hindi = CropCategoryTranslation::factory()->for($category)->create(['locale' => 'hi', 'name' => 'अनाज']);
-    $published = CropCategory::query()->published('hi')->sole();
+    app()->setLocale('hi');
+    $published = CropCategory::query()->published()->sole();
     $request = Request::create('/api/future-crop-categories', 'GET');
     DB::enableQueryLog();
     DB::flushQueryLog();

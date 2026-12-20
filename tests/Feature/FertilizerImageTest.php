@@ -4,14 +4,15 @@ use App\Models\AdminUser;
 use App\Models\Fertilizer;
 use App\Models\FertilizerImage;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Storage;
 
-/** Gallery deletion must run after real outermost commits. */
-uses(DatabaseMigrations::class);
+/** Gallery deletion must run after real outermost commits; forward-only migrations prohibit DatabaseMigrations teardown. */
+beforeEach(function (): void {
+    $this->artisan('migrate', ['--no-interaction' => true])->assertSuccessful();
+});
 
 function fertilizerUpload(string $extension = 'jpg'): UploadedFile
 {
