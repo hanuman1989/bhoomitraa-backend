@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\CropSeasonDependencyChecker;
+use Closure;
 use Database\Factories\CropFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -75,6 +77,28 @@ class Crop extends Model
         return $this->hasMany(CropYieldBenchmark::class);
     }
 
+    /** General crop-level season applicability; separate from timeline and template season scopes. */
+    public function seasons(): BelongsToMany
+    {
+        return $this->belongsToMany(Season::class, 'crop_seasons', 'crop_id', 'season_id');
+    }
+
+    /**
+     * Eager-load definition that returns mapped seasons in the Season Master order.
+     *
+     * @return array{seasons: Closure(BelongsToMany): BelongsToMany}
+     */
+    public static function seasonsInMasterOrder(): array
+    {
+        return ['seasons' => fn (BelongsToMany $seasons): BelongsToMany => $seasons->inMasterOrder()];
+    }
+
+    /** @return list<int> */
+    public function assignedSeasonIds(): array
+    {
+        return $this->seasons()->pluck('seasons.id')->map(fn (mixed $id): int => (int) $id)->values()->all();
+    }
+
     public function translatedName(?string $locale = null): ?string
     {
         if (! $this->relationLoaded('translations')) {
@@ -118,19 +142,23 @@ class Crop extends Model
      * Rechecked while holding the category lock during persistence.
      *
      * @param  array<string, array{name: string, description?: string|null}>  $translations
+     * @param  list<int>|null  $seasonIds  Submitted season IDs, or null when the request leaves the mapping unchanged.
      * @return array<string, list<string>>
      */
-    public function activationErrors(array $translations = [], bool $lockCategory = false): array
+    public function activationErrors(array $translations = [], bool $lockCategory = false, ?array $seasonIds = null): array
     {
         $category = CropCategory::query()->when($lockCategory, fn (Builder $query): Builder => $query->lockForUpdate())->find($this->category_id);
         if ($category === null) {
             return ['category_id' => ['The selected crop category does not exist.']];
         }
+        $errors = $this->seasonErrors($seasonIds, $lockCategory);
         if (! $this->is_active) {
-            return [];
+            return $errors;
         }
 
-        $errors = $category->is_active ? [] : ['category_id' => ['An active crop requires an active category.']];
+        if (! $category->is_active) {
+            $errors['category_id'] = ['An active crop requires an active category.'];
+        }
         $names = $this->exists ? $this->translations()->whereIn('locale', self::REQUIRED_LOCALES)->pluck('name', 'locale')->all() : [];
         foreach ($translations as $locale => $values) {
             $names[$locale] = $values['name'];
@@ -145,14 +173,57 @@ class Crop extends Model
     }
 
     /**
+     * Newly assigned seasons must be active. An active crop needs an active season when it is
+     * activated, or when its mapping is submitted unless it stays an unconfigured legacy crop.
+     * Already active crops that leave the mapping unchanged are never checked.
+     *
+     * @param  list<int>|null  $seasonIds
+     * @return array<string, list<string>>
+     */
+    private function seasonErrors(?array $seasonIds, bool $lockSeasons): array
+    {
+        $wasActive = $this->exists && (bool) $this->getOriginal('is_active');
+        $isActivation = $this->is_active && ! $wasActive;
+        if ($seasonIds === null && ! $isActivation) {
+            return [];
+        }
+
+        $existingIds = $this->exists ? $this->assignedSeasonIds() : [];
+        $finalIds = $seasonIds ?? $existingIds;
+        $seasons = $finalIds === [] ? collect() : Season::query()->withLocalizedName()->whereIn('seasons.id', $finalIds)
+            ->when($lockSeasons, fn (Builder $query): Builder => $query->lockForUpdate())->get()->keyBy('id');
+
+        $errors = [];
+        foreach ($seasonIds ?? [] as $index => $seasonId) {
+            $season = $seasons->get($seasonId);
+            if ($season !== null && ! $season->is_active && ! in_array($seasonId, $existingIds, true)) {
+                $errors['season_ids.'.$index] = ['Season "'.($season->getAttribute('localized_name') ?? $season->slug).'" is inactive and cannot be newly assigned.'];
+            }
+        }
+        if (! $this->is_active) {
+            return $errors;
+        }
+
+        $hasActiveSeason = $seasons->contains(fn (Season $season): bool => $season->is_active);
+        if ($isActivation && ! $hasActiveSeason) {
+            $errors['season_ids'] = ['Assign at least one active season before activating this crop.'];
+        } elseif (! $isActivation && ($existingIds !== [] || $finalIds !== []) && ! $hasActiveSeason) {
+            $errors['season_ids'] = ['An active crop must have at least one active applicable season.'];
+        }
+
+        return $errors;
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, array{name: string, description?: string|null}>  $translations
+     * @param  list<int>|null  $seasonIds  Replaces the season mapping when given; null keeps it unchanged.
      */
-    public function saveWithTranslations(array $attributes, array $translations): self
+    public function saveWithTranslations(array $attributes, array $translations, ?array $seasonIds = null): self
     {
         $cropId = $this->exists ? $this->id : null;
 
-        return DB::transaction(function () use ($cropId, $attributes, $translations): self {
+        return DB::transaction(function () use ($cropId, $attributes, $translations, $seasonIds): self {
             $crop = $cropId === null ? new self : self::query()->lockForUpdate()->findOrFail($cropId);
             if (! $crop->exists) {
                 $crop->is_active = false;
@@ -160,7 +231,11 @@ class Crop extends Model
                 $crop->is_recommendate = false;
             }
             $crop->fill($attributes);
-            $errors = $crop->activationErrors($translations, lockCategory: true);
+            $errors = $crop->activationErrors($translations, lockCategory: true, seasonIds: $seasonIds);
+            if ($seasonIds !== null && $crop->exists) {
+                $removedSeasonIds = array_values(array_diff($crop->assignedSeasonIds(), $seasonIds));
+                $errors = array_merge_recursive($errors, (new CropSeasonDependencyChecker)->errors($crop, $removedSeasonIds));
+            }
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
             }
@@ -168,8 +243,11 @@ class Crop extends Model
             foreach ($translations as $locale => $values) {
                 $crop->translations()->updateOrCreate(['locale' => $locale], $values);
             }
+            if ($seasonIds !== null) {
+                $crop->seasons()->sync($seasonIds);
+            }
 
-            return $crop->load(['translations', 'category.translations']);
+            return $crop->load(['translations', 'category.translations', ...self::seasonsInMasterOrder()]);
         }, attempts: 3);
     }
 }

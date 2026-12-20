@@ -5,6 +5,7 @@ use App\Models\AdminUser;
 use App\Models\Crop;
 use App\Models\CropCategory;
 use App\Models\CropTranslation;
+use App\Models\Season;
 use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
@@ -281,9 +282,10 @@ test('active crops cannot be created or moved under inactive categories', functi
 test('validly active crops can be created under active categories', function () {
     $admin = AdminUser::factory()->create();
     $category = CropCategory::factory()->published()->create();
+    $season = Season::factory()->withNames()->create(['is_active' => true]);
 
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
-        ->postJson('/api/admin/crops', cropPayload($category, ['is_active' => true]))
+        ->postJson('/api/admin/crops', cropPayload($category, ['is_active' => true, 'season_ids' => [$season->id]]))
         ->assertCreated()->assertJsonPath('data.is_active', true);
 
     $this->assertDatabaseHas('crops', ['category_id' => $category->id, 'is_active' => true]);
@@ -418,8 +420,8 @@ test('crop detail resources use eager loaded data and expose no storage path', f
         $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
             ->withHeader('X-Locale', 'hi')->getJson('/api/admin/crops/'.$crop->id.'?locale=en')->assertOk()
             ->assertJsonPath('data.translations.en.name', 'Wheat')->assertJsonPath('data.translations.hi.name', 'गेहूं')
-                ->assertJsonPath('data.name', 'गेहूं')
-                ->assertJsonMissingPath('data.image');
+            ->assertJsonPath('data.name', 'गेहूं')
+            ->assertJsonMissingPath('data.image');
     } finally {
         Model::preventLazyLoading(false);
     }
@@ -428,6 +430,7 @@ test('crop detail resources use eager loaded data and expose no storage path', f
 test('status changes activate valid crops and preserve unrelated fields on deactivation', function () {
     $admin = AdminUser::factory()->create();
     $crop = Crop::factory()->withNames()->for(CropCategory::factory()->published(), 'category')->create(['crop_code' => 'WHEAT']);
+    $crop->seasons()->attach(Season::factory()->withNames()->create(['is_active' => true]));
     $token = $admin->createToken('test', ['admin'])->plainTextToken;
 
     $this->withToken($token)->patchJson('/api/admin/crops/'.$crop->id.'/status', ['is_active' => true])
