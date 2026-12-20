@@ -13,12 +13,10 @@ class StoreSeedRequest extends SaveSeedMediaRequest
 {
     public function rules(): array
     {
-        $seed = $this->route('seed');
         $partial = $this instanceof UpdateSeedRequest;
         $rules = [
             'crop_id' => ['required', 'integer', 'min:1', Rule::exists('crops', 'id')],
             'crop_variety_id' => ['nullable', 'integer', 'min:1', Rule::exists('crop_varieties', 'id')],
-            'slug' => ['required', 'string', 'max:220', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', Rule::unique('seeds', 'slug')->ignore($seed?->id)],
             'producer_name' => ['nullable', 'string', 'max:200'], 'brand_name' => ['nullable', 'string', 'max:150'],
             'material_type' => ['required', Rule::in(SeedOptions::MATERIALS)],
             'treatment_status' => ['nullable', Rule::in(SeedOptions::TREATMENTS)],

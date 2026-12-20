@@ -21,7 +21,7 @@ class SeedFactory extends Factory
     {
         return [
             'crop_id' => Crop::factory()->published(),
-            'crop_variety_id' => null, 'slug' => fake()->unique()->slug(),
+            'crop_variety_id' => null,
             'material_type' => 'seed', 'treatment_status' => 'untreated', 'default_unit_code' => 'g',
             'is_active' => false,
         ];

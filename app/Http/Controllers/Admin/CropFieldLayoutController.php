@@ -83,7 +83,9 @@ class CropFieldLayoutController extends Controller
         $type = $request->validated('layout_type');
         $configuration = CropFieldLayoutOptions::normalize($type, $request->validated('configuration'));
 
-        return response()->json(['status' => true, 'data' => $calculator->calculate($type, $configuration, '4046.8564224'),
+        // Readiness comes from the same rule as the list; a preview has no status, so only the configuration counts.
+        return response()->json(['status' => true, 'data' => [...$calculator->calculate($type, $configuration, '4046.8564224'),
+            ...$calculator->calculatorReadiness($type, $configuration, true)],
             'pagination' => null, 'message' => __('field_layout.messages.previewed')]);
     }
 
@@ -225,7 +227,8 @@ class CropFieldLayoutController extends Controller
                 'fields' => app(FieldLayoutLabels::class)->fields($values['layout_type'], $method?->establishment_type, 'master'),
                 'density_preview' => CropFieldLayoutOptions::configurationErrors($values['layout_type'], $values['configuration']) === []
                     ? app(FieldLayoutCalculator::class)->calculate($values['layout_type'], $values['configuration'], '4046.8564224') : null,
-                'definition' => CropFieldLayoutOptions::definition($values['layout_type'])],
+                'definition' => CropFieldLayoutOptions::definition($values['layout_type']),
+                ...app(FieldLayoutCalculator::class)->calculatorReadiness($values['layout_type'], $values['configuration'], (bool) $values['is_active'])],
             'translations' => (object) $translations];
     }
 }

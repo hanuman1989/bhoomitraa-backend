@@ -5,7 +5,6 @@ namespace App\Services\CropTimeline;
 use App\Http\Resources\Account\FarmCropExpenseResource;
 use App\Http\Resources\Account\FarmCropLabourResource;
 use App\Http\Resources\Account\FarmCropPhotoResource;
-use App\Http\Resources\Account\FarmCropSeedResource;
 use App\Models\CropActivityTemplate;
 use App\Models\CropStage;
 use App\Models\FarmCropActivity;
@@ -54,7 +53,7 @@ class FarmCropTimelinePresenter
     public function load(FarmCropCycle $cycle): FarmCropCycle
     {
         $cycle->load([
-            'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations', 'seed.translations',
+            'farm' => fn ($farm) => $farm->forApi(), 'crop.translations', 'cropVariety.translations', 'season.translations',
             'activities.template.translations', 'activities.template.category.translations',
             'activities.notes' => fn (HasMany $notes): HasMany => $notes->orderByDesc('note_date')->orderByDesc('id'),
             'activities.expenses' => fn (HasMany $expenses): HasMany => $expenses->with('attachments')
@@ -147,7 +146,6 @@ class FarmCropTimelinePresenter
 
         return [
             'activity' => ['id' => $activity->id, 'title' => $title],
-            'seed' => (new FarmCropSeedResource($cycle))->resolve(),
             'crop' => ['name' => $crop['name'], 'other_name' => $crop['other_name'], 'image' => $crop['image']],
             'cycle' => ['id' => $cycle->id, 'status' => $cycle->status, 'status_label' => __("crop_timeline.cycle_statuses.{$cycle->status}"),
                 'can_edit' => in_array($cycle->status, ['draft', 'active'], true)],

@@ -20,6 +20,8 @@ test('admin and farmer seed options expose the same bilingual registry and unit 
     $farmerData = $this->withToken($farmer->createToken('test', ['frontend'])->plainTextToken)->getJson('/api/account/seeds/options')
         ->assertOk()->json('data');
     expect($farmerData)->toBe($adminData);
+    expect($adminData)->not->toHaveKey('seed_sources');
+    expect(array_keys($adminData))->toBe(['material_types', 'treatment_statuses', 'quantity_units', 'supported_locales', 'default_locale']);
     $materials = collect($farmerData['material_types'])->keyBy('value');
     expect($materials['seed'])->toMatchArray(['quantity_basis' => 'weight', 'default_unit_code' => 'kg', 'unit_codes' => ['g', 'kg', 'quintal'], 'viability_label' => 'Germination %']);
     expect($materials['tuber']['viability_label'])->toBe('Sprouting %');
@@ -36,31 +38,28 @@ test('farmer seed catalogue exposes retained localized fields and falls back to 
     Seed::factory()->for($crop)->withTranslations()->create(['is_active' => false]);
     $deleted = Seed::factory()->active()->for($crop)->create();
     $deleted->delete();
+    $this->assertModelMissing($deleted);
     $farmer = User::factory()->create();
     $response = $this->withToken($farmer->createToken('test', ['frontend'])->plainTextToken)->withHeader('X-Locale', 'hi')
         ->getJson('/api/account/seeds?crop_id='.$crop->id)->assertOk()->assertJsonCount(2, 'data')
         ->assertJsonPath('data.0.id', $first->id)->assertJsonPath('data.0.name', 'English seed')
         ->assertJsonPath('data.0.material_type_label', 'बीज');
-    foreach (['sku', 'setup_status', 'verification_status', 'source_id', 'seeds_per_gram', 'planting_instructions'] as $key) {
+    foreach (['sku', 'slug', 'deleted_at', 'setup_status', 'verification_status', 'source_id', 'seeds_per_gram', 'planting_instructions'] as $key) {
         $response->assertJsonMissingPath('data.0.'.$key);
     }
 });
 
-test('crop resources and Crop Details retain seed history after a catalogue seed is soft deleted', function () {
+test('farm crop list detail and Crop Details no longer carry a seed block', function () {
     $this->travelTo('2026-11-24 06:00:00');
     $setup = fieldLayoutSetup($this, ['crop_details']);
-    $seed = Seed::factory()->for($setup['crop'])->withTranslations('Historical seed', 'पुराना बीज')->create();
-    FarmCropCycle::whereKey($setup['cycle_id'])->update(['seed_id' => $seed->id, 'seed_source' => 'catalogue',
-        'seed_quantity' => '12.5000', 'seed_quantity_unit' => 'kg', 'seed_notes' => 'Actual use']);
+    $seed = Seed::factory()->for($setup['crop'])->withTranslations()->create();
+    $this->getJson('/api/account/farm-crops/'.$setup['cycle_id'])->assertOk()->assertJsonMissingPath('data.seed');
+    $this->getJson('/api/account/farm-crops')->assertOk()->assertJsonPath('data.0.id', $setup['cycle_id'])->assertJsonMissingPath('data.0.seed');
+    $this->getJson('/api/account/crop-activities/'.$setup['activity']->id.'/smart-actions/crop-details')
+        ->assertOk()->assertJsonMissingPath('data.seed')->assertJsonPath('data.activity.id', $setup['activity']->id);
+    // No farmer crop references the seed, so it can be deleted once inactive.
     $seed->delete();
-    $this->getJson('/api/account/farm-crops/'.$setup['cycle_id'])->assertOk()->assertJsonPath('data.seed.name', 'Historical seed')
-        ->assertJsonPath('data.seed.quantity', '12.5000')->assertJsonPath('data.seed.notes', 'Actual use');
-    $this->getJson('/api/account/farm-crops')->assertOk()->assertJsonPath('data.0.seed.name', 'Historical seed');
-    $details = $this->getJson('/api/account/crop-activities/'.$setup['activity']->id.'/smart-actions/crop-details')
-        ->assertOk()->assertJsonPath('data.seed.name', 'Historical seed')->assertJsonPath('data.seed.source', 'catalogue');
-    foreach (['lot', 'rate', 'price'] as $key) {
-        $details->assertJsonMissingPath('data.seed.'.$key);
-    }
+    $this->assertModelMissing($seed);
 });
 
 test('old edit drafts ignore removed seed attributes and preserve saved JSON and three-step progress', function () {
@@ -71,7 +70,8 @@ test('old edit drafts ignore removed seed attributes and preserve saved JSON and
     $historical = ['seed' => ['seed_lot_id' => 999, 'rate' => 25, 'price' => 100], ...$cycle->planning_snapshot];
     $cycle->editDraft()->create(['base_revision' => $cycle->revision, 'revision' => 1,
         'wizard_progress' => ['crop_selection' => 'completed', 'boundary' => 'completed', 'review_save' => 'pending', 'seed_sowing' => 'completed'],
-        'draft_data' => ['attributes' => [...$cycle->only($cycle->getFillable()), 'seed_lot_id' => 999, 'seed_price_id' => 123],
+        'draft_data' => ['attributes' => [...$cycle->only($cycle->getFillable()), 'seed_lot_id' => 999, 'seed_price_id' => 123,
+            'seed_id' => 5, 'seed_source' => 'catalogue', 'seed_quantity' => '12.5', 'seed_quantity_unit' => 'kg', 'seed_notes' => 'Old'],
             'planning_snapshot' => $historical, 'boundary' => null, 'completed_step' => 2]]);
     $response = $this->getJson('/api/account/farm-crops/'.$cycle->id)->assertOk();
     expect(array_keys($response->json('data.wizard_progress')))->toBe(['crop_selection', 'boundary', 'review_save']);

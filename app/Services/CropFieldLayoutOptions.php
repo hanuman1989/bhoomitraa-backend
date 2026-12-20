@@ -33,6 +33,35 @@ class CropFieldLayoutOptions
 
     public const STRUCTURE_TYPES = ['rack_shelf', 'hanging_bag', 'channel_based', 'floating_raft', 'vertical_tower', 'grow_bag', 'container', 'tray'];
 
+    /** Layout types the seed calculator cannot estimate. */
+    public const CALCULATOR_UNSUPPORTED_TYPES = [...self::DEFERRED_TYPES, 'floor_bed'];
+
+    /**
+     * Structure layouts multiply a farmer-entered structure count, so a 1-acre run cannot produce units.
+     * These are the per-structure densities the calculation needs instead.
+     */
+    public const STRUCTURE_DENSITY_KEYS = [
+        'grow_bag' => 'plants_per_container', 'container' => 'plants_per_container', 'rack_shelf' => 'units_per_level',
+        'hanging_bag' => 'units_per_support', 'channel_based' => 'units_per_site', 'floating_raft' => 'units_per_site',
+        'vertical_tower' => 'units_per_site', 'tray' => 'units_per_site',
+    ];
+
+    /** Layouts whose planting units can come from row length × `units_per_metre` when no plant spacing is set. */
+    public const ROW_DENSITY_TYPES = ['continuous_row', 'ridge_furrow', 'trench', 'flat_bed', 'raised_bed_single_row', 'raised_bed_multi_row'];
+
+    /**
+     * Whether planting units come from full-precision row length × `units_per_metre`: a row-density layout with
+     * no plant spacing (a multi-row raised bed only when planted as continuous rows). With plant spacing,
+     * positions × `units_per_position` apply instead.
+     *
+     * @param  array<string, mixed>  $configuration
+     */
+    public static function usesUnitsPerMetre(string $type, array $configuration): bool
+    {
+        return in_array($type, self::ROW_DENSITY_TYPES, true) && ! isset($configuration['plant_spacing_m'])
+            && ($type !== 'raised_bed_multi_row' || ($configuration['planting_pattern'] ?? 'individual_plants') === 'continuous_row');
+    }
+
     public static function isAreaBased(string $type): bool
     {
         return ! in_array($type, self::STRUCTURE_TYPES, true);
@@ -91,7 +120,7 @@ class CropFieldLayoutOptions
             if ($type === 'random_distribution') {
                 $definition['fields'][] = self::optionalNumber('units_per_m2', 'Planting units per m²');
             }
-            if (in_array($type, ['continuous_row', 'ridge_furrow', 'trench'], true)) {
+            if (in_array($type, self::ROW_DENSITY_TYPES, true)) {
                 $definition['fields'][] = self::optionalNumber('units_per_metre', 'Planting units per metre');
             }
             if (in_array($type, $positions, true)) {

@@ -167,7 +167,12 @@ test('related crop displays load the shared color on lists and details without e
     foreach ($fields as $field) {
         $list->assertJsonPath('data.0.'.$field, '#4CAF50')->assertJsonPath('data.1.'.$field, '#4CAF50');
     }
-    $cropQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from "crops"'));
+    // The seed list runs one per-page calculator-readiness query (Seed::scopeWithPublishedCrop) that checks the
+    // crop with EXISTS. It loads no crop rows, so it is excluded here; every other crop query still counts.
+    $readiness = fn (string $sql): bool => str_starts_with($sql, 'select "id" from "seeds" where exists (select * from "crops"')
+        && str_contains($sql, '"crop_varieties"."crop_id" = "seeds"."crop_id"');
+    $cropQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'from "crops"')
+        && ! $readiness($query['query']));
     expect($cropQueries)->toHaveCount(1);
     DB::disableQueryLog();
 })->with([

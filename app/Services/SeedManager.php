@@ -57,6 +57,20 @@ class SeedManager
         }
     }
 
+    /** Hard delete of an inactive seed; image files go only after the outermost commit. */
+    public function delete(Seed $seed): void
+    {
+        DB::transaction(function () use ($seed): void {
+            $seed = Seed::query()->lockForUpdate()->findOrFail($seed->id);
+            abort_if($seed->is_active, 409, 'Deactivate the seed before deleting it.');
+            $paths = $seed->images()->pluck('image_path')->all();
+            $seed->translations()->delete();
+            $seed->images()->delete();
+            $seed->delete();
+            DB::afterCommit(fn () => $this->deleteImageFiles($paths, $seed->id));
+        });
+    }
+
     /** @param array<string, mixed> $input @param array<string|int, UploadedFile> $files @param list<string> $paths */
     private function saveImages(Seed $seed, array $input, array $files, array &$paths): void
     {
@@ -85,9 +99,6 @@ class SeedManager
         foreach ($plan['order'] as $position => $token) {
             $image = $new[$token] ?? $seed->images->firstWhere('id', (int) substr($token, 3));
             $image->sort_order = $position + 1;
-            if (array_key_exists($token, $input['alt_texts'] ?? [])) {
-                $image->alt_text = $input['alt_texts'][$token];
-            }
             $image->save();
         }
         DB::afterCommit(fn () => $this->deleteImageFiles($oldPaths, $seed->id));
@@ -143,9 +154,6 @@ class SeedManager
         }
         if (count($tokens) !== count($order) || array_diff($tokens, $order) !== [] || array_diff($order, $tokens) !== []) {
             $errors['image_order'] = ['Order must contain every retained and newly uploaded image exactly once.'];
-        }
-        if (array_diff(array_keys($input['alt_texts'] ?? []), $tokens) !== []) {
-            $errors['alt_texts'] = ['Alt text must refer to a retained or newly uploaded image.'];
         }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);

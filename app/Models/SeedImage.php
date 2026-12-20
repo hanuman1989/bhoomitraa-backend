@@ -12,7 +12,7 @@ class SeedImage extends Model
     /** @use HasFactory<SeedImageFactory> */
     use HasFactory;
 
-    protected $fillable = ['image_path', 'alt_text', 'sort_order'];
+    protected $fillable = ['image_path', 'sort_order'];
 
     protected $dateFormat = 'Y-m-d H:i:s.u';
 

@@ -39,9 +39,9 @@ test('seed gallery accepts JPEG PNG and WebP with generated public paths and fir
     $response = $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)
         ->post('/api/admin/seeds/'.$seed->id.'/images', [
             'images' => ['front' => seedUpload($extension), 'back' => seedUpload($extension)],
-            'image_order' => ['new:back', 'new:front'], 'alt_texts' => ['new:back' => 'Back view']], ['Accept' => 'application/json'])
+            'image_order' => ['new:back', 'new:front']], ['Accept' => 'application/json'])
         ->assertOk()->assertJsonCount(2, 'data.images')->assertJsonPath('data.images.0.sort_order', 1)
-        ->assertJsonPath('data.images.0.alt_text', 'Back view');
+        ->assertJsonMissingPath('data.images.0.alt_text');
     $paths = $seed->images()->pluck('image_path')->all();
     foreach ($paths as $path) {
         expect($path)->toStartWith('seeds/'.$seed->id.'/')->not->toContain('seed.'.$extension);
@@ -75,7 +75,7 @@ test('seed gallery reorders without uploading and deletes the first file only af
     $this->assertDatabaseCount('seed_images', 1);
 });
 
-test('gallery ownership ordering and alt text validation never alters existing images', function (string $kind) {
+test('gallery ownership ordering and removed alt text input never alter existing images', function (string $kind) {
     Storage::fake('public');
     $admin = AdminUser::factory()->create();
     $seed = Seed::factory()->withTranslations()->create();
@@ -86,13 +86,13 @@ test('gallery ownership ordering and alt text validation never alters existing i
         'foreign order' => ['image_order' => ['id:'.$foreign->id]], 'duplicates' => ['image_order' => ['id:'.$image->id, 'id:'.$image->id]],
         'incomplete order' => ['image_order' => []], 'unknown new file' => ['image_order' => ['new:missing']],
         'conflicting lists' => ['retain_image_ids' => [$image->id], 'remove_image_ids' => [$image->id]],
-        'unknown alt text' => ['alt_texts' => ['new:missing' => 'Bad']], 'raw path' => ['image_path' => '/tmp/private.jpg'],
+        'removed alt text' => ['alt_texts' => ['id:'.$image->id => 'Front']], 'raw path' => ['image_path' => '/tmp/private.jpg'],
     }];
     $this->withToken($admin->createToken('test', ['admin'])->plainTextToken)->postJson('/api/admin/seeds/'.$seed->id.'/images', $payload)->assertUnprocessable();
     $this->assertModelExists($image);
     $this->assertModelExists($foreign);
     $this->assertDatabaseCount('seed_images', 2);
-})->with(['foreign retained', 'foreign removed', 'foreign order', 'duplicates', 'incomplete order', 'unknown new file', 'conflicting lists', 'unknown alt text', 'raw path']);
+})->with(['foreign retained', 'foreign removed', 'foreign order', 'duplicates', 'incomplete order', 'unknown new file', 'conflicting lists', 'removed alt text', 'raw path']);
 
 test('seed gallery rejects invalid formats and oversized files before storage', function (string $kind) {
     Storage::fake('public');

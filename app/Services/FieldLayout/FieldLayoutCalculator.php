@@ -67,6 +67,41 @@ class FieldLayoutCalculator
             'assumptions' => $assumptions, 'warnings' => $warnings, 'calculation_version' => self::VERSION];
     }
 
+    /**
+     * Whether the seed calculator can use a layout master. Area layouts run this calculator on 1 acre, the same
+     * path as the admin preview; structure layouts need their per-structure density from the registry.
+     *
+     * @param  array<string, mixed>|null  $configuration
+     * @return array{calculator_ready: bool, calculator_issues: list<string>, calculator_issue_labels: object}
+     */
+    public function calculatorReadiness(string $layoutType, ?array $configuration, bool $active): array
+    {
+        $issues = $active ? [] : ['inactive'];
+        if (in_array($layoutType, CropFieldLayoutOptions::CALCULATOR_UNSUPPORTED_TYPES, true)) {
+            $issues[] = 'not_supported';
+        } elseif (! $this->hasDensity($layoutType, $configuration ?? [])) {
+            $issues[] = 'density_missing';
+        }
+
+        return ['calculator_ready' => $issues === [], 'calculator_issues' => $issues,
+            'calculator_issue_labels' => (object) array_combine($issues, array_map(fn (string $code): string => __('field_layout.calculator_issues.'.$code), $issues))];
+    }
+
+    /** @param array<string, mixed> $configuration */
+    private function hasDensity(string $layoutType, array $configuration): bool
+    {
+        // An incomplete or invalid configuration (for example a draft) cannot be calculated.
+        if (CropFieldLayoutOptions::configurationErrors($layoutType, $configuration) !== []) {
+            return false;
+        }
+        if (! CropFieldLayoutOptions::isAreaBased($layoutType)) {
+            return isset($configuration[CropFieldLayoutOptions::STRUCTURE_DENSITY_KEYS[$layoutType]]);
+        }
+        $configuration = CropFieldLayoutOptions::normalize($layoutType, $configuration);
+
+        return $this->calculate($layoutType, $configuration, '4046.8564224')['values']['planting_units'] !== null;
+    }
+
     /** Gross reference-area counts use whole positions/supports and never deduct usable-area percentage. */
     private function grossUnits(string $type, array $configuration, float $area): ?int
     {
@@ -86,8 +121,7 @@ class FieldLayoutCalculator
         if (isset($geometry['planting_positions'], $configuration['units_per_position'])) {
             return $this->down($geometry['planting_positions'] * $configuration['units_per_position']);
         }
-        if (in_array($type, ['continuous_row', 'ridge_furrow', 'trench'], true)
-            && ! isset($configuration['plant_spacing_m']) && isset($configuration['units_per_metre'])) {
+        if (CropFieldLayoutOptions::usesUnitsPerMetre($type, $configuration) && isset($configuration['units_per_metre'])) {
             return $this->down($this->rowLength($type, $configuration, $area) * $configuration['units_per_metre']);
         }
 

@@ -24,8 +24,6 @@ class SaveSeedMediaRequest extends FormRequest
             'remove_image_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
             'image_order' => ['sometimes', 'array', 'list', 'max:'.Seed::MAX_IMAGES],
             'image_order.*' => ['required', 'string', 'regex:/^(?:id:[1-9][0-9]*|new:[a-zA-Z0-9_-]{1,50})$/D', 'distinct'],
-            'alt_texts' => ['sometimes', 'array', 'max:'.Seed::MAX_IMAGES],
-            'alt_texts.*' => ['nullable', 'string', 'max:255'],
         ];
     }
 

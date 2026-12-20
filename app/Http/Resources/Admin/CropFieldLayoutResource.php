@@ -33,6 +33,7 @@ class CropFieldLayoutResource extends JsonResource
             'layout_type_label' => CropFieldLayoutOptions::definition($this->layout_type)['label'] ?? null,
             'farming_type_label' => CropFieldLayoutOptions::FARMING_TYPES[$this->farming_type] ?? null,
             'growing_system_label' => CropFieldLayoutOptions::GROWING_SYSTEMS[$this->growing_system] ?? null,
+            ...app(FieldLayoutCalculator::class)->calculatorReadiness($this->layout_type, $this->configuration, (bool) $this->is_active),
             'configuration_definition' => $this->when($this->resource->getAttribute('detail_view') === true,
                 fn (): array => [...CropFieldLayoutOptions::definition($this->layout_type), 'fields' => app(FieldLayoutLabels::class)->fields($this->layout_type, $method?->establishment_type, 'master')]),
             'translations' => $this->when($this->resource->getAttribute('detail_view') === true,

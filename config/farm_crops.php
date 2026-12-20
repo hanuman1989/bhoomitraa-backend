@@ -1,9 +1,6 @@
 <?php
 
-use App\Services\SeedOptions;
-
 return [
-    'seed_sources' => SeedOptions::SOURCES,
     'boundary_sources' => ['farm_boundary', 'manual', 'gps', 'manual_area'],
     // Where old Add Crop drafts kept a soil report file. Soil Test reports use config/soil_test.php.
     'soil_reports_disk' => 'private',
