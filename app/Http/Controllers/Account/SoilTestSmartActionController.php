@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Account\DestroySoilTestRequest;
 use App\Http\Requests\Account\SoilTestHistoryRequest;
 use App\Http\Requests\Account\StoreSoilTestFilesRequest;
 use App\Http\Requests\Account\StoreSoilTestRequest;
@@ -16,6 +17,7 @@ use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilTest\SoilTestParameters;
 use App\Services\SoilTest\SoilTestService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -62,11 +64,10 @@ class SoilTestSmartActionController extends Controller
     public function history(SoilTestHistoryRequest $request, string $activity): JsonResponse
     {
         [, $context] = $this->soilTests->context($this->userId($request), $activity);
-        $displayedId = $this->soilTests->displayed($context)?->id;
         $page = $this->soilTests->history($context, $request->validated('filter', 'all'))->appends($request->only('filter'));
 
         return response()->json(['status' => true,
-            'data' => $page->getCollection()->map(fn (SoilTest $test): array => (new SoilTestResource($test, $context, $displayedId))->resolve($request))->all(),
+            'data' => $this->historyItems($request, $context, $page),
             'pagination' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(),
                 'total' => $page->total(), 'from' => $page->firstItem(), 'to' => $page->lastItem(),
                 'next_page_url' => $page->nextPageUrl(), 'prev_page_url' => $page->previousPageUrl()],
@@ -92,7 +93,7 @@ class SoilTestSmartActionController extends Controller
 
     /**
      * Reads the report's file in this request (Tesseract) and returns the report with its
-     * `extraction`: the candidates for the results form, or the failure. Usage is not recorded.
+     * `extraction`: the candidates for the results form, or the failure. The activity is not started.
      */
     public function readReport(Request $request, string $activity, string $soilTest): JsonResponse
     {
@@ -119,6 +120,23 @@ class SoilTestSmartActionController extends Controller
         return $this->saved($request, $record, $context, $test, 'soil_test.messages.files_added');
     }
 
+    /**
+     * Deletes a report completely. Returns the activity change for the timeline (its
+     * `soil_report_summary` is rebuilt from the reports that remain), the refreshed dialog payload as
+     * `soil_test`, and the first page of the requested history list with its total as `history`.
+     */
+    public function destroy(DestroySoilTestRequest $request, string $activity, string $soilTest): JsonResponse
+    {
+        [$record, $context] = $this->soilTests->destroy($this->userId($request), $activity, $soilTest, $request->validated('expected_updated_at'));
+        $page = $this->soilTests->history($context, $request->validated('filter', 'all'), 1);
+
+        return response()->json(['status' => true, 'data' => [
+            ...(new FarmCropActivityResource($record))->resolve($request),
+            'soil_test' => $this->payload($request, $record, $context),
+            'history' => ['items' => $this->historyItems($request, $context, $page), 'pagination' => ['total' => $page->total()]],
+        ], 'pagination' => null, 'message' => __('soil_test.messages.deleted')]);
+    }
+
     /** Streams one report file to its owner: inline, with its stored type, never cached or sniffed. */
     public function showFile(Request $request, string $activity, string $soilTest, string $file): StreamedResponse
     {
@@ -140,7 +158,7 @@ class SoilTestSmartActionController extends Controller
     }
 
     /**
-     * A successful write: the activity change for the timeline (status, usage, tools remaining), the
+     * A successful write: the activity change for the timeline (status, used actions, tools remaining), the
      * refreshed dialog payload as `soil_test`, and the saved report in full as `report`. `$message`
      * is the translation key of the message.
      */
@@ -153,6 +171,16 @@ class SoilTestSmartActionController extends Controller
             'soil_test' => $payload,
             'report' => (new SoilTestDetailResource($test, $context, $payload['displayed_report']['id'] ?? null))->resolve($request),
         ], 'pagination' => null, 'message' => __($message)], $status);
+    }
+
+    /** @return list<array<string, mixed>> the history items of one page, with the delete fields */
+    private function historyItems(Request $request, SoilAssessmentContext $context, LengthAwarePaginator $page): array
+    {
+        $displayedId = $this->soilTests->displayed($context)?->id;
+        $sharedWith = $this->soilTests->sharedWith($context);
+
+        return $page->getCollection()->map(fn (SoilTest $test): array => (new SoilTestResource($test, $context, $displayedId, $sharedWith))->resolve($request))
+            ->values()->all();
     }
 
     private function userId(Request $request): int

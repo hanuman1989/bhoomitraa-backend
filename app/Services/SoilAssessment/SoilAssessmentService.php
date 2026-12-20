@@ -89,7 +89,6 @@ class SoilAssessmentService
                 SoilAssessmentDraftService::validateCodes($field, $codes, allowInactive: true);
             }
             $draft->forceFill(['setup_status' => 'completed', 'assessed_at' => now()])->saveVersion();
-            $context->activity?->recordSmartActionUse(SoilAssessmentContextResolver::ACTION);
             $context->activity?->markRecordAdded();
 
             return [$context, $draft->load(['results.option.translations', 'historicalCrop.translations'])];

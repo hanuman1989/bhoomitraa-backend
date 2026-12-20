@@ -96,6 +96,7 @@ return [
         'extraction_read' => 'Values read from the report. Check them before saving.',
         'extraction_already_read' => 'This report was already read. Check the values before saving.',
         'extraction_failed' => 'We could not read the values from this report.',
+        'deleted' => 'Soil test report deleted.',
     ],
 
     'conflicts' => [
@@ -104,7 +105,17 @@ return [
         'idempotency' => 'This request was already sent with different details. Reload and try again.',
         'extraction_busy' => 'This report is being read. Wait a moment and try again.',
         'stale_extraction' => 'These values were read from an older version of the report. Reload and check them again.',
+        'historical_crop' => 'This report belongs to a completed or cancelled crop, so it cannot be deleted.',
+        'other_crop' => 'Delete it from that crop\'s timeline.',
     ],
+
+    // Why a report cannot be deleted from this crop (SoilTestService::deleteBlocker()).
+    'delete_blockers' => [
+        'historical_crop' => 'This report belongs to a completed or cancelled crop, so it cannot be deleted.',
+        'other_crop' => 'Delete it from that crop\'s timeline.',
+        'read_only' => 'This crop is no longer active, so its soil test reports cannot be deleted.',
+    ],
+    'delete_warning' => 'This report is also used by :count other crop on this farm.|This report is also used by :count other crops on this farm.',
 
     'validation' => [
         'required' => 'Add a report file or at least one test result.',

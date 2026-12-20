@@ -4,6 +4,8 @@ namespace App\Services\SoilTest;
 
 use App\Exceptions\SmartActionConflictException;
 use App\Models\FarmCropActivity;
+use App\Models\FarmCropCycle;
+use App\Models\FarmCropEditDraft;
 use App\Models\SoilTest;
 use App\Services\SoilAssessment\SoilAssessmentContext;
 use App\Services\SoilAssessment\SoilAssessmentContextResolver;
@@ -29,14 +31,17 @@ use Throwable;
  *
  * - Lookups are owner-scoped through the activity (404 for another farmer, 422 when the template
  *   does not offer the action). Reports belong to the activity's farm.
- * - Writes need an active crop (409). Each records the action's usage and may start a pending
- *   activity in the same transaction; it never completes the activity.
+ * - Writes need an active crop (409). Each may start a pending activity in the same transaction;
+ *   it never completes the activity. Whether the action is used is derived from the reports
+ *   (SmartActionUsage), never stored.
  * - The farm, crop and area come from the server, never from the request. A new report's sample
  *   area is `unknown`: uploading from a crop does not show where the sample came from (SRS §8.2).
  * - Report files are stored privately; results are entered and confirmed by the farmer.
  * - A report with one eligible file may be read once (SoilTestExtractor): the candidates wait on
  *   the report until the farmer saves the results with their `extraction_attempt_id`. Reading
- *   records no usage.
+ *   does not start the activity.
+ * - A report can be deleted completely (destroy()): its row, results and reading, then its files
+ *   that nothing else lists. The activity status stays: it records what the farmer did.
  */
 class SoilTestService
 {
@@ -82,8 +87,11 @@ class SoilTestService
         return $this->reports($context)->findOrFail($id);
     }
 
-    /** One page of the farm's reports: `all`, `farm` (whole farm or saved without a crop) or `crop` (saved on a crop). */
-    public function history(SoilAssessmentContext $context, string $filter): LengthAwarePaginator
+    /**
+     * One page of the farm's reports: `all`, `farm` (whole farm or saved without a crop) or `crop`
+     * (saved on a crop). `$page` overrides the request's page.
+     */
+    public function history(SoilAssessmentContext $context, string $filter, ?int $page = null): LengthAwarePaginator
     {
         $savedOnCrop = fn (Builder $query): Builder => $query->whereNotNull('farm_crop_cycle_id')
             ->orWhereNotNull('area_snapshot->source_crop_cycle_id');
@@ -92,7 +100,87 @@ class SoilTestService
             ->when($filter === 'farm', fn (Builder $query): Builder => $query->where(
                 fn (Builder $query): Builder => $query->where('area_scope', 'farm')->orWhereNot($savedOnCrop)))
             ->when($filter === 'crop', fn (Builder $query): Builder => $query->where('area_scope', '!=', 'farm')->where($savedOnCrop))
-            ->paginate((int) config('soil_test.history_per_page'));
+            ->paginate((int) config('soil_test.history_per_page'), page: $page);
+    }
+
+    /**
+     * Why this crop cannot delete the report, or null when it can: `read_only` (the crop is no
+     * longer active), `other_crop` (saved on another active crop) or `historical_crop` (saved on a
+     * completed or cancelled crop). This crop's report, a whole-farm report and a report whose crop
+     * was deleted can be deleted.
+     */
+    public static function deleteBlocker(SoilAssessmentContext $context, SoilTest $test): ?string
+    {
+        $crop = $test->farmCropCycle;
+
+        return match (true) {
+            ! $context->canWrite() => 'read_only',
+            $crop === null || $crop->id === $context->cycle?->id || $test->area_scope === 'farm' => null,
+            $crop->status === 'active' => 'other_crop',
+            default => 'historical_crop',
+        };
+    }
+
+    /**
+     * How many other crops of the farm show each report (report id → count): every crop that is
+     * not a draft, completed and cancelled crops too, by the same rule as `displayed()`.
+     *
+     * @return array<int, int>
+     */
+    public function sharedWith(SoilAssessmentContext $context): array
+    {
+        $counts = [];
+        $crops = FarmCropCycle::query()->where('farm_id', $context->farm->id)->where('status', '!=', 'draft')
+            ->when($context->cycle !== null, fn (Builder $query): Builder => $query->whereKeyNot($context->cycle->id))->get();
+        foreach ($crops as $crop) {
+            $id = $this->displayed($this->contexts->forCycle($crop))?->id;
+            if ($id !== null) {
+                $counts[$id] = ($counts[$id] ?? 0) + 1;
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Deletes a report completely: its results and reading with the row in one transaction, then,
+     * after commit, each file no other report or crop edit draft lists. A file that cannot be
+     * deleted is logged and does not fail the delete. The activity status stays.
+     * 404 for a missing report; 409 while it is being read, when stale or when deleteBlocker() refuses.
+     *
+     * @return array{0: FarmCropActivity, 1: SoilAssessmentContext} the fresh state after the delete
+     */
+    public function destroy(int $userId, string $activityId, string $testId, string $expectedUpdatedAt): array
+    {
+        [, $context] = $this->context($userId, $activityId);
+        $test = $this->find($context, $testId);
+        $lock = Cache::lock('soil-test-extraction:'.$test->id, (int) config('soil_test.extraction.lock_seconds'));
+        if (! $lock->get()) {
+            throw new SmartActionConflictException('extraction_busy', __('soil_test.conflicts.extraction_busy'));
+        }
+
+        try {
+            $files = DB::transaction(function () use ($userId, $activityId, $testId, $expectedUpdatedAt): array {
+                [, $context] = $this->writableContext($userId, $activityId);
+                $test = $this->lockReport($context, $testId);
+                $blocker = self::deleteBlocker($context, $test);
+                if ($blocker !== null) {
+                    throw new SmartActionConflictException($blocker, __("soil_test.conflicts.$blocker"));
+                }
+                if ($expectedUpdatedAt !== self::version($test)) {
+                    throw new SmartActionConflictException('stale_revision', __('soil_test.conflicts.stale_revision'));
+                }
+                $test->results()->delete();
+                $test->delete();
+
+                return $test->fileRefs();
+            });
+        } finally {
+            $lock->release();
+        }
+        $this->deleteUnusedFiles((int) $testId, $files);
+
+        return $this->context($userId, $activityId);
     }
 
     /** 'current_crop', 'farm' (a whole-farm report, or one saved without a crop) or 'previous_crop'. */
@@ -152,7 +240,7 @@ class SoilTestService
                         'area_scope' => 'unknown', 'area_snapshot' => $context->areaSnapshot,
                         'report_files' => $this->putFiles($context, $files, $paths) ?: null])->save();
                     $this->saveResults($test, $input['results'] ?? []);
-                    $this->recordUse($activity);
+                    $activity->markRecordAdded();
 
                     return $test->id;
                 });
@@ -195,7 +283,7 @@ class SoilTestService
                 $test->forceFill(['extraction_status' => 'completed']);
             }
             $test->touch();
-            $this->recordUse($activity);
+            $activity->markRecordAdded();
         });
 
         return $this->saved($userId, $activityId, (int) $testId);
@@ -230,7 +318,7 @@ class SoilTestService
                             'extraction_error' => null, 'extraction_attempts' => 0]);
                     }
                     $test->save();
-                    $this->recordUse($activity);
+                    $activity->markRecordAdded();
                 });
             } catch (Throwable $exception) {
                 $this->deleteFiles($paths);
@@ -460,12 +548,6 @@ class SoilTestService
         }
     }
 
-    private function recordUse(FarmCropActivity $activity): void
-    {
-        $activity->recordSmartActionUse(self::ACTION);
-        $activity->markRecordAdded();
-    }
-
     /**
      * Runs a create once per farmer and Idempotency-Key: repeating the same request returns the
      * first result (the report id) instead of saving again; the key with a different request is a
@@ -527,6 +609,31 @@ class SoilTestService
         }
 
         return $refs;
+    }
+
+    /**
+     * Deletes a deleted report's files that no other report or crop edit draft lists. Failures are
+     * logged with ids only.
+     *
+     * @param  list<array{id: string, storage_key: string}>  $files
+     */
+    private function deleteUnusedFiles(int $testId, array $files): void
+    {
+        $disk = Storage::disk(config('soil_test.files.disk'));
+        foreach ($files as $file) {
+            $context = ['soil_test_id' => $testId, 'file_id' => $file['id']];
+            try {
+                if (SoilTest::referencesFile($file['storage_key'])
+                    || FarmCropEditDraft::query()->where('draft_data->soil_test->report_file', $file['storage_key'])->exists()) {
+                    continue;
+                }
+                if (! $disk->delete($file['storage_key'])) {
+                    Log::warning('Soil test report file cleanup failed.', $context);
+                }
+            } catch (Throwable $exception) {
+                Log::warning('Soil test report file cleanup failed.', [...$context, 'exception_type' => $exception::class]);
+            }
+        }
     }
 
     /** @param  list<string>  $paths */

@@ -111,7 +111,8 @@ test('saving a method stores its code, marks the action used and returns the tim
 
     // field_layout_spacing is still required, so one tool remains; the activity is started, never completed.
     expect($data['activity'])->toMatchArray(['id' => $setup['activity']->id, 'status' => 'in_progress', 'tools_remaining' => 1])
-        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'sowing_planting_method')['used_at_label'])->toBe('24 Nov')
+        // Used while a method is saved; no date is stored for it, so there is no label.
+        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'sowing_planting_method'))->toMatchArray(['used' => true, 'used_at_label' => null])
         ->and($data)->toHaveKeys(['stats', 'current_stage_id', 'section'])
         ->and($data['sowing_method']['selected'])->toMatchArray(['code' => 'line_sowing', 'available' => true])
         ->and($data['sowing_method']['revision'])->not->toBe($revision)
@@ -119,7 +120,7 @@ test('saving a method stores its code, marks the action used and returns the tim
 
     $this->getJson($setup['url'])->assertJsonPath('data.selected.code', 'line_sowing')
         ->assertJsonPath('data.revision', $data['sowing_method']['revision']);
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('only a published method that applies to this crop can be saved', function () {

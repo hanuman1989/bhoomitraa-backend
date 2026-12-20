@@ -3,7 +3,6 @@
 use App\Models\Crop;
 use App\Models\CropFieldLayout;
 use App\Models\CropVariety;
-use App\Models\FarmCropActivity;
 use App\Models\FarmCropCycle;
 use App\Models\FarmCropLayout;
 use App\Models\User;
@@ -151,10 +150,10 @@ test('preview checks the values with the layout registry and saves nothing', fun
     $preview(999999, [])->assertUnprocessable()->assertJsonValidationErrors('crop_field_layout_id');
 
     $this->assertDatabaseCount('farm_crop_layouts', 0);
-    expect(FarmCropActivity::query()->find($setup['activity']->id)->smartActionUses()->where('action', 'field_layout_spacing')->exists())->toBeFalse();
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
-test('saving keeps one plan per crop with its context, records usage and returns the timeline change', function () {
+test('saving keeps one plan per crop with its context, makes the action used and returns the timeline change', function () {
     $setup = fieldLayoutSetup($this);
     $line = layoutSowingMethod('line_sowing', 'Line Sowing', 'कतार बुवाई');
     chooseSowingMethod($this, $setup, 'line_sowing');
@@ -165,9 +164,12 @@ test('saving keeps one plan per crop with its context, records usage and returns
         'configuration' => ['row_spacing_m' => 0.25, 'plant_spacing_m' => 0.1], 'notes' => 'North half first.', 'revision' => 0])
         ->assertOk()->assertJsonPath('message', 'Field layout saved.')->json('data');
 
-    // Both actions are used now; the activity started and is never completed by a save.
+    // Both actions are used now: the plan with the day it was saved, the method without a date. The
+    // activity started and is never completed by a save.
+    $actions = collect($data['activity']['smart_actions'])->keyBy('key');
     expect($data['activity'])->toMatchArray(['id' => $setup['activity']->id, 'status' => 'in_progress', 'tools_remaining' => 0])
-        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'field_layout_spacing')['used_at_label'])->toBe('24 Nov')
+        ->and($actions['field_layout_spacing'])->toMatchArray(['used' => true, 'used_at_label' => '24 Nov'])
+        ->and($actions['sowing_planting_method'])->toMatchArray(['used' => true, 'used_at_label' => null])
         ->and($data)->toHaveKeys(['stats', 'current_stage_id', 'section'])
         ->and($data['field_layout']['plan'])->toMatchArray(['crop_field_layout_id' => $rows->id, 'layout_type' => 'individual_row',
             'layout_title' => 'Individual Plant Rows', 'configuration' => ['row_spacing_m' => 0.25, 'plant_spacing_m' => 0.1],
@@ -215,14 +217,13 @@ test('changing the sowing method removes the saved plan, and the farmer saves a 
 
     $data = chooseSowingMethod($this, $setup, 'dibbling');
 
-    // The plan and its "used" mark are gone, so the layout tool counts as remaining again.
+    // The plan is gone, so the layout tool is not used and counts as remaining again.
     expect($data['removed_plans'])->toBe(['Field Layout & Spacing'])
         ->and($data['sowing_method']['dependent_plans'])->toBe([])
         ->and($data['activity']['tools_remaining'])->toBe(1)
-        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'field_layout_spacing')['used_at_label'])->toBeNull()
-        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'sowing_planting_method')['used_at_label'])->toBe('24 Nov');
+        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'field_layout_spacing'))->toMatchArray(['used' => false, 'used_at_label' => null])
+        ->and(collect($data['activity']['smart_actions'])->firstWhere('key', 'sowing_planting_method'))->toMatchArray(['used' => true, 'used_at_label' => null]);
     $this->assertDatabaseCount('farm_crop_layouts', 0);
-    $this->assertDatabaseMissing('farm_crop_activity_smart_actions', ['action' => 'field_layout_spacing']);
 
     // Field Layout now offers the new method's layouts, and a new plan starts at revision 0.
     $layouts = $this->getJson($setup['url'])->assertJsonPath('data.plan', null)->json('data.layouts');

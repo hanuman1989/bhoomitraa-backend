@@ -78,8 +78,8 @@ test('reading returns and stores the candidates once, records no usage and keeps
     expect($test->extraction_result['file_id'])->toBe($report['files'][0]['id']);
     expect($test->extraction_model)->toStartWith('tesseract:');
     $this->assertDatabaseCount('soil_test_results', 0);
-    // Only the report save recorded usage.
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    // Nothing is stored for the action's "used" state.
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 
     // A second read returns the stored reading without OCR.
     $again = soilTestRead($this, $setup, $report['id'])->assertOk()
@@ -210,8 +210,7 @@ test('saving with the attempt confirms the reading: same validation, source per 
     expect(json_decode($rows['zinc']->source_reference, true))->toMatchArray(['extraction_attempt_id' => $attemptId,
         'read' => ['reported_value' => '0.52', 'unit_code' => 'ppm', 'reporting_basis' => null, 'test_method' => null], 'page' => 1]);
     expect(json_decode($rows['boron']->source_reference, true))->toBe(['extraction_attempt_id' => $attemptId]);
-    // Saving records usage as before.
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 
     // The attempt cannot be used twice; a later save without it is manual and the reading stays confirmed.
     $patch(['expected_updated_at' => $saved['updated_at'], 'extraction_attempt_id' => $attemptId, 'results' => ['zinc' => ['reported_value' => '0.6']]])

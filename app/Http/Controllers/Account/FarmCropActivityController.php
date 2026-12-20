@@ -9,6 +9,7 @@ use App\Http\Requests\Account\UpdateFarmCropActivityStatusRequest;
 use App\Http\Resources\Account\FarmCropActivityResource;
 use App\Models\FarmCropActivity;
 use App\Models\FarmCropActivityNote;
+use App\Services\CropTimeline\SmartActionUsage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,8 @@ use Illuminate\Validation\ValidationException;
  */
 class FarmCropActivityController extends Controller
 {
+    public function __construct(private SmartActionUsage $usage) {}
+
     public function updateStatus(UpdateFarmCropActivityStatusRequest $request, string $activity): JsonResponse
     {
         $action = $request->validated('action');
@@ -33,8 +36,8 @@ class FarmCropActivityController extends Controller
                 // Completing is allowed before the start date.
                 $record->forceFill(['status' => 'completed', 'completed_at' => now()])->save();
             } elseif ($action === 'reopen' && $record->status === 'completed') {
-                // A saved smart action record (e.g. a Soil Assessment) counts like a note.
-                $hasRecords = $record->notes()->exists() || $record->smartActionUses()->exists();
+                // Data saved by one of the activity's smart actions (e.g. a Soil Assessment) counts like a note.
+                $hasRecords = $record->notes()->exists() || $this->usage->forCycle($record->cycle, $record->template->smart_actions ?? []) !== [];
                 $record->forceFill([
                     'status' => $hasRecords ? 'in_progress' : 'pending', 'completed_at' => null,
                     'started_at' => $hasRecords ? ($record->started_at ?? now()) : null,

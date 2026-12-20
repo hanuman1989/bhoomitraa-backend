@@ -66,10 +66,18 @@ class SoilReportBuilder
         return $this->reports[$cycle->id.':'.app()->getLocale()] ??= $this->make($cycle);
     }
 
-    /** @return array<string, mixed> */
-    public function summary(FarmCropCycle $cycle): array
+    /**
+     * The timeline card, or null when the report has nothing to show (basis `none`: no completed
+     * Soil Assessment and no Soil Test with confirmed results). The full report is always built.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function summary(FarmCropCycle $cycle): ?array
     {
         $report = $this->build($cycle);
+        if ($report['basis']['code'] === 'none') {
+            return null;
+        }
         $problems = array_values(array_filter($report['problems'], fn (array $problem): bool => ! $problem['ruled_out']));
         $noAssessment = $report['assessment'] === null;
 

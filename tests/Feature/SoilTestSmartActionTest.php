@@ -58,7 +58,8 @@ test('uploading photos and a PDF saves one report with every page, records usage
         ->assertCreated()->assertJsonPath('message', 'Soil test report saved.')->json('data');
 
     expect($data['activity'])->toMatchArray(['id' => $setup['activity']->id, 'status' => 'in_progress', 'tools_remaining' => 0]);
-    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test']['used_at_label'])->toBe('24 Nov');
+    // Used from the report itself, dated by its test date.
+    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test'])->toMatchArray(['used' => true, 'used_at_label' => '15 Nov']);
     $report = $data['report'];
     expect($report)->toMatchArray(['source_key' => 'current_crop', 'source_label' => 'Current Crop Soil Test Report',
         'test_date' => '2026-11-15', 'test_date_label' => '15 Nov 2026', 'date_known' => true, 'laboratory_name' => 'Example Soil Testing Lab',
@@ -84,7 +85,7 @@ test('uploading photos and a PDF saves one report with every page, records usage
     }
     // A file-only report has no result rows.
     $this->assertDatabaseCount('soil_test_results', 0);
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('manual entry saves only the values given, as written, and never stores a missing value or zero', function () {
@@ -250,10 +251,11 @@ test('a shared report needs confirmation to correct, keeps its crop, and a new c
         ->assertUnprocessable()->assertJsonValidationErrors('confirm_shared_correction');
 
     $this->travel(1)->seconds();
-    $this->patchJson("{$second['url']}/reports/{$report['id']}/results", [...$body, 'confirm_shared_correction' => true])->assertOk();
+    $corrected = $this->patchJson("{$second['url']}/reports/{$report['id']}/results", [...$body, 'confirm_shared_correction' => true])->assertOk()->json('data');
     expect(SoilTest::query()->findOrFail($report['id'])->only(['farm_crop_cycle_id', 'area_scope']))->toBe(['farm_crop_cycle_id' => $setup['cycle_id'], 'area_scope' => 'farm']);
-    // Correcting the shared report marks the action used on the crop that corrected it.
-    expect(DB::table('farm_crop_activity_smart_actions')->where('farm_crop_activity_id', $second['activity']->id)->count())->toBe(1);
+    // The crop that shows the farm report has the action used; nothing is stored for it.
+    expect(collect($corrected['activity']['smart_actions'])->keyBy('key')['soil_test'])->toMatchArray(['used' => true, 'used_at_label' => '24 Nov']);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('files can be added to a manual report and are shown only to the owner; a failed save deletes the stored files', function () {
@@ -302,10 +304,10 @@ test('a repeated Idempotency-Key returns the first report; the key with differen
         ->assertConflict()->assertJsonPath('errors.reload', ['idempotency']);
 
     $this->assertDatabaseCount('soil_tests', 1);
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
-test('reads never record usage; writes record it once and never complete the activity', function () {
+test('reads change nothing; a saved report makes the action used and never completes the activity', function () {
     $setup = soilTestSetup($this);
     $this->getJson($setup['url'])->assertOk();
     $this->getJson("{$setup['url']}/history")->assertOk();
@@ -319,8 +321,9 @@ test('reads never record usage; writes record it once and never complete the act
         'results' => ['soil_ph' => ['reported_value' => '6.8']]])->assertOk()->json('data');
 
     expect($data['activity']['status'])->toBe('in_progress');
-    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test']['used_at_label'])->toBe('25 Nov');
-    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 1);
+    // Without a test date, the day the report was saved; a later change does not move it.
+    expect(collect($data['activity']['smart_actions'])->keyBy('key')['soil_test'])->toMatchArray(['used' => true, 'used_at_label' => '24 Nov']);
+    $this->assertDatabaseCount('farm_crop_activity_smart_actions', 0);
 });
 
 test('a completed crop keeps its reports readable and every write is a 409', function () {

@@ -19,18 +19,23 @@ Settings in `config/crop_timeline.php`:
 
 - `icon`: an icon key the frontend can render. It must exist in the frontend's `src/icons/activityCategoryIcons.ts` (the same list as `ActivityCategory::SUPPORTED_ICONS`).
 - `tone`: one of `green`, `amber`, `blue`, `red` or `violet`.
-- `required`: `true` for actions that save a record. These count toward the activity's `tools_remaining`. `false` for information-only actions, which are never counted.
+- `required`: `true` for actions that save a record. These can be used and count toward the activity's `tools_remaining`. `false` for information-only actions, which are never used and never counted.
 - `sort_order`: a unique integer, and the only display order for smart actions everywhere.
 
 ## Rules
 
 - **Order.** Every list the API returns passes through `CropActivityTemplate::sortSmartActions()`: the farmer timeline (`FarmCropTimelinePresenter`), admin template responses (`Admin\CropActivityTemplateResource`) and the timeline builder metadata. Stored arrays keep the order they were saved in; never rely on it. Keys without a `sort_order` are listed last.
-- **Remaining tools.** `FarmCropTimelinePresenter::activity()` counts required actions whose `used_at_label` is `null` as `tools_remaining`.
-- **Usage.** Stored in `farm_crop_activity_smart_actions` (one row per activity and action, `used_at` = last use).
-  - Call `$activity->recordSmartActionUse('<key>')` inside the transaction that saves the action's record. It records only actions with `required => true`.
-  - Also call `$activity->markRecordAdded()` there, so a pending activity starts. Never complete the activity.
-  - Opening a dialog, reading, history and drafts never record usage, and there is no client-called "use" endpoint.
-  - The timeline shows `used_at_label` as the last-use date (e.g. "24 Nov"). Reopening a completed activity returns it to `in_progress` when it has notes or recorded usage.
+- **Used.** Derived from the action's own data for the crop cycle by `App\Services\CropTimeline\SmartActionUsage`; nothing is stored. Each smart action in the payload has `used` (bool) and `used_at_label` (the data's date, e.g. "24 Nov", or `null` when none is known).
+  - `sowing_planting_method`: a saved method with a master row (`farm_crop_cycles.sowing_method`). No date is stored, so `used_at_label` is `null`.
+  - `field_layout_spacing`: the crop's plan (`farm_crop_layouts`), dated by its last save.
+  - `soil_assessment`: a completed applicable assessment (`SoilAssessmentService::latestApplicable()`), dated by `assessed_at`. A draft is not used.
+  - `soil_test`: the report the dialog shows (`SoilTestService::displayed()`), also a farm report saved on an earlier crop; dated by its test date, else the day it was saved.
+  - A required action without a resolver (not built yet) is never used. Information-only actions are always `used: false`.
+  - Deleting the data makes the action unused again. `SmartActionUsage::forCycle()` runs once per crop cycle per timeline, only for the actions the activities offer.
+  - `farm_crop_activity_smart_actions` (the former `used_at` rows) is kept with its rows, but nothing reads or writes it any more.
+- **Remaining tools.** `FarmCropTimelinePresenter::activity()` counts, per activity, the required actions of its template that are not `used`, including those not built yet, as `tools_remaining`.
+- **Starting an activity.** Call `$activity->markRecordAdded()` inside the transaction that saves the action's record, so a pending activity starts. Never complete the activity, and deleting the data never moves it back. Opening a dialog, reading, history and drafts never start it. Reopening a completed activity returns it to `in_progress` when it has notes or one of its actions is used, else to `pending`.
+- **New record-saving action.** Add its "has data" lookup and date to `SmartActionUsage` (and its key to `SmartActionUsage::RESOLVED`).
 - **One read endpoint per action.**
   - Path: `GET /api/account/crop-activities/{activity}/smart-actions/<kebab-key>`
   - Route name: `account.crop-activities.smart-actions.<kebab-key>`
@@ -83,15 +88,15 @@ app/
 │       └── FarmCropActivityResource.php            # response for activity changes
 ├── Models/
 │   ├── CropActivityTemplate.php                    # sortSmartActions(), smart_actions validation
-│   ├── FarmCropActivity.php                        # offering(), recordSmartActionUse(), markRecordAdded()
-│   ├── FarmCropActivitySmartAction.php             # usage rows
+│   ├── FarmCropActivity.php                        # offering(), markRecordAdded()
 │   ├── FarmCropLayout.php                          # one saved Field Layout & Spacing plan per crop cycle
 │   ├── FarmerSoil{Assessment,AssessmentResult,Report}.php
 │   ├── SoilAssessment{Type,TypeTranslation}.php
 │   └── SoilTest.php, SoilTestResult.php            # one lab report (sample) and its measured parameters
 └── Services/
     ├── CropTimeline/
-    │   ├── FarmCropTimelinePresenter.php           # card data, used_at_label, tools_remaining, cropDetails()
+    │   ├── FarmCropTimelinePresenter.php           # card data, used, used_at_label, tools_remaining, cropDetails()
+    │   ├── SmartActionUsage.php                    # "used" and its date, derived from each action's data
     │   └── FarmCropTimelineGenerator.php           # creates the farmer activities from templates
     ├── FieldLayout/                                # FieldLayoutService (layouts, preview, save, review),
     │                                               # FieldLayoutCalculator (estimates), FieldLayoutLabels (text)
@@ -114,7 +119,8 @@ lang/{en,hi}/soil_test_extraction.php               # extraction status, validat
 routes/api.php                                      # account group: crop-activities/{activity}/smart-actions/...
 tests/Feature/
 ├── FarmCropTimelineTest.php                        # timeline cards and Crop Details
-├── SoilAssessmentSmartActionTest.php               # Soil Assessment endpoints, usage, soil context
+├── SmartActionUsageTest.php                        # derived "used" state, dates, tools remaining, reopen
+├── SoilAssessmentSmartActionTest.php               # Soil Assessment endpoints, soil context
 ├── SoilReportTest.php                              # Soil Report generation, content, comparison, summaries
 ├── SoilTestSmartActionTest.php                     # Soil Test reports, results, files, history, legacy rows
 ├── SoilTestExtractionTest.php                       # Explicit local OCR, review, confirmation, stale report protection
@@ -166,7 +172,7 @@ Soil Assessment rules (the refactor and rollout contract are in [docs/soil-asses
 - `farmer_soil_assessments` stores both drafts and completions. All six answers live only in `farmer_soil_assessment_results`; Other/Unknown keep their category and use `other_type`, while No Problem has its normal master ID.
 - **Shared drafts:** one active draft per farm/crop cycle, shared by every launch activity; direct-farm drafts have both crop references null and remain separate. No activity foreign key is stored. Opening another activity never merges or resets answers.
 - Each successful Next replaces that step's rows transactionally. `completed_step` is consecutive processed progress from 0 to 6, including explicit skips. Resume uses the next question, or Review at 6. Navigation and unsaved selections are client-local; notes/photos and successful Next answers persist.
-- Finalize completes the same header; repeated finalization returns it unchanged. Only completed headers appear in history and soil context. Crop Timeline usage/start behavior remains limited to the authorized launch activity; Farm Manager saves have no activity side effect.
+- Finalize completes the same header; repeated finalization returns it unchanged. Only completed headers appear in history and soil context. Starting an activity remains limited to the authorized launch activity (Crop Timeline); Farm Manager saves have no activity side effect.
 - All writes lock the farm first, then the crop/activity and header. `updated_at` at microsecond precision supplies `expected_updated_at` and the compatible numeric `revision`; no revision, payload or active_slot column is added.
 - Areas use the existing boundary resolver and applicability rules. Draft snapshots are never silently refreshed; changed context returns a reload conflict until explicitly discarded. Whole-farm observations can apply to crop areas while the farm boundary is unchanged; crop-area observations never supply whole-farm evidence.
 - Previous answers are completed, applicable known observations, bounded at draft creation, with per-category source metadata. Reusing Soil Moisture or Soil Problems requires confirmation of current conditions.
@@ -189,9 +195,9 @@ Sowing / Planting Method rules (`SowingMethodSmartActionController`):
 - **Payload:** `revision`, `permissions` (`can_edit`, `read_only_message`), `selected`, `methods` and `dependent_plans`. `methods` lists every published method (`SowingMethod::published()`) in master order, `sort_order` then id. Each method has `code`, `title`, `other_title`, `short_description`, `image_url` (the cover), `available`, `unavailable_label` and `details` (the seven translated detail texts plus every image URL). Images are public URLs from `filesystems.sowing_method_images_disk`.
 - **Available:** the method also passes `applicableToCrop($cycle->crop_id)`. Other published methods are listed with `available: false` and "Not for this crop".
 - **Saved method:** the code in `farm_crop_cycles.sowing_method`, returned as `selected`. When it is no longer published or no longer applies, `selected` keeps its text with `available: false` and "No longer available". A code without a master row (old wizard data) returns `selected: null`.
-- **Save:** `PUT` with `sowing_method` and `revision`. In one transaction it checks the crop is active (409 `read_only`), the revision (409 `stale_revision`) and the method (422 on `sowing_method`), then saves the code, records usage and starts a pending activity. The revision is a hash of the saved code, so it changes only when the method changes.
+- **Save:** `PUT` with `sowing_method` and `revision`. In one transaction it checks the crop is active (409 `read_only`), the revision (409 `stale_revision`) and the method (422 on `sowing_method`), then saves the code and starts a pending activity. The revision is a hash of the saved code, so it changes only when the method changes.
 - **Crop edits:** the crop wizard never writes `sowing_method`. A pending crop edit keeps the method saved after the edit began (`FarmCropController::persistState()`).
-- **Dependent plans:** a Field Layout & Spacing plan is made for one method. `dependent_plans` lists the saved plans (as action labels) that a different method would remove, so the dialog can confirm first. Saving a different method deletes them and their "used" mark in the same transaction (`FieldLayoutService::removeDependentPlans()`) and returns them as `removed_plans`; the farmer saves the layout again. Saving the same method keeps them.
+- **Dependent plans:** a Field Layout & Spacing plan is made for one method. `dependent_plans` lists the saved plans (as action labels) that a different method would remove, so the dialog can confirm first. Saving a different method deletes them in the same transaction, so Field Layout is no longer used (`FieldLayoutService::removeDependentPlans()`) and returns them as `removed_plans`; the farmer saves the layout again. Saving the same method keeps them.
 
 Field Layout & Spacing rules (`FieldLayoutService`):
 
@@ -200,7 +206,7 @@ Field Layout & Spacing rules (`FieldLayoutService`):
 - **Payload:** `permissions`, `requires_sowing_method`, `sowing_method` (`code`, `title`, `title_alt`, `is_available`), `sowing_method_activity_id`, `layouts[]`, `plan`, `empty_reason`, `notes_max_length`. Each layout has its titles, texts, `environment_label`, `is_method_specific`, `is_available`, the recommended `configuration` (metres and counts), `fields[]` from the registry (labels in both languages, `type` `number`/`integer`/`select`, units, `required`, `required_when`, `default`, canonical `min`/`max`, `choices`), `preview_group` (`rows`, `grid`, `beds`, `supports`, `units`, `random`) and `summary_label`. A saved plan's layout that no longer fits is added with `is_available: false`.
 - **Values:** validated by `CropFieldLayoutOptions::configurationErrors()` (422 keyed `configuration.<key>`) and stored normalized. Recommended values come only from the master.
 - **Estimates** (`FieldLayoutCalculator`): continuous rows give a row length; individual rows, rectangular and trellis give planting positions (A ÷ (row × plant spacing)); square gives A ÷ d²; multi-row raised beds give a row length and, with a plant spacing, positions; pole-based gives supports and plants; floor beds give a growing area. Random and the growing-unit types are `manual_required`; a crop without an area is `insufficient_data`. Counts round down. The area is `FarmCropCycle::squareMetres()`.
-- **Save:** `PUT` with `crop_field_layout_id`, `configuration`, `notes` (≤ 1000) and `revision` (0 before the first save). One plan per crop cycle (`farm_crop_layouts`, unique cycle id); each save increments `revision`. It stores the values, the calculation and `context_snapshot` (method, variety, area, boundary hash, the master's title and values, `is_customized`), records usage and may start the activity.
+- **Save:** `PUT` with `crop_field_layout_id`, `configuration`, `notes` (≤ 1000) and `revision` (0 before the first save). One plan per crop cycle (`farm_crop_layouts`, unique cycle id); each save increments `revision`. It stores the values, the calculation and `context_snapshot` (method, variety, area, boundary hash, the master's title and values, `is_customized`) and may start the activity.
 - **Review:** derived on read. `is_stale` with `stale_reasons` when the variety, area or boundary differs from the snapshot; `template_changed` (information only) when the master was deactivated or its values changed. A plan is never changed automatically; only a sowing method change removes it (see above).
 
 Extraction routes (`/reports/{soilTest}/extraction…`) in the table below: Removed on 15 Dec 2026; kept as reference for the rebuild.
@@ -229,7 +235,7 @@ Soil Test rules (`SoilTestService`, `SoilTestParameters`):
 - **Area:** a report saved from the Crop Timeline records the crop (`farm_crop_cycle_id`) and its area (`area_snapshot`), but its sample area is `unknown`: the upload does not show where the sample came from. Unknown areas are never applicable; `farm` and `crop_area` reports follow Soil Assessment's boundary rules.
 - **Shown report:** this crop's newest report, else the newest applicable whole-farm report, else the newest applicable report of another crop with the same area, else none. Newest = known test date first (newest), then undated by saved time. Nothing is copied, and the upload date is never used as the test date.
 - **Shared reports:** a farm report or another crop's report (`is_shared`) can be corrected or given more files only with `confirm_shared_correction: true` (422 otherwise). It keeps its original crop.
-- **Writes:** need an active crop (409 `read_only`). Each records `soil_test` usage (it is required) and may start a pending activity, in the same transaction, and returns the activity mutation plus `soil_test` (the refreshed dialog payload) and `report` (the saved report in full). A report shown automatically records nothing, so the action stays "remaining" until the farmer saves something.
+- **Writes:** need an active crop (409 `read_only`). Each may start a pending activity in the same transaction, and returns the activity mutation plus `soil_test` (the refreshed dialog payload) and `report` (the saved report in full). The action is used while the crop has a report to show, also a farm report saved on an earlier crop; deleting the last one makes it remaining again.
 - **Confirmation:** creating a report or patching results confirms exactly the submitted values: they get `confirmed_at` in the same transaction. Values not in the request keep their state, a parameter left out stays not tested (never zero), and there is no per-parameter confirmation. Older manual values were not backfilled.
 - **Conflicts and repeats:** results are saved with `expected_updated_at` (the report's `updated_at`); a newer change is 409 `stale_revision`. Creating a report and adding files need an `Idempotency-Key` (UUID), kept in the cache for 24 hours: a repeat returns the first result, a different request with the same key is 409 `idempotency`.
 - **Files:** JPG, PNG, WebP or PDF (checked by content), at most 10 MB each and 10 per report, on the private disk under `soil-tests/{farm}/`. Refs are `{id, storage_key, mime_type, size, name}`; the API never returns the storage key. A failed save deletes the files it stored. There is no report or file deletion.
@@ -242,7 +248,7 @@ Soil Test rules (`SoilTestService`, `SoilTestParameters`):
 1. Confirm the key in `config/crop_activity_templates.php` and its `icon`, `tone`, `required` and `sort_order` in `config/crop_timeline.php`.
 2. Verify every table and column the payload needs. Do not invent fields; return `null` where master data is missing.
 3. Add the presenter method (or a focused service), the Resource, the controller method and the route.
-4. For a required action, add the write endpoint following the write rules above.
+4. For a required action, add the write endpoint following the write rules above, and its "has data" lookup to `SmartActionUsage`.
 5. Add the payload labels and the `<action>_retrieved` message to `lang/en` and `lang/hi`.
 6. Add Pest tests: a full payload, missing master data (`null` fields), the Hindi locale, a template that does not offer the key (422), another farmer (404), and a historical crop (readable; writes return 409).
 7. Run `vendor/bin/pint --dirty --format agent`, the narrowest tests (`php artisan test --compact tests/Feature/FarmCropTimelineTest.php`), and `php artisan route:list --path=api/account/crop-activities`.

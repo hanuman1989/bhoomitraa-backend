@@ -63,11 +63,6 @@ class FarmCropActivity extends Model
         return $this->hasMany(FarmCropLabour::class, 'activity_id');
     }
 
-    public function smartActionUses(): HasMany
-    {
-        return $this->hasMany(FarmCropActivitySmartAction::class);
-    }
-
     public function scopeOwnedBy(Builder $query, int $userId): void
     {
         $query->whereHas('cycle', fn (Builder $cycle): Builder => $cycle->ownedBy($userId));
@@ -86,17 +81,6 @@ class FarmCropActivity extends Model
         }
 
         return $record;
-    }
-
-    /**
-     * A smart action saved a record: a required action is marked used. Call inside the saving
-     * transaction; information-only actions are never recorded.
-     */
-    public function recordSmartActionUse(string $action): void
-    {
-        if (config("crop_timeline.smart_actions.$action.required") === true) {
-            $this->smartActionUses()->updateOrCreate(['action' => $action], ['used_at' => now()]);
-        }
     }
 
     /** Information activities have no status: they are never late and never counted as tasks. */

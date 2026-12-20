@@ -160,6 +160,38 @@ function reportExtraActivity(array $setup, array $smartActions): FarmCropActivit
     return $activity;
 }
 
+test('the summary is sent only once there is an assessment or a confirmed soil test; the full report always', function (string $basis) {
+    ['options' => $options] = reportProblems();
+    if (in_array($basis, ['assessment', 'both'], true)) {
+        reportAssessment($this->cycle, ['water_behavior' => [$options['accumulates']]]);
+    }
+    if (in_array($basis, ['test', 'both'], true)) {
+        reportLabValues($this, $this->setup);
+    }
+    // A report with a file only has no confirmed results: it gives no basis.
+    soilTestCreate($this, $this->setup['url'], ['files' => [soilTestPdf()]])->assertCreated();
+
+    $activity = collect($this->getJson("/api/account/farm-crops/{$this->setup['cycle_id']}/timeline")->assertOk()->json('data.sections'))
+        ->flatMap(fn (array $section): array => $section['activities'])->firstWhere('id', $this->setup['activity']->id);
+
+    expect(($this->report)()['basis']['code'])->toBe($basis);
+    if ($basis === 'none') {
+        expect($activity)->not->toHaveKey('soil_report_summary');
+    } else {
+        expect($activity['soil_report_summary']['basis'])->toBe($basis);
+    }
+})->with(['none', 'assessment', 'test', 'both']);
+
+test('an activity mutation carries the summary once the report has a basis', function () {
+    $saved = soilTestCreate($this, $this->setup['url'], ['files' => [soilTestPdf()]])->assertCreated()->json('data');
+    expect($saved['activity'])->not->toHaveKey('soil_report_summary');
+
+    $results = $this->patchJson("{$this->setup['url']}/reports/{$saved['report']['id']}/results", [
+        'expected_updated_at' => $saved['report']['updated_at'], 'results' => ['soil_ph' => ['reported_value' => '7.2']],
+    ])->assertOk()->json('data');
+    expect($results['activity']['soil_report_summary']['basis'])->toBe('test');
+});
+
 test('the timeline shows the summary only on soil activities, built once per crop cycle', function () {
     ['options' => $options] = reportProblems();
     reportAssessment($this->cycle, ['water_behavior' => [$options['accumulates']]]);
