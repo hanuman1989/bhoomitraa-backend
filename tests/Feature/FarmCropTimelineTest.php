@@ -97,7 +97,10 @@ test('generates the timeline once from the existing resolver and skips templates
         ->assertJsonPath('data.generated', true)->assertJsonPath('data.skipped', 1)
         ->assertJsonPath('data.alert.show', true)->assertJsonPath('data.stats.activities', 4)
         ->assertJsonPath('data.stats.total_tasks', 3)->assertJsonPath('data.stats.growth_stages', 1);
-    expect(array_column($first->json('data.sections'), 'type'))->toBe(['before_sowing', 'before_sowing', 'growth_stage', 'after_harvest']);
+    // All before-sowing activities share one section.
+    expect(array_column($first->json('data.sections'), 'type'))->toBe(['before_sowing', 'growth_stage', 'after_harvest']);
+    expect(array_column($first->json('data.sections'), 'key'))->toBe(['before_sowing', 'growth_stage:'.$context['stage']->id, 'after_harvest']);
+    expect(count($first->json('data.sections.0.activities')))->toBe(2);
 
     $before = cropTimelineActivity($id, $templates['before']);
     expect([$before->start_date->toDateString(), $before->end_date->toDateString()])->toBe(['2026-10-22', '2026-10-30']);

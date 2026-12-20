@@ -285,29 +285,7 @@ class FarmerSmartTimelineGenerator
 
                 continue;
             }
-            if ($template->schedule_basis === 'growth_stage') {
-                // Stage-based templates follow the resolved window of their growth stage; never guess one.
-                $stageWindow = $stageWindows->get($template->crop_stage_id);
-                if ($stageWindow === null) {
-                    $this->warning($warnings, 'STAGE_WINDOW_NOT_AVAILABLE', 'A growth-stage activity has no resolved stage window for these inputs.', $templateContext);
-
-                    continue;
-                }
-                $window = ['start_day' => $stageWindow['start_day'], 'end_day' => $stageWindow['end_day'],
-                    'start_date' => $stageWindow['start_date'], 'end_date' => $stageWindow['end_date']];
-            } else {
-                $range = $this->range($template, 'start_offset_days', 'end_offset_days', CropActivityTemplate::MAX_OFFSET_DAYS);
-                if ($range === null) {
-                    $this->warning($warnings, 'INVALID_ACTIVITY_DAY_RANGE', 'A matching activity has an invalid stored day range.', $templateContext);
-
-                    continue;
-                }
-                $window = match ($template->schedule_type) {
-                    'before_sowing' => $this->beforeWindow($sowingDate, $range, (int) CarbonImmutable::createFromFormat('!Y-m-d', '0001-01-01', 'UTC')->diffInDays($sowingDate), $warnings, $templateContext),
-                    'after_harvesting' => $this->window($harvestDate, $range, (int) $harvestDate->diffInDays(CarbonImmutable::createFromFormat('!Y-m-d', '9999-12-31', 'UTC')), $warnings, $templateContext),
-                    default => $this->window($sowingDate, $range, $maxOffset, $warnings, $templateContext),
-                };
-            }
+            $window = $this->dates($template, $sowingDate, $harvestDate, $stageWindows, $warnings, $templateContext);
             if ($window === null) {
                 continue;
             }
@@ -373,6 +351,46 @@ class FarmerSmartTimelineGenerator
         }
 
         return true;
+    }
+
+    /**
+     * The dates of one template's activity: before sowing counts back from the sowing date, after
+     * sowing forward from it (fixed offsets) or over its growth stage's window, after harvesting
+     * forward from the harvest date. Null, with a warning, when no date can be given; never guessed.
+     * Shared by generation and by FarmCropTimelineGenerator::followTemplateSchedule().
+     *
+     * @param  Collection<int, array{start_day: int, end_day: int}>  $stageWindows  stage windows (days after sowing) keyed by crop_stage_id
+     * @param  array<string, array<string, mixed>>  $warnings
+     * @param  array<string, mixed>  $context
+     * @return array{start_day: int, end_day: int, start_date: string, end_date: string}|null
+     */
+    public function dates(CropActivityTemplate $template, CarbonImmutable $sowingDate, ?CarbonImmutable $harvestDate, Collection $stageWindows, array &$warnings = [], array $context = []): ?array
+    {
+        if ($template->schedule_basis === 'growth_stage') {
+            // Stage-based templates follow the resolved window of their growth stage; never guess one.
+            $stageWindow = $stageWindows->get($template->crop_stage_id);
+            if ($stageWindow === null) {
+                $this->warning($warnings, 'STAGE_WINDOW_NOT_AVAILABLE', 'A growth-stage activity has no resolved stage window for these inputs.', $context);
+
+                return null;
+            }
+
+            return ['start_day' => $stageWindow['start_day'], 'end_day' => $stageWindow['end_day'],
+                'start_date' => $sowingDate->addDays($stageWindow['start_day'])->toDateString(), 'end_date' => $sowingDate->addDays($stageWindow['end_day'])->toDateString()];
+        }
+        $range = $this->range($template, 'start_offset_days', 'end_offset_days', CropActivityTemplate::MAX_OFFSET_DAYS);
+        if ($range === null) {
+            $this->warning($warnings, 'INVALID_ACTIVITY_DAY_RANGE', 'A matching activity has an invalid stored day range.', $context);
+
+            return null;
+        }
+
+        return match ($template->schedule_type) {
+            'before_sowing' => $this->beforeWindow($sowingDate, $range, (int) CarbonImmutable::createFromFormat('!Y-m-d', '0001-01-01', 'UTC')->diffInDays($sowingDate), $warnings, $context),
+            'after_harvesting' => $harvestDate === null ? null
+                : $this->window($harvestDate, $range, (int) $harvestDate->diffInDays(CarbonImmutable::createFromFormat('!Y-m-d', '9999-12-31', 'UTC')), $warnings, $context),
+            default => $this->window($sowingDate, $range, (int) $sowingDate->diffInDays(CarbonImmutable::createFromFormat('!Y-m-d', '9999-12-31', 'UTC')), $warnings, $context),
+        };
     }
 
     /** @return array{int, int}|null */

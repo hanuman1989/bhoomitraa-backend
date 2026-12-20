@@ -222,14 +222,17 @@ class FarmCropTimelinePresenter
         ])->sortBy([['sequence', 'asc'], ['crop_stage_id', 'asc']])->values();
     }
 
-    /** Before-sowing and after-harvest activities are one section each; after-sowing activities group by growth stage. */
+    /**
+     * All before-sowing activities form one section, as do all after-harvest ones; after-sowing
+     * activities group by their template's growth stage (stage-less ones by their planned start).
+     */
     private function sectionFor(FarmCropCycle $cycle, FarmCropActivity $activity, Collection $stages): array
     {
         $type = $activity->template->schedule_type;
         if ($type === 'before_sowing' || $type === 'after_harvesting') {
             $kind = $type === 'before_sowing' ? 'before_sowing' : 'after_harvest';
 
-            return ['key' => $kind.':'.$activity->id, 'type' => $kind, 'stage' => null, 'items' => []];
+            return ['key' => $kind, 'type' => $kind, 'stage' => null, 'items' => []];
         }
         $stageId = $activity->template->crop_stage_id;
         if ($stageId === null && $cycle->sowing_date !== null) {
