@@ -1,0 +1,317 @@
+[
+  {
+    "id": 1,
+    "crop_slug": "mustard",
+    "code": "germination",
+    "sequence": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Germination",
+        "description": "The mustard seed absorbs water and swells. The seed coat splits and the first root, called the radicle, grows into the soil. The young shoot then lifts the two seed leaves towards the soil surface."
+      },
+      {
+        "locale": "hi",
+        "name": "अंकुरण",
+        "description": "सरसों का बीज पानी सोखकर फूलता है। बीज का आवरण फटने पर सबसे पहले मूलांकुर निकलता है और मिट्टी में बढ़ने लगता है। इसके बाद अंकुर का तना दोनों बीजपत्रों को मिट्टी की सतह की ओर उठाता है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 2,
+    "crop_slug": "mustard",
+    "code": "seedling-emergence",
+    "sequence": 2,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seedling Emergence",
+        "description": "The two seed leaves (cotyledons) appear above the soil and unfold. They are the first pair of leaves visible in the field. The first true leaf appears later between them."
+      },
+      {
+        "locale": "hi",
+        "name": "अंकुर का मिट्टी से बाहर निकलना",
+        "description": "अंकुर के दोनों बीजपत्र मिट्टी की सतह से बाहर निकलकर खुलते हैं। खेत में सबसे पहले यही दो पत्तियाँ दिखाई देती हैं। बाद में इनके बीच से पहली वास्तविक पत्ती निकलती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 3,
+    "crop_slug": "mustard",
+    "code": "leaf-development",
+    "sequence": 3,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "True Leaf Development",
+        "description": "The first true leaf unfolds between the seed leaves. More true leaves appear one after another and expand. The two seed leaves are excluded when counting the true leaves on a plant."
+      },
+      {
+        "locale": "hi",
+        "name": "वास्तविक पत्तियों का विकास",
+        "description": "दोनों बीजपत्रों के बीच से पहली वास्तविक पत्ती निकलकर खुलती है। इसके बाद एक-एक करके नई पत्तियाँ निकलती हैं और उनका आकार बढ़ता है। पौधे की वास्तविक पत्तियों की गिनती में दोनों बीजपत्र शामिल नहीं होते हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 4,
+    "crop_slug": "mustard",
+    "code": "rosette-formation",
+    "sequence": 4,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Rosette Formation",
+        "description": "The lower leaves spread out around the base of the plant while the main stem is still short. Seen from above, the closely spaced leaves form a low cluster called a rosette. The centre of the plant begins to rise as stem elongation starts."
+      },
+      {
+        "locale": "hi",
+        "name": "पत्तियों का रोसेट बनना",
+        "description": "मुख्य तना अभी छोटा रहता है और निचली पत्तियाँ पौधे के आधार के चारों ओर फैलती हैं। ऊपर से देखने पर जमीन के पास पत्तियों का एक घेरा दिखाई देता है, जिसे रोसेट कहते हैं। तना लंबा होने के साथ इस घेरे का मध्य भाग ऊपर उठने लगता है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 5,
+    "crop_slug": "mustard",
+    "code": "stem-elongation",
+    "sequence": 5,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Stem Elongation (Bolting)",
+        "description": "The main stem rises above the lower leaves as the sections between successive leaf attachment points lengthen. The leaves along the stem become visibly farther apart. The upward growth of the central shoot is known as bolting."
+      },
+      {
+        "locale": "hi",
+        "name": "मुख्य तने का लंबा होना",
+        "description": "मुख्य तने पर जहाँ पत्तियाँ जुड़ी होती हैं, उन गाँठों के बीच का भाग लंबा होने लगता है। मुख्य तना निचली पत्तियों से ऊपर उठता है और तने पर पत्तियों के बीच की दूरी स्पष्ट दिखाई देती है। मुख्य तने की इस तेज बढ़वार को बोल्टिंग कहते हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 6,
+    "crop_slug": "mustard",
+    "code": "branching",
+    "sequence": 6,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Branching",
+        "description": "Side shoots become visible where leaves join the main stem. These shoots grow into branches that can later carry flower clusters and pods. Branching may continue while the main stem lengthens and flower buds appear."
+      },
+      {
+        "locale": "hi",
+        "name": "शाखाएँ निकलना",
+        "description": "मुख्य तने पर पत्तियों के जुड़ाव वाली जगह से नई शाखाएँ निकलती दिखाई देती हैं। आगे चलकर इन शाखाओं पर फूलों के गुच्छे और फलियाँ बन सकती हैं। मुख्य तने की लंबाई बढ़ने और फूल की कलियाँ दिखाई देने के दौरान भी नई शाखाएँ निकल सकती हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 7,
+    "crop_slug": "mustard",
+    "code": "green-bud-formation",
+    "sequence": 7,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Green Bud Stage",
+        "description": "A compact cluster of green flower buds becomes visible among the upper leaves. As the cluster rises above the leaves, individual buds become easier to distinguish. The buds remain closed and the petals are still hidden."
+      },
+      {
+        "locale": "hi",
+        "name": "हरी पुष्प कलियों की अवस्था",
+        "description": "ऊपरी पत्तियों के बीच हरी पुष्प कलियों का सघन गुच्छा दिखाई देने लगता है। गुच्छा पत्तियों से ऊपर उठने पर अलग-अलग कलियाँ साफ दिखने लगती हैं। इस समय कलियाँ बंद रहती हैं और पंखुड़ियाँ दिखाई नहीं देती हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 8,
+    "crop_slug": "mustard",
+    "code": "yellow-bud-formation",
+    "sequence": 8,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Yellow Bud Stage",
+        "description": "Yellow petals become visible at the tips of the most advanced buds while the buds are still closed. The first open flower marks the transition to flowering."
+      },
+      {
+        "locale": "hi",
+        "name": "पीली पुष्प कलियों की अवस्था",
+        "description": "सबसे पहले विकसित हुई कलियों के सिरों पर पीली पंखुड़ियाँ दिखाई देने लगती हैं। इस समय कलियाँ अभी बंद रहती हैं। पहला फूल खुलने के साथ पुष्पन की शुरुआत होती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 9,
+    "crop_slug": "mustard",
+    "code": "flowering-initiation",
+    "sequence": 9,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Onset of Flowering",
+        "description": "The first yellow flowers open, usually near the base of the main flower cluster. More flowers open progressively towards the tip, where younger buds are still closed."
+      },
+      {
+        "locale": "hi",
+        "name": "फूल खिलने की शुरुआत",
+        "description": "पहले पीले फूल सामान्यतः मुख्य पुष्पगुच्छ के निचले भाग में खुलते हैं। इसके बाद नीचे से ऊपर की ओर क्रम से नए फूल खिलते हैं। गुच्छे के ऊपरी सिरे पर छोटी कलियाँ अभी बंद दिखाई देती हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 10,
+    "crop_slug": "mustard",
+    "code": "full-flowering",
+    "sequence": 10,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Full Flowering",
+        "description": "About half of the flowers on the main flower cluster are open at the same time. Older flowers near the base begin to shed their petals. Small pods can already be visible below the open flowers."
+      },
+      {
+        "locale": "hi",
+        "name": "पूर्ण पुष्पन",
+        "description": "मुख्य पुष्पगुच्छ के लगभग आधे फूल एक साथ खिले दिखाई देते हैं। गुच्छे के निचले भाग में पुराने फूलों की पंखुड़ियाँ झड़ने लगती हैं। खिले हुए फूलों के नीचे छोटी फलियाँ भी दिखाई दे सकती हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 11,
+    "crop_slug": "mustard",
+    "code": "pod-formation",
+    "sequence": 11,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pod Formation (Siliqua Set)",
+        "description": "After fertilisation, the flower’s ovary lengthens into a small green pod called a siliqua. Young pods are easy to see where the petals have fallen. Flowers can still be opening higher up on the same cluster."
+      },
+      {
+        "locale": "hi",
+        "name": "फलियाँ लगना",
+        "description": "निषेचन के बाद फूल का अंडाशय लंबा होकर छोटी हरी फली में बदलता है। सरसों की इस फली को सिलिक्वा कहते हैं। पंखुड़ियाँ झड़ने पर नई फलियाँ साफ दिखाई देती हैं। उसी गुच्छे के ऊपरी भाग में फूल अभी भी खिल सकते हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 12,
+    "crop_slug": "mustard",
+    "code": "pod-development",
+    "sequence": 12,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pod Development (Siliqua Growth)",
+        "description": "The young green pods grow longer and approach their full size. Small seeds become visible inside them. Older pods near the base of a cluster may be fully elongated while younger pods near the tip are still growing."
+      },
+      {
+        "locale": "hi",
+        "name": "फलियों का विकास",
+        "description": "छोटी हरी फलियाँ लंबी होकर अपने पूरे आकार के करीब पहुँचती हैं। इनके अंदर छोटे बीज दिखाई देने लगते हैं। एक ही गुच्छे में नीचे की पुरानी फलियाँ पूरी लंबाई तक पहुँच सकती हैं, जबकि ऊपर की नई फलियाँ अभी बढ़ रही होती हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 13,
+    "crop_slug": "mustard",
+    "code": "seed-filling",
+    "sequence": 13,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seed Filling",
+        "description": "The seeds inside the pods enlarge and become rounder as they accumulate oil, protein and other reserves. Even when the pods have reached their full length, the seeds can continue to gain dry weight and fill the space inside."
+      },
+      {
+        "locale": "hi",
+        "name": "फलियों में दाना भरना",
+        "description": "फलियों के अंदर बीजों में तेल, प्रोटीन और अन्य पोषक पदार्थ जमा होते हैं। बीज आकार में बड़े और गोल होने लगते हैं। फली की लंबाई पूरी होने के बाद भी बीजों का शुष्क भार बढ़ सकता है और वे फली के अंदर की जगह भरने लगते हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 14,
+    "crop_slug": "mustard",
+    "code": "physiological-maturity",
+    "sequence": 14,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Physiological Maturity",
+        "description": "A seed reaches physiological maturity when it has accumulated its maximum dry weight. Seed filling is complete, although the seed may still contain considerable moisture. Pods on different branches can reach this point at different times."
+      },
+      {
+        "locale": "hi",
+        "name": "बीज की शारीरिक परिपक्वता",
+        "description": "जब बीज का शुष्क भार अपने अधिकतम स्तर पर पहुँच जाता है, तब बीज शारीरिक रूप से परिपक्व हो जाता है। इस समय दाना भरने की प्रक्रिया पूरी हो जाती है, लेकिन बीज में अभी भी काफी नमी हो सकती है। अलग-अलग शाखाओं की फलियाँ इस अवस्था में अलग-अलग समय पर पहुँच सकती हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  },
+  {
+    "id": 15,
+    "crop_slug": "mustard",
+    "code": "harvest-maturity",
+    "sequence": 15,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvest Maturity",
+        "description": "Most pods lose their green colour and turn yellow as the leaves dry and fall. The seeds become firm and develop the mature colour typical of the variety. The crop is ready for cutting before widespread pod splitting and seed loss begin."
+      },
+      {
+        "locale": "hi",
+        "name": "कटाई योग्य परिपक्वता",
+        "description": "अधिकांश फलियाँ हरे से पीले रंग की हो जाती हैं और पत्तियाँ सूखकर झड़ने लगती हैं। बीज सख्त होने लगते हैं और उनका रंग किस्म के अनुसार बदलता है। बड़ी संख्या में फलियाँ फटने और बीज झड़ने से पहले ही फसल कटाई योग्य हो जाती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:33:14",
+    "updated_at": "2026-12-21 16:33:14"
+  }
+]
