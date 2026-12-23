@@ -15,13 +15,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(SeasonSeeder::class);
-        $this->call(ActivityCategorySeeder::class);
         $this->call(RegionSeeder::class);
         $this->call(CropCategorySeeder::class);
-        $this->call(CropSeeder::class);
-        $this->call(CropStageSeeder::class);
-        $this->call(CropStageTimelineSeeder::class);
-        $this->call(CropVarietySeeder::class);
         $this->call(SowingMethodSeeder::class);
         $this->call(CropFieldLayoutSeeder::class);
         $this->call(SoilAssessmentTypeSeeder::class);
