@@ -1,0 +1,758 @@
+[
+  {
+    "id": 1,
+    "slug": "farm-planning",
+    "icon": "ListIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Farm & Crop Planning",
+        "description": "Activities related to farm planning, crop selection, variety selection, seasonal planning, cultivation budgeting, resource assessment and preparation of crop production plans."
+      },
+      {
+        "locale": "hi",
+        "name": "खेत एवं फसल योजना",
+        "description": "खेत की योजना, फसल का चयन, किस्म का चयन, मौसम के अनुसार खेती की योजना, बजट निर्माण, संसाधनों का आकलन तथा फसल उत्पादन की योजना से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 04:36:54.960246",
+    "updated_at": "2026-11-18 06:20:00.431552"
+  },
+  {
+    "id": 2,
+    "slug": "soil-testing",
+    "icon": "FlaskConicalIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Soil Testing & Assessment",
+        "description": "Activities related to soil sampling, soil testing, soil fertility assessment, soil pH, electrical conductivity, organic carbon, nutrient availability and interpretation of soil health reports."
+      },
+      {
+        "locale": "hi",
+        "name": "मिट्टी की जाँच एवं आकलन",
+        "description": "मिट्टी का नमूना लेने, मिट्टी की जाँच, उर्वरता का आकलन, मिट्टी का पीएच, विद्युत चालकता, जैविक कार्बन, पोषक तत्वों की उपलब्धता तथा मृदा स्वास्थ्य रिपोर्ट के विश्लेषण से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 04:38:15.793620",
+    "updated_at": "2026-11-18 06:20:03.793843"
+  },
+  {
+    "id": 3,
+    "slug": "land-preparation",
+    "icon": "ShovelIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Land Preparation",
+        "description": "Activities involved in preparing agricultural land for cultivation, including ploughing, harrowing, tillage, field levelling, seedbed preparation, ridge and furrow preparation, and raised bed formation."
+      },
+      {
+        "locale": "hi",
+        "name": "खेत की तैयारी",
+        "description": "खेती के लिए भूमि तैयार करने से संबंधित गतिविधियाँ, जिनमें जुताई, मिट्टी को भुरभुरा करना, खेत का समतलीकरण, बुवाई के लिए खेत तैयार करना, मेड़ एवं नाली बनाना तथा क्यारियाँ तैयार करना शामिल है।"
+      }
+    ],
+    "created_at": "2026-11-18 05:29:58.645818",
+    "updated_at": "2026-11-18 06:20:06.529711"
+  },
+  {
+    "id": 4,
+    "slug": "soil-improvement",
+    "icon": "LeafIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Soil Improvement",
+        "description": "Activities aimed at improving soil structure, fertility, organic matter, water retention and overall soil health through organic amendments, green manuring, soil conservation and appropriate soil reclamation practices."
+      },
+      {
+        "locale": "hi",
+        "name": "मृदा सुधार",
+        "description": "जैविक सुधारक, हरी खाद, मृदा संरक्षण तथा उपयुक्त भूमि सुधार पद्धतियों के माध्यम से मिट्टी की संरचना, उर्वरता, जैविक पदार्थ, जल धारण क्षमता एवं समग्र मृदा स्वास्थ्य में सुधार से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 05:42:06.230569",
+    "updated_at": "2026-11-18 06:20:09.077033"
+  },
+  {
+    "id": 5,
+    "slug": "seed-management",
+    "icon": "SeedIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seed Management",
+        "description": "Activities related to seed selection, seed procurement, seed quality assessment, germination testing, seed rate planning, seed treatment management and seed usage recording."
+      },
+      {
+        "locale": "hi",
+        "name": "बीज प्रबंधन",
+        "description": "बीज का चयन, बीज की खरीद, बीज की गुणवत्ता का आकलन, अंकुरण परीक्षण, बीज दर की योजना, बीज उपचार प्रबंधन तथा उपयोग किए गए बीज की जानकारी दर्ज करने से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 05:42:52.138820",
+    "updated_at": "2026-11-18 06:20:11.547602"
+  },
+  {
+    "id": 6,
+    "slug": "sowing",
+    "icon": "SproutIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Sowing & Planting",
+        "description": "Activities related to sowing seeds, planting, transplanting, recording sowing dates, crop spacing, sowing methods, plant establishment and re-sowing when necessary."
+      },
+      {
+        "locale": "hi",
+        "name": "बुवाई एवं रोपण",
+        "description": "बीज की बुवाई, पौध रोपण, रोपाई, बुवाई की तारीख दर्ज करना, पौधों की दूरी, बुवाई की विधि, पौध स्थापना तथा आवश्यकता होने पर दोबारा बुवाई से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 05:44:21.495237",
+    "updated_at": "2026-11-18 06:20:14.086265"
+  },
+  {
+    "id": 7,
+    "slug": "nursery-management",
+    "icon": "AgricultureIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Nursery Management",
+        "description": "Activities related to nursery preparation, seedling production, nursery monitoring, seedling hardening, seedling selection and preparation of healthy seedlings for transplantation."
+      },
+      {
+        "locale": "hi",
+        "name": "पौधशाला प्रबंधन",
+        "description": "पौधशाला की तैयारी, पौध उत्पादन, पौधशाला की निगरानी, पौधों को बाहरी परिस्थितियों के अनुकूल बनाना, स्वस्थ पौधों का चयन तथा रोपाई के लिए पौध तैयार करने से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 05:45:45.975854",
+    "updated_at": "2026-11-18 06:20:17.573395"
+  },
+  {
+    "id": 8,
+    "slug": "irrigation",
+    "icon": "DropletsIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Irrigation",
+        "description": "Activities related to crop water management, including irrigation planning, pre-sowing irrigation, post-sowing irrigation, growth-stage irrigation, soil moisture assessment, irrigation duration and water usage recording."
+      },
+      {
+        "locale": "hi",
+        "name": "सिंचाई",
+        "description": "फसल के जल प्रबंधन से संबंधित गतिविधियाँ, जिनमें सिंचाई की योजना, पलेवा, बुवाई के बाद सिंचाई, फसल अवस्था के अनुसार सिंचाई, मिट्टी की नमी का आकलन, सिंचाई की अवधि तथा पानी के उपयोग का विवरण दर्ज करना शामिल है।"
+      }
+    ],
+    "created_at": "2026-11-18 05:46:40.291299",
+    "updated_at": "2026-11-18 06:20:20.953021"
+  },
+  {
+    "id": 9,
+    "slug": "drainage",
+    "icon": "WavesIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Drainage Management",
+        "description": "Activities related to removing excess water from agricultural fields, preventing waterlogging, maintaining drainage channels and managing field drainage conditions."
+      },
+      {
+        "locale": "hi",
+        "name": "जल निकासी प्रबंधन",
+        "description": "खेत से अतिरिक्त पानी निकालने, जलभराव की रोकथाम, जल निकासी नालियों के रखरखाव तथा खेत की जल निकासी व्यवस्था के प्रबंधन से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 05:54:13.190244",
+    "updated_at": "2026-11-18 06:20:24.496451"
+  },
+  {
+    "id": 10,
+    "slug": "fertilizer",
+    "icon": "FertilizerIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Fertilizer & Nutrition",
+        "description": "Activities related to crop nutrient management, including fertilizer planning, organic manure, basal fertilizer application, top dressing, fertigation, micronutrient assessment, nutrient deficiency monitoring and fertilizer usage recording."
+      },
+      {
+        "locale": "hi",
+        "name": "उर्वरक एवं पोषण प्रबंधन",
+        "description": "फसल के पोषक तत्वों के प्रबंधन से संबंधित गतिविधियाँ, जिनमें उर्वरक योजना, जैविक खाद, बुवाई के समय खाद, खड़ी फसल में खाद, सिंचाई के माध्यम से पोषण, सूक्ष्म पोषक तत्वों का आकलन, पोषक तत्वों की कमी की निगरानी तथा उर्वरक उपयोग दर्ज करना शामिल है।"
+      }
+    ],
+    "created_at": "2026-11-18 06:01:32.343881",
+    "updated_at": "2026-11-18 06:20:27.652752"
+  },
+  {
+    "id": 11,
+    "slug": "weed-management",
+    "icon": "ShovelIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Weed Management",
+        "description": "Activities related to weed identification, weed monitoring, manual and mechanical weeding, preventive weed management and recording approved weed control operations."
+      },
+      {
+        "locale": "hi",
+        "name": "खरपतवार प्रबंधन",
+        "description": "खरपतवार की पहचान, निगरानी, हाथ से निराई, यांत्रिक निराई, खरपतवार की रोकथाम तथा अनुमोदित खरपतवार नियंत्रण गतिविधियों का विवरण दर्ज करने से संबंधित कार्य।"
+      }
+    ],
+    "created_at": "2026-11-18 06:02:37.687384",
+    "updated_at": "2026-11-18 06:20:31.872965"
+  },
+  {
+    "id": 12,
+    "slug": "intercultural-operations",
+    "icon": "SproutIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Intercultural Operations",
+        "description": "Activities performed between crop sowing and harvesting to improve crop establishment and field conditions, including thinning, gap filling, hoeing, earthing up, mulching and plant spacing management."
+      },
+      {
+        "locale": "hi",
+        "name": "निराई-गुड़ाई एवं अन्य कृषि क्रियाएँ",
+        "description": "बुवाई और कटाई के बीच फसल की स्थापना एवं खेत की स्थिति में सुधार के लिए किए जाने वाले कार्य, जिनमें अतिरिक्त पौधों को हटाना, खाली स्थानों की पूर्ति, गुड़ाई, मिट्टी चढ़ाना, मल्चिंग तथा पौधों की दूरी का प्रबंधन शामिल है।"
+      }
+    ],
+    "created_at": "2026-11-18 06:03:34.995631",
+    "updated_at": "2026-11-18 06:20:35.311333"
+  },
+  {
+    "id": 13,
+    "slug": "pest-management",
+    "icon": "BugIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pest Management",
+        "description": "Activities related to pest identification, pest population monitoring, pest damage assessment, integrated pest management, preventive measures and recording authorized pest control operations."
+      },
+      {
+        "locale": "hi",
+        "name": "कीट प्रबंधन",
+        "description": "फसल के कीटों की पहचान, कीट संख्या की निगरानी, कीटों से होने वाले नुकसान का आकलन, समेकित कीट प्रबंधन, रोकथाम तथा अधिकृत कीट नियंत्रण गतिविधियों का विवरण दर्ज करने से संबंधित कार्य।"
+      }
+    ],
+    "created_at": "2026-11-18 06:04:21.097012",
+    "updated_at": "2026-11-18 06:20:38.891930"
+  },
+  {
+    "id": 14,
+    "slug": "disease-management",
+    "icon": "ShieldCheckIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Disease Management",
+        "description": "Activities related to crop disease identification, symptom observation, disease diagnosis, disease severity assessment, preventive practices and recording authorized disease management operations."
+      },
+      {
+        "locale": "hi",
+        "name": "रोग प्रबंधन",
+        "description": "फसल रोगों की पहचान, रोग के लक्षणों का निरीक्षण, रोग निदान, रोग की गंभीरता का आकलन, रोकथाम तथा अधिकृत रोग प्रबंधन गतिविधियों का विवरण दर्ज करने से संबंधित कार्य।"
+      }
+    ],
+    "created_at": "2026-11-18 06:05:08.926938",
+    "updated_at": "2026-11-18 06:20:42.283256"
+  },
+  {
+    "id": 15,
+    "slug": "crop-protection",
+    "icon": "ShieldCheckIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Crop Protection",
+        "description": "Activities related to protecting crops from birds, animals, physical damage and other external threats through suitable barriers, fencing, protective facilities and field safety monitoring."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल सुरक्षा",
+        "description": "पक्षियों, पशुओं, भौतिक नुकसान तथा अन्य बाहरी जोखिमों से फसल की सुरक्षा के लिए उपयुक्त अवरोध, बाड़बंदी, सुरक्षा व्यवस्थाओं तथा खेत की सुरक्षा की निगरानी से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:06:02.230549",
+    "updated_at": "2026-11-18 06:20:45.123177"
+  },
+  {
+    "id": 16,
+    "slug": "crop-monitoring",
+    "icon": "ScanEyeIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Crop Growth Monitoring",
+        "description": "Activities related to observing and recording crop growth stages, plant population, plant height, leaf development, branching, flowering, pod or fruit development, crop health and maturity."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल वृद्धि की निगरानी",
+        "description": "फसल की वृद्धि अवस्थाओं, पौधों की संख्या, पौधों की ऊँचाई, पत्तियों के विकास, शाखाओं, पुष्पन, फली या फल विकास, फसल स्वास्थ्य तथा परिपक्वता का निरीक्षण और विवरण दर्ज करने से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:06:52.057154",
+    "updated_at": "2026-11-18 06:20:52.087925"
+  },
+  {
+    "id": 17,
+    "slug": "weather-management",
+    "icon": "CloudSunIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Weather & Stress Management",
+        "description": "Activities related to monitoring weather conditions, rainfall, temperature, frost, heat stress, drought, excessive rainfall, wind damage and other environmental risks affecting crops."
+      },
+      {
+        "locale": "hi",
+        "name": "मौसम एवं तनाव प्रबंधन",
+        "description": "मौसम की स्थिति, वर्षा, तापमान, पाला, अत्यधिक गर्मी, सूखा, अधिक वर्षा, तेज हवा से नुकसान तथा फसल को प्रभावित करने वाले अन्य पर्यावरणीय जोखिमों की निगरानी एवं प्रबंधन से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:07:28.379469",
+    "updated_at": "2026-11-18 06:20:55.192191"
+  },
+  {
+    "id": 18,
+    "slug": "pollination",
+    "icon": "PollinationIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pollination Management",
+        "description": "Activities related to monitoring flowering, pollinator availability, pollinator-friendly practices, pollination conditions and reproductive development in agricultural crops."
+      },
+      {
+        "locale": "hi",
+        "name": "परागण प्रबंधन",
+        "description": "फूलों की अवस्था, परागण करने वाले जीवों की उपलब्धता, परागण अनुकूल कृषि पद्धतियों, परागण की परिस्थितियों तथा फसल के प्रजनन विकास की निगरानी से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:08:07.069250",
+    "updated_at": "2026-11-18 06:20:57.585297"
+  },
+  {
+    "id": 19,
+    "slug": "pruning-training",
+    "icon": "ScissorsIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Pruning & Training",
+        "description": "Activities related to plant pruning, removal of unwanted plant parts, canopy management, staking, trellising, plant support and training of fruit, vegetable and perennial crops."
+      },
+      {
+        "locale": "hi",
+        "name": "छँटाई एवं पौध प्रशिक्षण",
+        "description": "पौधों की छँटाई, अनावश्यक शाखाओं को हटाना, पौध छत्र का प्रबंधन, सहारा देना, मचान बनाना तथा फल, सब्जी एवं बहुवर्षीय फसलों को उचित आकार में विकसित करने से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:09:12.485075",
+    "updated_at": "2026-11-18 06:21:06.841794"
+  },
+  {
+    "id": 20,
+    "slug": "labour-management",
+    "icon": "GroupIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Labour Management",
+        "description": "Activities related to agricultural worker planning, labour assignment, work scheduling, attendance, completed work records and labour cost management."
+      },
+      {
+        "locale": "hi",
+        "name": "कृषि श्रमिक प्रबंधन",
+        "description": "कृषि श्रमिकों की योजना, कार्य आवंटन, कार्य समय निर्धारण, उपस्थिति, पूर्ण किए गए कार्यों का विवरण तथा श्रमिक लागत के प्रबंधन से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:09:53.247461",
+    "updated_at": "2026-11-18 06:21:09.966472"
+  },
+  {
+    "id": 21,
+    "slug": "machinery-management",
+    "icon": "TractorIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Machinery & Equipment",
+        "description": "Activities related to agricultural machinery planning, equipment availability, maintenance records, machinery rental, usage monitoring, operating expenses and equipment inspection."
+      },
+      {
+        "locale": "hi",
+        "name": "कृषि यंत्र एवं उपकरण",
+        "description": "कृषि यंत्रों की योजना, उपकरणों की उपलब्धता, रखरखाव का विवरण, कृषि यंत्रों को किराए पर लेना, उनके उपयोग की निगरानी, संचालन खर्च तथा उपकरण निरीक्षण से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:10:28.074559",
+    "updated_at": "2026-11-18 06:21:12.767613"
+  },
+  {
+    "id": 22,
+    "slug": "yield-assessment",
+    "icon": "YieldAssessmentIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Yield Assessment",
+        "description": "Activities related to preliminary yield estimation, crop sampling, expected production assessment, actual yield recording, yield comparison and crop productivity analysis."
+      },
+      {
+        "locale": "hi",
+        "name": "उपज का आकलन",
+        "description": "प्रारंभिक उपज अनुमान, फसल का नमूना लेना, संभावित उत्पादन का आकलन, वास्तविक उपज दर्ज करना, उपज की तुलना तथा फसल उत्पादकता के विश्लेषण से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:11:02.090037",
+    "updated_at": "2026-11-18 06:21:16.963391"
+  },
+  {
+    "id": 23,
+    "slug": "harvesting",
+    "icon": "HarvestingIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvesting",
+        "description": "Activities related to crop maturity assessment, harvest readiness, harvesting plans, manual or mechanical harvesting, collection of harvested produce, harvesting date and harvest quantity recording."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल की कटाई",
+        "description": "फसल की परिपक्वता का आकलन, कटाई की उपयुक्तता की जाँच, कटाई की योजना, हाथ से या मशीन द्वारा कटाई, कटी हुई फसल का संग्रह, कटाई की तारीख तथा प्राप्त उपज की मात्रा दर्ज करने से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:11:39.246421",
+    "updated_at": "2026-11-18 06:21:19.535567"
+  },
+  {
+    "id": 24,
+    "slug": "post-harvest",
+    "icon": "PostHarvestIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Post-Harvest Management",
+        "description": "Activities performed after harvesting, including crop drying, threshing, cleaning, sorting, grading, quality assessment, moisture assessment, primary processing, weighing and packaging."
+      },
+      {
+        "locale": "hi",
+        "name": "कटाई के बाद का प्रबंधन",
+        "description": "फसल की कटाई के बाद की जाने वाली गतिविधियाँ, जिनमें फसल को सुखाना, गहाई, सफाई, छँटाई, श्रेणी निर्धारण, गुणवत्ता एवं नमी की जाँच, प्राथमिक प्रसंस्करण, वजन करना तथा पैकिंग शामिल हैं।"
+      }
+    ],
+    "created_at": "2026-11-18 06:12:47.806543",
+    "updated_at": "2026-11-18 06:21:21.979121"
+  },
+  {
+    "id": 25,
+    "slug": "residue-management",
+    "icon": "RecycleIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Crop Residue Management",
+        "description": "Activities related to collecting, recycling, composting and safely managing crop residues, improving soil organic matter and preparing the field for subsequent cultivation."
+      },
+      {
+        "locale": "hi",
+        "name": "फसल अवशेष प्रबंधन",
+        "description": "फसल अवशेषों का संग्रह, पुनः उपयोग, कम्पोस्ट बनाना, सुरक्षित प्रबंधन, मिट्टी में जैविक पदार्थ बढ़ाना तथा अगली फसल के लिए खेत तैयार करने से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:13:24.994730",
+    "updated_at": "2026-11-18 06:21:27.125790"
+  },
+  {
+    "id": 26,
+    "slug": "storage",
+    "icon": "WarehouseIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Storage Management",
+        "description": "Activities related to agricultural produce storage, warehouse preparation, inventory recording, storage condition monitoring, quality preservation and storage loss assessment."
+      },
+      {
+        "locale": "hi",
+        "name": "भंडारण प्रबंधन",
+        "description": "कृषि उपज का भंडारण, गोदाम की तैयारी, भंडारित मात्रा का विवरण, भंडारण की परिस्थितियों की निगरानी, गुणवत्ता संरक्षण तथा भंडारण के दौरान होने वाले नुकसान के आकलन से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:14:01.455974",
+    "updated_at": "2026-11-18 06:21:29.999545"
+  },
+  {
+    "id": 27,
+    "slug": "transportation",
+    "icon": "TruckIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Transportation",
+        "description": "Activities related to transportation of agricultural inputs and harvested produce, loading, unloading, vehicle arrangements, delivery tracking and transportation expenses."
+      },
+      {
+        "locale": "hi",
+        "name": "परिवहन",
+        "description": "कृषि सामग्री एवं उत्पादित उपज का परिवहन, माल चढ़ाना और उतारना, वाहन की व्यवस्था, माल पहुँचने का विवरण तथा परिवहन खर्च से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:14:36.926531",
+    "updated_at": "2026-11-18 06:21:32.524364"
+  },
+  {
+    "id": 28,
+    "slug": "marketing-sales",
+    "icon": "ShoppingCartIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Marketing & Sales",
+        "description": "Activities related to agricultural market monitoring, market price assessment, buyer selection, produce sale, sold quantity, selling price, payment recording and agricultural marketing."
+      },
+      {
+        "locale": "hi",
+        "name": "विपणन एवं बिक्री",
+        "description": "कृषि मंडी की निगरानी, बाजार भाव का आकलन, खरीदार का चयन, कृषि उपज की बिक्री, बेची गई मात्रा, बिक्री मूल्य, भुगतान का विवरण तथा कृषि विपणन से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:15:15.444740",
+    "updated_at": "2026-11-18 06:21:35.626937"
+  },
+  {
+    "id": 29,
+    "slug": "finance",
+    "icon": "WalletIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Finance & Expenses",
+        "description": "Activities related to crop production expenses, seed costs, fertilizer costs, irrigation expenses, labour charges, machinery expenses, additional costs, income recording and profitability analysis."
+      },
+      {
+        "locale": "hi",
+        "name": "वित्त एवं खर्च प्रबंधन",
+        "description": "फसल उत्पादन खर्च, बीज की लागत, खाद एवं उर्वरक खर्च, सिंचाई खर्च, मजदूरी, कृषि यंत्रों का खर्च, अतिरिक्त खर्च, आय का विवरण तथा लाभ-हानि के विश्लेषण से संबंधित गतिविधियाँ।"
+      }
+    ],
+    "created_at": "2026-11-18 06:15:50.471499",
+    "updated_at": "2026-11-18 06:21:38.733521"
+  },
+  {
+    "id": 30,
+    "slug": "general",
+    "icon": "ClipboardCheckIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "General Farm Management",
+        "description": "General agricultural activities, farm inspections, observations, record keeping, reminders, crop cycle completion and other farming operations that do not belong to a specific activity category."
+      },
+      {
+        "locale": "hi",
+        "name": "सामान्य कृषि प्रबंधन",
+        "description": "सामान्य कृषि गतिविधियाँ, खेत का निरीक्षण, अवलोकन, अभिलेख प्रबंधन, अनुस्मारक, फसल चक्र की समाप्ति तथा अन्य कृषि कार्य जो किसी विशेष गतिविधि श्रेणी के अंतर्गत नहीं आते हैं।"
+      }
+    ],
+    "created_at": "2026-11-18 06:16:20.631339",
+    "updated_at": "2026-11-18 06:21:51.013351"
+  },
+  {
+    "id": 31,
+    "slug": "substrate-management",
+    "icon": "LayersIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Substrate & Growing Media Management",
+        "description": "Management of growing media, including substrate selection, preparation, composting, supplementation, pasteurization, sterilization, moisture assessment and filling of cultivation bags, trays or beds."
+      },
+      {
+        "locale": "hi",
+        "name": "उत्पादन माध्यम प्रबंधन",
+        "description": "फसल उत्पादन माध्यम के चयन, तैयारी, कम्पोस्ट निर्माण, पोषक सामग्री मिश्रण, पाश्चुरीकरण, निर्जीवीकरण, नमी परीक्षण तथा उत्पादन बैग, ट्रे या बेड भरने से संबंधित गतिविधियों का प्रबंधन।"
+      }
+    ],
+    "created_at": "2026-12-21 13:15:58.177881",
+    "updated_at": "2026-12-21 13:15:58.177881"
+  },
+  {
+    "id": 32,
+    "slug": "spawn-management",
+    "icon": "SproutIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Spawn & Inoculation Management",
+        "description": "Management of mushroom spawn selection, procurement, quality assessment, storage, quantity calculation and inoculation into the prepared substrate to ensure healthy mycelial development."
+      },
+      {
+        "locale": "hi",
+        "name": "स्पॉन एवं बीजारोपण प्रबंधन",
+        "description": "स्वस्थ कवकजाल के विकास के लिए मशरूम स्पॉन के चयन, खरीद, गुणवत्ता परीक्षण, भंडारण, आवश्यक मात्रा की गणना तथा तैयार उत्पादन माध्यम में स्पॉन मिलाने से संबंधित गतिविधियों का प्रबंधन।"
+      }
+    ],
+    "created_at": "2026-12-21 13:15:58.177881",
+    "updated_at": "2026-12-21 13:15:58.177881"
+  },
+  {
+    "id": 33,
+    "slug": "casing-management",
+    "icon": "LayersIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Casing Management",
+        "description": "Management of casing material selection, preparation, treatment, application, layer thickness, moisture and maintenance to support mycelial development and fruiting."
+      },
+      {
+        "locale": "hi",
+        "name": "आवरण परत प्रबंधन",
+        "description": "कवकजाल के विकास और फलन को बढ़ावा देने के लिए आवरण सामग्री के चयन, तैयारी, उपचार, प्रयोग, परत की मोटाई, नमी तथा रखरखाव से संबंधित गतिविधियों का प्रबंधन।"
+      }
+    ],
+    "created_at": "2026-12-21 13:15:58.177881",
+    "updated_at": "2026-12-21 13:15:58.177881"
+  },
+  {
+    "id": 34,
+    "slug": "environment-management",
+    "icon": "ThermometerIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Controlled Environment Management",
+        "description": "Monitoring and management of temperature, relative humidity, ventilation, carbon dioxide concentration, light and other environmental conditions required for optimal crop growth and production."
+      },
+      {
+        "locale": "hi",
+        "name": "नियंत्रित वातावरण प्रबंधन",
+        "description": "फसल की बेहतर वृद्धि एवं उत्पादन के लिए आवश्यक तापमान, सापेक्ष आर्द्रता, वायु संचार, कार्बन डाइऑक्साइड की सांद्रता, प्रकाश तथा अन्य पर्यावरणीय परिस्थितियों की निगरानी एवं प्रबंधन।"
+      }
+    ],
+    "created_at": "2026-12-21 13:15:58.177881",
+    "updated_at": "2026-12-21 13:15:58.177881"
+  },
+  {
+    "id": 35,
+    "slug": "sanitation-management",
+    "icon": "ShieldCheckIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Hygiene & Sanitation Management",
+        "description": "Management of farm hygiene, growing area cleanliness, equipment sanitation, worker hygiene and contamination prevention to maintain a healthy cultivation environment."
+      },
+      {
+        "locale": "hi",
+        "name": "स्वच्छता एवं संक्रमण रोकथाम प्रबंधन",
+        "description": "स्वस्थ उत्पादन वातावरण बनाए रखने के लिए खेत एवं उत्पादन क्षेत्र की स्वच्छता, उपकरणों की सफाई, श्रमिकों की व्यक्तिगत स्वच्छता तथा संक्रमण और संदूषण की रोकथाम से संबंधित गतिविधियों का प्रबंधन।"
+      }
+    ],
+    "created_at": "2026-12-21 13:15:58.177881",
+    "updated_at": "2026-12-21 13:15:58.177881"
+  },
+  {
+    "id": 36,
+    "slug": "fruiting-management",
+    "icon": "MushroomIcon",
+    "is_system": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Incubation & Fruiting Management",
+        "description": "Management of mushroom incubation, mycelial development, transition to fruiting, pinhead development, fruiting-body growth, inter-flush recovery and subsequent fruiting cycles."
+      },
+      {
+        "locale": "hi",
+        "name": "कवकजाल संवर्धन एवं फलन प्रबंधन",
+        "description": "मशरूम के कवकजाल संवर्धन, कवकजाल के विकास, फलन की शुरुआत, छोटी कलियों के विकास, फलनकाय की वृद्धि, दो फलन चक्रों के बीच पुनर्विकास तथा आगामी फलन चक्रों से संबंधित गतिविधियों का प्रबंधन।"
+      }
+    ],
+    "created_at": "2026-12-21 13:15:58.177881",
+    "updated_at": "2026-12-21 13:15:58.177881"
+  }
+]

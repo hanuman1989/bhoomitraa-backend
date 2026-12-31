@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\stagesAndActivities;
 
 use App\Models\ActivityCategory;
 use Illuminate\Database\Seeder;
@@ -13,7 +13,7 @@ use RuntimeException;
 
 class ActivityCategorySeeder extends Seeder
 {
-    public const FILE = 'data/activity-categories/activity_categories_with_translations.json';
+    public const FILE = 'data/activity-categories/activity_categories_with_translations_36.json';
 
     public function run(): void
     {

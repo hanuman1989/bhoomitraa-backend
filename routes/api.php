@@ -337,6 +337,7 @@ Route::prefix('account')->name('account.')->group(function (): void {
         Route::get('farms', [AccountFarmController::class, 'index'])->name('farms.index');
         Route::post('farms', [AccountFarmController::class, 'store'])->name('farms.store');
         Route::get('farms/{farm}', [AccountFarmController::class, 'show'])->whereNumber('farm')->name('farms.show');
+        Route::delete('farms/{farm}', [AccountFarmController::class, 'destroy'])->whereNumber('farm')->name('farms.destroy');
         Route::patch('farms/{farm}', [AccountFarmController::class, 'update'])->whereNumber('farm')->name('farms.update');
         Route::patch('farms/{farm}/details', [AccountFarmController::class, 'updateAdditionalDetails'])->whereNumber('farm')->name('farms.details');
         Route::patch('farms/{farm}/boundary', [AccountFarmController::class, 'updateBoundary'])->whereNumber('farm')->name('farms.boundary');

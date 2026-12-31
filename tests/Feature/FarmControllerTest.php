@@ -79,7 +79,7 @@ test('the final wizard submission creates one owned farm without modifying the r
     expect($farm->region->is($tehsil))->toBeTrue();
     expect($profile->fresh()->getRawOriginal())->toBe($profileBefore);
     $this->assertDatabaseCount('farms', 1);
-    $this->deleteJson('/api/account/farms/'.$farm->id)->assertStatus(405);
+    $this->deleteJson('/api/account/farms/'.$farm->id)->assertUnprocessable()->assertJsonValidationErrors('farm');
     $this->assertDatabaseCount('farms', 1);
 });
 
@@ -436,6 +436,22 @@ test('farm status changes preserve farm records and optional fields', function (
     $this->patchJson('/api/account/farms/'.$farm->id.'/status', ['is_active' => 'invalid'])->assertUnprocessable()->assertJsonValidationErrors('is_active');
     $this->patchJson('/api/account/farms/'.$farm->id.'/status', [])->assertUnprocessable()->assertJsonValidationErrors('is_active');
     $this->assertDatabaseCount('farms', 1);
+});
+
+test('farm deactivation returns a clear conflict while active crops remain', function () {
+    $farmer = User::factory()->create();
+    $farm = Farm::factory()->for($farmer)->create();
+    FarmCropCycle::factory()->for($farm)->count(2)->create(['status' => 'active']);
+    $this->withToken($farmer->createToken('farm', ['frontend'])->plainTextToken)
+        ->patchJson('/api/account/farms/'.$farm->id.'/status', ['is_active' => false])
+        ->assertConflict()->assertExactJson([
+            'status' => false,
+            'data' => ['error_code' => 'farm_has_active_crops', 'active_crop_count' => 2],
+            'pagination' => null,
+            'message' => 'This farm cannot be deactivated while it has active crops. Cancel all active crops and try again.',
+        ]);
+
+    $this->assertDatabaseHas('farms', ['id' => $farm->id, 'is_active' => true]);
 });
 
 test('region hierarchy is rechecked under the creation transaction', function () {

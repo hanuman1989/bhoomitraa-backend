@@ -97,20 +97,24 @@ class CropVariety extends Model
         )->withTimestamps();
     }
 
-    /**
-     * Maturity days are used for harvest estimates only when the variety has a valid range
-     * and at least one active, verified knowledge source.
-     */
-    public function hasVerifiedMaturity(): bool
+    /** Expected maturity days may be a range or a single available bound. */
+    public function hasExpectedMaturity(): bool
     {
         $min = $this->maturity_days_min;
         $max = $this->maturity_days_max;
-        if ($min === null && $max === null || $min !== null && $max !== null && $max < $min) {
-            return false;
-        }
 
+        return ($min !== null || $max !== null)
+            && ($min === null || $min >= 0)
+            && ($max === null || $max >= 0)
+            && ($min === null || $max === null || $min <= $max);
+    }
+
+    /** Retained for the legacy response flag; this never controls maturity availability. */
+    public function hasVerifiedKnowledgeSource(): bool
+    {
         return $this->knowledgeSources->contains(fn (KnowledgeSource $source): bool => $source->is_active && $source->verification_status === 'verified')
-            || $this->source_id !== null && KnowledgeSource::query()->whereKey($this->source_id)->where('is_active', true)->where('verification_status', 'verified')->exists();
+            || $this->source_id !== null && KnowledgeSource::query()->whereKey($this->source_id)
+                ->where('is_active', true)->where('verification_status', 'verified')->exists();
     }
 
     public function translatedName(?string $locale = null): ?string
@@ -164,7 +168,6 @@ class CropVariety extends Model
     public function publicationErrors(
         array $translations = [],
         bool $lockRelationships = false,
-        ?array $knowledgeSourceIds = null,
     ): array {
         $cropQuery = Crop::query()->whereKey($this->crop_id);
         if ($lockRelationships) {
@@ -195,30 +198,6 @@ class CropVariety extends Model
             if (blank($names[$locale] ?? null)) {
                 $errors['translations.'.$locale.'.name'] = ['A nonempty '.$locale.' variety name is required before activation.'];
             }
-        }
-
-        if ($this->maturity_days_min === null && $this->maturity_days_max === null) {
-            return $errors;
-        }
-
-        $sourceIds = $knowledgeSourceIds === null
-            ? $this->knowledgeSources()->pluck('knowledge_sources.id')
-            : collect($knowledgeSourceIds);
-        if ($knowledgeSourceIds === null && $this->source_id !== null && ! $sourceIds->contains((int) $this->source_id)) {
-            $sourceIds->push((int) $this->source_id);
-        }
-
-        if ($sourceIds->isEmpty()) {
-            return $errors;
-        }
-
-        $sourceQuery = KnowledgeSource::query()->whereIn('id', $sourceIds->all());
-        if ($lockRelationships) {
-            $sourceQuery->lockForUpdate();
-        }
-
-        if (! $sourceQuery->where('is_active', true)->where('verification_status', 'verified')->exists()) {
-            $errors['knowledge_sources'] = ['An active, verified knowledge source is required to publish maturity information.'];
         }
 
         return $errors;

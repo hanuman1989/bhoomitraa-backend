@@ -3,6 +3,7 @@
 use App\Models\Crop;
 use App\Models\CropVariety;
 use App\Models\KnowledgeSource;
+use App\Models\Season;
 use App\Models\Seed;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 
@@ -37,15 +38,59 @@ test('searches Hindi English and literal wildcards and sorts before pagination',
     $this->getJson('/api/account/crops/list?search=unmatched-xyz')->assertOk()->assertJsonPath('data', []);
 });
 
+test('lists every active season and filters active crops by the selected season', function () {
+    $context = cropManagerContext();
+    $kharif = Season::factory()->withNames('Kharif', 'à¤–à¤°à¥€à¤«')->withPresentation(6, 10, 'leaf')->create(['slug' => 'kharif', 'is_active' => true]);
+    $inactiveSeason = Season::factory()->withNames()->create(['is_active' => false]);
+    $sharedCrop = Crop::factory()->published('Millet', 'à¤¬à¤¾à¤œà¤°à¤¾')->create();
+    $unrelatedCrop = Crop::factory()->published('Cotton', 'à¤•à¤ªà¤¾à¤¸')->create();
+    $inactiveCrop = Crop::factory()->withNames()->create(['is_active' => false]);
+    $context['crop']->seasons()->attach([$context['season']->id, $kharif->id]);
+    $sharedCrop->seasons()->attach([$context['season']->id, $kharif->id]);
+    $unrelatedCrop->seasons()->attach($context['season']);
+    $inactiveCrop->seasons()->attach($kharif);
+    $this->withToken($context['user']->createToken('catalogue', ['frontend'])->plainTextToken);
+
+    $this->getJson('/api/account/seasons')->assertOk()->assertJsonCount(2, 'data')
+        ->assertJsonFragment(['id' => $kharif->id, 'slug' => 'kharif', 'start_month' => 6, 'end_month' => 10, 'icon' => 'leaf'])
+        ->assertJsonMissing(['id' => $inactiveSeason->id]);
+    $this->getJson('/api/account/crops/list')->assertOk()->assertJsonCount(3, 'data');
+    $this->getJson('/api/account/crops/list?season_id='.$kharif->id)->assertOk()->assertJsonCount(2, 'data')
+        ->assertJsonFragment(['id' => $context['crop']->id])->assertJsonFragment(['id' => $sharedCrop->id])
+        ->assertJsonMissing(['id' => $unrelatedCrop->id])->assertJsonMissing(['id' => $inactiveCrop->id]);
+});
+
+test('rejects nonexistent and inactive season filters', function () {
+    $context = cropManagerContext();
+    $inactiveSeason = Season::factory()->withNames()->create(['is_active' => false]);
+    $this->withToken($context['user']->createToken('catalogue', ['frontend'])->plainTextToken);
+
+    $this->getJson('/api/account/crops/list?season_id=999999')->assertUnprocessable()->assertJsonValidationErrors('season_id');
+    $this->getJson('/api/account/crops/list?season_id='.$inactiveSeason->id)->assertUnprocessable()->assertJsonValidationErrors('season_id');
+});
+
+test('returns an empty crop collection for an active season with no crops', function () {
+    $context = cropManagerContext();
+    $emptySeason = Season::factory()->withNames()->create(['is_active' => true]);
+    $context['crop']->seasons()->attach($context['season']);
+    $this->withToken($context['user']->createToken('catalogue', ['frontend'])->plainTextToken);
+
+    $this->getJson('/api/account/crops/list?season_id='.$emptySeason->id)->assertOk()->assertJsonPath('data', [])
+        ->assertJsonPath('pagination.total', 0);
+});
+
 test('lists seasons regions categories and only varieties belonging to the requested crop', function () {
     $context = cropManagerContext();
+    $context['variety']->knowledgeSources()->update(['is_active' => false, 'verification_status' => 'pending']);
     CropVariety::factory()->withNames()->create(['is_active' => true]);
     $this->withToken($context['user']->createToken('catalogue', ['frontend'])->plainTextToken);
 
     $this->getJson('/api/account/seasons?search=Rabi')->assertOk()->assertJsonPath('data.0.id', $context['season']->id);
     $this->getJson('/api/account/regions?parent_id='.$context['state']->id)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Jaipur');
     $this->getJson('/api/account/crop-categories')->assertOk()->assertJsonPath('data.0.active_crops_count', 1);
-    $this->getJson('/api/account/crop-varieties?crop_id='.$context['crop']->id)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $context['variety']->id);
+    $this->getJson('/api/account/crop-varieties?crop_id='.$context['crop']->id)->assertOk()->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $context['variety']->id)->assertJsonPath('data.0.maturity_days_min', 100)
+        ->assertJsonPath('data.0.maturity_days_max', 120)->assertJsonPath('data.0.maturity_verified', false);
     $this->getJson('/api/account/crop-varieties')->assertUnprocessable()->assertJsonValidationErrors('crop_id');
 });
 

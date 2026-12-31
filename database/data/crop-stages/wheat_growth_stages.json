@@ -1,0 +1,254 @@
+[
+  {
+    "id": 1,
+    "crop_slug": "wheat",
+    "code": "germination",
+    "sequence": 1,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Germination",
+        "description": "Germination is the initial growth stage of wheat after sowing. The seed absorbs moisture from the surrounding soil and swells, activating internal biological processes. The primary root (radicle) emerges from the seed and begins growing into the soil, while the protective shoot sheath (coleoptile) develops towards the soil surface. Adequate soil moisture, suitable temperature and sufficient oxygen support healthy and uniform germination."
+      },
+      {
+        "locale": "hi",
+        "name": "अंकुरण",
+        "description": "अंकुरण गेहूँ की बुवाई के बाद फसल विकास की प्रारंभिक अवस्था है। इस अवस्था में बीज मिट्टी से नमी अवशोषित करके फूलने लगता है और उसके अंदर जैविक क्रियाएँ सक्रिय हो जाती हैं। बीज से प्राथमिक जड़ (मूलांकुर) निकलकर मिट्टी के अंदर बढ़ने लगती है, जबकि अंकुर का सुरक्षात्मक आवरण (कोलियोप्टाइल) मिट्टी की सतह की ओर विकसित होता है। पर्याप्त मिट्टी की नमी, उपयुक्त तापमान और ऑक्सीजन की उपलब्धता स्वस्थ एवं समान अंकुरण में सहायक होती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 2,
+    "crop_slug": "wheat",
+    "code": "seedling-growth",
+    "sequence": 2,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Seedling Growth",
+        "description": "Seedling Growth is the early vegetative growth stage of wheat following germination. The young shoot emerges above the soil surface, and the first true leaf appears through the protective sheath (coleoptile). Additional leaves gradually develop and unfold, while the root system expands to absorb water and nutrients from the soil. The young plant begins producing its own food through photosynthesis. This stage establishes the foundation for healthy root development, vigorous plant growth and subsequent tillering."
+      },
+      {
+        "locale": "hi",
+        "name": "प्रारंभिक पौध विकास",
+        "description": "प्रारंभिक पौध विकास गेहूँ में अंकुरण के बाद की शुरुआती वानस्पतिक वृद्धि अवस्था है। इस अवस्था में नवांकुर मिट्टी की सतह से बाहर निकलता है और सुरक्षात्मक आवरण (कोलियोप्टाइल) से पहली वास्तविक पत्ती निकलती है। धीरे-धीरे नई पत्तियाँ विकसित होकर खुलने लगती हैं तथा जड़ तंत्र मिट्टी से जल और पोषक तत्व ग्रहण करने के लिए विस्तृत होता है। पौधा प्रकाश संश्लेषण द्वारा अपना भोजन बनाना शुरू कर देता है। यह अवस्था स्वस्थ जड़ विकास, पौधे की बेहतर वृद्धि और आगे कल्ले निकलने के लिए आधार तैयार करती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 3,
+    "crop_slug": "wheat",
+    "code": "crown-root-initiation",
+    "sequence": 3,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Crown Root Initiation (CRI)",
+        "description": "Crown Root Initiation (CRI) is a critical growth stage of wheat in which secondary roots, known as crown roots, begin developing from the lower stem nodes just below the soil surface. This stage generally occurs when the plant has developed three to four leaves. These roots strengthen plant anchorage and improve the absorption of water and nutrients from the soil. Adequate soil moisture during this stage is essential for healthy root establishment, vigorous tillering and better yield potential."
+      },
+      {
+        "locale": "hi",
+        "name": "शीर्ष जड़ों का विकास",
+        "description": "शीर्ष जड़ों का विकास गेहूँ की वृद्धि की एक महत्वपूर्ण अवस्था है, जिसमें मिट्टी की सतह के ठीक नीचे तने की निचली गाँठों से द्वितीयक जड़ें (क्राउन रूट्स) निकलना शुरू होती हैं। यह अवस्था सामान्यतः पौधे में तीन से चार पत्तियाँ विकसित होने पर आती है। ये जड़ें पौधे को मिट्टी में मजबूती प्रदान करती हैं तथा जल और पोषक तत्वों के अवशोषण में सहायता करती हैं। इस अवस्था में मिट्टी में पर्याप्त नमी स्वस्थ जड़ विकास, अधिक कल्ले निकलने और बेहतर उत्पादन क्षमता के लिए आवश्यक होती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 4,
+    "crop_slug": "wheat",
+    "code": "tillering",
+    "sequence": 4,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Tillering",
+        "description": "Tillering begins when side shoots called tillers emerge from buds at the base of the main wheat stem. Each tiller develops its own leaves, giving the plant a bushier appearance. Some tillers stop growing, while those that survive and produce ears contribute to the number of grain-bearing stems in the field."
+      },
+      {
+        "locale": "hi",
+        "name": "कल्ले निकलना",
+        "description": "इस अवस्था में गेहूँ के मुख्य तने के आधार पर स्थित कलियों से नए प्ररोह निकलते हैं, जिन्हें कल्ले कहते हैं। प्रत्येक कल्ले पर अपनी पत्तियाँ विकसित होती हैं, जिससे पौधा घना दिखाई देने लगता है। कुछ कल्लों की बढ़वार रुक जाती है। जो कल्ले आगे बढ़कर बालियाँ बनाते हैं, वे खेत में दाने देने वाले तनों की संख्या बढ़ाते हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 5,
+    "crop_slug": "wheat",
+    "code": "stem-elongation",
+    "sequence": 5,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Stem Elongation (Jointing)",
+        "description": "The wheat stem grows taller as the sections between its nodes lengthen. The first node can be felt as a firm swelling on the stem above the soil surface. As more nodes become distinct, the developing ear moves upwards inside the stem. The flag leaf, the last leaf on the shoot, emerges towards the end of this stage."
+      },
+      {
+        "locale": "hi",
+        "name": "तने की वृद्धि एवं गाँठ बनना",
+        "description": "इस अवस्था में गेहूँ के तने की दो गाँठों के बीच का भाग लंबा होने लगता है और पौधे की ऊँचाई बढ़ती है। मिट्टी की सतह से ऊपर तने को छूने पर पहली गाँठ एक सख्त उभार जैसी महसूस होती है। अन्य गाँठें स्पष्ट होने के साथ ही तने के अंदर विकसित हो रही बाली ऊपर की ओर बढ़ती है। इस अवस्था के अंत में तने की सबसे ऊपरी और अंतिम पत्ती निकलती है, जिसे ध्वज पत्ती कहते हैं।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 6,
+    "crop_slug": "wheat",
+    "code": "booting",
+    "sequence": 6,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Booting",
+        "description": "During booting, the developing wheat ear is still enclosed within the sheath of the flag leaf. As the ear grows, the upper part of the sheath swells and forms a visible bulge. The swelling just below the flag leaf is the clearest sign of this stage before the ear emerges."
+      },
+      {
+        "locale": "hi",
+        "name": "गाभ अवस्था",
+        "description": "गाभ अवस्था में गेहूँ की बाली सबसे ऊपरी पत्ती (ध्वज पत्ती) के आवरण के अंदर विकसित होती है। बाली का आकार बढ़ने के साथ यह आवरण फूलने लगता है। ध्वज पत्ती के ठीक नीचे दिखाई देने वाला उभार इस अवस्था की मुख्य पहचान है। इस समय बाली अभी आवरण से बाहर नहीं निकली होती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 7,
+    "crop_slug": "wheat",
+    "code": "heading",
+    "sequence": 7,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Heading (Ear Emergence)",
+        "description": "Heading begins when the tip of the wheat ear emerges from the flag leaf sheath. As the stem continues to lengthen, more of the ear becomes visible. Heading is complete on an individual stem when the entire ear, including the lowest spikelets, has emerged from the sheath."
+      },
+      {
+        "locale": "hi",
+        "name": "बालियाँ निकलना",
+        "description": "गेहूँ की बाली का ऊपरी सिरा ध्वज पत्ती के आवरण से बाहर दिखाई देने पर यह अवस्था शुरू होती है। तना लंबा होने के साथ बाली का अधिक भाग बाहर निकलता जाता है। जब बाली के सबसे निचले हिस्से की छोटी बालियाँ (स्पाइकलेट) भी आवरण से बाहर आ जाती हैं, तब उस तने पर बाली निकलने की प्रक्रिया पूरी हो जाती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 8,
+    "crop_slug": "wheat",
+    "code": "flowering",
+    "sequence": 8,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Flowering (Anthesis)",
+        "description": "The small flowers in the wheat ear release pollen. Flowering usually begins near the middle of the ear and progresses towards the tip and base. Small yellow anthers may be visible outside the flowers. Wheat mainly self-pollinates, and after successful fertilisation the ovary of each fertilised flower begins to develop into a grain."
+      },
+      {
+        "locale": "hi",
+        "name": "पुष्पन अवस्था",
+        "description": "इस अवस्था में गेहूँ की बाली के छोटे-छोटे फूलों से परागकण निकलते हैं। सामान्यतः पुष्पन बाली के बीच से शुरू होकर ऊपर और नीचे की ओर बढ़ता है। फूलों के बाहर छोटे पीले परागकोश दिखाई दे सकते हैं। गेहूँ में मुख्य रूप से स्वपरागण होता है। सफल निषेचन के बाद प्रत्येक निषेचित फूल का अंडाशय दाने में बदलने लगता है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 9,
+    "crop_slug": "wheat",
+    "code": "milk-development",
+    "sequence": 9,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Milk Stage",
+        "description": "During the milk stage, the developing grains are green and soft. A grain pressed gently between the fingers releases a white, milky liquid. As the plant supplies more nutrients to the grains and starch accumulates, the grains grow fuller and the liquid gradually thickens."
+      },
+      {
+        "locale": "hi",
+        "name": "दाने की दूधिया अवस्था",
+        "description": "दूधिया अवस्था में गेहूँ के दाने हरे और मुलायम होते हैं। दाने को उँगलियों के बीच हल्के से दबाने पर दूध जैसा सफेद तरल निकलता है। पौधे से दानों को पोषक तत्व मिलते रहते हैं और उनमें स्टार्च जमा होता है। इससे दाने भरने लगते हैं और उनके अंदर का तरल धीरे-धीरे गाढ़ा हो जाता है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 10,
+    "crop_slug": "wheat",
+    "code": "dough-development",
+    "sequence": 10,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Dough Stage",
+        "description": "As starch accumulates and moisture declines, the milky contents of the wheat grain thicken to the consistency of kneaded dough. In the soft dough phase the grain is easy to press and retains a dent. During the hard dough phase it becomes firmer, is harder to dent and gradually loses its green colour."
+      },
+      {
+        "locale": "hi",
+        "name": "दाने की आटे जैसी अवस्था",
+        "description": "दाने में स्टार्च जमा होने और नमी घटने से उसके अंदर का दूधिया तरल गाढ़ा होकर गुँथे हुए आटे जैसा बन जाता है। शुरुआती अवस्था में दाना मुलायम होता है और दबाने पर उसमें निशान पड़ जाता है। बाद में दाना सख्त होने लगता है, उस पर निशान बनाना कठिन हो जाता है और उसका हरा रंग धीरे-धीरे कम होने लगता है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 11,
+    "crop_slug": "wheat",
+    "code": "physiological-maturity",
+    "sequence": 11,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Physiological Maturity",
+        "description": "At physiological maturity, the wheat grain reaches its maximum dry weight and grain filling ends. The ear and the section of stem just below it lose their green colour. The grain can still contain considerable moisture at this point and continues to dry as the crop approaches harvest maturity."
+      },
+      {
+        "locale": "hi",
+        "name": "शारीरिक परिपक्वता",
+        "description": "शारीरिक परिपक्वता पर गेहूँ के दाने में शुष्क पदार्थ की मात्रा अपने अधिकतम स्तर पर पहुँच जाती है और दाना भरने की प्रक्रिया पूरी हो जाती है। बाली और उसके ठीक नीचे के तने का हरा रंग समाप्त हो जाता है। इस समय दाने में अभी भी काफी नमी हो सकती है। कटाई योग्य होने तक दाने की नमी धीरे-धीरे घटती रहती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  },
+  {
+    "id": 12,
+    "crop_slug": "wheat",
+    "code": "harvest-maturity",
+    "sequence": 12,
+    "is_active": 1,
+    "translation": [
+      {
+        "locale": "en",
+        "name": "Harvest Maturity",
+        "description": "After physiological maturity, the grains continue to lose moisture. The ears and stems turn straw-coloured, and the grains become hard and difficult to dent with a thumbnail. The crop reaches harvest maturity when the grain has dried sufficiently for the intended harvesting and threshing method."
+      },
+      {
+        "locale": "hi",
+        "name": "कटाई योग्य परिपक्वता",
+        "description": "शारीरिक परिपक्वता के बाद गेहूँ के दानों की नमी लगातार घटती है। बालियाँ और तने सूखे भूसे जैसे पीले हो जाते हैं। दाने इतने सख्त हो जाते हैं कि अंगूठे के नाखून से दबाने पर भी उनमें आसानी से निशान नहीं पड़ता। जब दाने कटाई और मड़ाई की चुनी हुई विधि के लिए पर्याप्त सूख जाते हैं, तब फसल कटाई योग्य हो जाती है।"
+      }
+    ],
+    "created_at": "2026-12-21 16:22:05",
+    "updated_at": "2026-12-21 16:22:05"
+  }
+]

@@ -60,6 +60,9 @@ class ActivityCategory extends Model
         'WaterIcon',
         'FertilizerIcon',
         'GroupIcon',
+        'LayersIcon',
+        'MushroomIcon',
+        'ThermometerIcon',
     ];
 
     /**

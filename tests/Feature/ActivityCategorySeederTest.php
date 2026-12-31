@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\ActivityCategory;
-use Database\Seeders\ActivityCategorySeeder;
+use Database\Seeders\stagesAndActivities\ActivityCategorySeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\File;
 
@@ -17,13 +17,13 @@ test('imports the activity category catalogue and updates matching records witho
         ->expectsOutputToContain('Activity categories created: 0')->expectsOutputToContain('Activity categories updated: 0')
         ->expectsOutputToContain('Translations updated: 0')->expectsOutputToContain('Invalid records: 0')->assertSuccessful();
 
-    $this->assertDatabaseCount('activity_categories', 31);
-    $this->assertDatabaseCount('activity_category_translations', 60);
+    $this->assertDatabaseCount('activity_categories', 37);
+    $this->assertDatabaseCount('activity_category_translations', 72);
     expect($existing->refresh()->getRawOriginal('created_at'))->toBe($createdAt);
     expect($unrelated->refresh()->is_active)->toBeFalse();
     $records = File::json(database_path(ActivityCategorySeeder::FILE), JSON_THROW_ON_ERROR);
     $categories = ActivityCategory::query()->with('translations')->where('is_active', true)->where('is_system', true)->get()->keyBy('slug');
-    expect($categories)->toHaveCount(30);
+    expect($categories)->toHaveCount(36);
     foreach ($records as $record) {
         $category = $categories[$record['slug']];
         expect($category->icon)->toBe($record['icon']);

@@ -323,10 +323,10 @@ test('Crop Details returns the crop, dates, current stage and progress as displa
     expect($hindi['variety'])->toBe(['name' => 'एचडी 2967', 'description' => null, 'description_source_label' => null]);
 });
 
-test('Crop Details returns null instead of guessing when maturity, a description or season months are missing', function () {
+test('Crop Details returns expected maturity days when saved harvest dates and season months are missing', function () {
     $context = cropTimelineContext();
     $setup = cropDetailsTimeline($this, $context);
-    // As if the variety had no verified maturity when the crop was saved.
+    // As if the variety had no expected maturity values when the crop was saved.
     $cycle = FarmCropCycle::query()->findOrFail($setup['id']);
     $cycle->forceFill(['expected_harvest_date' => null, 'expected_harvest_date_min' => null, 'expected_harvest_date_max' => null,
         'planning_snapshot' => [...$cycle->planning_snapshot,
@@ -334,7 +334,7 @@ test('Crop Details returns null instead of guessing when maturity, a description
 
     $data = $this->getJson($setup['url'])->assertOk()->json('data');
     expect($data['dates']['expected_harvest'])->toBeNull();
-    expect($data['dates']['duration_label'])->toBeNull();
+    expect($data['dates']['duration_label'])->toBe('100–120 days');
     expect($data['dates']['sowing']['day_label'])->toBe('Day 23 after sowing');
     expect($data['variety'])->toBe(['name' => 'HD 2967', 'description' => null, 'description_source_label' => null]);
     expect($data['season'])->toBe(['name' => 'Rabi', 'month_range_label' => null]);

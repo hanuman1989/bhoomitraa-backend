@@ -447,8 +447,8 @@ class FarmCropTimelinePresenter
     }
 
     /**
-     * The verified variety maturity days saved with the crop (the ones its stored harvest dates came
-     * from), e.g. "148–153 days". Null when the variety had no verified maturity.
+     * The expected variety maturity days saved with the crop (the ones its stored harvest dates came
+     * from), e.g. "148–153 days". Null when the variety had no expected maturity values.
      */
     private function durationLabel(FarmCropCycle $cycle): ?string
     {
@@ -456,7 +456,12 @@ class FarmCropTimelinePresenter
         $min = $maturity['maturity_days_min'] ?? $maturity['maturity_days_max'] ?? null;
         $max = $maturity['maturity_days_max'] ?? $min;
         if (($maturity['maturity_status'] ?? null) !== 'available' || $min === null) {
-            return null;
+            if (! $cycle->cropVariety?->hasExpectedMaturity()) {
+                return null;
+            }
+
+            $min = $cycle->cropVariety->maturity_days_min ?? $cycle->cropVariety->maturity_days_max;
+            $max = $cycle->cropVariety->maturity_days_max ?? $min;
         }
 
         return (int) $min === (int) $max ? trans_choice('crop_timeline.crop.duration_single', (int) $min)

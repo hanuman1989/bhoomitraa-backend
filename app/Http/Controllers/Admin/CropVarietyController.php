@@ -240,7 +240,6 @@ class CropVarietyController extends Controller
             $errors = $variety->publicationErrors(
                 $translations,
                 lockRelationships: true,
-                knowledgeSourceIds: $knowledgeSourceIds,
             );
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
