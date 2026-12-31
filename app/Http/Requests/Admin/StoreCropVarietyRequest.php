@@ -4,7 +4,6 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Crop;
 use App\Models\CropVariety;
-use App\Models\KnowledgeSource;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -34,8 +33,8 @@ class StoreCropVarietyRequest extends FormRequest
                 Rule::unique('crop_varieties', 'slug')->where('crop_id', $this->input('crop_id'))],
             'variety_code' => ['sometimes', 'nullable', 'string', 'max:50',
                 Rule::unique('crop_varieties', 'variety_code')->where('crop_id', $this->input('crop_id'))],
-            'maturity_days_min' => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'maturity_days_max' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'maturity_days_min' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'maturity_days_max' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'knowledge_sources' => ['sometimes', 'array', 'list'],
             'knowledge_sources.*' => ['required', 'integer', 'distinct', Rule::exists('knowledge_sources', 'id')],
             'source_id' => ['sometimes', 'nullable', 'integer', Rule::exists('knowledge_sources', 'id')],
@@ -80,19 +79,6 @@ class StoreCropVarietyRequest extends FormRequest
                 $validator->errors()->add('crop_id', 'An active variety requires an active crop.');
             }
 
-            if ($minimum === null && $maximum === null) {
-                return;
-            }
-
-            $sourceIds = collect($this->input('knowledge_sources', []))->filter(fn (mixed $value): bool => is_int($value) || ctype_digit((string) $value))->map(fn (mixed $value): int => (int) $value)->values()->all();
-            if ($this->filled('source_id') && $sourceIds === []) {
-                $sourceIds = [(int) $this->input('source_id')];
-            }
-
-            if ($sourceIds !== [] && ! KnowledgeSource::query()->whereIn('id', $sourceIds)->where('is_active', true)->where('verification_status', 'verified')->exists()) {
-                $field = $this->has('knowledge_sources') ? 'knowledge_sources' : 'source_id';
-                $validator->errors()->add($field, 'An active, verified knowledge source is required to publish maturity information.');
-            }
         }];
     }
 

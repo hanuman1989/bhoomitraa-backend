@@ -219,6 +219,57 @@ class FarmController extends Controller
             'message' => 'Farm retrieved successfully.']);
     }
 
+    public function destroy(Request $request, string $farm): JsonResponse
+    {
+        try {
+            $result = DB::transaction(function () use ($request, $farm): array {
+                $record = $request->user('user')->farms()->lockForUpdate()->findOrFail($farm);
+                if ($record->is_active) {
+                    throw ValidationException::withMessages([
+                        'farm' => ['Only inactive farms can be deleted.'],
+                    ]);
+                }
+
+                $relatedCropCount = $record->cropCycles()->count();
+                if ($relatedCropCount > 0) {
+                    return ['related_crop_count' => $relatedCropCount];
+                }
+
+                $farmId = (int) $record->id;
+                $record->delete();
+
+                return ['deleted_farm_id' => $farmId];
+            }, attempts: 3);
+        } catch (QueryException|PDOException $exception) {
+            if ($exception instanceof QueryException && in_array((string) $exception->getCode(), ['23000', '23503'], true)) {
+                return response()->json([
+                    'status' => false,
+                    'data' => ['error_code' => 'farm_has_dependent_records'],
+                    'pagination' => null,
+                    'message' => 'The farm cannot be deleted because dependent records still reference it.',
+                ], 409);
+            }
+
+            return $this->databaseFailure($exception, 'Unable to delete the farm. Please try again later.');
+        }
+
+        if (array_key_exists('related_crop_count', $result)) {
+            return response()->json([
+                'status' => false,
+                'data' => ['error_code' => 'farm_has_crops', 'related_crop_count' => $result['related_crop_count']],
+                'pagination' => null,
+                'message' => 'The farm cannot be deleted because it has associated crops.',
+            ], 409);
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => ['deleted_farm_id' => $result['deleted_farm_id']],
+            'pagination' => null,
+            'message' => 'Farm deleted successfully.',
+        ]);
+    }
+
     public function update(UpdateFarmRequest $request, string $farm): JsonResponse
     {
         $attributes = $request->safe()->only(Farm::BASIC_FIELDS);
@@ -315,10 +366,18 @@ class FarmController extends Controller
     public function updateStatus(UpdateFarmStatusRequest $request, string $farm): JsonResponse
     {
         try {
-            $record = DB::transaction(function () use ($request, $farm): Farm {
+            $result = DB::transaction(function () use ($request, $farm): Farm|JsonResponse {
                 $record = $request->user('user')->farms()->lockForUpdate()->findOrFail($farm);
-                if (! $request->boolean('is_active') && $record->cropCycles()->where('status', 'active')->exists()) {
-                    throw ValidationException::withMessages(['is_active' => ['Cancel active crops before deactivating the farm.']]);
+                if (! $request->boolean('is_active')) {
+                    $activeCropCount = $record->cropCycles()->where('status', 'active')->count();
+                    if ($activeCropCount > 0) {
+                        return response()->json([
+                            'status' => false,
+                            'data' => ['error_code' => 'farm_has_active_crops', 'active_crop_count' => $activeCropCount],
+                            'pagination' => null,
+                            'message' => 'This farm cannot be deactivated while it has active crops. Cancel all active crops and try again.',
+                        ], 409);
+                    }
                 }
                 $record->is_active = $request->boolean('is_active');
                 $record->save();
@@ -328,6 +387,12 @@ class FarmController extends Controller
         } catch (QueryException|PDOException $exception) {
             return $this->databaseFailure($exception, 'Unable to update farm status. Please try again later.');
         }
+
+        if ($result instanceof JsonResponse) {
+            return $result;
+        }
+
+        $record = $result;
 
         return response()->json(['status' => true, 'data' => new FarmResource($record), 'pagination' => null,
             'message' => 'Farm status updated successfully.']);

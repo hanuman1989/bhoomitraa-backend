@@ -52,7 +52,22 @@ test('requires a valid sowing date and rejects every former seed soil fertilizer
     'fertilizer plan' => [['fertilizers' => [['custom_name' => 'Urea', 'planned_quantity' => '10']]], 'fertilizers'],
 ]);
 
-test('calculates the harvest range from the sowing date and verified variety maturity', function () {
+test('lists completed and cancelled crop history without drafts or active crops', function () {
+    $context = cropManagerContext();
+    $cycles = collect(['completed', 'cancelled', 'active', 'draft'])->map(fn (string $status): FarmCropCycle => FarmCropCycle::factory()
+        ->for($context['farm'])->create(['status' => $status]));
+    $this->withToken($context['user']->createToken('crop', ['frontend'])->plainTextToken);
+
+    $history = $this->getJson('/api/account/farm-crops?status=history&per_page=1&sort_by=id&sort_direction=asc')
+        ->assertOk()->assertJsonPath('pagination.total', 2)->assertJsonPath('pagination.per_page', 1)
+        ->assertJsonPath('data.0.id', $cycles[0]->id);
+    $this->getJson($history->json('pagination.next_page_url'))->assertOk()->assertJsonPath('data.0.id', $cycles[1]->id);
+    $this->getJson('/api/account/farm-crops?status=active')->assertOk()->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $cycles[2]->id);
+    $this->getJson('/api/account/farm-crops/summary?status=history')->assertUnprocessable()->assertJsonValidationErrors('status');
+});
+
+test('calculates the expected harvest range from the sowing date and variety maturity days', function () {
     $context = cropManagerContext();
     $draft = cropManagerDraft($this, $context);
 
@@ -68,19 +83,35 @@ test('calculates the harvest range from the sowing date and verified variety mat
         ->assertOk()->assertJsonPath('data.maturity.expected_harvest_date_min', '2027-03-11')->assertJsonPath('data.maturity.expected_harvest_date_max', '2027-03-31');
 });
 
-test('saves the crop without a maturity estimate when the variety range is unverified', function () {
+test('uses expected maturity days for a variety without verified sources', function () {
     $context = cropManagerContext();
     $unverified = CropVariety::factory()->for($context['crop'])->withNames()->create(['is_active' => true, 'maturity_days_min' => 90, 'maturity_days_max' => 95]);
     $draft = cropManagerDraft($this, $context);
     $id = $draft['id'];
 
     $this->putJson('/api/account/farm-crops/'.$id.'/step-1', [...cropManagerSelection($context), 'crop_variety_id' => $unverified->id, 'revision' => 1])
-        ->assertOk()->assertJsonPath('data.maturity.maturity_status', 'unavailable')->assertJsonPath('data.expected_harvest_date_min', null)
+        ->assertOk()->assertJsonPath('data.maturity.maturity_status', 'available')
+        ->assertJsonPath('data.maturity.maturity_days_min', 90)->assertJsonPath('data.maturity.maturity_days_max', 95)
+        ->assertJsonPath('data.maturity.expected_harvest_date_min', '2027-01-30')
+        ->assertJsonPath('data.maturity.expected_harvest_date_max', '2027-02-04')
         ->assertJsonPath('data.sowing_date', '2026-11-01');
     $this->putJson('/api/account/farm-crops/'.$id.'/step-2', ['revision' => 2, 'boundary_source' => 'manual_area', 'cultivated_area' => '1', 'area_unit' => 'hectare'])
         ->assertOk()->assertJsonPath('data.can_finalize', true);
     $this->postJson('/api/account/farm-crops/'.$id.'/finalize', ['revision' => 3])->assertOk()->assertJsonPath('data.status', 'active')
-        ->assertJsonPath('data.maturity.maturity_status', 'unavailable');
+        ->assertJsonPath('data.maturity.maturity_status', 'available');
+
+    $saved = FarmCropCycle::findOrFail($id);
+    $saved->forceFill([
+        'planning_snapshot' => array_replace($saved->planning_snapshot, ['maturity' => [
+            'maturity_status' => 'unavailable', 'maturity_days_min' => null, 'maturity_days_max' => null,
+            'expected_harvest_date' => null, 'expected_harvest_date_min' => null, 'expected_harvest_date_max' => null,
+        ]]),
+        'expected_harvest_date' => null, 'expected_harvest_date_min' => null, 'expected_harvest_date_max' => null,
+    ])->save();
+    $this->getJson('/api/account/farm-crops/'.$id)->assertOk()
+        ->assertJsonPath('data.maturity.maturity_status', 'available')
+        ->assertJsonPath('data.maturity.maturity_days_min', 90)
+        ->assertJsonPath('data.maturity.expected_harvest_date_min', '2027-01-30');
 });
 
 test('activates after crop selection and boundary only and creates no seed soil fertilizer yield jobs or notifications', function () {
@@ -213,7 +244,8 @@ test('excludes drafts from cultivated summaries and blocks unverifiable second m
     $this->putJson('/api/account/farm-crops/'.$second['id'].'/step-2', ['revision' => 1, 'boundary_source' => 'manual_area', 'cultivated_area' => 1, 'area_unit' => 'hectare'])->assertConflict();
     $this->getJson('/api/account/farm-crops/summary')->assertOk()->assertJsonPath('data.total_cultivated_area', '1');
     $this->getJson('/api/account/farm-crops/map?per_page=1')->assertOk()->assertJsonCount(1, 'data');
-    $this->patchJson('/api/account/farms/'.$context['farm']->id.'/status', ['is_active' => false])->assertUnprocessable()->assertJsonValidationErrors('is_active');
+    $this->patchJson('/api/account/farms/'.$context['farm']->id.'/status', ['is_active' => false])->assertConflict()
+        ->assertJsonPath('data.error_code', 'farm_has_active_crops')->assertJsonPath('data.active_crop_count', 1);
 });
 
 test('keeps the review current when the farmer changes only the display locale', function () {
@@ -245,7 +277,7 @@ test('normalizes former six-step crops and preserves fertilizer and current soil
 
     $this->withToken($token)->getJson('/api/account/farm-crops/'.$cycle->id)->assertOk()
         ->assertJsonPath('data.wizard_progress', ['crop_selection' => 'completed', 'boundary' => 'completed', 'review_save' => 'completed'])
-        ->assertJsonPath('data.completed_step', 3)->assertJsonPath('data.next_step', null)->assertJsonPath('data.maturity.maturity_status', 'unavailable');
+        ->assertJsonPath('data.completed_step', 3)->assertJsonPath('data.next_step', null)->assertJsonPath('data.maturity.maturity_status', 'available');
     $this->putJson('/api/account/farm-crops/'.$cycle->id.'/step-1', [...cropManagerSelection($context), 'sowing_date' => '2026-11-10', 'revision' => 6])->assertOk()
         ->assertJsonPath('data.next_step', 3);
     $this->postJson('/api/account/farm-crops/'.$cycle->id.'/finalize', ['revision' => 7])->assertOk()->assertJsonPath('data.completed_step', 3);

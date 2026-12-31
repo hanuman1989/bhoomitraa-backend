@@ -38,7 +38,7 @@ class FarmCropController extends Controller
 {
     public function getList(Request $request): JsonResponse
     {
-        $filters = $this->listFilters($request);
+        $filters = $this->listFilters($request, allowHistory: true);
         $items = $this->listQuery($request, $filters)->withBoundary()->with($this->cardRelationships())
             ->orderBy('farm_crop_cycles.'.($filters['sort_by'] ?? 'created_at'), $filters['sort_direction'] ?? 'desc')
             ->orderByDesc('farm_crop_cycles.id')->paginate($request->integer('per_page', 15))->appends($filters);
@@ -343,12 +343,17 @@ class FarmCropController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function listFilters(Request $request): array
+    private function listFilters(Request $request, bool $allowHistory = false): array
     {
+        $statuses = ['draft', 'active', 'completed', 'cancelled'];
+        if ($allowHistory) {
+            $statuses[] = 'history';
+        }
+
         return $request->validate(['search' => ['sometimes', 'nullable', 'string', 'max:150'],
             'farm_id' => ['sometimes', 'integer', 'min:1'], 'crop_id' => ['sometimes', 'integer', 'min:1'],
             'crop_variety_id' => ['sometimes', 'integer', 'min:1'], 'season_id' => ['sometimes', 'integer', 'min:1'],
-            'status' => ['sometimes', Rule::in(['draft', 'active', 'completed', 'cancelled'])],
+            'status' => ['sometimes', Rule::in($statuses)],
             'page' => ['sometimes', 'integer', 'min:1'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'sort_by' => ['sometimes', Rule::in(['id', 'created_at', 'sowing_date', 'expected_harvest_date', 'status'])],
             'sort_direction' => ['sometimes', Rule::in(['asc', 'desc'])]]);
@@ -357,10 +362,15 @@ class FarmCropController extends Controller
     private function listQuery(Request $request, array $filters): Builder
     {
         $query = FarmCropCycle::query()->ownedBy((int) $request->user('user')->id);
-        foreach (['farm_id', 'crop_id', 'crop_variety_id', 'season_id', 'status'] as $field) {
+        foreach (['farm_id', 'crop_id', 'crop_variety_id', 'season_id'] as $field) {
             if (isset($filters[$field])) {
                 $query->where('farm_crop_cycles.'.$field, $filters[$field]);
             }
+        }
+        if (($filters['status'] ?? null) === 'history') {
+            $query->whereIn('farm_crop_cycles.status', ['completed', 'cancelled']);
+        } elseif (isset($filters['status'])) {
+            $query->where('farm_crop_cycles.status', $filters['status']);
         }
         $search = trim($filters['search'] ?? '');
         if ($search !== '') {
@@ -680,16 +690,16 @@ class FarmCropController extends Controller
     }
 
     /**
-     * Informational harvest range: sowing date plus the variety's verified maturity days.
-     * Unavailable when the variety, its verified maturity range or the sowing date is missing.
+     * Informational harvest range: sowing date plus the variety's expected maturity days.
+     * Unavailable when the variety, its expected maturity range or the sowing date is missing.
      *
      * @return array{maturity_status: string, maturity_days_min: ?int, maturity_days_max: ?int,
      *     expected_harvest_date: ?string, expected_harvest_date_min: ?string, expected_harvest_date_max: ?string}
      */
     private function harvestEstimate(FarmCropCycle $cycle): array
     {
-        $variety = $cycle->crop_variety_id === null ? null : CropVariety::query()->with('knowledgeSources')->find($cycle->crop_variety_id);
-        if ($variety === null || $cycle->sowing_date === null || ! $variety->hasVerifiedMaturity()) {
+        $variety = $cycle->crop_variety_id === null ? null : CropVariety::query()->find($cycle->crop_variety_id);
+        if ($variety === null || $cycle->sowing_date === null || ! $variety->hasExpectedMaturity()) {
             return ['maturity_status' => 'unavailable', 'maturity_days_min' => null, 'maturity_days_max' => null,
                 'expected_harvest_date' => null, 'expected_harvest_date_min' => null, 'expected_harvest_date_max' => null];
         }
@@ -763,12 +773,20 @@ class FarmCropController extends Controller
             'farm_boundary' => $cycle->farm->boundary_geojson, 'existing_crop_boundaries' => $overview['existing_active_crops'],
             'farm_area_statistics' => Arr::only($overview, ['recorded_farm_area', 'measured_farm_area', 'existing_crop_area', 'remaining_area', 'can_use_full_farm_boundary'])];
         // Saved crops keep the estimate accepted when they were saved (the former wizard stored it under "seed").
-        $maturity = $historical
-            ? ($state['planning_snapshot']['maturity'] ?? $state['planning_snapshot']['seed']['maturity'] ?? [
+        $savedMaturity = $state['planning_snapshot']['maturity'] ?? $state['planning_snapshot']['seed']['maturity'] ?? null;
+        $maturity = $historical && ($savedMaturity['maturity_status'] ?? null) === 'available'
+            ? $savedMaturity
+            : $this->harvestEstimate($cycle);
+        if ($historical && $maturity['maturity_status'] === 'unavailable' && $savedMaturity !== null) {
+            $maturity = $savedMaturity;
+        }
+        if ($historical && $maturity['maturity_status'] === 'unavailable' && $savedMaturity === null) {
+            $maturity = [
                 'maturity_status' => $cycle->expected_harvest_date_min === null ? 'unavailable' : 'available',
                 'maturity_days_min' => null, 'maturity_days_max' => null,
-                ...array_map(fn ($date) => $date?->toDateString(), $cycle->only(FarmCropCycle::HARVEST_FIELDS))])
-            : $this->harvestEstimate($cycle);
+                ...array_map(fn ($date) => $date?->toDateString(), $cycle->only(FarmCropCycle::HARVEST_FIELDS)),
+            ];
+        }
         $cycle->setAttribute('detail_data', [
             'crop_cycle_id' => $cycle->id, 'regional_context' => $context, 'farm_region' => $context['applicable_regions'][0] ?? null,
             'applicable_regions' => $context['applicable_regions'], 'regional_context_available' => $context['regional_context_available'],
